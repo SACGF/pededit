@@ -4,9 +4,9 @@ import { setParentsProblem } from "../../pedigree/parents";
 import { dropLeftoverPlaceholders, partnersIn } from "../../pedigree/placeholders";
 import { linkPartnerProblem } from "../../pedigree/partners";
 import { kinshipOf } from "../../pedigree/relatedness";
-import { addDonorProblem, applyAddDonor, addSurrogateProblem, applyAddSurrogate, applyRemoveDonor, applyRemoveSurrogate, donorOf, removeDonorProblem, removeSurrogateProblem } from "../../pedigree/assistedEdits";
+import { addDonorProblem, applyAddDonor, addSurrogateProblem, applyAddSurrogate, applyRemoveDonor, applyRemoveSurrogate, removeDonorProblem, removeSurrogateProblem } from "../../pedigree/assistedEdits";
 import { applySameSexChildren, isSameSexCouple, sameSexChildProblem } from "../../pedigree/sameSex";
-import { newId, fatherFirst, nextSibOrderInFamily, nextRootSibOrder, makeIndividual, makePlaceholder, oppositeSex, addCouple, addPlaceholderFor, ensureChildPartnershipId, leaveParents, tidyCoupleLeft, clearChildless } from "./draft";
+import { newId, fatherFirst, nextSibOrderInFamily, nextRootSibOrder, makeIndividual, makePlaceholder, oppositeSex, addCouple, addPlaceholderFor, ensureChildPartnershipId, leaveParents, tidyCoupleLeft, clearChildless, restoreDonorChildren } from "./draft";
 import type { EditTools, StructureSlice } from "./state";
 import { childrenOf, couplesOf, parentCoupleOf, partnerIn, raisedChildrenOf } from "../../pedigree/graph";
 
@@ -55,21 +55,6 @@ export function structureSlice(tools: EditTools): StructureSlice {
       // Manual mode, so the swap takes effect whatever the sort mode was.
       draft.siblingOrder.mode = "manual";
     });
-  }
-
-  /**
-   * Children conceived with a donor among `gone` who themselves stay: their
-   * donor is removed first, so the parent the donor replaced is the genetic
-   * parent again (#243). No user deleting a donor means "make this child a
-   * founder". Call inside the edit; returns how many children it restored.
-   */
-  function restoreDonorChildren(draft: Pedigree, gone: Set<string>): number {
-    const children = draft.individuals.filter(i => !gone.has(i.id) && (() => {
-      const d = donorOf(draft, i.id);
-      return !!d && gone.has(d.donorId) && !removeDonorProblem(draft, i.id);
-    })()).map(i => i.id);
-    for (const id of children) applyRemoveDonor(draft, id, newId());
-    return children.length;
   }
 
   function noticeDonorsRemoved(n: number) {

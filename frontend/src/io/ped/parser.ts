@@ -5,6 +5,10 @@ import { capitalised } from "../../utils/text";
 export interface ParseOutput {
   rows: PedRow[];
   issues: ValidationIssue[];
+  /** The text had a header line naming its columns. */
+  headed: boolean;
+  /** Cells a row must have: the header's count, or without one the widest row's. */
+  width: number;
 }
 
 /**
@@ -147,7 +151,7 @@ export function parsePed(text: string): ParseOutput {
       message: `Line ${headerLineNumber}: header does not name father and mother columns (expected fid/pat/father and mid/mat/mother)`,
       lineNumbers: [headerLineNumber],
     });
-    return { rows, issues };
+    return { rows, issues, headed: true, width: header!.length };
   }
 
   let dataLineCount = 0;
@@ -223,7 +227,7 @@ export function parsePed(text: string): ParseOutput {
     });
   }
 
-  return { rows, issues };
+  return { rows, issues, headed: header !== null, width: expected };
 }
 
 function normaliseParent(cell: string): string {

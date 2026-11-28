@@ -1,6 +1,7 @@
 import type { Pedigree, Individual, Sex, Partnership } from "@pedigree-editor/layout-engine";
 import { dropLeftoverPlaceholders } from "../../pedigree/placeholders";
 import { childrenOf, couplesOf } from "../../pedigree/graph";
+import { applyRemoveDonor, donorOf, removeDonorProblem } from "../../pedigree/assistedEdits";
 
 /**
  * Edits to a pedigree in place, for the store's Immer recipes: making
@@ -140,6 +141,21 @@ export function tidyCoupleLeft(draft: Pedigree, before: Partnership): void {
     delete draft.parentOf[before.id];
   }
   dropLeftoverPlaceholders(draft, [before.individual1, before.individual2]);
+}
+
+/**
+ * Children conceived with a donor among `gone` who themselves stay: their
+ * donor is removed first, so the parent the donor replaced is the genetic
+ * parent again (#243). No user deleting a donor means "make this child a
+ * founder". Call before removing `gone`; returns how many children it restored.
+ */
+export function restoreDonorChildren(draft: Pedigree, gone: Set<string>): number {
+  const children = draft.individuals.filter(i => !gone.has(i.id) && (() => {
+    const d = donorOf(draft, i.id);
+    return !!d && gone.has(d.donorId) && !removeDonorProblem(draft, i.id);
+  })()).map(i => i.id);
+  for (const id of children) applyRemoveDonor(draft, id, newId());
+  return children.length;
 }
 
 /** Whether an in-place edit would change the person, tried on a copy (store state is frozen). */

@@ -508,6 +508,44 @@ reporting is off, and the dev server never reports.
   `test-data/pedigrees/README.md` says how. A new rule in `RULES` or a new
   importer issue code fails its coverage test until a file triggers it.
 
+## The Text tab (`store/pedigree/pedText.ts`, `components/panel/PedTextTab.tsx`, #218)
+
+The side panel's third tab, from 1024px up: the pedigree as PED text that can
+be typed into, with the chart as the drawing. Ways in: the tab itself, "PED as
+text" in the Export menu, and "or type or paste PED text" in the import
+dialog, which makes a blank pedigree and opens it on the tab (both set
+`textTabWanted` in the store; `EditPanel` shows the tab and clears it).
+
+- **The text is merged, never swapped in.** `applyPedText` changes only what
+  a row says differently from the pedigree, matched by the row's ID
+  (`exportIds`): a new ID adds a person, a missing row removes one, a changed
+  sex, affected or parent column sets that field with the same edits the
+  chart uses (`draft.ts`, `applyAffected`, `setParentsProblem`,
+  `batchSexProblem`). What PED cannot say is never touched. So affected `2`
+  to `1` clears the person's affected conditions, as unticking Affected on
+  the Person tab does.
+- **Every reading starts from the same pedigree** (the session's `base`), not
+  from the last reading, so the chart is a function of the text alone and a
+  row deleted and typed again loses nothing. `editAsText` in the store makes
+  the readings of one session one undo step.
+- **Whichever side was touched last writes the other.** Any pedigree in the
+  store that is not the tab's own last reading (a chart edit, undo, another
+  pedigree) starts a new session and writes the text again, so spacing and
+  comments the user typed last only until then.
+- **An ID retyped is a rename** when one row of a changed stretch lost its ID,
+  one gained one, and sex and affected are unchanged (`pairRenames`). A parent
+  whose row is deleted stays while a child's row still names them.
+- **A placeholder partner has no row**: the child's column for them is `0`,
+  as it was typed, and two children of one known parent share the placeholder.
+- **Text with errors is not applied**: the chart keeps the last good reading,
+  and each mark has the line it underlines. The underline is drawn on a copy
+  of the text behind the textarea, so the two must keep the same font,
+  padding (`PAD_PX`), line height (`LINE_PX`) and scroll position.
+- After applying, the PED view of the result is compared with the rows; a
+  row the pedigree still disagrees with (a structure the edits refuse) is an
+  error on that line, never a silent difference.
+- The panel is 384px wide while the tab shows (`CanvasPage`, by `:has`).
+
 ## Dead code
 
 `npm run deadcode` (part of `npm run check`) runs knip (`knip.json`, at the repo root) over the frontend, its scripts and the layout engine. It lists files nothing imports, exports nothing uses and dependencies nothing needs, and exits 1 when it finds any. Run it before finishing a change and leave it clean. If it says knip is not installed, run `npm install`: an install made before knip was added does not have it.

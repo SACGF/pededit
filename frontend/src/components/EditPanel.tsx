@@ -1,5 +1,6 @@
-import { useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { ChevronDown, Network, User } from "lucide-react";
+import { PedTextTab } from "./panel/PedTextTab";
 import { usePedigreeFields } from "../store/usePedigreeStore";
 import { useSmallScreen } from "../hooks/useSmallScreen";
 import { SelectionPanel } from "./SelectionPanel";
@@ -21,7 +22,7 @@ interface EditPanelProps {
   onSizeChange?: (size: PanelSize) => void;
 }
 
-type PanelTab = "person" | "pedigree";
+type PanelTab = "person" | "pedigree" | "text";
 
 /**
  * The right-hand panel: a Person tab (the selected individual's
@@ -36,6 +37,13 @@ type PanelTab = "person" | "pedigree";
  * Pedigree tab only; the Person tab has the person's own conditions and tags
  * with the same swatches.
  *
+ * From `lg` up there is a third tab, Text: the pedigree as PED text that can
+ * be edited (`panel/PedTextTab.tsx`), in a wider panel (`CanvasPage` sizes
+ * it by the tab shown). It stays through a change of selection unless
+ * someone new is selected, so clearing the selection, or the text removing a
+ * selected person, does not take the box away while it is typed in.
+ * `textTabWanted` in the store opens it from elsewhere.
+ *
  * Only the content under the tabs scrolls, with a stable scrollbar gutter, so
  * switching between a short and a long tab never moves the tabs or the text.
  *
@@ -45,7 +53,8 @@ type PanelTab = "person" | "pedigree";
  * Person can be tapped with nobody selected and says to tap someone.
  */
 export function EditPanel({ onManageTags, size = "half", onSizeChange }: EditPanelProps) {
-  const { pedigree, selectedId, selectedIds, uShapeView } = usePedigreeFields("pedigree", "selectedId", "selectedIds", "uShapeView");
+  const { pedigree, selectedId, selectedIds, uShapeView, textTabWanted, wantTextTab } =
+    usePedigreeFields("pedigree", "selectedId", "selectedIds", "uShapeView", "textTabWanted", "wantTextTab");
   const small = useSmallScreen();
   const open = !small || size !== "closed";
   const anyone = selectedIds.length > 0;
@@ -56,12 +65,15 @@ export function EditPanel({ onManageTags, size = "half", onSizeChange }: EditPan
   const [tabSelection, setTabSelection] = useState(selectedIds);
   if (tabSelection !== selectedIds) {
     setTabSelection(selectedIds);
-    setTab(anyone ? "person" : "pedigree");
+    if (tab !== "text" || selectedIds.some(id => !tabSelection.includes(id))) setTab(anyone ? "person" : "pedigree");
   }
+  // A request for the Text tab: shown at once, the request cleared after.
+  if (textTabWanted && tab !== "text") setTab("text");
+  useEffect(() => { if (textTabWanted) wantTextTab(false); }, [textTabWanted, wantTextTab]);
   // Several selected: the batch panel.
   const multiple = selectedIds.length > 1;
   const onPerson = tab === "person" && (anyone || small);
-  const shown: PanelTab = onPerson ? "person" : "pedigree";
+  const shown: PanelTab = tab === "text" && !small ? "text" : onPerson ? "person" : "pedigree";
   const individual = onPerson && !multiple ? pedigree.individuals.find(i => i.id === selectedId) : undefined;
   const selectTab = (next: PanelTab) => {
     if (small && open && next === shown) { onSizeChange?.("closed"); return; }
@@ -80,8 +92,11 @@ export function EditPanel({ onManageTags, size = "half", onSizeChange }: EditPan
         <PanelTabButton tab="person" active={open && shown === "person"} onSelect={selectTab} disabled={!anyone && !small}
           title={anyone ? undefined : "Select someone on the chart to edit them"} icon={<User size={16} />}>Person</PanelTabButton>
         <PanelTabButton tab="pedigree" active={open && shown === "pedigree"} onSelect={selectTab} icon={<Network size={16} />}>Pedigree</PanelTabButton>
+        {!small && <PanelTabButton tab="text" active={shown === "text"} onSelect={selectTab} icon={null}
+          title="The pedigree as PED text: type or paste rows and the chart follows">Text</PanelTabButton>}
       </div>
       {small && onSizeChange && size !== "closed" && <SheetHandle size={size} onSizeChange={onSizeChange} />}
+      {shown === "text" ? <div className="min-h-0 flex-1"><PedTextTab /></div> :
       <div className={`flex-1 overflow-y-auto [scrollbar-gutter:stable] ${open ? "" : "max-lg:hidden"}`} data-testid="panel-scroll" onFocus={growForTyping}>
         <div className="p-4 space-y-4" role="tabpanel" data-testid={onPerson ? "panel-person" : "panel-pedigree"}>
           {!onPerson ? (
@@ -98,7 +113,7 @@ export function EditPanel({ onManageTags, size = "half", onSizeChange }: EditPan
             <p className="text-sm text-gray-500" data-testid="panel-nobody">Tap a person on the chart to see and edit their details.</p>
           )}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

@@ -16,7 +16,6 @@ import { exportJson } from "../io/json/index.js";
 import { useSmallScreen } from "../hooks/useSmallScreen";
 import { U_SHAPE_REFUSALS } from "../pedigree/uShapeView";
 import { useUShapeToggle } from "../hooks/useUShapeToggle";
-import { PedTextViewDialog } from "./PedTextViewDialog";
 
 // SVG icons matching NSGC pedigree symbols
 function MaleIcon() {
@@ -57,12 +56,11 @@ interface ToolbarProps {
 }
 
 export function Toolbar({ onSettingsClick, onExportSvgClick, onMenuClick }: ToolbarProps) {
-  const { addIndividual, undo, redo, past, future, pedigree, resetLayout, uShapeView, setNotice } = usePedigreeFields("addIndividual", "undo", "redo", "past", "future", "pedigree", "resetLayout", "uShapeView", "setNotice");
+  const { addIndividual, undo, redo, past, future, pedigree, resetLayout, uShapeView, setNotice, wantTextTab } = usePedigreeFields("addIndividual", "undo", "redo", "past", "future", "pedigree", "resetLayout", "uShapeView", "setNotice", "wantTextTab");
   // An example drawn before its first edit (#151) is in the editor too.
   const hasPedigree = useAppStore(s => s.activePedigreeId !== null || s.example !== null);
   const hasPins = Object.keys(pedigree.pinnedPositions ?? {}).length > 0;
   const activeTitle = useAppStore(s => s.activeTitle) ?? undefined;
-  const [pedTextOpen, setPedTextOpen] = useState(false);
   const small = useSmallScreen();
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
 
@@ -249,11 +247,10 @@ export function Toolbar({ onSettingsClick, onExportSvgClick, onMenuClick }: Tool
           <ExportItem label="CSV" detail="one row per person" title="Export as CSV file" onClick={() => { setExportMenuOpen(false); handleExportCsv(); }} />
           {!small && <>
             <div className="my-1 border-t" />
-            <ExportItem label="View PED as text" detail="the PLINK PED, to read or copy" title="View the PLINK PED as text" onClick={() => { setExportMenuOpen(false); setPedTextOpen(true); }} />
+            <ExportItem label="PED as text" detail="read, edit or copy it in the Text tab" title="Show the pedigree as PED text in the side panel" onClick={() => { setExportMenuOpen(false); wantTextTab(true); }} />
           </>}
         </PopoverContent>
       </Popover>
-      {!small && <PedTextViewDialog pedigree={pedigree} open={pedTextOpen} onClose={() => setPedTextOpen(false)} />}
 
       {!small && <Button
         variant="ghost" size="sm"

@@ -85,14 +85,12 @@ children; and the pedigree's settings, positions, filters, chart title and
 clinical details. Not compared: ids (the file has its own), `sibOrder`
 (read back from the file's order) and `placeholder`.
 
-PED text (#218): `readPedText` in `ped/text.ts` reads text typed or pasted
-into the text box (`components/PedTextBox.tsx`) with `importPed`, for a live
-drawing. While the text has errors it returns the last good pedigree, so the
-drawing stays; with several families it takes the first and says so. The box
-is in the import dialog ("or type or paste PED text") and, read-only with
-Copy, under "View PED as text" in the Export menu; neither is offered below
-1024px. Opening the text in the editor makes a new pedigree: an existing one
-is never edited from text yet.
+The side panel's Text tab (#218) edits a pedigree as PED text. It reads
+with `parsePed` and `validatePedRows` but is not here: it edits a pedigree in
+place with the store's own edits, which `io/` may not import
+(`frontend/AGENTS.md`, "The Text tab"). `parsePed` returns `headed` and
+`width` for it, so text with no header and fewer than six columns can be
+refused while its first row is typed.
 
 ## phenopackets/ — GA4GH Phenopackets v2 family
 

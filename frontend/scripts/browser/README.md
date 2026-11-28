@@ -342,7 +342,7 @@ the flow. They run in CI.
 | `u-shape-view` | the toolbar's U-shape button (#220): the U replaces the chart and counts who it draws, a click selects, the Person tab edits and adds a son and the U redraws, drag, right-click, Shift+drag and Add male give their notices and change nothing, Back to standard chart, "Add existing partner..." on the Person tab leaves the U to pick on the chart (#239), not saved over a reload |
 | `text-under-symbols` | names and details under the symbols are SVG text at the export's baselines (#145); hovering a cut name shows it in full without the pill's buttons, clicking it selects, an uncut name lets the mouse through (#68) |
 | `tag-library` | signed in: a hatched trait saved to My library from the Conditions and tags dialog is added to another pedigree still hatched and still a trait (#131) |
-| `ped-text` | the import dialog's PED text box (#218): mixed spaces and tabs drawn in the preview, a half-typed row shows its error and keeps the drawing, Open in editor; "View PED as text" shows what the PED export writes, and Copy |
+| `ped-text` | the side panel's Text tab (#218): the import dialog's "or type or paste PED text" opens a blank pedigree on it, typed rows are drawn on the chart, a half-typed row is underlined and the chart keeps the last good text, a note survives a text edit, a stretch of typing is one undo step, an edit on the chart writes the text again, Export > "PED as text", and Copy |
 | `touch-pill` | a tablet-sized touch screen: a tap on a person selects them and opens the hover pill, a tap on the empty canvas closes it, and selecting them again without a tap leaves it shut (#239) |
 
 **Adding a flow.** A file in `flows/`, numbered for order:

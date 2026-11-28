@@ -1,53 +1,65 @@
-// Text mode (#218): PED typed into the import dialog's box is drawn as it is
-// typed, a bad row keeps the last good drawing and says why, and the result
-// opens in the editor. "View PED as text" in the Export menu shows the PED
-// the export writes, with Copy.
+// The Text tab (#218): the pedigree as PED text in the side panel, typed
+// into with the chart as the drawing. A bad row is underlined and the chart
+// keeps the last good text; what is recorded on the chart survives a text
+// edit; a stretch of typing is one undo step; an edit on the chart writes the
+// text again.
 export default {
   name: "ped-text",
-  about: "Type PED with mixed spaces and tabs: the preview draws it, a bad row shows its error and keeps the drawing, Open in editor; View PED as text shows the exported PED and copies it",
+  about: "Import dialog's PED text link opens a blank pedigree on the Text tab; typed rows are drawn, a bad row is underlined and the chart stays; a note survives a text edit; one undo step; a chart edit rewrites the text; Export > PED as text; Copy",
   async run(t) {
-    const box = '[role="dialog"] [data-testid="ped-text-input"]';
-    const symbols = () => t.count('[data-testid="ped-text-preview"] g.symbols > g');
+    const box = '[data-testid="ped-text-input"]';
+    const value = () => t.eval(sel => document.querySelector(sel).value, box);
     // The box reads the text after a pause.
     const typed = async text => { await t.fill(box, text); await t.sleep(600); };
+    const named = async name => (await t.pedigree()).individuals.find(i => i.name === name);
 
     await t.open("/");
     await t.click('button:has-text("Import from PED or JSON file")');
     await t.click('[data-testid="ped-text-link"]');
-    t.ok(await t.visible(box), "the link opens the text box");
+    await t.waitFor(box);
+    t.currentId();
+    t.equal(await value(), "", "the link opens a blank pedigree on the Text tab, the box empty");
 
     const good = "fam1 dad\t0  0 1 1\nfam1\tmum 0 0\t2 1\nfam1  kid dad\tmum 2   2\n";
     await typed(good);
-    t.equal(await symbols(), 3, "mixed spaces and tabs: the preview draws three people");
-    t.equal(await t.count('[data-testid="ped-text-errors"]'), 0, "and shows no error");
+    t.equal((await t.drawn()).length, 3, "mixed spaces and tabs: three people are drawn on the chart");
+    t.equal(await t.count('[data-testid="ped-text-errors"]'), 0, "with no error");
+    t.equal((await named("kid"))?.affected, true, "and the affected column read");
 
     await typed(good + "fam1 son dad");
-    t.match(await t.text('[data-testid="ped-text-errors"]'), /column|cell|row/i, "a half-typed row shows its error beside the box");
-    t.equal(await symbols(), 3, "and the last good drawing stays");
-    t.ok(await t.eval(() => document.querySelector('[data-testid="ped-text-open"]').disabled), "and the text cannot be opened in the editor");
+    t.match(await t.text('[data-testid="ped-text-errors"]'), /Line 4: .*column/i, "a half-typed row says what is wrong, with its line");
+    t.equal(await t.eval(() => [...document.querySelectorAll('[data-testid="panel-text"] [data-mark]')].map(e => `${[...e.parentElement.children].indexOf(e) + 1}:${e.dataset.mark}`)), ["4:error"], "and only that row is underlined");
+    t.equal((await t.drawn()).length, 3, "and the chart keeps the last good text");
 
     await typed(good + "fam1 son dad mum 1 1\n");
-    t.equal(await symbols(), 4, "the finished row is drawn");
+    t.equal((await t.drawn()).length, 4, "the finished row is drawn");
+    t.equal(await t.undoDepth(), 1, "all of the typing is one undo step");
 
-    await t.click('[data-testid="ped-text-open"]');
-    await t.waitFor('button[title="Add male"]');
-    t.currentId();
-    const p = await t.pedigree();
-    t.equal(p.individuals.map(i => i.name).sort(), ["dad", "kid", "mum", "son"], "Open in editor: the typed people, named by their ids");
-    t.equal(p.individuals.find(i => i.name === "kid")?.affected, true, "with the affected column read");
-    t.equal((await t.drawn()).length, 4, "and all drawn on the canvas");
+    // Something PED cannot say, recorded on the chart, survives a text edit.
+    const kid = (await named("kid")).id;
+    await t.eval(id => window.__pededit.usePedigreeStore.getState().updateIndividual(id, { notes: "seen 2026" }), kid);
+    await t.sleep(200);
+    const rewritten = await value();
+    t.equal(rewritten.split("\n")[2], "fam1  kid  dad  mum  2  2", "an edit on the chart writes the text again, columns lined up");
+    await typed(rewritten.replace("kid  dad  mum  2  2", "kid  dad  mum  1  2"));
+    t.equal(await named("kid").then(k => [k.id, k.sex, k.notes]), [kid, "male", "seen 2026"], "a row's sex changed in the text: the same person, the note kept");
+    await t.saved();
+    const stored = (await t.stored(t.currentId())).data.individuals.find(i => i.id === kid);
+    t.equal([stored.sex, stored.notes], ["male", "seen 2026"], "and saved");
 
-    // View PED as text: what the PED export writes, read-only, with Copy.
-    await t.click(await t.exportMenu("View the PLINK PED as text"));
-    const shown = await t.eval(sel => ({ value: document.querySelector(sel).value, readOnly: document.querySelector(sel).readOnly }), box);
-    const exported = await t.eval(() => window.__pededit.exportPed(window.__pededit.pedigree(), { familyId: "1" }));
-    t.equal(shown.value, exported, "View PED as text shows what the PED export writes");
-    t.ok(shown.readOnly, "read-only");
-    await t.sleep(300);
-    t.equal(await symbols(), 4, "with the chart the PED draws");
+    await t.click('button[title^="Undo"]');
+    t.equal((await named("kid")).sex, "female", "undo takes the text edit back");
+    t.equal((await value()).split("\n")[2], "fam1  kid  dad  mum  2  2", "and the text follows");
+
+    // Adding someone on the chart selects them, which shows the Person tab; the Export menu leads back.
+    await t.click('button[title="Add male"]');
+    t.ok(await t.visible('[data-testid="panel-person"]'), "adding a person on the chart shows the Person tab");
+    await t.click(await t.exportMenu("Show the pedigree as PED text"));
+    t.equal((await value()).trim().split("\n").length, 5, "Export > PED as text opens the Text tab, the new person a row");
+
     await t.page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: t.base });
     await t.click('[data-testid="ped-text-copy"]');
     t.equal(await t.text('[data-testid="ped-text-copy"]'), "Copied", "Copy says it copied");
-    t.equal(await t.eval(() => navigator.clipboard.readText()), exported, "and the clipboard holds the PED");
+    t.equal(await t.eval(() => navigator.clipboard.readText()), await value(), "and the clipboard holds the text");
   },
 };

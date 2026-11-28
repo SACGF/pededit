@@ -39,6 +39,15 @@ export interface CoreSlice {
    * the pedigree as it was before all of them.
    */
   groupEdits: (run: () => void) => void;
+  /**
+   * The Text tab's edit (`pedText.ts`): `next` is `base` with the text
+   * applied. Every reading of one stretch of typing starts from the same
+   * `base`, so the readings are one undo step between them: the first adds
+   * the step and each later one replaces the pedigree it left, and text
+   * typed back to what `base` says takes the step away. Returns the pedigree
+   * now in the store.
+   */
+  editAsText: (next: Pedigree, base: Pedigree) => Pedigree;
   /** Make a problem's one-click fix. A fix is data (`FixEdit`); this is where it becomes an edit. */
   applyFix: (fix: ProblemFix) => void;
   /** Several fixes as one undo step ("Fix all like this"). */
@@ -107,6 +116,14 @@ export interface ViewSlice {
    */
   uShapeView: boolean;
   setUShapeView: (on: boolean) => void;
+  /**
+   * Someone asked for the side panel's Text tab (the Export menu, "type or
+   * paste PED text" in the import dialog). The panel shows the tab and
+   * clears this. It outlives opening a pedigree, so the request can be made
+   * before the new pedigree's page loads.
+   */
+  textTabWanted: boolean;
+  wantTextTab: (on: boolean) => void;
   /** Active on-canvas picking, or null. Not undoable. */
   picking: Picking | null;
   startPickingParents: (childId: string) => void;

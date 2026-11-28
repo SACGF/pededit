@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BUILD_DATE, formatDate } from "../utils/buildInfo";
 import { useAppStore } from "../store/useAppStore";
+import { usePedigreeStore } from "../store/usePedigreeStore";
 import { Button } from "@/components/ui/button";
 import { ImportPedDialog } from "../components/ImportPedDialog";
 import { DeleteAccountDialog } from "../components/DeleteAccountDialog";
@@ -52,6 +53,21 @@ export default function LandingPage() {
     setCreateError(null);
     try {
       const id = await createPedigree(DEFAULT_PEDIGREE_NAME);
+      navigate(`/p/${id}`);
+    } catch (err) {
+      setCreateError(requestErrorMessage(err, "Could not create the pedigree. Check your connection and try again."));
+    } finally {
+      setLoading(null);
+    }
+  };
+
+  // "or type or paste PED text": a blank pedigree, opened on the side panel's Text tab.
+  const handleStartText = async () => {
+    setLoading("import");
+    setCreateError(null);
+    try {
+      const id = await createPedigree(DEFAULT_PEDIGREE_NAME);
+      usePedigreeStore.getState().wantTextTab(true);
       navigate(`/p/${id}`);
     } catch (err) {
       setCreateError(requestErrorMessage(err, "Could not create the pedigree. Check your connection and try again."));
@@ -255,6 +271,7 @@ export default function LandingPage() {
         open={importOpen}
         onClose={() => setImportOpen(false)}
         onImport={handleImport}
+        onStartText={handleStartText}
       />
     </div>
   );

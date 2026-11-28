@@ -20,7 +20,7 @@ keeps its own names. Old issues and commit messages stay as written.
 | Drawing conditions and tags in colour or black and white | Settings "Conditions and tags drawn in": Colour / Black and white patterns | `canvasSettings.tagFills`, `"monochrome"` | "Tag fills" |
 | A signed-in user's saved conditions and tags | "My library", in the Conditions and tags dialog | `TagPreset`, `/api/tag-presets/` | "tag library" |
 | A person on the chart | "person", "people" | `Individual` | "individual" in UI text |
-| The side panel's tabs (#135) | "Person tab" (the selected person, their couples, or the batch panel for several), "Pedigree tab" (chart title, clinical details, legend) | `EditPanel.tsx`, `PanelTab` | "edit panel" |
+| The side panel's tabs (#135) | "Person tab" (the selected person, their couples, or the batch panel for several), "Pedigree tab" (chart title, clinical details, legend), "Text tab" (the pedigree as PED text, from 1024px up, #218) | `EditPanel.tsx`, `PanelTab` | "edit panel" |
 | The menu on a person or couple line (the ⋯ button or right-click) | "More options" | `MoreMenu.tsx`; "the more menu" in docs | |
 | Who the family was ascertained through; who seeks counselling | "proband" (arrow with P), "consultand" (arrow without P) | `Individual.proband`, `Individual.consultand`, `pedigree/proband.ts` | "patient" ("index case" only as the legend's gloss) |
 | A check the editor flags (#116) | "problem", "N problems" | `Problem`, `RULES` in `pedigree/validation.ts`, severity `"warning"` or `"error"` | "error" for all of them |

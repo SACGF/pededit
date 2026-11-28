@@ -20,6 +20,7 @@ import type { Pedigree } from "@pedigree-editor/layout-engine";
 import { requestErrorMessage } from "../api/errors";
 import { exampleBySlug } from "../data/examples";
 import { PageZoomNotice } from "../components/PageZoomNotice";
+import { DEFAULT_PEDIGREE_NAME } from "../pedigree/labels";
 
 /**
  * Shown on small screens until dismissed: viewing works by touch, editing is built for a mouse and keyboard.
@@ -36,10 +37,10 @@ const SMALL_SCREEN_NOTICE_KEY = "smallScreenNoticeDismissed";
 export default function CanvasPage() {
   const { id, slug } = useParams<{ id: string; slug: string }>();
   const navigate = useNavigate();
-  const { activePedigreeId, example: openExampleInfo, createPedigreeFromData } = useAppStore();
+  const { activePedigreeId, example: openExampleInfo, createPedigree, createPedigreeFromData } = useAppStore();
   const example = slug === undefined ? undefined : exampleBySlug(slug);
   const editorOpen = activePedigreeId !== null || openExampleInfo !== null;
-  const { pedigree, notice, setNotice, undo, uShapeView } = usePedigreeFields("pedigree", "notice", "setNotice", "undo", "uShapeView");
+  const { pedigree, notice, setNotice, undo, uShapeView, wantTextTab } = usePedigreeFields("pedigree", "notice", "setNotice", "undo", "uShapeView", "wantTextTab");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [showMinimap, setShowMinimap] = useState(() => {
     try { return localStorage.getItem("showMinimap") !== "false"; } catch { return true; }
@@ -156,7 +157,8 @@ export default function CanvasPage() {
             )}
           </div>
 
-          <div className={`lg:w-60 lg:border-l max-lg:border-t bg-white shrink-0 overflow-hidden ${panelSize === "half" ? "max-lg:h-[50dvh]" : panelSize === "full" ? "max-lg:flex-1 max-lg:min-h-0" : ""}`}>
+          {/* The Text tab's rows need the width. */}
+          <div className={`lg:w-60 lg:has-[[data-testid=panel-text]]:w-96 lg:border-l max-lg:border-t bg-white shrink-0 overflow-hidden ${panelSize === "half" ? "max-lg:h-[50dvh]" : panelSize === "full" ? "max-lg:flex-1 max-lg:min-h-0" : ""}`}>
             <EditPanel onManageTags={() => setTagsOpen(true)} size={panelSize} onSizeChange={setPanelSize} />
           </div>
         </div>
@@ -182,6 +184,15 @@ export default function CanvasPage() {
       <ImportPedDialog
         open={importOpen}
         onClose={() => setImportOpen(false)}
+        onStartText={async () => {
+          try {
+            const newId = await createPedigree(DEFAULT_PEDIGREE_NAME);
+            wantTextTab(true);
+            navigate(`/p/${newId}`);
+          } catch (err) {
+            setNotice({ kind: "error", text: requestErrorMessage(err, "Could not create the pedigree. Check your connection and try again.") });
+          }
+        }}
         onImport={async (pending: { title: string; pedigree: Pedigree }[]) => {
           let lastId: string | null = null;
           try {

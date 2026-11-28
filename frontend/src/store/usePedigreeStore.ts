@@ -37,6 +37,18 @@ const EMPTY_PEDIGREE: Pedigree = {
   siblingOrder: { mode: "insertion", affectedFirst: false },
 };
 
+/**
+ * `next` with whoever it adds to `before` in the drawing: a collapsed branch
+ * that would swallow someone added or moved is shown, and if a view filter
+ * would still leave someone new out, the filters are turned off.
+ */
+function showingNew(before: Pedigree, next: Pedigree): Pedigree {
+  const reveal = rootsHidingNew(before, next);
+  if (reveal.length) next = produce(next, d => { for (const i of d.individuals) if (reveal.includes(i.id)) delete i.descendantsHidden; });
+  if (filterHidingNew(before, next)) next = produce(next, d => { delete d.filters; });
+  return next;
+}
+
 export const usePedigreeStore = create<PedigreeState>()((set, get) => {
 
   /** Drop selected ids that are no longer in the pedigree (after a removal, undo or redo). */
@@ -48,6 +60,9 @@ export const usePedigreeStore = create<PedigreeState>()((set, get) => {
     if (kept.length !== selectedIds.length) set(selectionOf(kept, selectedId));
   }
 
+  /** The last `editAsText`: the pedigree its text was written from and what it left in the store. */
+  let textEdit: { base: Pedigree; applied: Pedigree } | null = null;
+
   // Each is described on `EditTools`. Pedigrees in the store are never
   // changed in place, so the undo stack holds them as they are, sharing
   // whatever an edit left alone.
@@ -57,12 +72,9 @@ export const usePedigreeStore = create<PedigreeState>()((set, get) => {
 
     mutate(recipe, hides = false) {
       const before = get().pedigree;
-      let next = produce(before, recipe);
+      const next = produce(before, recipe);
       if (next === before) return;
-      const reveal = hides ? [] : rootsHidingNew(before, next);
-      if (reveal.length) next = produce(next, d => { for (const i of d.individuals) if (reveal.includes(i.id)) delete i.descendantsHidden; });
-      if (!hides && filterHidingNew(before, next)) next = produce(next, d => { delete d.filters; });
-      set(s => ({ pedigree: next, past: [...s.past, before], future: [], isDirty: true }));
+      set(s => ({ pedigree: hides ? next : showingNew(before, next), past: [...s.past, before], future: [], isDirty: true }));
       pruneSelection();
     },
 
@@ -126,6 +138,7 @@ export const usePedigreeStore = create<PedigreeState>()((set, get) => {
       isDirty: false,
       picking: null,
       uShapeView: false,
+      textTabWanted: false,
     }),
 
     getPedigree: () => get().pedigree,
@@ -159,6 +172,24 @@ export const usePedigreeStore = create<PedigreeState>()((set, get) => {
       run();
       const { past } = get();
       if (past.length > before + 1) set({ past: past.slice(0, before + 1) });
+    },
+
+    editAsText: (next, base) => {
+      const { pedigree, past } = get();
+      // The present is this text's last reading: this one takes its place.
+      const continuing = pedigree !== base && textEdit?.base === base && textEdit.applied === pedigree;
+      if (pedigree !== base && !continuing) return pedigree;
+      const shown = next === base ? base : showingNew(base, next);
+      if (shown === pedigree) return pedigree;
+      set({
+        pedigree: shown,
+        past: shown === base ? past.slice(0, -1) : continuing ? past : [...past, base],
+        future: [],
+        isDirty: true,
+      });
+      textEdit = { base, applied: shown };
+      pruneSelection();
+      return shown;
     },
 
     applyFix: (fix) => applyFixEdit(fix.edit, get()),
