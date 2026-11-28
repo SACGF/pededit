@@ -1,8 +1,10 @@
 import { useMemo, useCallback, useState, useEffect, useRef } from "react";
+import { Maximize } from "lucide-react";
 import {
   ReactFlow,
   Background,
   Controls,
+  ControlButton,
   Panel,
   MiniMap,
   type MiniMapNodeProps,
@@ -181,6 +183,28 @@ function PedigreeMinimap({ pedigree }: { pedigree: Pedigree }) {
 }
 
 /**
+ * The zoom controls' fit button. React Flow's own fits the nodes only, which
+ * cuts the text under the bottom row; this fits `box`, as the fit on opening
+ * a pedigree does (`FitOnLayoutChange`).
+ */
+function FitButton({ box }: { box: Rect | null }) {
+  const { fitView, fitBounds } = useReactFlow();
+  return (
+    <ControlButton
+      className="react-flow__controls-fitview"
+      title="Fit view"
+      aria-label="Fit view"
+      onClick={() => void (box ? fitBounds(box, { padding: FIT_PADDING }) : fitView())}
+    >
+      <Maximize />
+    </ControlButton>
+  );
+}
+
+/** Margin around the drawing when it is fitted to the canvas, as a share of the view. */
+const FIT_PADDING = 0.1;
+
+/**
  * Refits the view, once the new layout has rendered, when a pedigree is
  * loaded, compact mode is toggled or Auto arrange / Reset layout
  * clears the pins (#64: an auto layout of several families is often wider
@@ -229,7 +253,7 @@ function FitOnLayoutChange({ compact, expected, box }: { compact: boolean; expec
       });
       if (!ready) return;
       pending.current = false;
-      void (fitBox.current ? fitBounds(fitBox.current, { padding: 0.1 }) : fitView());
+      void (fitBox.current ? fitBounds(fitBox.current, { padding: FIT_PADDING }) : fitView());
     };
     tryFit();
     return flowStore.subscribe(tryFit);
@@ -573,7 +597,9 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
         <FitOnLayoutChange compact={compact} expected={fitExpected} box={fitBox} />
         <RevealOnRequest />
         <KeepSelectedInView />
-        <Controls />
+        <Controls showFitView={false}>
+          <FitButton box={fitBox} />
+        </Controls>
         {showMinimap && (
           <PedigreeMinimap pedigree={pedigree} />
         )}
