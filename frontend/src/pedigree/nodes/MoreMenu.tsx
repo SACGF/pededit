@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import type { Sex } from "@pedigree-editor/layout-engine";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { usePedigreeStore, usePedigreeFields } from "../../store/usePedigreeStore";
+import { useSmallScreen } from "../../hooks/useSmallScreen";
 import { LIFE_STATUS_LOCKED_TITLE, LIFE_STATUS_OPTIONS, NO_CHILDREN_TITLE, NO_PARTNER_TITLE, lifeStatusLocked } from "../lifeStatus";
 import { probandTitle } from "../proband";
 import { DELETE_TITLE, REMOVE_WITH_ANCESTORS_TITLE, REMOVE_WITH_DESCENDANTS_TITLE } from "../removal";
@@ -16,7 +17,7 @@ import { CONDITION_NOT_RECORDED, affectedControlOn, conditionMode, conditionStat
 import { coupleOfPair, personCouples } from "../partners";
 import { hasParents, parentCoupleOf } from "../graph";
 import { capitalised } from "../../utils/text";
-import { ConditionItemLabel, MenuItem, MenuSection, MenuSwatch, menuAction, menuTags, menuTagsLabel } from "./menuParts";
+import { ConditionItemLabel, MenuGroup, MenuItem, MenuSection, MenuSwatch, menuAction, menuTags, menuTagsLabel } from "./menuParts";
 import { CoupleMenuItems } from "./CoupleMenuItems";
 import { AddChildrenPanel } from "./AddChildrenPanel";
 import { BatchMenuItems, SelectionMenuSection } from "./BatchMenuItems";
@@ -35,16 +36,28 @@ interface MoreMenuProps {
   children?: ReactNode;
 }
 
+const MENU_BASE_CLASS = "w-44 p-1 overflow-y-auto";
+
 /**
- * Classes for a popover holding `MoreMenuItems` or `CoupleMenuItems`: never
- * taller than the room Radix finds on the chosen side, since the menu is
- * about 600px and must stay usable on a 1280x720 laptop.
+ * Where a popover holding `MoreMenuItems` or `CoupleMenuItems` opens, and
+ * how tall it may be. The list is long (a person in a couple has about 50
+ * items, most of them folded away), so on a window it opens beside what
+ * was clicked and may take the whole height: Radix slides it up when it
+ * would run off the bottom, which it cannot do for a popover that opens
+ * below. On a small screen there is no room beside, so it opens below (or
+ * above) and scrolls in the room Radix finds there.
  */
-export const MENU_CONTENT_CLASS = "w-44 p-1 overflow-y-auto max-h-(--radix-popover-content-available-height)";
+export function useMenuPlacement(beside: "left" | "right" = "right") {
+  const small = useSmallScreen();
+  return small
+    ? { side: "bottom" as const, collisionPadding: 8, className: `${MENU_BASE_CLASS} max-h-(--radix-popover-content-available-height)` }
+    : { side: beside, align: "start" as const, collisionPadding: 8, className: `${MENU_BASE_CLASS} max-h-[calc(100dvh-16px)]` };
+}
 
 /** The "···" button in the hover pill and the menu it opens. */
 export function MoreMenu({ individualId, onClose, triggerClassName, children }: MoreMenuProps) {
   const [open, setOpen] = useState(false);
+  const placement = useMenuPlacement();
 
   function close() {
     setOpen(false);
@@ -64,10 +77,8 @@ export function MoreMenu({ individualId, onClose, triggerClassName, children }: 
         </button>
       </PopoverTrigger>
       <PopoverContent
-        className={MENU_CONTENT_CLASS}
-        side="bottom"
         align="end"
-        collisionPadding={8}
+        {...placement}
         onClick={(e) => e.stopPropagation()}
       >
         <MoreMenuItems individualId={individualId} onDone={close} />
@@ -82,6 +93,7 @@ export function MoreMenu({ individualId, onClose, triggerClassName, children }: 
  */
 export function CoupleMoreMenu({ partnershipId, fromId }: { partnershipId: string; fromId?: string }) {
   const [open, setOpen] = useState(false);
+  const placement = useMenuPlacement("left");
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -95,7 +107,7 @@ export function CoupleMoreMenu({ partnershipId, fromId }: { partnershipId: strin
           More
         </button>
       </PopoverTrigger>
-      <PopoverContent className={MENU_CONTENT_CLASS} side="bottom" align="end" collisionPadding={8}>
+      <PopoverContent align="end" {...placement}>
         <CoupleMenuItems partnershipId={partnershipId} fromId={fromId} onDone={() => setOpen(false)} />
       </PopoverContent>
     </Popover>
@@ -359,7 +371,7 @@ export function MoreMenuItems({ individualId, onDone }: { individualId: string; 
         </MenuSection>
 
         {twinPartnership && twinMembers.length >= 2 && (
-          <MenuSection label="Twins">
+          <MenuGroup label="Twins" defaultOpen={!!twin}>
             <MenuItem onClick={() => action(() => removeTwin(individualId))} active={!twin}>
               Not a twin
             </MenuItem>
@@ -377,7 +389,7 @@ export function MoreMenuItems({ individualId, onDone }: { individualId: string; 
                 </MenuItem>
               );
             })}
-          </MenuSection>
+          </MenuGroup>
         )}
 
         <MenuSection label="Adoption">
@@ -397,7 +409,7 @@ export function MoreMenuItems({ individualId, onDone }: { individualId: string; 
           </div>
         </MenuSection>
 
-        <MenuSection label="Assisted reproduction">
+        <MenuGroup label="Assisted reproduction" defaultOpen={!!donorOf(pedigree, individualId) || !removeSurrogateProblem(pedigree, individualId)}>
           {([["sperm", "Add sperm donor"], ["egg", "Add egg donor"]] as const).map(([gamete, text]) => {
             const why = addDonorProblem(pedigree, individualId, gamete);
             return (
@@ -460,9 +472,9 @@ export function MoreMenuItems({ individualId, onDone }: { individualId: string; 
               </>
             );
           })()}
-        </MenuSection>
+        </MenuGroup>
 
-        <MenuSection label="Pregnancy / loss">
+        <MenuGroup label="Pregnancy / loss" defaultOpen={!!individual.lifeStatus}>
           <MenuItem
             onClick={() => action(() => setLifeStatus(individualId, undefined))}
             active={!individual.lifeStatus}
@@ -480,10 +492,10 @@ export function MoreMenuItems({ individualId, onDone }: { individualId: string; 
               {o.label}
             </MenuItem>
           ))}
-        </MenuSection>
+        </MenuGroup>
 
         {couples.map(c => (
-          <CoupleMenuItems key={c.partnershipId} partnershipId={c.partnershipId} fromId={individualId} onDone={onDone} />
+          <CoupleMenuItems key={c.partnershipId} partnershipId={c.partnershipId} fromId={individualId} folded onDone={onDone} />
         ))}
 
         {(individual.descendantsHidden || hasDescendants(pedigree, individualId)) && (

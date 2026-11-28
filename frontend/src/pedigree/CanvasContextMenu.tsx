@@ -1,5 +1,5 @@
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
-import { MoreMenuItems, MENU_CONTENT_CLASS } from "./nodes/MoreMenu";
+import { MoreMenuItems, useMenuPlacement } from "./nodes/MoreMenu";
 import { CoupleMenuItems } from "./nodes/CoupleMenuItems";
 
 /** Where the right-click menu opens (client coordinates) and for what. */
@@ -13,6 +13,7 @@ export type ContextMenuTarget =
  * Escape and on a click outside, which calls `onClose`.
  */
 export function CanvasContextMenu({ target, onClose }: { target: ContextMenuTarget | null; onClose: () => void }) {
+  const placement = useMenuPlacement();
   return (
     <Popover open={!!target} onOpenChange={o => { if (!o) onClose(); }}>
       <PopoverAnchor asChild>
@@ -26,11 +27,9 @@ export function CanvasContextMenu({ target, onClose }: { target: ContextMenuTarg
           // A new target is a new menu: reset "Add children..." and scroll.
           key={"individualId" in target ? `i:${target.individualId}:${target.x},${target.y}` : `p:${target.partnershipId}:${target.x},${target.y}`}
           data-context-menu
-          className={MENU_CONTENT_CLASS}
-          side="bottom"
           align="start"
           sideOffset={2}
-          collisionPadding={8}
+          {...placement}
           onClick={e => e.stopPropagation()}
           onContextMenu={e => e.preventDefault()}
         >

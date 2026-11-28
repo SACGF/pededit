@@ -16,6 +16,11 @@ export default {
     };
     const item = async (on, text) => {
       await t.rightClick(t.person(on));
+      // An item in a folded group: open the group, as a user would.
+      await t.eval(text => {
+        const b = [...document.querySelectorAll("[data-context-menu] button")].find(x => x.textContent.trim() === text);
+        b?.closest("[data-menu-group]")?.querySelector(':scope > button[aria-expanded="false"]')?.click();
+      }, text);
       await t.click(`[data-context-menu] button:text-is("${text}")`);
       await t.sleep(200);
     };

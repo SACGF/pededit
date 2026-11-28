@@ -7,7 +7,7 @@ import { namedCoupleRelationship } from "../consanguinityLabel";
 import { donorPairFor, sameSexCouple } from "../sameSex";
 import { couplePartnerLabel, drawBesideOptions } from "../partners";
 import { raisedChildrenOf } from "../graph";
-import { MenuItem, MenuSection, menuAction, type MenuAction } from "./menuParts";
+import { MenuGroup, MenuItem, MenuSection, menuAction, type MenuAction } from "./menuParts";
 import { AddChildrenPanel } from "./AddChildrenPanel";
 import { NO_CHILDREN_TITLE } from "../lifeStatus";
 
@@ -16,8 +16,10 @@ import { NO_CHILDREN_TITLE } from "../lifeStatus";
  * the menu of both partners selected together, and one group per couple in
  * a partner's own menu (`fromId`, that partner), which names the other
  * partner as `personCouples` does. A new couple item goes here only.
+ * `folded` puts the lot behind the heading (`MenuGroup`), for a partner's
+ * own menu, where the couples come after everything about the person.
  */
-export function CoupleMenuItems({ partnershipId, fromId, onDone }: { partnershipId: string; fromId?: string; onDone: () => void }) {
+export function CoupleMenuItems({ partnershipId, fromId, folded, onDone }: { partnershipId: string; fromId?: string; folded?: boolean; onDone: () => void }) {
   const pedigree = usePedigreeStore(s => s.pedigree);
   const { setPartnershipChildless, setPartnershipConsanguineous, setPartnershipEnded, swapPartnerSides, startPickingChild, removePartnership, addChildren } = usePedigreeStore.getState();
   const [addingChildren, setAddingChildren] = useState(false);
@@ -35,9 +37,8 @@ export function CoupleMenuItems({ partnershipId, fromId, onDone }: { partnership
   const sameSex = !!sameSexCouple(pedigree, partnershipId);
   const action = menuAction(onDone);
 
-  return (
+  const main = (
     <>
-      <MenuSection label={heading}>
         <ConsanguineousItem
           partnershipId={partnershipId}
           label="Consanguineous"
@@ -90,7 +91,10 @@ export function CoupleMenuItems({ partnershipId, fromId, onDone }: { partnership
         >
           Remove partnership
         </MenuItem>
-      </MenuSection>
+    </>
+  );
+  const rest = (
+    <>
       <DrawBesideSection partnershipId={partnershipId} fromId={fromId} action={action} />
       {childless && (
         <MenuSection label="Couple without children">
@@ -108,6 +112,13 @@ export function CoupleMenuItems({ partnershipId, fromId, onDone }: { partnership
           ))}
         </MenuSection>
       )}
+    </>
+  );
+  if (folded) return <MenuGroup label={heading}>{main}{rest}</MenuGroup>;
+  return (
+    <>
+      <MenuSection label={heading}>{main}</MenuSection>
+      {rest}
     </>
   );
 }

@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import type { Pedigree, Tag } from "@pedigree-editor/layout-engine";
 import { TagSwatchSvg } from "../chart/keySwatches";
 import { drawnPedigree } from "../collapse";
@@ -63,6 +64,33 @@ export function MenuSection({ label, children }: { label: string; children: Reac
     <div className="mb-1">
       <div className="px-2 py-0.5 text-[10px] text-gray-400 uppercase tracking-wide">{label}</div>
       {children}
+    </div>
+  );
+}
+
+/**
+ * A section that starts folded: its heading is a button that shows or hides
+ * the items. For the long sections few people need (assisted reproduction,
+ * pregnancy, each couple), so that a person's menu fits a 1280x720 window
+ * without scrolling. Pass `defaultOpen` when the section holds something
+ * already set, so the state is seen without opening it.
+ */
+export function MenuGroup({ label, defaultOpen = false, children }: { label: string; defaultOpen?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const Chevron = open ? ChevronDown : ChevronRight;
+  return (
+    <div className="mb-1" data-menu-group={label}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center justify-between gap-1 px-2 py-1 rounded text-left text-[10px] text-gray-500 uppercase tracking-wide hover:bg-gray-100 transition-colors"
+      >
+        <span>{label}</span>
+        <Chevron size={10} strokeWidth={2} className="shrink-0" aria-hidden />
+      </button>
+      {/* Kept mounted so an open "Add children..." panel survives a fold. */}
+      <div hidden={!open}>{children}</div>
     </div>
   );
 }

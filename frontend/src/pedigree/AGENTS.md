@@ -140,18 +140,25 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   mouse away again, which closed the pill at once). Its buttons are larger
   under `pointer-coarse:`. The pill is centred on the person and is wider
   than a phone, so `KeepOnCanvas` slides it sideways to stay inside the
-  canvas (on any screen); it is not moved up when the person is at the
-  bottom edge, where it would cover the symbol.
+  canvas (on any screen) and out from under the minimap, which is drawn
+  over it; it is not moved up when the person is at the bottom edge, where
+  it would cover the symbol.
 - The four invisible `Handle`s on a node only anchor edges. `index.css` gives
   them `pointer-events: none` (#169): React Flow marks handles `nopan` and
   lets them take the pointer, so a drag that began on one did not pan, and a
   finger on a chart fitted to a phone lands on one often.
 - `nodes/MoreMenu.tsx` — affected, deceased (Mark living also clears the date of death, #103), proband, consultand, sex, lock/unlock,
   move sib left/right, delete, and "Add children..." (count stepper, plus a
-  partner choice when the person has several partnerships). The menu is
-  about 600px tall, so it is capped at Radix's
-  `--radix-popover-content-available-height` and scrolls; check it at
-  1280x720 after adding items. It is portalled: when an item closes it, the
+  partner choice when the person has several partnerships). The list is
+  long, so `useMenuPlacement` opens it beside what was clicked, where it may
+  take the whole window height (below, a popover only gets the room under
+  its trigger), and the sections few people need (twins, assisted
+  reproduction, pregnancy / loss, each couple in a person's menu) are a
+  `MenuGroup`: folded until their heading is clicked, open from the start
+  when something in them is set. Folded items stay in the page, hidden.
+  A person's menu is about 850px with everything folded, so it still scrolls
+  a little at 1280x720: fold a new long section, and check that size after
+  adding items. It is portalled: when an item closes it, the
   element under the cursor vanishes and the pill gets no mouseleave, so the
   menu calls `onClose` and the pill schedules its own hide.
   The items are `MoreMenuItems`, so the right-click menu shows the same list:

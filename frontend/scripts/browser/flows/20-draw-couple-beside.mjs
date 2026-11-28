@@ -56,7 +56,10 @@ export default {
     // Whoever is drawn twice has two symbols; either copy will do.
     const node = id => `${t.person(id)} >> nth=0`;
     await t.rightClick(node("B"));
-    t.match(await t.text("[data-context-menu]"), /With [^\n]+\n[\s\S]*Draw this couple beside/i, "a partner's own menu offers it in the group of each of their couples");
+    // Each couple is a folded group in a partner's own menu.
+    t.equal(await t.count('[data-context-menu] [data-menu-group^="With "] > button[aria-expanded="false"]'), 2, "a partner's own menu has a folded group for each of their couples");
+    for (let i = 0; i < 2; i++) await t.click('[data-context-menu] [data-menu-group^="With "] > button[aria-expanded="false"] >> nth=0');
+    t.match(await t.text("[data-context-menu]"), /With [^\n]+\n[\s\S]*Draw this couple beside/i, "and each group offers it once opened");
     t.equal(await t.count('[data-context-menu] [data-draw-beside="C+B"] [aria-checked="true"]:has-text("(male)")'), 1, "with the same tick as the couple line's menu");
     t.equal(await t.count("[data-context-menu] [data-draw-beside]"), 2, "B is in two couples that have the choice");
     await t.click('[data-context-menu] [data-draw-beside="C+B"] >> text=Automatic');

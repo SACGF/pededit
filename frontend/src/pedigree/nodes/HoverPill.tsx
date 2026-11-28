@@ -105,9 +105,9 @@ function AddButtons({ individualId }: { individualId: string }) {
 const CANVAS_EDGE_MARGIN = 4;
 
 /**
- * Slides the pill sideways to keep it inside the canvas. It is centred on the
- * person and wider than a phone, so beside an edge some of its buttons would
- * be cut off. Mounted only while the pill shows (NodeToolbar renders nothing
+ * Slides the pill sideways to keep it inside the canvas and out from under
+ * the minimap. It is centred on the person and wider than a phone, so beside
+ * an edge some of its buttons would be cut off. Mounted only while the pill shows (NodeToolbar renders nothing
  * otherwise), so the store reads here cost nothing for the other nodes.
  */
 function KeepOnCanvas({ nodeId, children }: { nodeId: string; children: React.ReactNode }) {
@@ -128,6 +128,13 @@ function KeepOnCanvas({ nodeId, children }: { nodeId: string; children: React.Re
     // Wider than the canvas: keep its start, where the add buttons are.
     if (box.left < min || box.width > max - min) dx = min - box.left;
     else if (box.right > max) dx = max - box.right;
+    // The minimap is drawn over the pill: beside it, slide the pill clear so
+    // every button can be clicked, unless that would push it off the canvas.
+    const map = flow.querySelector(".react-flow__minimap")?.getBoundingClientRect();
+    if (map && box.bottom > map.top && box.top < map.bottom && box.right + dx > map.left - CANVAS_EDGE_MARGIN) {
+      const clear = map.left - CANVAS_EDGE_MARGIN - box.right;
+      if (box.left + clear >= min) dx = clear;
+    }
     if (dx) el.style.transform = `translateX(${dx}px)`;
   });
   return <div ref={ref} className="flex flex-col items-center">{children}</div>;
