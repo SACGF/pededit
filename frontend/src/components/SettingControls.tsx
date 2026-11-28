@@ -1,14 +1,14 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 
 /**
- * A setting as a checkbox with its title and a grey description under it,
+ * A setting as a checkbox with its title and, if given, a grey description under it,
  * as Settings and the Filter menu list them. `align="start"` puts the box by
  * the title's first line, for descriptions that run to several lines.
  * `name` is what the page checks select by.
  */
 export function SettingToggle({ label, description, checked, onChange, name, align = "center", className, inputProps }: {
   label: ReactNode;
-  description: ReactNode;
+  description?: ReactNode;
   checked: boolean;
   onChange: (checked: boolean) => void;
   name?: string;
@@ -30,16 +30,16 @@ export function SettingToggle({ label, description, checked, onChange, name, ali
       />
       <div>
         <div className="text-sm">{label}</div>
-        <div className="text-xs text-gray-400">{description}</div>
+        {description && <div className="text-xs text-gray-400">{description}</div>}
       </div>
     </label>
   );
 }
 
-/** A setting chosen from a list: its title, the dropdown and a grey description. */
+/** A setting chosen from a list: its title, the dropdown and, if given, a grey description. */
 export function SettingSelect<T extends string>({ label, description, name, value, options, onChange }: {
   label: string;
-  description: ReactNode;
+  description?: ReactNode;
   name: string;
   value: T;
   options: readonly { value: T; label: string }[];
@@ -57,7 +57,7 @@ export function SettingSelect<T extends string>({ label, description, name, valu
       >
         {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
-      <div className="text-xs text-gray-400 mt-1">{description}</div>
+      {description && <div className="text-xs text-gray-400 mt-1">{description}</div>}
     </div>
   );
 }

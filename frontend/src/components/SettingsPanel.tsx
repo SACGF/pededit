@@ -67,17 +67,17 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
     {
       value: "insertion",
       label: "Insertion order",
-      description: "Siblings appear in the order they were added",
+      description: "The order they were added",
     },
     {
       value: "manual",
       label: "Manual",
-      description: "Use move left / move right to control order",
+      description: "Set with move left / move right",
     },
     {
       value: "birthDate",
       label: "By birth date",
-      description: "Oldest left, youngest right (uses DOB if set; falls back to insertion order)",
+      description: "Oldest on the left",
     },
   ];
 
@@ -91,8 +91,8 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
         <div className="space-y-4">
           {uShapeView && (
             <p className="text-xs text-gray-600 border border-gray-300 px-2 py-1.5" data-testid="settings-u-shape-note">
-              The U-shape view is on. Show minimap, Compact layout, Truncate long names and the
-              positioning settings apply to the standard chart only; the rest change the U too.
+              U-shape view is on: the minimap, compact layout, name truncation and Layout
+              settings change the standard chart only.
             </p>
           )}
           <div>
@@ -101,14 +101,13 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
             </div>
             <SettingToggle
               label="Show minimap"
-              description="Overview of the full pedigree in the bottom-right corner"
               checked={showMinimap}
               onChange={onToggleMinimap}
             />
             <SettingToggle
               className="mt-2"
               label="Compact layout"
-              description="Tighter spacing between generations so larger pedigrees fit on screen. Pinned positions are scaled to match."
+              description="Tighter spacing, so a large pedigree fits on screen"
               checked={compact}
               onChange={onToggleCompact}
             />
@@ -118,13 +117,13 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
               value={keyPosition}
               options={KEY_POSITION_OPTIONS}
               onChange={onKeyPosition}
-              description="The corner of an exported SVG, PNG or PDF the key goes in. It uses the chart's empty space there, and the figure grows only by what is missing. Auto picks the corner that keeps the figure smallest. Kept in this browser."
+              description="Kept in this browser"
             />
             <SettingToggle
               className="mt-2"
               name="truncateNames"
               label="Truncate long names"
-              description="Names too long for their slot are cut to one line, not wrapped onto two. Hover a name to read it in full. Exports still wrap."
+              description="One line instead of two. Exports still wrap."
               checked={truncateNames}
               onChange={on => updateCanvasSettings({ nameLabels: on ? "truncate" : "wrap" })}
             />
@@ -132,7 +131,7 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
               className="mt-2"
               name="showNumbers"
               label="Show pedigree numbers"
-              description="Generation and position (II-3) on its own line under each symbol, below the name and age, on the canvas and in exports. Numbers follow the layout, so adding someone renumbers the people to their right."
+              description="Generation and position (II-3) under each symbol"
               checked={pedigree.canvasSettings?.showNumbers === true}
               onChange={on => updateCanvasSettings({ showNumbers: on })}
             />
@@ -140,7 +139,7 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
               className="mt-2"
               name="relationshipLabels"
               label="Name consanguineous relationships"
-              description={<>Write the relationship ("first cousins") above every double line it can be worked out for, with the kinship when they are more closely related than that ("siblings (3/8)" when their parents are siblings too). Text set on a couple on the Person tab is always shown.</>}
+              description={<>Such as "first cousins", above the double line</>}
               checked={pedigree.canvasSettings?.relationshipLabels === true}
               onChange={on => updateCanvasSettings({ relationshipLabels: on })}
             />
@@ -148,7 +147,7 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
               className="mt-2"
               name="showCoefficients"
               label="Show kinship and inbreeding coefficients"
-              description={<>Write the inbreeding coefficient under anyone whose parents are related ("F = 1/16") and the kinship coefficient above a related couple's double line ("φ = 1/16"), on the canvas and in exports. Worked out from the pedigree as drawn, so they change as relatives are added.</>}
+              description={<>"F = 1/16" under a person, "φ = 1/16" above a related couple</>}
               checked={pedigree.canvasSettings?.showCoefficients === true}
               onChange={on => updateCanvasSettings({ showCoefficients: on })}
             />
@@ -156,7 +155,7 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
               className="mt-2"
               name="showNotes"
               label="Show notes on the chart"
-              description="Write each person's notes under their symbol, above the pedigree number, on the canvas and in exports. Notes often hold private detail, so check them before sharing a figure, or turn this off. De-identified exports leave them out unless you choose to include them."
+              description="In exports too: check for private detail before sharing"
               checked={showsNotes(pedigree)}
               onChange={on => updateCanvasSettings({ showNotes: on })}
             />
@@ -167,7 +166,6 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
                 value={pedigree.canvasSettings?.notesLength ?? "full"}
                 options={NOTES_LENGTH_OPTIONS}
                 onChange={notesLength => updateCanvasSettings({ notesLength })}
-                description="Full text writes every line and moves the generation below down to make room. Up to two lines cuts longer notes with an ellipsis and keeps the rows evenly spaced."
               />
             )}
             <SettingSelect<SymbolsShowMode>
@@ -176,7 +174,7 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
               value={symbolsShowMode(pedigree)}
               options={SYMBOLS_SHOW_OPTIONS}
               onChange={symbolsShow => updateCanvasSettings({ symbolsShow })}
-              description="With gender identity, a person whose gender is recorded gets that gender's symbol with AMAB, AFAB or UAAB under it (NSGC 2022). Layout, kinship and PED export always use biological sex."
+              description="Layout, kinship and PED export always use biological sex"
             />
             <SettingSelect<NotationEdition>
               name="notation"
@@ -184,7 +182,7 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
               value={notationOf(pedigree)}
               options={NOTATION_OPTIONS}
               onChange={notation => updateCanvasSettings({ notation })}
-              description={<>Edition of the NSGC pedigree nomenclature. 2022 writes test results under the symbol as "BRCA1 +"; 2008 uses the E notation, "E+ (BRCA1)".</>}
+              description={<>2022 writes a test result as "BRCA1 +", 2008 as "E+ (BRCA1)"</>}
             />
             <SettingSelect<TagFillMode>
               name="tagFills"
@@ -192,7 +190,7 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
               value={tagFillMode(pedigree)}
               options={TAG_FILL_MODE_OPTIONS}
               onChange={tagFills => updateCanvasSettings({ tagFills })}
-              description="Black and white draws every condition and tag in black and gives each condition and trait a pattern (its own, or one chosen for it), on the canvas and in exports, for print and journals."
+              description="Black and white gives each condition a pattern, for print"
             />
           </div>
 
@@ -203,14 +201,14 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
             <div className="space-y-2">
               <SettingToggle
                 label="Nodes moveable by default"
-                description="All nodes can be dragged without unlocking individually"
+                description="Drag any node without unlocking it"
                 checked={canvasSettings.nodesMoveable}
                 onChange={nodesMoveable => updateCanvasSettings({ nodesMoveable })}
               />
 
               <SettingToggle
                 label="Snap to grid"
-                description="Dragged nodes snap to a fixed grid. Turning this on also snaps nodes you have already moved."
+                description="Also snaps nodes you have already moved"
                 checked={canvasSettings.snapToGrid}
                 onChange={snapToGrid => updateCanvasSettings({ snapToGrid })}
               />
@@ -229,7 +227,7 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
               <SettingToggle
                 name="minimiseWidth"
                 label="Minimise width"
-                description="Keep a wide pedigree no wider than its widest generation (the kinship2 default). Turn off to let it grow up to two symbols wider, so children sit more directly under their parents. Nodes you have moved stay where they are."
+                description="Turn off to let the chart grow up to two symbols wider, so children sit more directly under their parents"
                 checked={canvasSettings.layoutWidth !== "relaxed"}
                 onChange={on => updateCanvasSettings({ layoutWidth: on ? "minimal" : "relaxed" })}
               />
@@ -263,7 +261,7 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
             <SettingToggle
               className="mt-3"
               label="Affected first"
-              description="Affected people appear leftmost within each sibling group"
+              description="Affected siblings on the left"
               checked={affectedFirst}
               onChange={on => updateSiblingOrderSettings({ affectedFirst: on })}
             />
