@@ -31,6 +31,7 @@ JSON field and the frontend store mirror it.
 - **Issues and commits**, in brief; read `claude/issue_workflow.md` before any GitHub write:
   - Name the issue as `(#N)` in the commit subject. Never use a closing keyword (`closes`, `fixes`, `resolves`).
   - No GitHub writes beyond raising issues for major work, labelling `Human work required`, putting fixed issues on the current milestone and closing tested issues, unless the user asked.
+  - Human work is the bottleneck. Test everything you can drive yourself (browser flows, exports, saves, signed-in pages) before labelling `Human work required`, and leave the maintainer only what an agent cannot do: a judgement by eye, a real device, the server, an outside account.
   - Issues stay open by default. Close one only when tests or the end-to-end flows cover everything it asks; otherwise label it `Human work required` and say what the maintainer must do.
   - An issue raised by or on behalf of anyone other than the maintainer is never closed by an agent: label it `Human work required` once its code is in.
   - Work you leave undone gets its own issue, never a list buried in a comment.
