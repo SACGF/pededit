@@ -1900,12 +1900,11 @@
       <g transform="translate(348.91 568)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Viserys II</title>Viserys</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">II</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Viserys II</text>
           </g>
           <g data-detail-label="true" pointer-events="none">
-            <rect fill="white" height="13" width="38.8" x="-19.4" y="48"/>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58"><tspan fill="#000000">Throne</tspan></text>
+            <rect fill="white" height="13" width="38.8" x="-19.4" y="35"/>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45"><tspan fill="#000000">Throne</tspan></text>
           </g>
         </g>
       </g>

@@ -183,8 +183,8 @@
       <g transform="translate(252 -20)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Bartholomew Featherstonehaugh-Wetherby</title>Bartholom</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">ew…</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Bartholomew Featherstonehaugh-Wetherby</title>Bartholome</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">w…</text>
           </g>
           <g data-detail-label="true" pointer-events="none">
             <rect fill="white" height="26" width="38.8" x="-19.4" y="48"/>
@@ -222,8 +222,8 @@
       <g transform="translate(116 64)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Persephone Quillfeather</title>Persephon</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">e…</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Persephone Quillfeather</title>Persephone</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Quillfeat…</text>
           </g>
           <g data-detail-label="true" pointer-events="none">
             <rect fill="white" height="39" width="56.2" x="-28.1" y="48"/>
@@ -310,20 +310,19 @@
       <g transform="translate(48 148)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="38"><title>Wilhelmina</title>Wilhelmin</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="51">a</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="38">Wilhelmina</text>
           </g>
           <g data-detail-label="true" pointer-events="none">
-            <rect fill="white" height="117" width="62" x="-31" y="54"/>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="64">b. 1985</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="77">MS 27y</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="90">HLA-DRB1*1</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="103">5:01 +</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="116">NOTCH3</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="129">c.1672C… -</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="142">u</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="155"><tspan fill="#000000">+/-</tspan></text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="168">III-2</text>
+            <rect fill="white" height="117" width="62" x="-31" y="41"/>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="51">b. 1985</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="64">MS 27y</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="77">HLA-DRB1*1</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="90">5:01 +</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="103">NOTCH3</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="116">c.1672C… -</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="129">u</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="142"><tspan fill="#000000">+/-</tspan></text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="155">III-2</text>
           </g>
         </g>
       </g>

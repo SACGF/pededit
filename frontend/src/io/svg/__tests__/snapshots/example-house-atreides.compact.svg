@@ -527,9 +527,9 @@
       <g transform="translate(185.58 148)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <rect fill="white" height="26" width="60.7" x="-30.35" y="22"/>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Feyd-Rautha</title>Feyd-Raut</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">ha</text>
+            <rect fill="white" height="26" width="67" x="-33.5" y="22"/>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Feyd-Rautha</title>Feyd-Rauth</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">a</text>
           </g>
         </g>
       </g>
@@ -543,13 +543,12 @@
       <g transform="translate(321.58 148)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <rect fill="white" height="26" width="60.7" x="-30.35" y="22"/>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Liet-Kynes</title>Liet-Kyne</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">s</text>
+            <rect fill="white" height="13" width="67" x="-33.5" y="22"/>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Liet-Kynes</text>
           </g>
           <g data-detail-label="true" pointer-events="none">
-            <rect fill="white" height="13" width="38.8" x="-19.4" y="48"/>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58"><tspan fill="#8c564b">Fremen</tspan></text>
+            <rect fill="white" height="13" width="38.8" x="-19.4" y="35"/>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45"><tspan fill="#8c564b">Fremen</tspan></text>
           </g>
         </g>
       </g>
@@ -569,8 +568,7 @@
       <g transform="translate(457.58 148)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Shaddam IV</title>Shaddam</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">IV</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Shaddam IV</text>
           </g>
         </g>
       </g>
@@ -711,7 +709,7 @@
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
             <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Their descendants</title>Their</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">descenda…</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">descendan…</text>
           </g>
         </g>
       </g>

@@ -70,9 +70,14 @@ export function textWidth(text: string, charWidth = LABEL_CHAR_WIDTH): number {
   return text.length * charWidth;
 }
 
-/** Widest a label may be under a symbol in a slot `slotWidth` px wide: a small gap each side. */
+/**
+ * Widest a label may be under a symbol in a slot `slotWidth` px wide: a
+ * small gap each side. The gap is 5px in all so that a compact slot (68px)
+ * holds ten bold letters: at 6px it held nine, and a ten-letter first name
+ * broke one letter from its end.
+ */
 export function labelMaxWidth(slotWidth: number): number {
-  return Math.max(LABEL_CHAR_WIDTH * 4, slotWidth - 6);
+  return Math.max(LABEL_CHAR_WIDTH * 4, slotWidth - 5);
 }
 
 /**
@@ -85,7 +90,8 @@ export function labelMaxWidth(slotWidth: number): number {
 export function wrapLabel(text: string | undefined, maxWidth: number, maxLines = MAX_LABEL_LINES, charWidth = LABEL_CHAR_WIDTH): string[] {
   const clean = (text ?? "").trim().replace(/\s+/g, " ");
   if (!clean) return [];
-  const maxChars = Math.max(1, Math.floor(maxWidth / charWidth));
+  // The small allowance keeps a width that is a whole number of characters (63 / 6.3) from rounding down.
+  const maxChars = Math.max(1, Math.floor(maxWidth / charWidth + 1e-6));
   const words = clean.split(" ");
   const lines: string[] = [];
   let current = "";

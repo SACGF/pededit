@@ -32,7 +32,7 @@
         <path d="M 789.29 84 L 789.29 134 M 789.29 134 L 866.56 134 M 798.56 134 L 798.56 148 M 866.56 134 L 866.56 148" fill="none" stroke="black" stroke-width="2"/>
         <path d="M 172.24 168 L 172.24 218 M 0 218 L 204 218 M 0 218 L 0 232 M 102 218 L 68 232 M 102 218 L 136 232 M 204 218 L 204 232" fill="none" stroke="black" stroke-width="2"/>
         <text data-twin-mark="true" fill="black" font-family="sans-serif" font-size="11" font-weight="bold" pointer-events="none" style="user-select:none" text-anchor="middle" x="102" y="228.85">?</text>
-        <path d="M 356.56 168 L 356.56 218 M 272 218 L 476 218 M 272 218 L 272 232 M 340 218 L 340 232 M 408 218 L 408 232 M 476 218 L 476 232" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 356.56 168 L 356.56 210 M 272 210 L 476 210 M 272 210 L 272 232 M 340 210 L 340 232 M 408 210 L 408 232 M 476 210 L 476 232" fill="none" stroke="black" stroke-width="2"/>
         <path d="M 492.56 168 L 492.56 218 M 492.56 218 L 544 218 M 544 218 L 544 232" fill="none" stroke="black" stroke-width="2"/>
         <path d="M 628.56 168 L 628.56 210 M 612.68 210 L 628.56 210 M 612.68 210 L 612.68 232" fill="none" stroke="black" stroke-width="2"/>
         <path d="M 764.56 168 L 764.56 218 M 680.68 218 L 782.68 218 M 680.68 218 L 680.68 232 M 782.68 218 L 748.68 232 M 782.68 218 L 816.68 232" fill="none" stroke="black" stroke-width="2"/>
@@ -580,8 +580,7 @@
         <g transform="translate(302.56 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Emmon Frey</title>Emmon</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Frey</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Emmon Frey</text>
             </g>
           </g>
         </g>
@@ -677,8 +676,7 @@
         <g transform="translate(252 232)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Cleos Frey</title>Cleos</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Frey</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Cleos Frey</text>
             </g>
           </g>
         </g>
@@ -700,8 +698,7 @@
         <g transform="translate(456 232)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Red Walder</title>Red</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Walder</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Red Walder</text>
             </g>
           </g>
         </g>
