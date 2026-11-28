@@ -150,12 +150,13 @@ export function TagsDialog({ open, onOpenChange }: TagsDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl" aria-describedby={undefined}>
+      <DialogContent className="max-w-4xl" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle className="text-sm font-medium">{CONDITIONS_AND_TAGS}</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4">
+        {/* min-w-0: a grid item is otherwise as wide as its widest row, and runs out of a narrow dialog. */}
+        <div className="space-y-4 min-w-0">
           <p className="text-xs text-gray-500">
             A condition fills a section of the symbol for the people affected with it, and the
             same section in its carrier fill for its carriers (automatic: hatched, or its own pattern
@@ -182,7 +183,7 @@ export function TagsDialog({ open, onOpenChange }: TagsDialogProps) {
                 const clash = condition ? carrierFillClash(tag, pedigree) : null;
                 return (
                   <div key={tag.id} className="px-2 py-1.5">
-                  <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                     <ColorPicker tag={tag} onChange={color => updateTag(tag.id, { color })} />
 
                     <input
