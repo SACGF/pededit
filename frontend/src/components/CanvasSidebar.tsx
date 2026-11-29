@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/store/useAppStore";
 import { usePedigreeFields } from "@/store/usePedigreeStore";
@@ -74,12 +74,9 @@ export function CanvasSidebar({ open, onImportClick }: { open: boolean; onImport
       data-testid="sidebar"
     >
       <div className="p-3 border-b flex items-center justify-between">
-        <button
-          className="text-xs font-medium hover:underline"
-          onClick={() => navigate("/")}
-        >
+        <Link to="/" className="text-xs font-medium hover:underline">
           PedEdit
-        </button>
+        </Link>
         {isAuthenticated ? (
           <Button variant="ghost" size="sm" className="h-6 text-xs px-2" onClick={logout}>
             Sign out
