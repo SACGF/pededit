@@ -4,8 +4,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ArrowUp, ArrowDown, Trash2, Plus, BookmarkPlus } from "lucide-react";
-import type { Tag, TagFill, TagStyle } from "@pedigree-editor/layout-engine";
-import { TAG_FILL_OPTIONS, fillLayers, tagFillMode } from "../pedigree/tagFills";
+import type { CarrierFill, Tag, TagFill, TagStyle } from "@pedigree-editor/layout-engine";
+import { TAG_FILL_OPTIONS, CARRIER_FILL_OPTIONS, fillLayers, tagFillMode } from "../pedigree/tagFills";
 import { usePedigreeFields } from "../store/usePedigreeStore";
 import { useAppStore } from "../store/useAppStore";
 import { tagPresetApi, type TagPresetPayload } from "../api/client";
@@ -224,14 +224,14 @@ export function TagsDialog({ open, onOpenChange }: TagsDialogProps) {
                         aria-label="Carrier fill"
                         value={tag.carrierFill ?? ""}
                         onChange={e => {
-                          const carrierFill = e.target.value as TagFill | "";
+                          const carrierFill = e.target.value as CarrierFill | "";
                           updateTag(tag.id, { carrierFill: carrierFill || undefined });
                         }}
-                        title="Carrier fill: how its carriers fill its section, in its colour"
+                        title="Carrier fill: how its carriers fill its section, in its colour. Never solid, which reads as affected."
                         className="h-6 w-36 shrink-0 text-xs border rounded px-1 bg-white"
                       >
                         <option value="">Carrier: automatic</option>
-                        {TAG_FILL_OPTIONS.map(o => <option key={o.value} value={o.value}>Carrier: {o.label.toLowerCase()}</option>)}
+                        {CARRIER_FILL_OPTIONS.map(o => <option key={o.value} value={o.value}>Carrier: {o.label.toLowerCase()}</option>)}
                       </select>
                     )}
 
@@ -288,8 +288,7 @@ export function TagsDialog({ open, onOpenChange }: TagsDialogProps) {
                   </div>
                   {clash && (
                     <p className="mt-0.5 text-[10px] text-gray-500" data-carrier-fill-clash>
-                      Carriers in this fill would look like {clash.kind === "affected" ? "someone affected with no condition recorded"
-                        : clash.kind === "carrier" ? "a carrier with no condition recorded"
+                      Carriers in this fill would look like {clash.kind === "carrier" ? "a carrier with no condition recorded"
                         : clash.tag.id === tag.id ? "someone affected with it" : `someone with "${clash.tag.label}"`}, so
                       they are drawn in a lighter tint of it.
                     </p>

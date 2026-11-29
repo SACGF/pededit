@@ -155,6 +155,7 @@ class PedigreeRoundTripTests(APITestCase):
             {**base, "tags": [{"id": "t", "label": "x", "color": "#000", "style": "stripe"}]},
             {**base, "tags": [{"id": "t", "label": "x", "color": "#000", "style": "quadrant", "fill": "plaid"}]},
             {**base, "tags": [{"id": "t", "label": "x", "color": "#000", "style": "quadrant", "carrierFill": "plaid"}]},
+            {**base, "tags": [{"id": "t", "label": "x", "color": "#000", "style": "quadrant", "carrierFill": "solid"}]},
             {**base, "tags": [{"id": "t", "label": "x", "color": "#000", "style": "quadrant", "kind": "maybe"}]},
             {**base, "canvasSettings": {"nodesMoveable": False, "snapToGrid": False, "snapGridSize": 20,
                                         "tagFills": "sepia"}},
@@ -460,7 +461,7 @@ class TagPresetTests(APITestCase):
 
     def test_rejects_unknown_fill_or_kind(self):
         self.client.force_authenticate(self.alice)
-        for extra in ({"fill": "stripes"}, {"carrierFill": "stripes"}, {"kind": "carrier"}):
+        for extra in ({"fill": "stripes"}, {"carrierFill": "stripes"}, {"carrierFill": "solid"}, {"kind": "carrier"}):
             resp = self.client.post(
                 "/api/tag-presets/",
                 {"label": "x", "color": "#000", "style": "quadrant", **extra},

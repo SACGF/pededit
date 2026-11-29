@@ -136,7 +136,7 @@
         "color": "#1f77b4",
         "style": "quadrant",
         "fill": "horizontal",
-        "carrierFill": "solid"
+        "carrierFill": "crosshatch"
       },
       {
         "id": "f3",

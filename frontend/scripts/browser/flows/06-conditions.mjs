@@ -18,10 +18,13 @@ export default {
       await t.fill(`[role="dialog"] input[data-flow-target="${label}"]`, label);
     }
     await t.press("Tab");
-    // Carrier fill (#129): solid, the condition's own fill, is noted as drawn lighter; then dotted.
+    // Carrier fill (#129): never solid; the condition's own fill is noted as drawn lighter; then dotted.
     t.equal(await t.count('[role="dialog"] select[aria-label="Carrier fill"]'), 2, "each condition has a carrier fill choice");
-    await t.select('[role="dialog"] select[aria-label="Carrier fill"] >> nth=0', "solid");
+    t.equal(await t.count('[role="dialog"] select[aria-label="Carrier fill"] >> nth=0 >> option[value="solid"]'), 0, "solid, which reads as affected, is not among them");
+    await t.select('[role="dialog"] select[aria-label="Fill"] >> nth=0', "vertical");
+    await t.select('[role="dialog"] select[aria-label="Carrier fill"] >> nth=0', "vertical");
     t.match(await t.text('[role="dialog"] [data-carrier-fill-clash]'), /lighter tint/, "a carrier fill the same as the condition's own fill says it is drawn lighter");
+    await t.select('[role="dialog"] select[aria-label="Fill"] >> nth=0', "solid");
     await t.select('[role="dialog"] select[aria-label="Carrier fill"] >> nth=0', "dots");
     t.equal(await t.count('[role="dialog"] [data-carrier-fill-clash]'), 0, "and dotted needs no note");
     await t.click('[role="dialog"] button:has-text("Close") >> nth=0');

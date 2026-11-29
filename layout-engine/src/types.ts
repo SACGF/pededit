@@ -174,6 +174,12 @@ export type TagStyle = "quadrant" | "dot" | "text";
 export type TagFill = "solid" | "horizontal" | "vertical" | "diagonal" | "crosshatch" | "dots" | "shade";
 
 /**
+ * A fill a condition's carriers may be given: any but "solid", which reads
+ * as affected whatever the condition's own fill is.
+ */
+export type CarrierFill = Exclude<TagFill, "solid">;
+
+/**
  * Tag fills for the whole pedigree: "color" draws each tag as set;
  * "monochrome" draws every tag in black, each quadrant tag with a pattern
  * (its own, or one assigned automatically when its fill is solid).
@@ -195,11 +201,11 @@ export interface Tag {
    * Fill of a condition's section for its carriers (`carrierTags`), in the
    * condition's colour. Absent: chosen automatically (hatched when the
    * condition is solid or shaded, else its own pattern in a lighter tint).
-   * A chosen fill that would draw a carrier the same as someone affected
-   * (this or another section, or the plain black fill) is drawn in the
-   * lighter tint. Ignored for traits, dot and text tags.
+   * Never "solid". A chosen fill that would draw a carrier the same as
+   * someone affected (this or another section) is drawn in the lighter
+   * tint. Ignored for traits, dot and text tags.
    */
-  carrierFill?: TagFill;
+  carrierFill?: CarrierFill;
   /**
    * What a quadrant tag means (#118). Absent or "condition": a condition,
    * affected with it (`Individual.tags`) or a carrier (`carrierTags`).

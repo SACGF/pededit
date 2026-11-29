@@ -1,4 +1,4 @@
-import type { Pedigree, Tag, TagFill, TagFillMode } from "@pedigree-editor/layout-engine";
+import type { CarrierFill, Pedigree, Tag, TagFill, TagFillMode } from "@pedigree-editor/layout-engine";
 
 /**
  * Pattern fills for tag sectors, and the monochrome setting.
@@ -42,6 +42,20 @@ const FILL_VALUES = new Set<string>(TAG_FILL_OPTIONS.map(o => o.value));
 /** True for a fill name this version draws (a newer file may carry others). */
 export function isTagFill(value: unknown): value is TagFill {
   return typeof value === "string" && FILL_VALUES.has(value);
+}
+
+/**
+ * Carrier fills offered in the tags dialog: every fill but solid. A solid
+ * section says affected to anyone who reads pedigrees, so a carrier is
+ * never drawn solid, whatever the condition's own fill.
+ */
+export const CARRIER_FILL_OPTIONS = TAG_FILL_OPTIONS.filter(
+  (o): o is TagFillOption & { value: CarrierFill } => o.value !== "solid",
+);
+
+/** True for a carrier fill this version draws. A solid one, which only a file made elsewhere can carry, is not. */
+export function isCarrierFill(value: unknown): value is CarrierFill {
+  return isTagFill(value) && value !== "solid";
 }
 
 /**

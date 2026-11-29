@@ -1,7 +1,7 @@
 import axios from "axios";
 import { withCurrentNotation } from "../pedigree/notation";
 import { isRateLimited } from "./errors";
-import type { Pedigree, TagFill, TagKind } from "@pedigree-editor/layout-engine";
+import type { CarrierFill, Pedigree, TagFill, TagKind } from "@pedigree-editor/layout-engine";
 
 export const apiClient = axios.create({
   baseURL: "/api",
@@ -169,7 +169,7 @@ export interface TagPresetPayload {
   /** Tag.fill; "" when the tag has none (solid). */
   fill: TagFill | "";
   /** Tag.carrierFill; "" when the tag has none (chosen automatically). */
-  carrierFill: TagFill | "";
+  carrierFill: CarrierFill | "";
   /** Tag.kind; "" when the tag has none (a condition). */
   kind: TagKind | "";
   created: string;

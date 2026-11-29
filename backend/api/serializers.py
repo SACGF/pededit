@@ -96,6 +96,8 @@ class IndividualSerializer(serializers.Serializer):
 
 
 TAG_FILL_CHOICES = ["solid", "horizontal", "vertical", "diagonal", "crosshatch", "dots", "shade"]
+# A carrier is never drawn solid, which reads as affected.
+CARRIER_FILL_CHOICES = [fill for fill in TAG_FILL_CHOICES if fill != "solid"]
 TAG_KIND_CHOICES = ["condition", "trait"]
 
 
@@ -106,7 +108,7 @@ class TagSerializer(serializers.Serializer):
     style = serializers.ChoiceField(choices=["quadrant", "dot", "text"])
     abbrev = _opt_text()
     fill = _opt(serializers.ChoiceField, choices=TAG_FILL_CHOICES)
-    carrierFill = _opt(serializers.ChoiceField, choices=TAG_FILL_CHOICES)
+    carrierFill = _opt(serializers.ChoiceField, choices=CARRIER_FILL_CHOICES)
     kind = _opt(serializers.ChoiceField, choices=TAG_KIND_CHOICES)
 
 
@@ -405,7 +407,7 @@ class TagPresetSerializer(serializers.ModelSerializer):
     # Blank is the stored form of an absent Tag.fill, Tag.carrierFill or Tag.kind.
     fill = serializers.ChoiceField(choices=TAG_FILL_CHOICES, required=False, allow_blank=True)
     carrierFill = serializers.ChoiceField(
-        source="carrier_fill", choices=TAG_FILL_CHOICES, required=False, allow_blank=True
+        source="carrier_fill", choices=CARRIER_FILL_CHOICES, required=False, allow_blank=True
     )
     kind = serializers.ChoiceField(choices=TAG_KIND_CHOICES, required=False, allow_blank=True)
 

@@ -7,7 +7,7 @@ import {
 } from "../conditions";
 import { keyRows, keyTagRows, statusKeyRows } from "../keyRows";
 import { symbolPaint, sectionLayout, sectionName, sectorAngles, sectorPath, conditionSection, conditionPaint, conditionCarrierPaint, carrierFillClash, quadrantTags, PLAIN_CARRIER_TAG } from "../tags";
-import { carrierPaintFrom, tagPaint, tint, CARRIER_TINT, PLAIN_CARRIER_PAINT, TAG_FILL_OPTIONS } from "../tagFills";
+import { carrierPaintFrom, tagPaint, tint, CARRIER_TINT, PLAIN_CARRIER_PAINT, TAG_FILL_OPTIONS, CARRIER_FILL_OPTIONS } from "../tagFills";
 import { TagSwatchSvg } from "../chart/keySwatches";
 import { notationOf, withCurrentNotation } from "../notation";
 import { SymbolShape, standaloneGlyph } from "../chart/symbols";
@@ -418,17 +418,31 @@ describe("a condition's chosen carrier fill (#129)", () => {
     // A pattern no one has stays black.
     const free = family([{ ...CF, carrierFill: "vertical" }, TS], "nsgc2022", "monochrome");
     expect(carrierSector(free)).toMatchObject({ fill: "vertical", color: "#000000" });
-    // Black dots are the plain carrier's half; solid black the plain affected fill.
+    // Black dots are the plain carrier's half.
     const dots = family([{ ...CF, carrierFill: "dots" }, TS], "nsgc2022", "monochrome");
     expect(carrierFillClash(dots.tags![0]!, dots)).toEqual({ kind: "carrier" });
     expect(carrierSector(dots).color).toBe("#8c8c8c");
-    const solid = family([{ ...CF, color: "#000000", fill: "dots", carrierFill: "solid" }, TS], "nsgc2022");
-    expect(carrierFillClash(solid.tags![0]!, solid)).toEqual({ kind: "affected" });
+  });
+
+  it("a carrier is never solid: not offered, refused on import, and drawn as the automatic choice", () => {
+    expect(CARRIER_FILL_OPTIONS.map(o => o.value)).toEqual(TAG_FILL_OPTIONS.map(o => o.value).filter(v => v !== "solid"));
+    for (const fill of TAG_FILL_OPTIONS.map(o => o.value)) {
+      const solid = { ...CF, fill, carrierFill: "solid" } as unknown as Tag;
+      const p = family([solid, TS], "nsgc2022");
+      expect(conditionCarrierPaint(solid, p), fill).toEqual(carrierPaintFrom(conditionPaint(solid, p)));
+      expect(conditionCarrierPaint(solid, p).fill, fill).not.toBe("solid");
+      expect(carrierFillClash(solid, p)).toBeNull();
+    }
+    const file = JSON.parse(exportJson(family([{ ...CF, carrierFill: "dots" }, TS], "nsgc2022")));
+    file.pedigree.tags[0].carrierFill = "solid";
+    const result = importJson(JSON.stringify(file));
+    expect(result.hasErrors).toBe(true);
+    expect(JSON.stringify(result)).toContain("carrierFill");
   });
 
   it("every chosen fill, in colour and black and white, keeps carriers and affected people of every condition apart", () => {
     for (const fill of TAG_FILL_OPTIONS.map(o => o.value)) {
-      for (const carrierFill of TAG_FILL_OPTIONS.map(o => o.value)) {
+      for (const carrierFill of CARRIER_FILL_OPTIONS.map(o => o.value)) {
         for (const notation of ["nsgc2008", "nsgc2022"] as const) {
           for (const mono of [undefined, "monochrome" as const]) {
             for (const tags of [[{ ...CF, fill, carrierFill }], [{ ...CF, fill, carrierFill }, { ...TS, carrierFill }]]) {

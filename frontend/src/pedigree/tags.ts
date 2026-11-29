@@ -2,7 +2,7 @@ import type { Individual, Pedigree, Tag, TagStyle } from "@pedigree-editor/layou
 import { drawnPedigree } from "./collapse";
 import { drawsPresymptomatic } from "./evaluation";
 import { notationOf } from "./notation";
-import { tagPaint, carrierPaintFrom, tagFillMode, tint, isTagFill, CARRIER_TINT, MONOCHROME_COLOR, PLAIN_CARRIER_PAINT } from "./tagFills";
+import { tagPaint, carrierPaintFrom, tagFillMode, tint, isCarrierFill, CARRIER_TINT, MONOCHROME_COLOR, PLAIN_CARRIER_PAINT } from "./tagFills";
 import type { TagPaint } from "./tagFills";
 import { affectedControlOn, carrierConditions, isConditionTag, plainAffected, plainCarrier } from "./conditions";
 import type { TagFill } from "@pedigree-editor/layout-engine";
@@ -292,19 +292,17 @@ const samePaint = (a: TagPaint, b: TagPaint) => a.fill === b.fill && a.color.toL
  * What a carrier of `tag` drawn with its chosen `carrierFill` in the
  * condition's colour would look the same as: a section of someone affected
  * (this condition, or another condition or trait, as drawn now, so in black
- * and white any section with that pattern), the solid black of affected
- * with no condition recorded, or the plain carrier's dots. Null when it
- * differs from all of them, or no carrier fill is chosen.
+ * and white any section with that pattern) or the plain carrier's dots.
+ * Null when it differs from all of them, or no carrier fill is chosen.
  */
-export type CarrierFillClash = { kind: "section"; tag: Tag } | { kind: "affected" } | { kind: "carrier" };
+export type CarrierFillClash = { kind: "section"; tag: Tag } | { kind: "carrier" };
 
 export function carrierFillClash(tag: Tag, pedigree: Pedigree): CarrierFillClash | null {
-  if (!isConditionTag(tag) || !isTagFill(tag.carrierFill)) return null;
+  if (!isConditionTag(tag) || !isCarrierFill(tag.carrierFill)) return null;
   const chosen: TagPaint = { color: conditionPaint(tag, pedigree).color, fill: tag.carrierFill };
   for (const other of quadrantTags(pedigree)) {
     if (samePaint(chosen, conditionPaint(other, pedigree))) return { kind: "section", tag: other };
   }
-  if (samePaint(chosen, { color: MONOCHROME_COLOR, fill: "solid" })) return { kind: "affected" };
   if (samePaint(chosen, PLAIN_CARRIER_PAINT)) return { kind: "carrier" };
   return null;
 }
@@ -318,7 +316,7 @@ export function carrierFillClash(tag: Tag, pedigree: Pedigree): CarrierFillClash
  */
 export function conditionCarrierPaint(tag: Tag, pedigree: Pedigree): TagPaint {
   const affected = conditionPaint(tag, pedigree);
-  if (!isConditionTag(tag) || !isTagFill(tag.carrierFill)) return carrierPaintFrom(affected);
+  if (!isConditionTag(tag) || !isCarrierFill(tag.carrierFill)) return carrierPaintFrom(affected);
   const color = carrierFillClash(tag, pedigree) ? tint(affected.color, CARRIER_TINT) : affected.color;
   return { color, fill: tag.carrierFill };
 }
