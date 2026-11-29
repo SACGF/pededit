@@ -29,6 +29,12 @@ export default {
       return b?.disabled ? b.getAttribute("title") : null;
     }, text);
 
+    // The menu is as wide as its widest row, so it never scrolls sideways.
+    await t.rightClick(t.person("g2a"));
+    const sideways = await t.eval(() => { const m = document.querySelector("[data-context-menu]"); return m.scrollWidth - m.clientWidth; });
+    t.equal(sideways, 0, "a person's right-click menu does not scroll sideways");
+    await t.press("Escape");
+
     // Row 1: two people who are not partners.
     await select(["g2b", "g2d"]);
     await item("g2b", "Make partners");

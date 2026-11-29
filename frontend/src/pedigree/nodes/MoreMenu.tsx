@@ -36,7 +36,13 @@ interface MoreMenuProps {
   children?: ReactNode;
 }
 
-const MENU_BASE_CLASS = "w-44 p-1 overflow-y-auto";
+/**
+ * A menu scrolls down, never sideways: it is `w-44`, or as wide as its widest
+ * row that cannot wrap (`min-w-min`: the "Brother  Sister  Unknown" row).
+ * The stable gutter counts a scrollbar that takes room (Linux, Windows) in
+ * that width, so the bar does not cover the rows' right ends.
+ */
+const MENU_BASE_CLASS = "w-44 min-w-min p-1 overflow-y-auto [scrollbar-gutter:stable]";
 /** Gap (px) Radix keeps between a menu and the window's edges. */
 const MENU_EDGE_GAP = 8;
 /** As tall as the window less the gap at top and bottom. Written out (16px is twice `MENU_EDGE_GAP`): Tailwind reads whole class names. */
