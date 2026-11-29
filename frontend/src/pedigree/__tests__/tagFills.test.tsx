@@ -173,11 +173,11 @@ describe("renderers draw the pattern (#67)", () => {
     }
   });
 
-  it("five tags are five equal slices, each with its pattern", () => {
+  it("five tags take five of six sections, each with its pattern", () => {
     const five = Array.from({ length: 5 }, (_, i) => q(`t${i}`, "#d62728", "vertical"));
     const p = ped(five);
     const sectors = symbolPaint(p.individuals[0]!, p).sectors;
-    expect(sectors.map(s => [s.start, s.end])).toEqual([[0, 72], [72, 144], [144, 216], [216, 288], [288, 360]]);
+    expect(sectors.map(s => [s.start, s.end])).toEqual([[300, 360], [0, 60], [60, 120], [120, 180], [180, 240]]);
     expect(fillsDrawn(symbolHtml(p))).toEqual(Array(5).fill("vertical"));
   });
 });

@@ -345,10 +345,12 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   condition not recorded". The cache is per pedigree object, and the
   canvas (full pedigree) and exporters (drawn copy) get the same answer.
   The editor's per-condition controls (`conditionMode`) still count the
-  conditions defined, so every defined condition can be recorded. Only the first four have a
-  fixed section; someone with a fifth or later condition or trait gets equal
-  slices of just the ones they have, so other people's symbols
-  never gain empty wedges. An affected person with any section keeps
+  conditions defined, so every defined condition can be recorded. Every condition has a
+  fixed section, the same on everyone (`sectionCount`): the symbol is whole,
+  in halves, or in the next even number of equal sections that holds them
+  all (quarters, sixths, eighths), so five conditions leave a sixth empty as
+  three leave a quarter empty. An even number keeps the cut from 12 to 6
+  o'clock. An affected person with any section keeps
   a black centre (the outline scaled by `AFFECTED_CORE_SCALE`, white rim),
   otherwise four tagged quarters hide the affected fill. `symbols.tsx`
   (`AffectedCore`) draws it for the canvas, the legend and the exports.

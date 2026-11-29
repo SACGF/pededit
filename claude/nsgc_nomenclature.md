@@ -147,7 +147,8 @@ Further Fig. 3 and Fig. 4 points:
   drawn on the chart is affected with or a carrier of them
   (`sectionConditions`): one fills the whole symbol, two take the left and
   right halves (the paper's HEXA and CFTR carrier), three or four the
-  quarters, more equal slices. A condition defined but not yet given to
+  quarters, five or six sixths, more eighths (always an even number of
+  equal sections, each condition in the same one on everyone). A condition defined but not yet given to
   anyone changes nothing, and people left out of the drawing (a collapsed
   branch, #94) do not count, since NSGC divides what the chart shows; the
   Affected only filter (#4) keeps everyone with a condition, so it never

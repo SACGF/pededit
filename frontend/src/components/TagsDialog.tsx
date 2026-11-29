@@ -10,7 +10,7 @@ import { usePedigreeFields } from "../store/usePedigreeStore";
 import { useAppStore } from "../store/useAppStore";
 import { tagPresetApi, type TagPresetPayload } from "../api/client";
 import {
-  TAG_PALETTE, TAG_STYLE_LABELS, sectionName, carrierFillClash,
+  TAG_PALETTE, TAG_STYLE_LABELS, sectionName, sectionCount, carrierFillClash,
   pedigreeTags, quadrantTags, nextTagColor, unusedTagSuggestions, FIXED_QUADRANTS,
 } from "../pedigree/tags";
 
@@ -104,9 +104,9 @@ export function TagsDialog({ open, onOpenChange }: TagsDialogProps) {
   }, [open, isAuthenticated]);
 
   function handleAdd() {
-    // Four quarters is the readable limit, so a fifth starts as a dot tag rather
-    // than silently turning every quarter into a pie slice. A new section is a
-    // condition until set to trait, so it is named as one.
+    // Quarters read best, so a fifth starts as a dot tag rather than turning
+    // every quarter into a sixth; its style can be set to section afterwards.
+    // A new section is a condition until set to trait, so it is named as one.
     const style: TagStyle = quads.length < FIXED_QUADRANTS ? "quadrant" : "dot";
     const label = style === "quadrant" ? `Condition ${quads.length + 1}` : `Tag ${tags.length - quads.length + 1}`;
     addTag({ label, color: nextTagColor(tags), style });
@@ -161,7 +161,7 @@ export function TagsDialog({ open, onOpenChange }: TagsDialogProps) {
             A condition fills a section of the symbol for the people affected with it, and the
             same section in its carrier fill for its carriers (automatic: hatched, or its own pattern
             in a lighter tint). The order below sets which section (the whole symbol,
-            a half or a quarter, by how many are in use). Its fill can be solid or a pattern (hatched,
+            a half, a quarter or a sixth, by how many are in use), the same on everyone. Its fill can be solid or a pattern (hatched,
             lines, dotted) drawn in its colour. A section set to trait is coloured only and says
             nothing about affected status, such as a cohort or a sample. Dot and text tags mark a
             genotype or a sample status under the symbol.
@@ -299,10 +299,10 @@ export function TagsDialog({ open, onOpenChange }: TagsDialogProps) {
             </div>
           )}
 
-          {quads.length > FIXED_QUADRANTS && (
-            <p className="text-[10px] text-gray-500">
-              More than four conditions and traits: the first four keep their quarter. Anyone with a fifth
-              or later has their sections drawn as equal slices, clockwise from the top.
+          {sectionCount(pedigree) > FIXED_QUADRANTS && (
+            <p className="text-[10px] text-gray-500" data-section-count={sectionCount(pedigree)}>
+              More than four conditions and traits: every symbol is divided into {sectionCount(pedigree)} equal
+              sections, and each condition keeps its section on everyone.
             </p>
           )}
 

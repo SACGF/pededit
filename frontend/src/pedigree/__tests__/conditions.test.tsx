@@ -6,7 +6,7 @@ import {
   plainAffected, plainCarrier, resolvePlainAffected, CONDITIONS_AND_TAGS,
 } from "../conditions";
 import { keyRows, keyTagRows, statusKeyRows } from "../keyRows";
-import { symbolPaint, sectionLayout, sectionName, sectorAngles, sectorPath, conditionSection, conditionPaint, conditionCarrierPaint, carrierFillClash, quadrantTags, PLAIN_CARRIER_TAG } from "../tags";
+import { symbolPaint, sectionCount, sectionName, sectorAngles, sectorPath, conditionSection, conditionPaint, conditionCarrierPaint, carrierFillClash, quadrantTags, PLAIN_CARRIER_TAG } from "../tags";
 import { carrierPaintFrom, tagPaint, tint, CARRIER_TINT, PLAIN_CARRIER_PAINT, TAG_FILL_OPTIONS, CARRIER_FILL_OPTIONS } from "../tagFills";
 import { TagSwatchSvg } from "../chart/keySwatches";
 import { notationOf, withCurrentNotation } from "../notation";
@@ -265,7 +265,7 @@ describe("sections follow the number of conditions in use (NSGC 2022)", () => {
 
   it("one condition: the whole symbol, affected and carrier", () => {
     const p = family([CF], "nsgc2022");
-    expect(sectionLayout(p)).toBe("whole");
+    expect(sectionCount(p)).toBe(1);
     expect(angles(p, "a")).toEqual([["cf", 0, 360]]);
     expect(angles(p, "b")).toEqual([["cf", 0, 360]]);
     expect(symbolPaint(byId(p, "b"), p).sectors[0]).toMatchObject({ carrier: true, fill: "diagonal" });
@@ -277,7 +277,7 @@ describe("sections follow the number of conditions in use (NSGC 2022)", () => {
 
   it("two conditions: left and right halves", () => {
     const p = family([CF, TS], "nsgc2022");
-    expect(sectionLayout(p)).toBe("halves");
+    expect(sectionCount(p)).toBe(2);
     expect(angles(p, "gm")).toEqual([["cf", 180, 360], ["ts", 0, 180]]);
     expect(angles(p, "c")).toEqual([["ts", 0, 180], ["cf", 180, 360]].sort((x, y) => (x[0]! < y[0]! ? -1 : 1)));
     expect([sectionName(CF, p).name, sectionName(TS, p).name]).toEqual(["left half", "right half"]);
@@ -291,16 +291,23 @@ describe("sections follow the number of conditions in use (NSGC 2022)", () => {
     return p;
   };
 
-  it("three or four conditions in use: the fixed quarters; five or more: slices for those with a fifth", () => {
+  it("three or four conditions in use: quarters; five or six: sixths; more: eighths, each in the same place on everyone", () => {
     const p3 = using([CF, TS, T3], ["t3"]);
-    expect(sectionLayout(p3)).toBe("quarters");
+    expect(sectionCount(p3)).toBe(4);
     expect(angles(p3, "gm")).toEqual([["cf", 270, 360], ["ts", 0, 90]]);
     expect(angles(p3, "x0")).toEqual([["t3", 90, 180]]);
     const T5: Tag = { id: "t5", label: "Fifth", color: "#ff7f0e", style: "quadrant" };
     const p5 = using([CF, TS, T3, T4, T5], ["t3", "t4", "t5"]);
-    expect(angles(p5, "gm")).toEqual([["cf", 270, 360], ["ts", 0, 90]]);
-    const five = { ...byId(p5, "gm"), tags: ["t5"] };
-    expect(symbolPaint(five, p5).sectors.map(s => [s.start, s.end])).toEqual([[0, 120], [120, 240], [240, 360]]);
+    expect(sectionCount(p5)).toBe(6);
+    expect(angles(p5, "gm")).toEqual([["cf", 300, 360], ["ts", 0, 60]]);
+    // The fifth has its own sixth, and the people without it are divided the same way.
+    expect(angles(p5, "x0")).toEqual([["t3", 60, 120]]);
+    expect(angles(p5, "x2")).toEqual([["t5", 180, 240]]);
+    const more: Tag[] = [6, 7].map(n => ({ id: `t${n}`, label: `Tag ${n}`, color: "#8c564b", style: "quadrant" }));
+    const p7 = using([CF, TS, T3, T4, T5, ...more], ["t3", "t4", "t5", "t6", "t7"]);
+    expect(sectionCount(p7)).toBe(8);
+    expect(angles(p7, "gm")).toEqual([["cf", 315, 360], ["ts", 0, 45]]);
+    expect(angles(p7, "x4")).toEqual([["t7", 225, 270]]);
     // Four in use out of five defined: everyone has a fixed quarter, the fifth defined one is unused.
     const p4 = using([CF, TS, T3, T4, T5], ["t5", "t4"]);
     expect(angles(p4, "x0")).toEqual([["t5", 180, 270]]);
@@ -316,22 +323,22 @@ describe("sections follow the number of conditions in use (NSGC 2022)", () => {
       return p;
     };
     const p = strip(family([CF, TS], "nsgc2022"));
-    expect(sectionLayout(p)).toBe("whole");
+    expect(sectionCount(p)).toBe(1);
     expect(angles(p, "a")).toEqual([["cf", 0, 360]]);
     expect(angles(p, "gm")).toEqual([["cf", 0, 360]]);
     // The unused one is shown where it would go once someone has it.
-    expect(conditionSection(TS, p)).toMatchObject({ inUse: false, layout: "halves", angles: [0, 180] });
+    expect(conditionSection(TS, p)).toMatchObject({ inUse: false, count: 2, angles: [0, 180] });
     expect(sectionName(TS, p)).toMatchObject({ name: "right half", title: expect.stringContaining("No one has it yet") });
     expect(sectionName(CF, p)).toMatchObject({ name: "whole symbol" });
     // Positions follow tag order among the conditions in use: an unused first tag leaves the left half to CF.
     const q = family([T3, CF, TS], "nsgc2022");
-    expect(sectionLayout(q)).toBe("halves");
+    expect(sectionCount(q)).toBe(2);
     expect(angles(q, "gm")).toEqual([["cf", 180, 360], ["ts", 0, 180]]);
     // The key's swatch is the whole symbol too, and lists no Tay-Sachs row (nobody has it).
     expect(keyTagSections(p)).toEqual([["Cystic fibrosis", [0, 360]], ["Cystic fibrosis carrier", [0, 360]]]);
     // NSGC 2008 keeps a quarter per defined condition.
     const old = strip(family([CF, TS]));
-    expect(sectionLayout(old)).toBe("quarters");
+    expect(sectionCount(old)).toBe(4);
     expect(angles(old, "gm")).toEqual([["cf", 270, 360]]);
   });
 
@@ -346,10 +353,10 @@ describe("sections follow the number of conditions in use (NSGC 2022)", () => {
     p.individuals.push(ind("bp", { sex: "male" }), ind("bk", { carrierTags: ["ts"] }));
     p.partnerships.push({ id: "bb", individual1: "bp", individual2: "b" });
     p.parentOf.bb = ["bk"];
-    expect(sectionLayout(p)).toBe("halves");
+    expect(sectionCount(p)).toBe(2);
     byId(p, "gf").descendantsHidden = true;
     const hidden = { ...p };
-    expect(sectionLayout(hidden)).toBe("whole");
+    expect(sectionCount(hidden)).toBe(1);
     expect(angles(hidden, "a")).toEqual([["cf", 0, 360]]);
     expect(keyTagSections(hidden)).toEqual([["Cystic fibrosis", [0, 360]], ["Cystic fibrosis carrier", [0, 360]]]);
   });
@@ -357,7 +364,7 @@ describe("sections follow the number of conditions in use (NSGC 2022)", () => {
   it("NSGC 2008 and pedigrees with no notation keep the quarters", () => {
     for (const notation of [undefined, "nsgc2008" as const]) {
       const p = family([CF], notation);
-      expect(sectionLayout(p)).toBe("quarters");
+      expect(sectionCount(p)).toBe(4);
       expect(angles(p, "b")).toEqual([["cf", 270, 360]]);
       expect(angles(family([CF, TS], notation), "gm")).toEqual([["cf", 270, 360], ["ts", 0, 90]]);
     }
@@ -723,7 +730,7 @@ describe("trait quadrants (#118)", () => {
 
   it("takes a section like a condition, and never the solid black of NSGC shading", () => {
     const p = withTrait();
-    expect(sectionLayout(p)).toBe("halves");
+    expect(sectionCount(p)).toBe(2);
     expect(symbolPaint(byId(p, "x"), p)).toMatchObject({ base: "white", core: false, sectors: [{ tag: COHORT }] });
     const alone = family([COHORT], "nsgc2022", "monochrome");
     alone.individuals.push(ind("x", { tags: ["cohort"] }));

@@ -53,14 +53,13 @@ describe("symbolPaint sectors", () => {
     expect(tagsOf(p.individuals[0]!, p).map(t => t.id)).toEqual(["t1"]);
   });
 
-  it("with five quadrant tags, people with only the first four keep their quarters", () => {
+  it("with five quadrant tags, everyone's symbol is in sixths and each tag keeps its section", () => {
     const fifth: Tag = { id: "t5", label: "Fifth", color: "#9467bd", style: "quadrant" };
     const p = makePedigree([tremor, seizure, myoclonic, focal, fifth], { a: ["t2", "t4"], b: ["t1", "t5"] });
     const a = symbolPaint(p.individuals[0]!, p).sectors.map(x => [x.tag.id, x.start, x.end]);
-    expect(a).toEqual([["t2", 0, 90], ["t4", 180, 270]]);
-    // b carries the fifth tag: their own quadrant tags become equal slices, no empty wedges.
+    expect(a).toEqual([["t2", 0, 60], ["t4", 120, 180]]);
     const b = symbolPaint(p.individuals[1]!, p).sectors.map(x => [x.tag.id, x.start, x.end]);
-    expect(b).toEqual([["t1", 0, 180], ["t5", 180, 360]]);
+    expect(b).toEqual([["t1", 300, 360], ["t5", 180, 240]]);
   });
 
   it("is empty when the individual has no tags", () => {

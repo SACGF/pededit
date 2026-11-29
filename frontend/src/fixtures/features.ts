@@ -366,7 +366,7 @@ const BASE: FeatureFixture[] = [
   },
   {
     slug: "fills", label: "Pattern fills",
-    covers: "every pattern fill, carrier fills (automatic and chosen, one the same as its own fill), and a fifth to seventh section drawn as slices",
+    covers: "every pattern fill, carrier fills (automatic and chosen, one the same as its own fill), and seven sections, drawn as eighths",
     data: fills,
   },
   {

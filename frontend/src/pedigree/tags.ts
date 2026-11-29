@@ -110,53 +110,34 @@ export const PLAIN_CARRIER_TAG: Tag = { id: "__plain-carrier", label: "Carrier",
 export const PLAIN_CARRIER_ANGLES: readonly [number, number] = [0, 180];
 
 /**
- * Fixed quarter positions for the first four quadrant tags. Each tag owns a
- * quarter in every symbol (the "slot" model used by kinship2, Madeline and
- * Progeny), so position alone identifies the condition and a quarter stays
- * put when other tags are added. The NSGC standard requires a key but fixes
- * no order, so we read like a page: upper left first, then clockwise. This is
+ * Each condition owns a section of every symbol (the "slot" model used by
+ * kinship2, Madeline and Progeny), so position alone identifies the
+ * condition, on everyone. The NSGC standard requires a key but fixes no
+ * order, so we read like a page: upper left first, then clockwise. This is
  * Madeline's convention and the one in most published multi-condition
  * pedigrees.
  *
- * In NSGC 2022 (`sectionLayout`) the number of sections follows the number
- * of conditions in use (`sectionConditions`), as NSGC partitions the symbol
- * only for several conditions: one fills the whole symbol, two take the left
- * and right halves (the 2022 paper's HEXA and CFTR carrier), three or four
- * these quarters, each in pedigree tag order among the conditions in use.
- * NSGC 2008 and pedigrees with no notation saved keep a quarter per defined
- * condition.
+ * The number of sections (`sectionCount`) is 1, 2 or the next even number
+ * that holds every condition: quarters for three or four, sixths for five
+ * or six, eighths beyond. An even number keeps the cut from 12 to 6 o'clock,
+ * so the symbol stays in left and right halves, and three conditions leave a
+ * quarter empty as five leave a sixth empty.
  *
- * A fifth or later quadrant tag has no quarter of its own. Someone who carries
- * one gets equal pie slices for the quadrant tags they carry, from 12
- * o'clock, identified by colour. Everyone else keeps the fixed quarters, so
- * adding a fifth tag never splits the symbols of people who do not have it.
+ * In NSGC 2022 the conditions counted are those in use
+ * (`sectionConditions`), as NSGC partitions the symbol only for several
+ * conditions: one fills the whole symbol, two take the left and right
+ * halves (the 2022 paper's HEXA and CFTR carrier). NSGC 2008 and pedigrees
+ * with no notation saved count every defined condition and never use fewer
+ * than quarters.
  */
-const QUADRANT_ANGLES: readonly [number, number][] = [
-  [270, 360], // upper left
-  [0, 90],    // upper right
-  [90, 180],  // lower right
-  [180, 270], // lower left
-];
-
-/** NSGC 2022 with two conditions: left half, then right half. */
-const HALF_ANGLES: readonly [number, number][] = [
-  [180, 360], // left half
-  [0, 180],   // right half
-];
+const QUARTERS = 4;
 
 const WHOLE: [number, number] = [0, 360];
 
 export const QUADRANT_NAMES = ["upper left", "upper right", "lower right", "lower left"] as const;
 
-/** Number of quadrant tags that have a fixed quarter. */
-export const FIXED_QUADRANTS = QUADRANT_ANGLES.length;
-
-/**
- * How a pedigree divides its symbols among conditions: "quarters" (NSGC
- * 2008, and NSGC 2022 with three or more conditions in use), "halves" (NSGC
- * 2022, two in use) or "whole" (NSGC 2022, one in use).
- */
-export type SectionLayout = "whole" | "halves" | "quarters";
+/** Sections a new tag may take before the tags dialog starts it as a dot tag (`TagsDialog`). */
+export const FIXED_QUADRANTS = QUARTERS;
 
 interface SectionInfo {
   /** Conditions that own a section, in pedigree tag order. */
@@ -208,29 +189,38 @@ export function sectionConditions(pedigree: Pedigree): Tag[] {
   return sectionInfo(pedigree).conditions;
 }
 
-function layoutFor(pedigree: Pedigree, count: number): SectionLayout {
-  if (notationOf(pedigree) === "nsgc2008") return "quarters";
-  return count === 1 ? "whole" : count === 2 ? "halves" : "quarters";
+/** Sections needed for `count` conditions (see `QUARTERS`). */
+function sectionsFor(pedigree: Pedigree, count: number): number {
+  const even = count + (count % 2);
+  if (notationOf(pedigree) === "nsgc2008" || count === 0) return Math.max(QUARTERS, even);
+  return count <= 2 ? count : even;
 }
 
-export function sectionLayout(pedigree: Pedigree): SectionLayout {
-  return layoutFor(pedigree, sectionConditions(pedigree).length);
-}
-
-function anglesIn(layout: SectionLayout, index: number): [number, number] {
-  const table = layout === "whole" ? [WHOLE] : layout === "halves" ? HALF_ANGLES : QUADRANT_ANGLES;
-  const a = index >= 0 ? table[index] : undefined;
-  return a ? [a[0], a[1]] : [...WHOLE];
+/** How many equal sections this pedigree divides its symbols into. */
+export function sectionCount(pedigree: Pedigree): number {
+  return sectionsFor(pedigree, sectionConditions(pedigree).length);
 }
 
 /**
- * Angle range of the fixed section for the condition at `index` in
- * `sectionConditions(pedigree)` (`sectionLayout`), or the whole symbol for a
- * fifth or later one (which has no fixed position; legends show it as a full
- * swatch). Without a pedigree, the quarters.
+ * Angle range of section `index` of `count`, clockwise from 12 o'clock.
+ * The first section ends at 12 o'clock (the left half, the upper left
+ * quarter) and the rest follow clockwise. The whole symbol when there is no
+ * such section.
+ */
+function anglesIn(count: number, index: number): [number, number] {
+  if (index < 0 || index >= count || count === 1) return [...WHOLE];
+  const span = 360 / count;
+  const start = ((index - 1) * span + 360) % 360;
+  return [start, start + span];
+}
+
+/**
+ * Angle range of the section for the condition at `index` in
+ * `sectionConditions(pedigree)` (`sectionCount`). Without a pedigree, the
+ * quarters.
  */
 export function sectorAngles(index: number, pedigree?: Pedigree): [number, number] {
-  return anglesIn(pedigree ? sectionLayout(pedigree) : "quarters", index);
+  return anglesIn(pedigree ? sectionCount(pedigree) : QUARTERS, index);
 }
 
 /**
@@ -242,7 +232,8 @@ export function sectorAngles(index: number, pedigree?: Pedigree): [number, numbe
 export interface ConditionSection {
   index: number;
   angles: [number, number];
-  layout: SectionLayout;
+  /** Sections the symbol is divided into. */
+  count: number;
   inUse: boolean;
 }
 
@@ -251,19 +242,21 @@ export function conditionSection(tag: Tag, pedigree: Pedigree): ConditionSection
   const inUse = used.some(t => t.id === tag.id);
   const list = inUse || tag.style !== "quadrant" ? used : quadrantTags(pedigree).filter(t => t.id === tag.id || used.includes(t));
   const index = list.findIndex(t => t.id === tag.id);
-  const layout = layoutFor(pedigree, list.length);
-  return { index, angles: anglesIn(layout, index), layout, inUse };
+  const count = sectionsFor(pedigree, list.length);
+  return { index, angles: anglesIn(count, index), count, inUse };
 }
 
 /** Where a quadrant tag is drawn, for the tags dialog: "left half", and a note when no one has it yet. */
 export function sectionName(tag: Tag, pedigree: Pedigree): { name: string; title: string } {
-  const { index, layout, inUse } = conditionSection(tag, pedigree);
-  const name = layout === "whole" ? (index === 0 ? "whole symbol" : "shared slice")
-    : layout === "halves" ? (index === 0 ? "left half" : index === 1 ? "right half" : "shared slice")
-    : QUADRANT_NAMES[index] ?? "shared slice";
+  const { index, count, inUse } = conditionSection(tag, pedigree);
+  const named = count === 1 ? "whole symbol"
+    : count === 2 ? (index === 0 ? "left half" : "right half")
+    : count === QUARTERS ? QUADRANT_NAMES[index] : undefined;
+  const name = named ?? `section ${index + 1} of ${count}`;
+  const where = named ? `the ${named}` : `${name}, counted clockwise from the upper left`;
   return {
     name,
-    title: inUse ? `Drawn as the ${name}` : `No one has it yet: drawn as the ${name} once someone does`,
+    title: inUse ? `Drawn as ${where}` : `No one has it yet: drawn as ${where} once someone does`,
   };
 }
 
@@ -281,8 +274,8 @@ export function conditionPaint(tag: Tag, pedigree: Pedigree): TagPaint {
   // A trait is never the solid black of NSGC affected shading.
   if (!isConditionTag(tag) || tagFillMode(pedigree) !== "monochrome" || notationOf(pedigree) === "nsgc2008") return paint;
   if (tag.fill && tag.fill !== "solid") return paint;
-  const { layout } = conditionSection(tag, pedigree);
-  if (layout !== "whole" || sectionInfo(pedigree).plainBlack) return paint;
+  const { count } = conditionSection(tag, pedigree);
+  if (count !== 1 || sectionInfo(pedigree).plainBlack) return paint;
   return { color: MONOCHROME_COLOR, fill: "solid" };
 }
 
@@ -339,8 +332,9 @@ export function conditionSectorsFor(individual: Individual, pedigree: Pedigree):
   if (carried.length === 0) return [];
   const paint = (tag: Tag, carrier: boolean) =>
     carrier ? { ...conditionCarrierPaint(tag, pedigree), carrier: true } : conditionPaint(tag, pedigree);
-  // A person left out of the drawing may have a condition no one drawn has (index -1).
-  if (carried.every(c => c.index >= 0 && c.index < FIXED_QUADRANTS)) {
+  // A person left out of the drawing may have a condition no one drawn has
+  // (index -1), which has no section: they get equal slices of what they have.
+  if (carried.every(c => c.index >= 0)) {
     return carried.map(({ tag, index, carrier }) => {
       const [start, end] = sectorAngles(index, pedigree);
       return { tag, start, end, ...paint(tag, carrier) };
@@ -386,7 +380,7 @@ function covers(sectors: readonly Sector[], start: number, end: number): boolean
  * still reads as affected when the sectors cover the symbol or are black.
  * A carrier with no condition recorded is the right half dotted, unless the
  * symbol is filled black or the person's affected conditions cover that half
- * (`sectionLayout`: one condition in use is the whole symbol, the second of
+ * (`sectionCount`: one condition in use is the whole symbol, the second of
  * two the right half). Condition sections follow the number of conditions in
  * use (`sectionConditions`), and a single one in black and white is solid
  * black (`conditionPaint`).
