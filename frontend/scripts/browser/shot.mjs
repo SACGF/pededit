@@ -6,8 +6,21 @@ import path from "node:path";
 import {
   COMMON_HELP, STEPS_HELP, SET_FLAGS, SET_HELP, expandSetFlags, FRONTEND_DIR, REPO_ROOT, closeBrowser, main, parseArgs, parseViewport, launchBrowser, newContext,
   targetsFrom, assertServerUp, loadFixture, openPage, finishPage, contextOptions, resolveFindings, SourceMapper,
-  summaryLine, findingLines, writesLine, hasFindings, displayPath, servedInfo, servedLines, UsageError,
+  summaryLine, findingLines, writesLine, hasFindings, displayPath, servedInfo, servedLines, UsageError, DEFAULT_STEP_TIMEOUT_MS,
 } from "./harness.mjs";
+
+/** --pad: margin round a --clip, screen pixels. */
+const DEFAULT_CLIP_PAD_PX = 16;
+/** --tile-cols. */
+const DEFAULT_TILE_COLS = 4;
+/** Boxes a --measure lists without --verbose. */
+const MEASURES_SHOWN = 40;
+/** Longest file name made from a fixture spec or URL. */
+const SLUG_CHARS = 80;
+/** The contact sheet's page: the grid fills its width, and the picture is of the full page. */
+const SHEET_VIEWPORT = { width: 1600, height: 900 };
+/** Any size does for an SVG file: the picture is of the <svg> element alone. */
+const SVG_FILE_VIEWPORT = { width: 800, height: 600 };
 
 const HELP = `usage: node frontend/scripts/browser/shot.mjs [URL] [options]
        node frontend/scripts/browser/shot.mjs FILE.svg [--out PNG] [--scale N]
@@ -29,14 +42,14 @@ const HELP = `usage: node frontend/scripts/browser/shot.mjs [URL] [options]
                       to its visible contents, so it frames the whole pedigree.
                       Popovers outside that box are cut off; take a full shot
                       (no --clip) when a menu or dialog is open.
-  --pad PX            Margin around --clip (default 16).
+  --pad PX            Margin around --clip (default ${DEFAULT_CLIP_PAD_PX}).
   --full-page         Capture the whole scrollable page, not just the viewport.
   --scale N           Device scale factor (default 1; 2 for crisp detail).
 ${SET_HELP}
   --tile              With several fixtures, also write one contact sheet
                       (contact-sheet.png in the output directory) with every
                       shot labelled and its render lint count, to read in one go.
-  --tile-cols N       Columns in the contact sheet (default 4).
+  --tile-cols N       Columns in the contact sheet (default ${DEFAULT_TILE_COLS}).
 ${COMMON_HELP}
 ${STEPS_HELP}`;
 
@@ -46,7 +59,7 @@ const SHOT_FLAGS = {
 };
 
 function slug(s) {
-  return s.replace(/^.*[\\/]/, "").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "page";
+  return s.replace(/^.*[\\/]/, "").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, SLUG_CHARS) || "page";
 }
 
 async function measure(page, selector) {
@@ -81,7 +94,7 @@ async function measureFlow(page, selector) {
 
 /** Lay several PNGs out in one labelled grid, rendered by chromium itself. */
 async function contactSheet(browser, reports, file, cols) {
-  const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  const page = await browser.newPage({ viewport: SHEET_VIEWPORT });
   const esc = t => t.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
   const cells = reports.map(r => {
     const img = readFileSync(path.resolve(REPO_ROOT, r.png)).toString("base64");
@@ -108,7 +121,7 @@ async function renderSvgFile(file, flags) {
   const out = path.resolve(flags.out ?? path.join(flags["out-dir"] ?? path.dirname(file), `${path.basename(file, path.extname(file))}.svg.png`));
   const browser = await launchBrowser();
   try {
-    const page = await browser.newPage({ viewport: { width: 800, height: 600 }, deviceScaleFactor: flags.scale ?? 1 });
+    const page = await browser.newPage({ viewport: SVG_FILE_VIEWPORT, deviceScaleFactor: flags.scale ?? 1 });
     await page.setContent(`<!doctype html><style>html,body{margin:0;background:#fff}svg{display:block}</style>${svg}`);
     const el = page.locator("svg").first();
     const box = await el.boundingBox();
@@ -152,7 +165,7 @@ await main(async () => {
       let clip;
       if (flags.clip) {
         const target = page.locator(flags.clip).first();
-        let box = await target.boundingBox({ timeout: flags.timeout ?? 5000 }).catch(() => null);
+        let box = await target.boundingBox({ timeout: flags.timeout ?? DEFAULT_STEP_TIMEOUT_MS }).catch(() => null);
         if (!box) throw new UsageError(`--clip ${flags.clip} matched nothing visible`);
         // An element carrying a CSS transform (.react-flow__viewport holds the
         // pan and zoom) reports a box that does not match where its children
@@ -171,7 +184,7 @@ await main(async () => {
           }
           return x1 < x2 ? { x: x1, y: y1, width: x2 - x1, height: y2 - y1 } : null;
         })) ?? box;
-        const pad = flags.pad ?? 16;
+        const pad = flags.pad ?? DEFAULT_CLIP_PAD_PX;
         const x = Math.max(0, box.x - pad), y = Math.max(0, box.y - pad);
         clip = { x, y, width: box.width + pad * 2, height: box.height + pad * 2 };
       }
@@ -197,7 +210,7 @@ await main(async () => {
     if (flags.tile && reports.length > 1) {
       const sheet = path.join(outDir, "contact-sheet.png");
       mkdirSync(outDir, { recursive: true });
-      await contactSheet(browser, reports, sheet, flags["tile-cols"] ?? 4);
+      await contactSheet(browser, reports, sheet, flags["tile-cols"] ?? DEFAULT_TILE_COLS);
       reports.sheet = displayPath(sheet);
     }
   } finally {
@@ -218,7 +231,7 @@ await main(async () => {
       for (const m of r.measures) {
         console.log(`measure${m.flow ? "-flow" : ""} ${m.selector}: ${m.boxes.length} element(s)` +
           (m.flow && m.boxes[0] ? ` (canvas units, zoom ${m.boxes[0].zoom})` : ""));
-        const shown = flags.verbose ? m.boxes : m.boxes.slice(0, 40);
+        const shown = flags.verbose ? m.boxes : m.boxes.slice(0, MEASURES_SHOWN);
         for (const b of shown) {
           console.log(m.flow ? `  ${b.label || "-"}  cx=${b.cx} cy=${b.cy} ${b.width}x${b.height}`
             : `  ${b.label || "-"}  x=${b.x} y=${b.y} ${b.width}x${b.height}`);

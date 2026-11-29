@@ -8,7 +8,10 @@ import { mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } fr
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { startWorktree, removeWorktree, writeViteConfig, freePort, CONFIG_NAME } from "./worktree.mjs";
+import {
+  startWorktree, removeWorktree, writeViteConfig, freePort, CONFIG_NAME, WORKTREE_VITE_FIRST_PORT,
+  PROBE_TIMEOUT_MS, START_TIMEOUT_MS, START_POLL_MS, LOG_TAIL_LINES, DIR_SHA_CHARS, SHORT_SHA_CHARS,
+} from "./worktree.mjs";
 import { BACKEND_DIR, IN_WORKTREE, MAIN_ROOT, REPO_ROOT, backendEnv, backendPython } from "./checkout.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -16,9 +19,17 @@ const FRONTEND_DIR = path.resolve(HERE, "../..");
 const CACHE_DIR = path.join(REPO_ROOT, "node_modules", ".cache", "pededit-browser");
 const STATE = path.join(CACHE_DIR, "servers.json");
 
+/** The main checkout's servers, as frontend/vite.config.ts has them (`server.port` and the /api proxy) and harness.mjs DEFAULT_BASE. */
+const VITE_PORT = 5173;
+const DJANGO_PORT = 8000;
+/** `up --here` gives the worktree's Django the first free port from here. */
+const HERE_DJANGO_FIRST_PORT = 8001;
+/** Slack between the two file times before the install counts as older than the lock file. */
+const STALE_INSTALL_SLACK_MS = 1000;
+
 const HELP = `usage: node frontend/scripts/browser/servers.mjs up|down|status [--frontend-only] [--here | --worktree REF]
 
-  up               Start whichever of Vite (:5173) and Django (:8000) is not
+  up               Start whichever of Vite (:${VITE_PORT}) and Django (:${DJANGO_PORT}) is not
                    already answering, and wait until both are. Logs go to
                    ${path.relative(REPO_ROOT, CACHE_DIR)}/{vite,django}.log
   up --frontend-only
@@ -28,14 +39,14 @@ const HELP = `usage: node frontend/scripts/browser/servers.mjs up|down|status [-
                    REF out under .worktrees/ and serve it with its own Vite on
                    a free port, so a testing run is not disturbed by edits to
                    the working tree. Prints the URL to pass as PEDEDIT_BASE.
-                   It uses this checkout's node_modules and the Django on 8000.
+                   It uses this checkout's node_modules and the Django on ${DJANGO_PORT}.
   up --here        Run from a git worktree you are editing: serve it with its
-                   own Vite (from :5180) and its own Django (from :8001), each
+                   own Vite (from :${WORKTREE_VITE_FIRST_PORT}) and its own Django (from :${HERE_DJANGO_FIRST_PORT}), each
                    on a free port, so the worktree's frontend and backend code
                    is what is tested. Django runs with the main checkout's
                    backend/.venv and secret key (so --as-agent tokens work)
                    and the shared site config. Prints the PEDEDIT_BASE to use.
-                   With --frontend-only, Vite only, proxying /api to :8000.
+                   With --frontend-only, Vite only, proxying /api to :${DJANGO_PORT}.
   down             Stop the servers that \`up\` started from this checkout,
                    and remove the worktrees it made.
   status           Say what is answering.`;
@@ -60,18 +71,18 @@ function runserver(port) {
 
 const SERVERS = {
   vite: {
-    url: "http://localhost:5173/",
-    command: () => [process.execPath, [viteBin(), "--port", "5173", "--strictPort"], FRONTEND_DIR],
+    url: `http://localhost:${VITE_PORT}/`,
+    command: () => [process.execPath, [viteBin(), "--port", String(VITE_PORT), "--strictPort"], FRONTEND_DIR],
   },
   django: {
-    url: "http://localhost:8000/api/",
-    command: () => runserver(8000),
+    url: `http://localhost:${DJANGO_PORT}/api/`,
+    command: () => runserver(DJANGO_PORT),
   },
 };
 
 async function answering(url) {
   try {
-    await fetch(url, { signal: AbortSignal.timeout(2000) });
+    await fetch(url, { signal: AbortSignal.timeout(PROBE_TIMEOUT_MS) });
     return true;
   } catch {
     return false;
@@ -94,14 +105,14 @@ async function start(name, url, [cmd, args, cwd, env], state) {
   child.unref();
   state[name] = { pid: child.pid, log, url };
   writeFileSync(STATE, JSON.stringify(state, null, 2));
-  const deadline = Date.now() + 90_000;
+  const deadline = Date.now() + START_TIMEOUT_MS;
   while (!(await answering(url))) {
     if (!alive(child.pid) || Date.now() > deadline) {
       console.error(`${name}: did not come up; see ${path.relative(REPO_ROOT, log)}`);
-      console.error(readFileSync(log, "utf8").split("\n").slice(-15).join("\n"));
+      console.error(readFileSync(log, "utf8").split("\n").slice(-LOG_TAIL_LINES).join("\n"));
       return false;
     }
-    await new Promise(r => setTimeout(r, 300));
+    await new Promise(r => setTimeout(r, START_POLL_MS));
   }
   console.log(`${name}: started (pid ${child.pid}) at ${url}, log ${path.relative(REPO_ROOT, log)}`);
   return true;
@@ -111,7 +122,7 @@ async function start(name, url, [cmd, args, cwd, env], state) {
 function warnStaleInstall() {
   const installed = path.join(MAIN_ROOT, "node_modules", ".package-lock.json");
   try {
-    if (statSync(path.join(MAIN_ROOT, "package-lock.json")).mtimeMs > statSync(installed).mtimeMs + 1000) {
+    if (statSync(path.join(MAIN_ROOT, "package-lock.json")).mtimeMs > statSync(installed).mtimeMs + STALE_INSTALL_SLACK_MS) {
       console.log(`note: package-lock.json is newer than the install in ${path.join(MAIN_ROOT, "node_modules")}; run \`npm install\` there.`);
     }
   } catch { /* no install yet: viteBin() says so */ }
@@ -121,7 +132,7 @@ async function up(names) {
   mkdirSync(CACHE_DIR, { recursive: true });
   warnStaleInstall();
   if (IN_WORKTREE) {
-    console.log(`note: this is a git worktree; servers already on :5173 and :8000 may serve another checkout (${MAIN_ROOT}).`
+    console.log(`note: this is a git worktree; servers already on :${VITE_PORT} and :${DJANGO_PORT} may serve another checkout (${MAIN_ROOT}).`
       + " Use `up --here` to serve this one.");
   }
   const state = readState();
@@ -145,14 +156,14 @@ async function upHere(frontendOnly) {
     if (state["here:vite"]) console.log(`  PEDEDIT_BASE=${state["here:vite"].url.replace(/\/$/, "")}`);
     return 0;
   }
-  let apiTarget = "http://localhost:8000";
+  let apiTarget = `http://localhost:${DJANGO_PORT}`;
   if (!frontendOnly) {
-    const port = await freePort(8001, "127.0.0.1");
+    const port = await freePort(HERE_DJANGO_FIRST_PORT, "127.0.0.1");
     apiTarget = `http://127.0.0.1:${port}`;
     if (!(await start("here:django", `${apiTarget}/api/`, runserver(port), state))) return 1;
   }
   writeViteConfig(REPO_ROOT, MAIN_ROOT);
-  const port = await freePort(5180);
+  const port = await freePort(WORKTREE_VITE_FIRST_PORT);
   const url = `http://localhost:${port}`;
   const vite = [process.execPath, [viteBin(), "--config", CONFIG_NAME, "--port", String(port), "--strictPort"], FRONTEND_DIR,
     { ...process.env, PEDEDIT_API_TARGET: apiTarget }];
@@ -166,9 +177,9 @@ async function upWorktree(ref) {
   mkdirSync(CACHE_DIR, { recursive: true });
   const state = readState();
   const w = await startWorktree(ref);
-  state[`worktree:${w.sha.slice(0, 12)}:${w.pid}`] = { pid: w.pid, log: w.log, dir: w.dir, url: w.url };
+  state[`worktree:${w.sha.slice(0, DIR_SHA_CHARS)}:${w.pid}`] = { pid: w.pid, log: w.log, dir: w.dir, url: w.url };
   writeFileSync(STATE, JSON.stringify(state, null, 2));
-  console.log(`worktree: ${w.sha.slice(0, 7)} served (pid ${w.pid}) at ${w.url}/ from ${path.relative(REPO_ROOT, w.dir)}`);
+  console.log(`worktree: ${w.sha.slice(0, SHORT_SHA_CHARS)} served (pid ${w.pid}) at ${w.url}/ from ${path.relative(REPO_ROOT, w.dir)}`);
   console.log(`  PEDEDIT_BASE=${w.url} node frontend/scripts/browser/console.mjs --fixture example:2`);
   return 0;
 }
@@ -200,14 +211,14 @@ async function status() {
     if (w.dir) console.log(`${name.split(":").slice(0, 2).join(" ")}: ${alive(w.pid) ? "answering" : "not answering"} at ${w.url}/ (pid ${w.pid})`);
   }
   // Which checkout and commit each Vite serves (vite.config.ts /__pededit/commit).
-  const vites = [["vite", "http://localhost:5173"], ...(state["here:vite"] && alive(state["here:vite"].pid) ? [["here:vite", state["here:vite"].url.replace(/\/$/, "")]] : [])];
+  const vites = [["vite", `http://localhost:${VITE_PORT}`], ...(state["here:vite"] && alive(state["here:vite"].pid) ? [["here:vite", state["here:vite"].url.replace(/\/$/, "")]] : [])];
   for (const [name, base] of vites) {
     try {
-      const res = await fetch(`${base}/__pededit/commit`, { signal: AbortSignal.timeout(2000) });
+      const res = await fetch(`${base}/__pededit/commit`, { signal: AbortSignal.timeout(PROBE_TIMEOUT_MS) });
       const info = res.ok && /json/.test(res.headers.get("content-type") ?? "") ? await res.json() : null;
       if (!info) console.log(`${name} serves: unknown (restart Vite to get the /__pededit/commit endpoint)`);
       else {
-        console.log(`${name} serves: ${info.root} at ${info.commit.slice(0, 7)} (${info.branch})` +
+        console.log(`${name} serves: ${info.root} at ${info.commit.slice(0, SHORT_SHA_CHARS)} (${info.branch})` +
           `${info.dirty ? `, ${info.dirty} uncommitted file(s)` : ""}` +
           (info.behindOriginMain ? `, ${info.behindOriginMain} commit(s) BEHIND origin/main` : info.originMain ? ", level with origin/main" : ""));
         if (path.resolve(info.root) !== REPO_ROOT) console.log(`  not this checkout (${REPO_ROOT})`);

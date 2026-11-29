@@ -27,6 +27,8 @@ export const CHILDLESS_BAR = 14;
 export const CHILDLESS_BAR_GAP = 4;
 /** Font size (px) of the reason text. */
 export const CHILDLESS_REASON_FONT_SIZE = 9;
+/** Gap (px) between the mark and the top of the reason text. */
+const CHILDLESS_REASON_GAP = 2;
 
 /**
  * Line segments of the mark hanging from (cx, topY): the middle of the couple
@@ -46,7 +48,7 @@ export function childlessMarkSegments(cx: number, topY: number, status: Childles
 
 /** Baseline of the reason text under the mark. */
 export function childlessReasonBaselineY(topY: number): number {
-  return topY + CHILDLESS_DROP + CHILDLESS_REASON_FONT_SIZE + 2;
+  return topY + CHILDLESS_DROP + CHILDLESS_REASON_FONT_SIZE + CHILDLESS_REASON_GAP;
 }
 
 /** The partnership's mark, or undefined when it has children (the mark would contradict them). */

@@ -466,13 +466,33 @@ export interface ClinicalDetails {
 
 // ---- Internal layout representation (1-based, mirrors kinship2 internals) ----
 
+/** kinship2's sex codes, as held in `LayoutInput.sex`. */
+export const SEX_MALE = 1;
+export const SEX_FEMALE = 2;
+export const SEX_UNKNOWN = 3;
+
+/** Columns in a row of `Hints.spouse`: [left, right, anchor]. */
+export const SPOUSE_HINT_COLS = 3;
+
+/**
+ * The spouselist that alignPedigree builds and alignped1 consumes is a flat
+ * array of rows of SPOUSELIST_COLS columns, at these offsets within a row.
+ */
+export const SPOUSELIST_COLS = 4;
+export const SL_HUSBAND = 0;
+export const SL_WIFE = 1;
+/** 1 or 2 (the side of a hinted couple the father role is on), 0 with no hint: R's column 3. */
+export const SL_ANCHOR_SEX = 2;
+/** The hint's anchor (0, 1 or 2): R's column 4. */
+export const SL_HINT = 3;
+
 /** Flat representation used by the layout algorithm. Indices are 1-based (R convention). */
 export interface LayoutInput {
   n: number;
   /** 1-based parent indices; 0 = no parent */
   findex: Int32Array;
   mindex: Int32Array;
-  sex: Uint8Array; // 1=male, 2=female, 3=unknown
+  sex: Uint8Array; // SEX_MALE, SEX_FEMALE or SEX_UNKNOWN
   /**
    * Partnerships with no children, as flat [fatherRole, motherRole] pairs
    * (1-based). kinship2 only learns about couples from findex/mindex, so these
@@ -487,7 +507,7 @@ export interface Hints {
   /** 1-based; relative left-to-right order within each generation */
   order: Float64Array;
   /** Rows: [husbandIdx(1-based), wifeIdx(1-based), anchor(0|1|2)] */
-  spouse: Int32Array | null; // null if no explicit hints; shape (nHints × 3)
+  spouse: Int32Array | null; // null if no explicit hints; shape (nHints × SPOUSE_HINT_COLS)
 }
 
 // ---- Internal working matrices (1-based rows and columns) ----

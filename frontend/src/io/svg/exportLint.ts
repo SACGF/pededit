@@ -31,19 +31,26 @@
  * not connecting lines.
  */
 import type { Pedigree } from "@pedigree-editor/layout-engine";
-import { NODE_SIZE } from "../../pedigree/constants";
+import { DECEASED_OVERHANG, NODE_SIZE } from "../../pedigree/constants";
 import { buildScene } from "../../pedigree/scene";
 import type { Scene } from "../../pedigree/scene";
-import { NAME_CHAR_WIDTH, textWidth, titleWidth } from "../../pedigree/labels";
+import { DESCENDER_DROP, NAME_CHAR_WIDTH, textWidth, titleWidth } from "../../pedigree/labels";
 import { keyPlacementProblems } from "./keyPlacement";
-import { consanguinityLabelWidth } from "../../pedigree/consanguinityLabel";
+import { CONSANGUINITY_LABEL_CAP, consanguinityLabelWidth } from "../../pedigree/consanguinityLabel";
 import { pathPoints } from "../../pedigree/couplePath";
 import { sceneDrawing, segmentsOf } from "../../pedigree/sceneDrawing";
-import { lintScene, type LintFinding } from "../../pedigree/renderLint";
+import { BOX_PAD, LABEL_CAP, lintScene, type LintFinding } from "../../pedigree/renderLint";
 import { exportSvg } from "./svgExporter";
 import { deidentify } from "./deidentify";
 import { drawnPedigree } from "../../pedigree/collapse";
 import type { SvgExportOptions } from "./types";
+
+/** The file's coordinates are rounded: a point this close to the scene's is the same point. */
+const POSITION_TOLERANCE = 0.5;
+// The boxes the composition checks compare are renderLint's: a line of text
+// reaches from its cap height (by kind of text) above the baseline to
+// DESCENDER_DROP below it, with BOX_PAD clear round text and lines.
+const TITLE_CAP = 10;
 
 export type ExportLintCode =
   | "missing-from-file"
@@ -211,7 +218,7 @@ export function lintExportSvg(pedigree: Pedigree, scene: Scene, svg: string): Ex
   const at = ([x, y]: Pt) => `(${Math.round(x)}, ${Math.round(y)})`;
   const [ox, oy] = parsed.origin;
   const toCanvas = ([x, y]: Pt): Pt => [x - ox, y - oy];
-  const near = (a: Pt, b: Pt) => Math.abs(a[0] - b[0]) < 0.5 && Math.abs(a[1] - b[1]) < 0.5;
+  const near = (a: Pt, b: Pt) => Math.abs(a[0] - b[0]) < POSITION_TOLERANCE && Math.abs(a[1] - b[1]) < POSITION_TOLERANCE;
   const missing = (what: string, individuals: string[] = []) => out.push({ code: "missing-from-file", message: `${what} is not in the file`, individuals });
   const drawing = sceneDrawing(scene);
 
@@ -264,21 +271,22 @@ export function lintExportSvg(pedigree: Pedigree, scene: Scene, svg: string): Ex
   // How the export composed the figure.
   type Box = [number, number, number, number];
   const overlaps = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-  const textBox = (t: { x: number; y: number }, w: number, cap: number): Box => [t.x - w / 2 - 1, t.y - cap - 1, t.x + w / 2 + 1, t.y + 3];
-  const segBox = ([x1, y1, x2, y2]: Seg): Box => [Math.min(x1, x2) - 1, Math.min(y1, y2) - 1, Math.max(x1, x2) + 1, Math.max(y1, y2) + 1];
-  const symbolBox = ([x, y]: Pt): Box => [x - half - 4, y - half - 4, x + half + 4, y + half];
+  const textBox = (t: { x: number; y: number }, w: number, cap: number): Box => [t.x - w / 2 - BOX_PAD, t.y - cap - BOX_PAD, t.x + w / 2 + BOX_PAD, t.y + DESCENDER_DROP];
+  const segBox = ([x1, y1, x2, y2]: Seg): Box => [Math.min(x1, x2) - BOX_PAD, Math.min(y1, y2) - BOX_PAD, Math.max(x1, x2) + BOX_PAD, Math.max(y1, y2) + BOX_PAD];
+  // A deceased slash reaches past the symbol above and at the sides.
+  const symbolBox = ([x, y]: Pt): Box => [x - half - DECEASED_OVERHANG, y - half - DECEASED_OVERHANG, x + half + DECEASED_OVERHANG, y + half];
   const arcSegs = parsed.duplicateArcs.flatMap(segmentsOf);
-  const coupleBoxes = parsed.coupleTexts.map(t => ({ t, box: textBox(t, consanguinityLabelWidth(t.text), 7) }));
+  const coupleBoxes = parsed.coupleTexts.map(t => ({ t, box: textBox(t, consanguinityLabelWidth(t.text), CONSANGUINITY_LABEL_CAP) }));
   const drawn: Box[] = [
     ...parsed.symbols.map(symbolBox),
-    ...parsed.texts.map(t => textBox(t, textWidth(t.text, t.bold ? NAME_CHAR_WIDTH : undefined), 8)),
+    ...parsed.texts.map(t => textBox(t, textWidth(t.text, t.bold ? NAME_CHAR_WIDTH : undefined), LABEL_CAP)),
     ...coupleBoxes.map(b => b.box),
     ...[...parsed.sibs, ...parsed.assisted, ...parsed.couples.flatMap(segmentsOf), ...arcSegs].map(segBox),
   ];
 
   // The chart title: nothing drawn over the top row may reach it.
   for (const t of parsed.titles) {
-    const box = textBox(t, titleWidth(t.text), 10);
+    const box = textBox(t, titleWidth(t.text), TITLE_CAP);
     const hit = (what: string) => out.push({ code: "title-collides", message: `the chart title "${t.text}" is drawn through ${what}`, individuals: [] });
     const sym = parsed.symbols.find(p => overlaps(box, symbolBox(p)));
     if (sym) hit(`the symbol at ${at(toCanvas(sym))}`);

@@ -1,11 +1,17 @@
 import jsPDF from "jspdf";
 import "svg2pdf.js"; // jsPDF plugin for SVG rendering
 
+/** Page margin, in points. */
+const PAGE_MARGIN_PT = 30;
+// The figure's size when the SVG states none.
+const FALLBACK_WIDTH = 400;
+const FALLBACK_HEIGHT = 300;
+
 export async function exportPdf(svgString: string, _title: string): Promise<Blob> {
   // Parse SVG dimensions from the string
   const match = svgString.match(/width="(\d+\.?\d*)"[^>]*height="(\d+\.?\d*)"/);
-  const svgWidth  = parseFloat(match?.[1] ?? "400");
-  const svgHeight = parseFloat(match?.[2] ?? "300");
+  const svgWidth  = match ? parseFloat(match[1]!) : FALLBACK_WIDTH;
+  const svgHeight = match ? parseFloat(match[2]!) : FALLBACK_HEIGHT;
 
   // Fit to A4, landscape if wider than tall
   const landscape = svgWidth > svgHeight;
@@ -13,7 +19,7 @@ export async function exportPdf(svgString: string, _title: string): Promise<Blob
 
   const pageW = pdf.internal.pageSize.getWidth();
   const pageH = pdf.internal.pageSize.getHeight();
-  const margin = 30;
+  const margin = PAGE_MARGIN_PT;
   const scale = Math.min((pageW - margin * 2) / svgWidth, (pageH - margin * 2) / svgHeight);
 
   const parser = new DOMParser();

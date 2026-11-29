@@ -35,6 +35,8 @@ import logging
 import re
 
 MAX_TEXT = 200
+# A file path, function name or line of source in a stack frame.
+MAX_FRAME_TEXT = 300
 ID_PLACEHOLDER = "[id]"
 UNMATCHED_ROUTE = "[unmatched]"
 
@@ -86,7 +88,7 @@ def _identifier(value):
 
 
 def _source_line(value):
-    return value[:300] if isinstance(value, str) else None
+    return value[:MAX_FRAME_TEXT] if isinstance(value, str) else None
 
 
 def _scrub_frame(frame) -> dict:
@@ -97,7 +99,7 @@ def _scrub_frame(frame) -> dict:
     # `varargspec` and `keywordspec` (argument values) are not copied.
     for key in ("filename", "method"):
         if isinstance(frame.get(key), str):
-            out[key] = frame[key][:300]
+            out[key] = frame[key][:MAX_FRAME_TEXT]
     for key in ("lineno", "colno"):
         if isinstance(frame.get(key), int) and not isinstance(frame.get(key), bool):
             out[key] = frame[key]
@@ -190,7 +192,7 @@ def scrub_payload(payload, **_kw):
     out = {}
     for key in ("uuid", "environment", "level", "language", "framework", "code_version"):
         if isinstance(data.get(key), str):
-            out[key] = data[key][:200]
+            out[key] = data[key][:MAX_TEXT]
     if isinstance(data.get("timestamp"), int):
         out["timestamp"] = data["timestamp"]
 

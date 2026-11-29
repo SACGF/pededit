@@ -84,6 +84,19 @@ BACKUP_PING_URL="${BACKUP_PING_URL:-}"
 # It is per mirror, and a nightly run mirrors twice (before and after the dump).
 BACKUP_MAX_REMOTE_DELETE="${BACKUP_MAX_REMOTE_DELETE:-10}"
 
+SECONDS_PER_DAY=86400
+# Taken off how long a dump is kept, for the timer's random delay: tonight's
+# run may start earlier in the hour than the run that took the dump.
+TIMER_SLACK_SECONDS=3600
+# pg_dump's zlib level for the custom format.
+DUMP_COMPRESSION=6
+# A partial file older than this (a day) was left by a run that was killed.
+STALE_TMP_MINUTES=1440
+# How long a run waits for another to finish before it fails.
+LOCK_WAIT_SECONDS=600
+PING_TIMEOUT_SECONDS=20
+PING_RETRIES=3
+
 DB_PATTERN='^pededit-db-[0-9]{8}T[0-9]{6}Z\.dump$'
 PREDEPLOY_PATTERN='^pededit-predeploy-[0-9]{8}T[0-9]{6}Z\.dump$'
 OFFSITE_DIR="$BACKUP_DIR/offsite"
@@ -163,7 +176,7 @@ dump() {
     # Remove the partial file on any way out of this function's work.
     trap 'rm -f "$BACKUP_DIR"/.tmp-*."$$"' EXIT
 
-    pg_dump --format=custom --compress=6 --file="$tmp" \
+    pg_dump --format=custom --compress="$DUMP_COMPRESSION" --file="$tmp" \
         || fail "pg_dump exited with an error"
 
     size=$(stat -c '%s' "$tmp")
@@ -197,12 +210,12 @@ stamp_of() {
     echo "${name##*-}"
 }
 
-# Dumps older than this UTC stamp are past the limit. A day less than the
-# limit, less an hour for the timer's random delay: the nightly run then
-# deletes a dump about N-1 days after it was taken, and even with one night
-# missed it is gone before it is N days old.
+# Dumps older than this UTC stamp are past the limit. Kept for a day less
+# than the limit: the nightly run then deletes a dump about N-1 days after it
+# was taken, and even with one night missed it is gone before it is N days old.
 age_cutoff() {
-    date -u -d "@$(( $(now_epoch) - (BACKUP_MAX_AGE_DAYS - 1) * 86400 + 3600 ))" +%Y%m%dT%H%M%SZ
+    local kept_seconds=$(( (BACKUP_MAX_AGE_DAYS - 1) * SECONDS_PER_DAY - TIMER_SLACK_SECONDS ))
+    date -u -d "@$(( $(now_epoch) - kept_seconds ))" +%Y%m%dT%H%M%SZ
 }
 
 prune() {
@@ -235,7 +248,7 @@ prune() {
     done < <(list_dumps "$PREDEPLOY_PATTERN")
 
     # Partial files left by a run that was killed.
-    find "$BACKUP_DIR" -maxdepth 2 -name '.tmp-*' -mmin +1440 -delete
+    find "$BACKUP_DIR" -maxdepth 2 -name '.tmp-*' -mmin "+$STALE_TMP_MINUTES" -delete
 
     echo "retention: kept $kept, removed $removed (in $BACKUP_DIR)"
 }
@@ -311,7 +324,7 @@ fi
 
 # One run at a time: the nightly timer and a deploy can meet.
 exec 9>"$BACKUP_DIR/.lock"
-flock --wait 600 9 || fail "another backup has held $BACKUP_DIR/.lock for 10 minutes"
+flock --wait "$LOCK_WAIT_SECONDS" 9 || fail "another backup has held $BACKUP_DIR/.lock for $((LOCK_WAIT_SECONDS / 60)) minutes"
 
 # Past the limit goes first, here and off the box, so a dump that fails
 # cannot leave an old one behind (the promise on the landing page).
@@ -338,7 +351,7 @@ fi
 if [[ -n "$BACKUP_PING_URL" ]]; then
     # A dead man's switch (healthchecks.io and the like): it alerts when this
     # ping stops arriving, which also covers the timer never firing.
-    curl -fsS --max-time 20 --retry 3 -o /dev/null "$BACKUP_PING_URL" \
+    curl -fsS --max-time "$PING_TIMEOUT_SECONDS" --retry "$PING_RETRIES" -o /dev/null "$BACKUP_PING_URL" \
         || fail "backup succeeded but the ping to BACKUP_PING_URL failed"
 fi
 echo "backup finished"

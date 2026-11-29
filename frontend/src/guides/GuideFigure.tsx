@@ -1,13 +1,16 @@
 import type { Pedigree } from "@pedigree-editor/layout-engine";
 import { exportSvg } from "../io/svg/svgExporter";
 
+/** Margin (px) round a guide figure, in place of the export's default. */
+const FIGURE_PADDING = 10;
+
 const figures = new WeakMap<Pedigree, { src: string; width: number; height: number }>();
 
 /** The figure as PedEdit's SVG export draws it, without the key, as a data URL. Kept per pedigree object. */
 export function figureImage(pedigree: Pedigree): { src: string; width: number; height: number } {
   const cached = figures.get(pedigree);
   if (cached) return cached;
-  const svg = exportSvg(pedigree, { padding: 10, key: false });
+  const svg = exportSvg(pedigree, { padding: FIGURE_PADDING, key: false });
   const size = (attr: string) => Number(new RegExp(`${attr}="(\\d+(?:\\.\\d+)?)"`).exec(svg)?.[1] ?? 0);
   const img = { src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, width: size("width"), height: size("height") };
   figures.set(pedigree, img);

@@ -13,12 +13,23 @@
  * Only a clear run to the edge counts, so the key never goes into a pocket
  * enclosed by lines.
  */
-import { LABEL_CHAR_WIDTH, NAME_CHAR_WIDTH, textWidth } from "../../pedigree/labels";
-import { IDENTITY, apply, attrsOf, circlePolyline, mul, num, parseTransform, pathPolylines, type M, type P } from "./svgGeometry";
+import { LABEL_CHAR_WIDTH, LABEL_FONT_SIZE, NAME_CHAR_WIDTH, textWidth } from "../../pedigree/labels";
+import { IDENTITY, TEXT_ASCENT, TEXT_DESCENT, apply, attrsOf, circlePolyline, mul, num, parseTransform, pathPolylines, type M, type P } from "./svgGeometry";
+import { ARROWHEAD_SIZE } from "../../pedigree/proband";
 import type { KeyPosition } from "./types";
+
+/** The key's stored box is rounded, so it may reach this far past the figure's edge. */
+const FIGURE_EDGE_TOLERANCE = 0.5;
 
 /** The corners, in the order the best one is chosen on a tie: bottom left first, where the key was before corners. */
 export const KEY_POSITIONS: readonly KeyPosition[] = ["bottom-left", "bottom-right", "top-left", "top-right"];
+
+// The figure exported for a pedigree with nobody to draw: a white box.
+const EMPTY_FIGURE_WIDTH = 200;
+const EMPTY_FIGURE_HEIGHT = 100;
+export const EMPTY_FIGURE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="${EMPTY_FIGURE_WIDTH}" height="${EMPTY_FIGURE_HEIGHT}">
+  <rect width="${EMPTY_FIGURE_WIDTH}" height="${EMPTY_FIGURE_HEIGHT}" fill="white"/>
+</svg>`;
 
 /** An axis-aligned box in figure coordinates. */
 export interface Box { x1: number; y1: number; x2: number; y2: number }
@@ -48,13 +59,15 @@ export function drawnBoxes(svg: string): Box[] {
       const a = attrsOf(match[1]);
       const text = match[2]!.replace(/<title>[^]*?<\/title>/g, "").replace(/<[^>]*>/g, "").replace(/&#?[a-z0-9]+;/gi, "x");
       if (!text.trim()) continue;
-      const size = num(a, "font-size") || 10;
+      const size = num(a, "font-size") || LABEL_FONT_SIZE;
       const bold = a["font-weight"] === "bold" ? NAME_CHAR_WIDTH / LABEL_CHAR_WIDTH : 1;
-      const w = textWidth(text) * size / 10 * bold;
+      // `textWidth` is the width at LABEL_FONT_SIZE.
+      const w = textWidth(text) * size / LABEL_FONT_SIZE * bold;
       const x = num(a, "x"), y = num(a, "y");
       const left = a["text-anchor"] === "end" ? x - w : a["text-anchor"] === "middle" ? x - w / 2 : x;
       const m = mul(top().m, parseTransform(a.transform));
-      push([[left, y - 0.8 * size], [left + w, y - 0.8 * size], [left + w, y + 0.3 * size], [left, y + 0.3 * size]].map(p => apply(m, p as P)), 0);
+      const boxTop = y - TEXT_ASCENT * size, boxBottom = y + TEXT_DESCENT * size;
+      push([[left, boxTop], [left + w, boxTop], [left + w, boxBottom], [left, boxBottom]].map(p => apply(m, p as P)), 0);
       continue;
     }
     const [closing, tag, rawAttrs, selfClosing] = [match[3], match[4]!, match[5]!, match[6]];
@@ -74,7 +87,7 @@ export function drawnBoxes(svg: string): Box[] {
     const filled = !!a.fill && a.fill !== "none" && a.fill !== "white" && a.fill !== "transparent";
     if (!stroke && !filled) continue;
     // An arrowhead (`marker-end`) reaches past the line's end by its length.
-    const pad = stroke / 2 + (a["marker-end"] ? 6 * Math.max(1, stroke) : 0);
+    const pad = stroke / 2 + (a["marker-end"] ? ARROWHEAD_SIZE * Math.max(1, stroke) : 0);
     const m = mul(top().m, parseTransform(a.transform));
     const at = (pts: P[]) => pts.map(p => apply(m, p));
     if (tag === "line") push(at([[num(a, "x1"), num(a, "y1")], [num(a, "x2"), num(a, "y2")]]), pad);
@@ -214,7 +227,7 @@ export function keyPlacementProblems(svg: string): string[] {
   const [x, y, w, h] = box.split(" ").map(Number) as [number, number, number, number];
   const size = /<svg[^>]*width="([\d.]+)"[^>]*height="([\d.]+)"/.exec(svg);
   const out: string[] = [];
-  if (size && (x < 0 || y < 0 || x + w > Number(size[1]) + 0.5 || y + h > Number(size[2]) + 0.5)) out.push("the key reaches outside the figure");
+  if (size && (x < 0 || y < 0 || x + w > Number(size[1]) + FIGURE_EDGE_TOLERANCE || y + h > Number(size[2]) + FIGURE_EDGE_TOLERANCE)) out.push("the key reaches outside the figure");
   const hit = drawnBoxes(svg).find(b => b.x2 > x && b.x1 < x + w && b.y2 > y && b.y1 < y + h);
   if (hit) out.push(`the key overlaps something drawn at (${Math.round(hit.x1)}, ${Math.round(hit.y1)})`);
   return out;

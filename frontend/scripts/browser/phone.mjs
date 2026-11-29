@@ -16,10 +16,12 @@ import {
   baseUrl, errorLines,
 } from "./harness.mjs";
 
+const DEVICE_PIXEL_RATIO = 3;
+
 const HELP = `usage: node frontend/scripts/browser/phone.mjs [--fixture SPEC ...] [--viewport WxH ...]
 
 Checks the landing page and the editor in an emulated phone: touch events, a
-mobile viewport, device pixel ratio 3 and a phone user agent.
+mobile viewport, device pixel ratio ${DEVICE_PIXEL_RATIO} and a phone user agent.
 
   --fixture SPEC      Pedigree to open in the editor (repeatable). Default:
                       example:0 (4 people) and "example:House Targaryen" (96).
@@ -45,6 +47,48 @@ const DEFAULT_VIEWPORTS = ["390x844", "360x640", "844x390"];
 const DEFAULT_FIXTURES = ["example:0", "example:House Targaryen"];
 /** The chart must keep at least this share of the screen with the panels closed. */
 const MIN_CANVAS_SHARE = 0.5;
+/** The smallest button a finger hits reliably, CSS pixels: 44 tall is the usual guideline. */
+const MIN_TAP_HEIGHT = 44, MIN_TAP_WIDTH = 40;
+/** A panel or sidebar counts as open with this much of its height on the screen; a menu with MENU_SHOWN. */
+const PANEL_SHOWN = 80, MENU_SHOWN = 60;
+/** Slack for sizes and edges that the browser rounds to whole pixels. */
+const ROUNDING = 1;
+
+// Waits, ms.
+/** After a tap, for the page to answer. */
+const TAP_SETTLE = 400;
+/** After a tap or key that edits the pedigree or swaps the view, which redraws the chart. */
+const REDRAW_SETTLE = 600;
+/** After the tap that opens the More options menu. */
+const MENU_OPEN_SETTLE = 500;
+/** After a menu or the sidebar opens or closes, or the page zooms. */
+const BRIEF_SETTLE = 300;
+/** Between two touch moves of a gesture: one frame at 60 a second. */
+const FRAME = 16;
+
+// Gestures, CSS pixels.
+/** A finger's contact radius, as the touch events report it. */
+const TOUCH_RADIUS = 8;
+/** How far the sheet's handle is swiped, and the least the sheet must grow for a swipe up. */
+const HANDLE_SWIPE = 80, MIN_SHEET_GROWTH = 40;
+/** A one-finger drag of the canvas, and how far from it the canvas may end up. */
+const PAN = { dx: 70, dy: 50 }, PAN_TOLERANCE = 6;
+/** A swipe of the U-shape view. */
+const U_SWIPE = { dx: 40, dy: -30 };
+/** Two fingers apart and together: a pinch between them changes the zoom by their ratio. */
+const WIDE_GAP = 180, NARROW_GAP = 60;
+/** A pinch may leave the zoom this far from expected, as a share of it. */
+const ZOOM_TOLERANCE = 0.1;
+/** Two zooms closer than this are the same zoom. */
+const ZOOM_EPSILON = 1e-6;
+/** A small pinch with one finger on a person: the fingers start and end this far apart. */
+const PERSON_PINCH_GAP = 120, PERSON_PINCH_CLOSED_GAP = 100;
+/** The pinch on the page zoom notice, wide to nearly shut, and how many it may take. */
+const NOTICE_PINCH = { from: 200, to: 20 }, NOTICE_PINCHES = 3;
+/** The page counts as zoomed in above ZOOMED_PAGE, and as back to normal at PAGE_AT_REST or less (PageZoomNotice.tsx hides at the same scale). */
+const ZOOMED_PAGE = 1.2, PAGE_AT_REST = 1.01;
+/** A tap this far inside the right edge of the screen is outside the open sidebar. */
+const OUTSIDE_SIDEBAR_INSET = 10;
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const pct = n => `${Math.round(n * 100)}%`;
@@ -143,7 +187,7 @@ const MIN_ZOOM = 0.1, MAX_ZOOM = 2;
 /** Touch gestures through the DevTools protocol: playwright's own touchscreen only taps. */
 async function touch(cdp, type, points) {
   await cdp.send("Input.dispatchTouchEvent", {
-    type, touchPoints: points.map((p, i) => ({ x: Math.round(p.x), y: Math.round(p.y), id: i, radiusX: 8, radiusY: 8, force: 1 })),
+    type, touchPoints: points.map((p, i) => ({ x: Math.round(p.x), y: Math.round(p.y), id: i, radiusX: TOUCH_RADIUS, radiusY: TOUCH_RADIUS, force: 1 })),
   });
 }
 
@@ -152,7 +196,7 @@ async function swipe(page, cdp, from, dx, dy) {
   await touch(cdp, "touchStart", [from]);
   for (let i = 1; i <= steps; i++) {
     await touch(cdp, "touchMove", [{ x: from.x + dx * i / steps, y: from.y + dy * i / steps }]);
-    await page.waitForTimeout(16);
+    await page.waitForTimeout(FRAME);
   }
   await touch(cdp, "touchEnd", []);
   await page.waitForTimeout(GESTURE_GAP);
@@ -164,7 +208,7 @@ async function pinch(page, cdp, centre, fromGap, toGap) {
   await touch(cdp, "touchStart", pair(fromGap));
   for (let i = 1; i <= steps; i++) {
     await touch(cdp, "touchMove", pair(fromGap + (toGap - fromGap) * i / steps));
-    await page.waitForTimeout(16);
+    await page.waitForTimeout(FRAME);
   }
   await touch(cdp, "touchEnd", []);
   await page.waitForTimeout(GESTURE_GAP);
@@ -183,7 +227,7 @@ function makeReport(name) {
 
 function commonChecks(r, m) {
   r.check(/width=device-width/.test(m.meta ?? ""), "the viewport meta tag sets width=device-width", `content="${m.meta}"`);
-  r.check(m.scrollWidth <= m.vw + 1, "no sideways page scroll", `the page is ${m.scrollWidth} px wide on a ${m.vw} px screen`);
+  r.check(m.scrollWidth <= m.vw + ROUNDING, "no sideways page scroll", `the page is ${m.scrollWidth} px wide on a ${m.vw} px screen`);
 }
 
 function jsChecks(r, findings) {
@@ -207,13 +251,13 @@ async function checkLanding(context, base, flags, shotPath) {
 }
 
 /** Tap a point (from tappable) and wait `ms` for the page to answer. */
-async function tapAndSettle(page, at, ms = 400) {
+async function tapAndSettle(page, at, ms = TAP_SETTLE) {
   await page.touchscreen.tap(at.x, at.y);
   await page.waitForTimeout(ms);
 }
 
 /** Tap the element matching `selector` when it can be tapped. Returns tappable's answer. */
-async function tapOn(page, selector, ms = 400) {
+async function tapOn(page, selector, ms = TAP_SETTLE) {
   const at = await tappable(page, selector);
   if (!at.problem) await tapAndSettle(page, at, ms);
   return at;
@@ -226,7 +270,7 @@ async function tapOn(page, selector, ms = 400) {
 async function shutSheet(page, { onlyIfPersonShown = false } = {}) {
   const toggle = await tappable(page, '[data-testid="panel-toggle"]');
   if (!toggle.problem && (!onlyIfPersonShown || await onScreen(page, '[data-testid="panel-person"]'))) await page.touchscreen.tap(toggle.x, toggle.y);
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(TAP_SETTLE);
 }
 
 /** The person panel is gone and the chart has its share of the screen back. */
@@ -287,7 +331,7 @@ async function checkDisplay({ r, page }) {
     m.canvas ? `the canvas is ${Math.round(m.canvas.w)}x${Math.round(m.canvas.h)}, ${pct(share)} of ${m.vw}x${m.vh}` : "there is no canvas");
   if (m.canvas) r.note(`canvas ${Math.round(m.canvas.w)}x${Math.round(m.canvas.h)} (${pct(share)} of the screen), the toolbar and panels take the rest`);
   const c = m.canvas;
-  const inside = c ? m.people.filter(p => p.w > 0 && p.x >= c.x - 1 && p.y >= c.y - 1 && p.x + p.w <= c.x + c.w + 1 && p.y + p.h <= c.y + c.h + 1) : [];
+  const inside = c ? m.people.filter(p => p.w > 0 && p.x >= c.x - ROUNDING && p.y >= c.y - ROUNDING && p.x + p.w <= c.x + c.w + ROUNDING && p.y + p.h <= c.y + c.h + ROUNDING) : [];
   r.check(m.people.length > 0 && inside.length === m.people.length, "the whole chart is in view on open",
     `${inside.length} of ${m.people.length} people are inside the canvas`);
   if (m.people.length && m.transform) r.note(`fitted at zoom ${m.transform.zoom.toFixed(2)}: a symbol is ${Math.round(m.people[0].w)} px across`);
@@ -309,7 +353,7 @@ async function checkTapSelects({ r, page }, person, personSel) {
  * last tap shut it.
  */
 async function checkPersonTab({ r, page, shotBase }, selected) {
-  const opened = selected && await onScreen(page, '[data-testid="panel-person"]', 80);
+  const opened = selected && await onScreen(page, '[data-testid="panel-person"]', PANEL_SHOWN);
   if (opened) await page.screenshot({ path: `${shotBase}.person.png` });
   r.check(opened, "tapping a person opens the Person tab", selected ? "the person's fields are not on the screen" : "nobody was selected");
 
@@ -318,7 +362,7 @@ async function checkPersonTab({ r, page, shotBase }, selected) {
   r.check(closed, "the Person tab closes and gives the screen back to the chart", at.problem ? `its close button is ${at.problem}` : "the panel is still on the screen");
 
   at = closed ? await tapOn(page, '[data-testid="panel-tab-person"]') : { problem: "it did not close" };
-  const reopened = !at.problem && await onScreen(page, '[data-testid="panel-person"]', 80);
+  const reopened = !at.problem && await onScreen(page, '[data-testid="panel-person"]', PANEL_SHOWN);
   r.check(reopened, "the Person tab opens from its tab", at.problem ? `its tab is ${at.problem}` : "tapped the tab and the person's fields are not on the screen");
 
   let paneClosed = false;
@@ -348,13 +392,13 @@ async function checkPersonTab({ r, page, shotBase }, selected) {
  */
 async function checkTabBar({ r, page, shotBase }, paneClosed) {
   const barSizes = await page.locator('[role="tab"]').evaluateAll(all => all.map(b => { const q = b.getBoundingClientRect(); return { name: b.textContent.trim(), h: Math.round(q.height), bottom: Math.round(window.innerHeight - q.bottom) }; }));
-  r.check(barSizes.length === 2 && barSizes.every(b => b.h >= 44 && b.bottom <= 1), "Person and Pedigree are a bar along the bottom of the screen, at least 44 px tall",
+  r.check(barSizes.length === 2 && barSizes.every(b => b.h >= MIN_TAP_HEIGHT && b.bottom <= ROUNDING), `Person and Pedigree are a bar along the bottom of the screen, at least ${MIN_TAP_HEIGHT} px tall`,
     barSizes.map(b => `${b.name}: ${b.h} px tall, ${b.bottom} px above the bottom`).join("; ") || "there are no tabs");
 
   let at = paneClosed ? await tapOn(page, '[data-testid="panel-tab-pedigree"]') : { problem: "the panel did not close" };
   let pedigreeOpen = false, pedigreeShut = false;
   if (!at.problem) {
-    pedigreeOpen = await onScreen(page, '[data-testid="panel-pedigree"]', 80);
+    pedigreeOpen = await onScreen(page, '[data-testid="panel-pedigree"]', PANEL_SHOWN);
     if (pedigreeOpen) await page.screenshot({ path: `${shotBase}.pedigree.png` });
     const again = await tappable(page, '[data-testid="panel-tab-pedigree"]');
     if (pedigreeOpen && !again.problem) {
@@ -387,22 +431,22 @@ async function checkSheetHandle({ r, page, cdp, shotBase }, person, personSel) {
     let handle = await tappable(page, '[data-testid="panel-handle"]');
     if (handle.problem) at = { problem: `the handle is ${handle.problem}` };
     else {
-      await swipe(page, cdp, handle, 0, -80);
+      await swipe(page, cdp, handle, 0, -HANDLE_SWIPE);
       tall = { half, full: await sheetHeight(), inView: !!(await personInView(page, person.id))?.inView };
       await page.screenshot({ path: `${shotBase}.tall.png` });
       handle = await tappable(page, '[data-testid="panel-handle"]');
       if (!handle.problem) {
-        await swipe(page, cdp, handle, 0, 80);
+        await swipe(page, cdp, handle, 0, HANDLE_SWIPE);
         halfAgain = await sheetHeight();
         handle = await tappable(page, '[data-testid="panel-handle"]');
         if (!handle.problem) {
-          await swipe(page, cdp, handle, 0, 80);
+          await swipe(page, cdp, handle, 0, HANDLE_SWIPE);
           swipedShut = await panelShut(page);
         }
       }
     }
   }
-  r.check(tall && tall.full > tall.half + 40, "swiping the sheet's handle up makes the sheet taller", at.problem ?? (tall ? `it went from ${tall.half} to ${tall.full} px` : "the handle was not swiped"));
+  r.check(tall && tall.full > tall.half + MIN_SHEET_GROWTH, "swiping the sheet's handle up makes the sheet taller", at.problem ?? (tall ? `it went from ${tall.half} to ${tall.full} px` : "the handle was not swiped"));
   r.check(tall?.inView, "the selected person is still in view above the tall sheet", tall ? "the person is outside the canvas" : "the sheet did not open");
   r.check(tall && halfAgain === tall.half && swipedShut, "swiping the handle down brings the sheet to half, then shuts it", tall ? `half is ${tall.half} px, after one swipe ${halfAgain} px, ${swipedShut ? "shut" : "not shut"} after two` : "the sheet did not open");
 }
@@ -431,21 +475,21 @@ async function checkSheetActions({ r, page, shotBase }, personSel, selected) {
     const son = await tappable(page, '[data-testid="person-actions"] button[title="Add son"]');
     if (!son.problem) {
       const before = await count();
-      await tapAndSettle(page, son, 600);
+      await tapAndSettle(page, son, REDRAW_SETTLE);
       added = (await count()) - before;
       await page.keyboard.press("Control+z");
-      await page.waitForTimeout(600);
+      await page.waitForTimeout(REDRAW_SETTLE);
     }
-    const more = await tapOn(page, '[data-testid="person-actions"] button[title="More options"]', 500);
+    const more = await tapOn(page, '[data-testid="person-actions"] button[title="More options"]', MENU_OPEN_SETTLE);
     if (!more.problem) {
-      menuOpen = await onScreen(page, "[data-radix-popper-content-wrapper]", 60);
+      menuOpen = await onScreen(page, "[data-radix-popper-content-wrapper]", MENU_SHOWN);
       if (menuOpen) await page.screenshot({ path: `${shotBase}.menu.png` });
       await page.keyboard.press("Escape");
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(BRIEF_SETTLE);
     }
   }
   const wantActions = ["Add parents", "Add son", "Add daughter", "Add child (unknown sex)", "Add sibling", "More options"];
-  const badActions = actions ? [...wantActions.filter(w => !actions.some(b => b.title === w)).map(w => `${w}: missing`), ...actions.filter(b => !b.on || b.h < 44 || b.w < 40 || b.clipped).map(b => `${b.title}: ${b.w}x${b.h}${b.on ? "" : ", off the screen"}${b.clipped ? ", label cut" : ""}`)] : ["the sheet did not open"];
+  const badActions = actions ? [...wantActions.filter(w => !actions.some(b => b.title === w)).map(w => `${w}: missing`), ...actions.filter(b => !b.on || b.h < MIN_TAP_HEIGHT || b.w < MIN_TAP_WIDTH || b.clipped).map(b => `${b.title}: ${b.w}x${b.h}${b.on ? "" : ", off the screen"}${b.clipped ? ", label cut" : ""}`)] : ["the sheet did not open"];
   r.check(badActions.length === 0, "the Person tab starts with the pill's buttons, each big enough for a finger", at.problem ? `the Person tab is ${at.problem}` : badActions.join("; "));
   r.check(added === 1, "\"Add son\" in the sheet adds a person", added === null ? "the button could not be tapped" : `the number of people changed by ${added}`);
   r.check(menuOpen, "More options opens from the sheet", at.problem ? `the Person tab is ${at.problem}` : "tapped the button and no menu showed");
@@ -463,7 +507,7 @@ async function checkSheetActions({ r, page, shotBase }, personSel, selected) {
 async function checkPersonKeptInView({ r, page, shotBase }, inside) {
   await tapOn(page, ".react-flow__controls-fitview", GESTURE_GAP);
   const lowest = inside.reduce((a, b) => (a && a.y >= b.y ? a : b), null);
-  const at = lowest ? await tapOn(page, personSelector(lowest.id), 700) : { problem: "nobody is drawn" };
+  const at = lowest ? await tapOn(page, personSelector(lowest.id), GESTURE_GAP) : { problem: "nobody is drawn" };
   let kept = null;
   if (!at.problem) {
     kept = await personInView(page, lowest.id);
@@ -478,7 +522,7 @@ async function checkPersonKeptInView({ r, page, shotBase }, inside) {
 /** The toolbar fits the screen, with the exports in one menu. */
 async function checkToolbar({ r, page, shotBase }) {
   const barFit = await page.locator('[data-testid="toolbar"]').evaluate(el => ({ scroll: el.scrollWidth, client: el.clientWidth })).catch(() => null);
-  r.check(barFit && barFit.scroll <= barFit.client + 1, "the toolbar fits the screen without scrolling sideways", barFit ? `it is ${barFit.scroll} px wide in ${barFit.client} px` : "there is no toolbar");
+  r.check(barFit && barFit.scroll <= barFit.client + ROUNDING, "the toolbar fits the screen without scrolling sideways", barFit ? `it is ${barFit.scroll} px wide in ${barFit.client} px` : "there is no toolbar");
   const at = await tapOn(page, '[data-testid="export-menu"]');
   let exportItems = [];
   if (!at.problem) {
@@ -488,7 +532,7 @@ async function checkToolbar({ r, page, shotBase }) {
     }).map(b => b.textContent.trim()));
     await page.screenshot({ path: `${shotBase}.export.png` });
     await page.keyboard.press("Escape");
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(BRIEF_SETTLE);
   }
   const wantExports = ["PED", "CSV", "JSON", "SVG"];
   const missingExports = wantExports.filter(w => !exportItems.some(t => t.includes(w)));
@@ -497,17 +541,17 @@ async function checkToolbar({ r, page, shotBase }) {
 
 /** The left sidebar (home, Save) is behind the toolbar's menu button. */
 async function checkSidebar({ r, page, shotBase }, m) {
-  const at = await tapOn(page, '[data-testid="sidebar-toggle"]', 300);
+  const at = await tapOn(page, '[data-testid="sidebar-toggle"]', BRIEF_SETTLE);
   let sidebar = false;
   if (!at.problem) {
-    sidebar = await onScreen(page, '[data-testid="sidebar"]', 80);
+    sidebar = await onScreen(page, '[data-testid="sidebar"]', PANEL_SHOWN);
     if (sidebar) await page.screenshot({ path: `${shotBase}.sidebar.png` });
     // Its help is worded for touch: no click, Shift, scroll wheel or right-click.
     const help = await page.locator('[data-testid="canvas-help"]').evaluate(el => el.innerText).catch(() => "");
     const mouseWords = (help.match(/\b(click|shift|scroll|right-click)\b/gi) ?? []);
     r.check(help.length > 0 && mouseWords.length === 0 && /tap/i.test(help), "\"Using the canvas\" is worded for touch", help ? `it says: ${[...new Set(mouseWords.map(w => w.toLowerCase()))].join(", ") || "nothing about tapping"}` : "the help is not shown");
     // Outside it, on the right edge of the screen.
-    await tapAndSettle(page, { x: m.vw - 10, y: m.vh / 2 }, 300);
+    await tapAndSettle(page, { x: m.vw - OUTSIDE_SIDEBAR_INSET, y: m.vh / 2 }, BRIEF_SETTLE);
   }
   r.check(sidebar && !(await onScreen(page, '[data-testid="sidebar"]')), "the menu button opens the sidebar and a tap outside closes it",
     at.problem ? `the menu button is ${at.problem}` : sidebar ? "it stayed open" : "it did not open");
@@ -518,7 +562,7 @@ async function checkSidebar({ r, page, shotBase }, m) {
  * person; two fingers zoom it. Returns the last measure.
  */
 async function checkPanAndPinch({ r, page, cdp }) {
-  const DX = 70, DY = 50;
+  const { dx: DX, dy: DY } = PAN;
   const dragged = async (from, what, missing) => {
     await page.waitForTimeout(GESTURE_GAP);
     const before = await measure(page);
@@ -526,7 +570,7 @@ async function checkPanAndPinch({ r, page, cdp }) {
     const after = await measure(page);
     const moved = from && before.transform && after.transform
       ? { x: after.transform.x - before.transform.x, y: after.transform.y - before.transform.y } : null;
-    r.check(moved && Math.abs(moved.x - DX) <= 6 && Math.abs(moved.y - DY) <= 6 && Math.abs(after.transform.zoom - before.transform.zoom) < 1e-6, what,
+    r.check(moved && Math.abs(moved.x - DX) <= PAN_TOLERANCE && Math.abs(moved.y - DY) <= PAN_TOLERANCE && Math.abs(after.transform.zoom - before.transform.zoom) < ZOOM_EPSILON, what,
       !from ? missing : `dragged ${DX},${DY} and the canvas moved ${moved ? `${moved.x.toFixed(0)},${moved.y.toFixed(0)}` : "not at all"}`);
     return after;
   };
@@ -547,17 +591,18 @@ async function checkPanAndPinch({ r, page, cdp }) {
     const here = await tappable(page, personSelector(p.id));
     // The other finger on the bare canvas (see the pinch below for why).
     const bare = dx => page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.classList.contains("react-flow__pane"), { x: here.x + dx, y: here.y });
-    const side = here.problem ? 0 : await bare(120) ? 1 : await bare(-120) ? -1 : 0;
-    if (side) { at = { x: here.x + side * 60, y: here.y }; break; }
+    const side = here.problem ? 0 : await bare(PERSON_PINCH_GAP) ? 1 : await bare(-PERSON_PINCH_GAP) ? -1 : 0;
+    // Centred half the gap from the person, so that one finger starts on them.
+    if (side) { at = { x: here.x + side * PERSON_PINCH_GAP / 2, y: here.y }; break; }
   }
   // A small pinch, so there is room to zoom out even near the smallest zoom, then back.
   let pinched = null;
   if (!at.problem) {
-    await pinch(page, cdp, at, 120, 100);
+    await pinch(page, cdp, at, PERSON_PINCH_GAP, PERSON_PINCH_CLOSED_GAP);
     pinched = await measure(page);
-    await pinch(page, cdp, at, 100, 120);
+    await pinch(page, cdp, at, PERSON_PINCH_CLOSED_GAP, PERSON_PINCH_GAP);
   }
-  r.check(pinched && pinched.selected?.length === 0 && pinched.transform.zoom < after.transform.zoom - 1e-6, "a pinch with a finger on a person zooms and selects nobody",
+  r.check(pinched && pinched.selected?.length === 0 && pinched.transform.zoom < after.transform.zoom - ZOOM_EPSILON, "a pinch with a finger on a person zooms and selects nobody",
     at.problem ? at.problem : `selection is ${JSON.stringify(pinched.selected)}, zoom ${after.transform.zoom.toFixed(2)} to ${pinched.transform.zoom.toFixed(2)}`);
   r.check(after.scroll.x === 0 && after.scroll.y === 0 && after.pageScale === 1, "and the page itself does not scroll or zoom",
     `scroll ${after.scroll.x},${after.scroll.y}, page zoom ${after.pageScale}`);
@@ -567,26 +612,28 @@ async function checkPanAndPinch({ r, page, cdp }) {
   // Both fingers start on the bare canvas: in this emulation a pinch with a
   // finger on a line does not zoom, and whether a phone does the same is
   // not known.
-  const centre = after.canvas ? await page.evaluate(({ x, y, w, h }) => {
+  // Where the four finger positions of the two pinches below are all bare.
+  const fingerOffsets = [-WIDE_GAP / 2, -NARROW_GAP / 2, NARROW_GAP / 2, WIDE_GAP / 2];
+  const centre = after.canvas ? await page.evaluate(({ x, y, w, h, fingerOffsets }) => {
     const bare = (px, py) => document.elementFromPoint(px, py)?.classList.contains("react-flow__pane");
     const mid = { x: x + w / 2, y: y + h / 2 };
     for (let d = 0; d < h / 2 - 20; d += 10) for (const py of [mid.y - d, mid.y + d]) {
-      if ([-90, -30, 30, 90].every(dx => bare(mid.x + dx, py))) return { x: mid.x, y: py };
+      if (fingerOffsets.every(dx => bare(mid.x + dx, py))) return { x: mid.x, y: py };
     }
     return mid;
-  }, after.canvas) : null;
+  }, { ...after.canvas, fingerOffsets }) : null;
   const zoomed = async (fromGap, toGap, what) => {
     const before = await measure(page);
     if (centre) await pinch(page, cdp, centre, fromGap, toGap);
     const now = await measure(page);
     const was = before.transform?.zoom ?? 0, is = now.transform?.zoom ?? 0;
     const expected = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, was * toGap / fromGap));
-    r.check(centre && is !== was && Math.abs(is / expected - 1) < 0.1, what,
+    r.check(centre && is !== was && Math.abs(is / expected - 1) < ZOOM_TOLERANCE, what,
       centre ? `moving two fingers from ${fromGap} to ${toGap} px apart took the zoom from ${was.toFixed(2)} to ${is.toFixed(2)}, expected ${expected.toFixed(2)}` : "there is no canvas");
     return now;
   };
-  await zoomed(180, 60, "a two-finger pinch zooms the canvas out");
-  after = await zoomed(60, 180, "and spreading them zooms back in");
+  await zoomed(WIDE_GAP, NARROW_GAP, "a two-finger pinch zooms the canvas out");
+  after = await zoomed(NARROW_GAP, WIDE_GAP, "and spreading them zooms back in");
   r.check(after.scroll.x === 0 && after.scroll.y === 0 && after.pageScale === 1, "and the browser does not zoom the page instead",
     `scroll ${after.scroll.x},${after.scroll.y}, page zoom ${after.pageScale}`);
   return after;
@@ -601,10 +648,10 @@ async function checkPanAndPinch({ r, page, cdp }) {
 async function checkPageZoom({ r, page, cdp }, after, m) {
   const chartZoom = after.transform?.zoom;
   const bar = await page.locator('[data-testid="toolbar"]').boundingBox().catch(() => null);
-  if (bar) await pinch(page, cdp, { x: m.vw / 2, y: bar.y + bar.height / 2 }, 60, 180);
-  await page.waitForTimeout(300);
+  if (bar) await pinch(page, cdp, { x: m.vw / 2, y: bar.y + bar.height / 2 }, NARROW_GAP, WIDE_GAP);
+  await page.waitForTimeout(BRIEF_SETTLE);
   let now = await measure(page);
-  r.check(bar && now.pageScale > 1.2 && now.transform?.zoom === chartZoom, "a pinch on the toolbar zooms the page, not the chart",
+  r.check(bar && now.pageScale > ZOOMED_PAGE && now.transform?.zoom === chartZoom, "a pinch on the toolbar zooms the page, not the chart",
     bar ? `page zoom ${now.pageScale.toFixed(2)}, chart zoom ${chartZoom?.toFixed(2)} to ${now.transform?.zoom?.toFixed(2)}` : "there is no toolbar");
   const zoomNotice = await page.evaluate(() => {
     const el = document.querySelector('[data-testid="page-zoom-notice"]');
@@ -616,7 +663,7 @@ async function checkPageZoom({ r, page, cdp }, after, m) {
   });
   r.check(zoomNotice?.onScreen && /zoom it back out/.test(zoomNotice.text), "while the page is zoomed a notice on screen says how to zoom back out",
     zoomNotice ? `the notice is ${zoomNotice.onScreen ? "on" : "off"} screen` : "no notice");
-  for (let i = 0; zoomNotice && i < 3 && (await measure(page)).pageScale > 1.01; i++) {
+  for (let i = 0; zoomNotice && i < NOTICE_PINCHES && (await measure(page)).pageScale > PAGE_AT_REST; i++) {
     // The notice's centre in screen coordinates, for a pinch there.
     const at = await page.evaluate(() => {
       const el = document.querySelector('[data-testid="page-zoom-notice"]');
@@ -624,12 +671,12 @@ async function checkPageZoom({ r, page, cdp }, after, m) {
       return b ? { x: (b.left + b.width / 2 - vv.offsetLeft) * vv.scale, y: (b.top + b.height / 2 - vv.offsetTop) * vv.scale } : null;
     });
     if (!at) break;
-    await pinch(page, cdp, at, 200, 20);
-    await page.waitForTimeout(300);
+    await pinch(page, cdp, at, NOTICE_PINCH.from, NOTICE_PINCH.to);
+    await page.waitForTimeout(BRIEF_SETTLE);
   }
   now = await measure(page);
   const shown = await page.locator('[data-testid="page-zoom-notice"]').count();
-  r.check(zoomNotice && now.pageScale <= 1.01 && shown === 0, "a pinch on the notice zooms the page back out, and the notice goes",
+  r.check(zoomNotice && now.pageScale <= PAGE_AT_REST && shown === 0, "a pinch on the notice zooms the page back out, and the notice goes",
     `page zoom ${now.pageScale.toFixed(2)}, notice ${shown ? "still shown" : "gone"}`);
 }
 
@@ -646,7 +693,7 @@ async function checkUShapeView({ r, page, cdp, shotBase }) {
     return { x: m.e, y: m.f, zoom: m.a };
   });
   let at = await tapOn(page, '[data-testid="filter-menu"]');
-  if (!at.problem) at = await tapOn(page, '[data-testid="u-shape-toggle"]', 600);
+  if (!at.problem) at = await tapOn(page, '[data-testid="u-shape-toggle"]', REDRAW_SETTLE);
   const before = await figureTransform();
   r.check(!at.problem && before, "the Filter menu turns on the U-shape view", at.problem ? `its switch is ${at.problem}` : "the U is not drawn");
   if (!before) return;
@@ -654,14 +701,15 @@ async function checkUShapeView({ r, page, cdp, shotBase }) {
 
   const box = await page.locator('[data-testid="u-shape-view"]').boundingBox();
   const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  await pinch(page, cdp, centre, 60, 180);
+  await pinch(page, cdp, centre, NARROW_GAP, WIDE_GAP);
   const pinched = await figureTransform();
-  r.check(pinched && Math.abs(pinched.zoom / before.zoom - 3) < 0.3, "a pinch zooms the U",
-    `the zoom went from ${before.zoom.toFixed(2)} to ${pinched?.zoom.toFixed(2)}, expected ${(before.zoom * 3).toFixed(2)}`);
-  await swipe(page, cdp, centre, 40, -30);
+  const spread = WIDE_GAP / NARROW_GAP;
+  r.check(pinched && Math.abs(pinched.zoom / before.zoom - spread) < spread * ZOOM_TOLERANCE, "a pinch zooms the U",
+    `the zoom went from ${before.zoom.toFixed(2)} to ${pinched?.zoom.toFixed(2)}, expected ${(before.zoom * spread).toFixed(2)}`);
+  await swipe(page, cdp, centre, U_SWIPE.dx, U_SWIPE.dy);
   const swiped = await figureTransform();
-  r.check(swiped && Math.abs(swiped.x - pinched.x - 40) <= 6 && Math.abs(swiped.y - pinched.y + 30) <= 6 && swiped.zoom === pinched.zoom, "a swipe pans the U",
-    `it moved by ${(swiped.x - pinched.x).toFixed(0)},${(swiped.y - pinched.y).toFixed(0)} for a swipe of 40,-30`);
+  r.check(swiped && Math.abs(swiped.x - pinched.x - U_SWIPE.dx) <= PAN_TOLERANCE && Math.abs(swiped.y - pinched.y - U_SWIPE.dy) <= PAN_TOLERANCE && swiped.zoom === pinched.zoom, "a swipe pans the U",
+    `it moved by ${(swiped.x - pinched.x).toFixed(0)},${(swiped.y - pinched.y).toFixed(0)} for a swipe of ${U_SWIPE.dx},${U_SWIPE.dy}`);
 
   const person = await page.evaluate(() => {
     const view = document.querySelector('[data-testid="u-shape-view"]').getBoundingClientRect();
@@ -677,7 +725,7 @@ async function checkUShapeView({ r, page, cdp, shotBase }) {
   if (person) await tapAndSettle(page, person);
   const selected = person && (await measure(page)).selected?.[0] === person.id;
   r.check(selected, "tapping a person on the U selects them", person ? "they are not selected" : "nobody is on the screen to tap");
-  r.check(selected && await onScreen(page, '[data-testid="panel-person"]', 80), "and opens the Person tab", "the person's fields are not on the screen");
+  r.check(selected && await onScreen(page, '[data-testid="panel-person"]', PANEL_SHOWN), "and opens the Person tab", "the person's fields are not on the screen");
 
   at = await tapOn(page, '[data-testid="u-shape-back"]');
   r.check(!at.problem && await page.locator(".react-flow").count() === 1, "the banner's button goes back to the chart", at.problem ? `the button is ${at.problem}` : "the chart is not back");
@@ -703,13 +751,13 @@ await main(async () => {
   mkdirSync(outDir, { recursive: true });
 
   for (const line of servedLines(served)) console.log(line);
-  console.log("phone: emulated in chromium (touch, mobile viewport, pixel ratio 3). Not a phone: iOS Safari, finger size, the keyboard and speed need a real one.");
+  console.log(`phone: emulated in chromium (touch, mobile viewport, pixel ratio ${DEVICE_PIXEL_RATIO}). Not a phone: iOS Safari, finger size, the keyboard and speed need a real one.`);
   const reports = [];
   const browser = await launchBrowser();
   try {
     for (const v of viewports) {
       const context = await newContext(browser, {
-        viewport: { width: v.width, height: v.height }, deviceScaleFactor: 3,
+        viewport: { width: v.width, height: v.height }, deviceScaleFactor: DEVICE_PIXEL_RATIO,
         device: { hasTouch: true, isMobile: true, userAgent: USER_AGENT },
       });
       const pages = [];

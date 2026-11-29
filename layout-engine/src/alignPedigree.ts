@@ -1,4 +1,5 @@
 import type { Pedigree, Partnership, LayoutInput, Hints, LayoutResult, AlignState } from "./types.js";
+import { SEX_MALE, SEX_FEMALE, SEX_UNKNOWN, SPOUSE_HINT_COLS, SPOUSELIST_COLS, SL_HUSBAND, SL_WIFE } from "./types.js";
 import { kindepth } from "./kindepth.js";
 import { autohint } from "./autohint.js";
 import { alignped1 } from "./alignped1.js";
@@ -8,9 +9,12 @@ import { placementParentOf, carrierAbove } from "./assisted.js";
 import { applyPartnerSides } from "./partnerSides.js";
 import { buildPartnerSet, isPartnerPair, resolveCouple } from "./couples.js";
 
+/** kinship2's default `width`: the slots alignped4 may spread the drawing over, when no row is wider. */
+const DEFAULT_WIDTH = 10;
+
 export interface AlignOptions {
   packed?: boolean;   // default true
-  width?: number;     // default 10
+  width?: number;     // default DEFAULT_WIDTH
   align?: boolean;    // default true — use QP optimisation
   hints?: Hints;      // if omitted, autohint() is called
   /**
@@ -52,7 +56,7 @@ export function alignPedigree(
   pedigree: Pedigree,
   options: AlignOptions = {},
 ): LayoutResult {
-  const { packed = true, width = 10, align = true, improve = false, widthSlack = 0 } = options;
+  const { packed = true, width = DEFAULT_WIDTH, align = true, improve = false, widthSlack = 0 } = options;
 
   // 1. Convert to LayoutInput (1-based). A child of assisted reproduction may
   // hang from the couple carrying it rather than its genetic parents.
@@ -447,7 +451,7 @@ export function pedigreeToLayoutInput(pedigree: Pedigree): LayoutInput {
   for (let i = 0; i < n; i++) {
     const ind = individuals[i]!;
     const idx = i + 1;
-    sex[idx] = ind.sex === "male" ? 1 : ind.sex === "female" ? 2 : 3;
+    sex[idx] = ind.sex === "male" ? SEX_MALE : ind.sex === "female" ? SEX_FEMALE : SEX_UNKNOWN;
   }
 
   // Fill in parent indices from partnerships.
@@ -468,8 +472,8 @@ export function pedigreeToLayoutInput(pedigree: Pedigree): LayoutInput {
     const p2idx = idToIdx.get(p.individual2) ?? 0;
     if (p1idx === 0 || p2idx === 0) continue;
     const s1 = sex[p1idx]!, s2 = sex[p2idx]!;
-    if (s1 === 1 && s2 !== 1)      resolved.push({ p, dad: p1idx, mom: p2idx });
-    else if (s2 === 1 && s1 !== 1) resolved.push({ p, dad: p2idx, mom: p1idx });
+    if (s1 === SEX_MALE && s2 !== SEX_MALE)      resolved.push({ p, dad: p1idx, mom: p2idx });
+    else if (s2 === SEX_MALE && s1 !== SEX_MALE) resolved.push({ p, dad: p2idx, mom: p1idx });
     else ambiguous.push(p);
   }
   for (const r of resolved) { role.set(r.dad, 1); role.set(r.mom, 2); }
@@ -581,9 +585,9 @@ function resolveRoleConflicts(resolved: Array<{ dad: number; mom: number }>, sex
 
 /**
  * Build the spouselist (1-based) from hints and parent pairs.
- * Returns a flat Int32Array with 4 columns per row and the row count.
+ * Returns a flat Int32Array with SPOUSELIST_COLS columns per row and the row count.
  *
- * Column layout: [husbandIdx, wifeIdx, anchorSex(1|2|0), hintSex(0)]
+ * Column layout: [SL_HUSBAND, SL_WIFE, SL_ANCHOR_SEX (1|2|0), SL_HINT]
  */
 function buildSpouseList(
   input: LayoutInput,
@@ -608,15 +612,15 @@ function buildSpouseList(
   // (R: tsex = sex of the left member; col3 = 1 if male, else 2.)
   if (hints.spouse !== null) {
     const hsp = hints.spouse;
-    const hRows = hsp.length / 3;
+    const hRows = hsp.length / SPOUSE_HINT_COLS;
     for (let r = 0; r < hRows; r++) {
-      const left = hsp[r * 3]!;
-      const right = hsp[r * 3 + 1]!;
-      const anchor = hsp[r * 3 + 2]!;
+      const left = hsp[r * SPOUSE_HINT_COLS]!;
+      const right = hsp[r * SPOUSE_HINT_COLS + 1]!;
+      const anchor = hsp[r * SPOUSE_HINT_COLS + 2]!;
       let leftIsFather: boolean;
       if (fatherMother.has(left * (n + 1) + right))      leftIsFather = true;
       else if (fatherMother.has(right * (n + 1) + left)) leftIsFather = false;
-      else leftIsFather = (input.sex[left] ?? 3) === 1;
+      else leftIsFather = (input.sex[left] ?? SEX_UNKNOWN) === SEX_MALE;
       if (leftIsFather) rows.push([left, right, 1, anchor]);
       else              rows.push([right, left, 2, anchor]);
     }
@@ -647,13 +651,8 @@ function buildSpouseList(
     }
   }
 
-  const spouselist = new Int32Array(unique.length * 4);
-  for (let i = 0; i < unique.length; i++) {
-    spouselist[i * 4] = unique[i]![0];
-    spouselist[i * 4 + 1] = unique[i]![1];
-    spouselist[i * 4 + 2] = unique[i]![2];
-    spouselist[i * 4 + 3] = unique[i]![3];
-  }
+  const spouselist = new Int32Array(unique.length * SPOUSELIST_COLS);
+  unique.forEach((row, i) => spouselist.set(row, i * SPOUSELIST_COLS));
 
   return { spouselist, spouselistRows: unique.length };
 }
@@ -780,14 +779,14 @@ function findFounders(
   // noparents[r] = true iff both husband and wife in row r have no parents
   const noparentsRows: number[] = [];
   for (let r = 0; r < spouselistRows; r++) {
-    const h = spouselist[r * 4]!;
-    const w = spouselist[r * 4 + 1]!;
+    const h = spouselist[r * SPOUSELIST_COLS + SL_HUSBAND]!;
+    const w = spouselist[r * SPOUSELIST_COLS + SL_WIFE]!;
     if (dad[h] === 0 && dad[w] === 0) noparentsRows.push(r);
   }
 
   // Collect husbands and wives from noparents rows
-  const npHusbands = noparentsRows.map(r => spouselist[r * 4]!);
-  const npWives = noparentsRows.map(r => spouselist[r * 4 + 1]!);
+  const npHusbands = noparentsRows.map(r => spouselist[r * SPOUSELIST_COLS + SL_HUSBAND]!);
+  const npWives = noparentsRows.map(r => spouselist[r * SPOUSELIST_COLS + SL_WIFE]!);
 
   // dupmom: founding mothers appearing more than once
   const momCount = new Map<number, number>();

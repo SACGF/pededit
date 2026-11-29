@@ -9,10 +9,33 @@ import { personGlyph, type PersonGlyph } from "../../../pedigree/personGlyph";
 import { labelMaxWidth, nameCharWidth, LABEL_CHAR_WIDTH, type NameWeight } from "../../../pedigree/labels";
 import { labelNumbers } from "../../../pedigree/scene";
 import { CONSANGUINEOUS_GAP, NODE_SIZE } from "../../../pedigree/constants";
-import { LABEL_LINE_HEIGHT } from "../../../pedigree/labels";
-import { HALF, MIN_SLOT, MAX_SLOT, FAMILY_GAP, BAR_CLEARANCE, TARGET_ASPECT, MIN_ASPECT, MAX_PLACE_ATTEMPTS, FAN_MAX_WIDTH, MAX_FLAT, CLABEL_PAD, CLABEL_BASELINE, CLABEL_ENDED_BASELINE, CLABEL_CAP, CLABEL_REACH } from "./constants";
+import { HALF, MIN_SLOT, MAX_SLOT, FAMILY_GAP, BAR_CLEARANCE, TARGET_ASPECT, MIN_ASPECT, MAX_PLACE_ATTEMPTS, FAN_MAX_WIDTH, MAX_FLAT, CLABEL_PAD, CLABEL_BASELINE, CLABEL_ENDED_BASELINE, CLABEL_CAP, CLABEL_REACH, CLABEL_CLEAR_SIDE, CLABEL_CLEAR_BELOW, CLABEL_SLIDE_STEP, SLOT_LABEL_GAP, MIN_RADIUS_RING_GAPS, ringGapFor } from "./constants";
 import { coupleGap, labelRadius, kidsOf, walk, buildTree, type UShapeOptions, type Union, type TNode } from "./tree";
 import { hasParents } from "../../../pedigree/graph";
+
+// ── Packing tolerances (px along a track) ─────────────────────────────────────
+
+/** A node this close to where its children want it counts as there. */
+const PLACE_TOLERANCE = 0.5;
+/** The arms count as level when their ends are within this. */
+const LEVEL_TOLERANCE = 1;
+/** Levelling a row stops when the next step would move it less than this. */
+const MIN_ROW_STEP = 0.5;
+/** Passes that settle a row's start so a given child lands at a given place. */
+const ROW_START_PASSES = 3;
+/** Most halvings when bisecting for the founders' level point. */
+const MAX_BISECTIONS = 20;
+// What a split of the children costs beside its uneven arms (1 per px):
+// per px the founders sit off centre, and per px one side outreaches the other.
+const OFF_CENTRE_COST = 0.5;
+const ASYMMETRY_COST = 0.01;
+
+// The founder track's radius is tried from its minimum, each trial this
+// much bigger than the last.
+const RADIUS_TRIALS = 60;
+const RADIUS_GROWTH = 1.08;
+/** A flat bottom long enough that a trial packing never reaches the curve. */
+const TRIAL_FLAT = 1e6;
 
 // ── Geometry ──────────────────────────────────────────────────────────────────
 
@@ -165,7 +188,7 @@ export function packSide(tops: TNode[], side: -1 | 1, g: Geom, uC: number, first
         const t = target();
         // The previous node's join sibship comes down half way to this node.
         const bound = prevJoins ? (prev!.v + Math.max(t, need)) / 2 + clear : -Infinity;
-        if ((t >= need - 0.5 && kids[0].v >= bound - 0.5) || attempt >= MAX_PLACE_ATTEMPTS) {
+        if ((t >= need - PLACE_TOLERANCE && kids[0].v >= bound - PLACE_TOLERANCE) || attempt >= MAX_PLACE_ATTEMPTS) {
           n.v = Math.max(t, need);
           break;
         }
@@ -256,7 +279,7 @@ export function packTree(root: TNode, g: Geom, slide: boolean): number {
     // The row start that puts child c's symbol at u.
     const startWith = (c: TNode, u: number): number => {
       let s = u - span / 2;
-      for (let i = 0; i < 3; i++) { layRow(s); s += u - c.u; }
+      for (let i = 0; i < ROW_START_PASSES; i++) { layRow(s); s += u - c.u; }
       return s;
     };
     // With the founders at u0: the row start that levels the arms best while
@@ -271,7 +294,7 @@ export function packTree(root: TNode, g: Geom, slide: boolean): number {
         const rest = balance();
         if (!best || Math.abs(tilt(rest)) < Math.abs(tilt(best.rest))) best = { start: s, rest };
         const next = Math.min(hi, Math.max(lo, s + tilt(rest) / 2));
-        if (Math.abs(next - s) < 0.5) break;
+        if (Math.abs(next - s) < MIN_ROW_STEP) break;
         s = next;
       }
       return best!;
@@ -282,7 +305,7 @@ export function packTree(root: TNode, g: Geom, slide: boolean): number {
     let u0 = 0;
     let { start, rest: [arms] } = levelRow(0);
     let lo = arms > 0 ? 0 : -Infinity, hi = arms > 0 ? Infinity : 0;
-    for (let i = 0, u = 0, a = arms; i < 2 * STEPS && Math.abs(arms) > 1 && hi - lo > 1; i++) {
+    for (let i = 0, u = 0, a = arms; i < 2 * STEPS && Math.abs(arms) > LEVEL_TOLERANCE && hi - lo > LEVEL_TOLERANCE; i++) {
       u += a / 2;
       if (u <= lo || u >= hi) u = (lo + hi) / 2;
       const r = levelRow(u);
@@ -319,19 +342,19 @@ export function packTree(root: TNode, g: Geom, slide: boolean): number {
     // small family puts one child on the left and all the rest on the right.
     const symmetry = (u0: number): number => {
       const [uMin, uMax] = reaches(u0);
-      return 0.01 * Math.abs(uMin + uMax);
+      return ASYMMETRY_COST * Math.abs(uMin + uMax);
     };
     const atCentre = imbalance(0);
-    if (!slide || Math.abs(atCentre) <= 1) return { u0: 0, cost: Math.abs(atCentre) + symmetry(0) };
+    if (!slide || Math.abs(atCentre) <= LEVEL_TOLERANCE) return { u0: 0, cost: Math.abs(atCentre) + symmetry(0) };
     let lo = atCentre > 0 ? 0 : -limit, hi = atCentre > 0 ? limit : 0;
-    for (let i = 0; i < 20 && hi - lo > 1; i++) {
+    for (let i = 0; i < MAX_BISECTIONS && hi - lo > LEVEL_TOLERANCE; i++) {
       const mid = (lo + hi) / 2;
       if (imbalance(mid) > 0) lo = mid; else hi = mid;
     }
     const u0 = (lo + hi) / 2;
     // Uneven arms waste the page, so they cost the most. Between splits that
     // level equally well, prefer the one that keeps the founders near the centre.
-    return { u0, cost: Math.abs(imbalance(u0)) + 0.5 * Math.abs(u0) + symmetry(u0) };
+    return { u0, cost: Math.abs(imbalance(u0)) + OFF_CENTRE_COST * Math.abs(u0) + symmetry(u0) };
   };
 
   // A couple joined across the split has its sibship hanging from somewhere
@@ -479,9 +502,9 @@ export function build(pedigree: Pedigree, opts: UShapeOptions = {}): Built | nul
   // A label sits between its symbol and the sibship bar beyond it, so the
   // tracks move apart when labels have more lines, and nodes move apart along
   // the track when labels are long.
-  const ringGap = NODE_SIZE + 8 + labelLines * LABEL_LINE_HEIGHT + BAR_CLEARANCE + 6;
-  const slot = Math.min(MAX_SLOT, Math.max(MIN_SLOT, labelWidth + 12));
-  let minR0 = Math.max(1.4 * ringGap, Math.max(...root.members.map(m => m.dx)) - Math.min(...root.members.map(m => m.dx)) + NODE_SIZE);
+  const ringGap = ringGapFor(labelLines);
+  const slot = Math.min(MAX_SLOT, Math.max(MIN_SLOT, labelWidth + SLOT_LABEL_GAP));
+  let minR0 = Math.max(MIN_RADIUS_RING_GAPS * ringGap, Math.max(...root.members.map(m => m.dx)) - Math.min(...root.members.map(m => m.dx)) + NODE_SIZE);
   // A straight label on a curve is lifted clear of the line at its ends
   // (coupleLabels); the curve must be gentle enough for that lift.
   walk(root, n => {
@@ -496,7 +519,7 @@ export function build(pedigree: Pedigree, opts: UShapeOptions = {}): Built | nul
   // ordinary pedigree rather than a fan. Positions on the flat are plain
   // pixels, so a trial packing on a long flat measures what is needed.
   const foundersHalf = Math.max(...root.members.map(m => Math.abs(m.dx))) + HALF;
-  const trial = makeGeom(minR0, ringGap, slot, 1e6);
+  const trial = makeGeom(minR0, ringGap, slot, TRIAL_FLAT);
   packTree(root, trial, false);
   let gen1Half = 0;
   walk(root, n => {
@@ -510,7 +533,7 @@ export function build(pedigree: Pedigree, opts: UShapeOptions = {}): Built | nul
     walk(root, n => n.members.forEach((_, i) => { reach = Math.max(reach, Math.abs(memberU(n, i, geom))); }));
     return { w: e.maxX - e.minX + 2 * ringGap, h: e.maxY - e.minY + 2 * ringGap, reach };
   };
-  const radii = Array.from({ length: 60 }, (_, i) => minR0 * 1.08 ** i);
+  const radii = Array.from({ length: RADIUS_TRIALS }, (_, i) => minR0 * RADIUS_GROWTH ** i);
 
   // A family that fits on a page as a plain fan gets one: founders upright at
   // the bottom centre and no arms, however lopsided it is. Sliding the
@@ -628,15 +651,15 @@ export function coupleLabels(b: Built, layout: Pick<UShapeLayout, "nodes" | "dup
       const clear = (l: UShapeCoupleLabel): boolean => {
         const a = (-l.rotation * Math.PI) / 180, cos = Math.cos(a), sin = Math.sin(a);
         const local = (x: number, y: number): [number, number] => [(x - l.x) * cos - (y - l.y) * sin, (x - l.x) * sin + (y - l.y) * cos];
-        const box: [number, number, number, number] = [-half - 2, Math.min(...l.baselines) - CLABEL_CAP, half + 2, Math.max(...l.baselines) + 4];
+        const box: [number, number, number, number] = [-half - CLABEL_CLEAR_SIDE, Math.min(...l.baselines) - CLABEL_CAP, half + CLABEL_CLEAR_SIDE, Math.max(...l.baselines) + CLABEL_CLEAR_BELOW];
         return chords.every(([x1, y1, x2, y2]) => !segmentMeetsBox(local(x1, y1), local(x2, y2), box));
       };
       // Half way, then further and further either side while the label
       // stays clear of both symbols.
       const room = length / 2 - HALF - CLABEL_PAD - half;
       let found: UShapeCoupleLabel | undefined;
-      for (let k = 0; !found && k * 4 <= Math.max(0, room); k++) {
-        for (const d of k === 0 ? [0] : [-k * 4, k * 4]) {
+      for (let k = 0; !found && k * CLABEL_SLIDE_STEP <= Math.max(0, room); k++) {
+        for (const d of k === 0 ? [0] : [-k * CLABEL_SLIDE_STEP, k * CLABEL_SLIDE_STEP]) {
           const l = at(length / 2 + d);
           if (clear(l)) { found = l; break; }
         }

@@ -11,11 +11,15 @@ SECRET_FILE = THIS_DIR / Path("secret_key.txt")
 CONFIG_FILE = Path(os.environ.get("PEDEDIT_CONFIG", "/etc/pededit/pededit.json"))
 
 
+# Random bytes in a generated Django SECRET_KEY.
+SECRET_KEY_BYTES = 50
+
+
 def _load_or_create_secret(path):
     if path.exists():
         return path.read_text().strip()
     path.parent.mkdir(parents=True, exist_ok=True)
-    v = secrets.token_urlsafe(50)
+    v = secrets.token_urlsafe(SECRET_KEY_BYTES)
     path.write_text(v)
     path.chmod(0o600)
     return v

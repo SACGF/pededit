@@ -12,7 +12,7 @@ import path from "node:path";
 import {
   COMMON_HELP, SET_FLAGS, SET_HELP, FRONTEND_DIR, DEFAULT_BASE, FIXTURE_ID, closeBrowser, main, parseArgs,
   launchBrowser, newContext, contextOptions, expandSetFlags, resolveTarget, assertServerUp, loadFixture,
-  routeFixture, gotoAndSettle, servedInfo, displayPath, UsageError,
+  routeFixture, gotoAndSettle, servedInfo, displayPath, UsageError, DEFAULT_WAIT_MS,
 } from "./harness.mjs";
 import { startWorktree, removeWorktree, resolveCommit } from "./worktree.mjs";
 
@@ -48,6 +48,21 @@ const FLAGS = {
 
 /** Space round the drawing in a canvas picture, flow units (= pixels at zoom 1). */
 const PAD = 24;
+// The window for a canvas picture, screen pixels.
+/** Room for the side panels beside the canvas pane. */
+const PANELS_WIDTH = 700;
+/** Room for what is above and below the pane. */
+const ROOM_ABOVE_AND_BELOW = 200;
+/** Narrowest window still given the desktop layout (it starts at 1024px, #169). */
+const MIN_DESKTOP_WIDTH = 1100;
+/** A window tall enough that the side panel shows the whole legend without scrolling. */
+const LEGEND_WINDOW_HEIGHT = 4000;
+// settled(): how long a picture is given to stop changing.
+const SETTLE_FIRST_MS = 150;
+const SETTLE_RETRY_MS = 120;
+const SETTLE_TRIES = 8;
+/** Longest file name made from a fixture spec. */
+const SLUG_CHARS = 80;
 
 /** Editor-only marks, hidden so the picture is of the chart alone. */
 const CHART_ONLY_CSS = `
@@ -61,7 +76,7 @@ const CHART_ONLY_CSS = `
   * { scrollbar-width: none !important; }
 `;
 
-const slug = s => s.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+const slug = s => s.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, SLUG_CHARS);
 
 /** Bounds of everything drawn on the canvas, in flow units. */
 function flowBounds(page) {
@@ -87,9 +102,8 @@ function flowBounds(page) {
 async function canvasShot(page, b) {
   const width = Math.ceil(b.x2 - b.x1) + PAD * 2, height = Math.ceil(b.y2 - b.y1) + PAD * 2;
   // Room for the side panels round the pane; the pane then holds the whole drawing.
-  // Never narrower than the desktop layout: below 1024px the editor is laid
-  // out for a small screen (#169), with the panels folded away.
-  await page.setViewportSize({ width: Math.max(width + 700, 1100), height: height + 200 });
+  // Never narrower than the desktop layout: a small screen has the panels folded away.
+  await page.setViewportSize({ width: Math.max(width + PANELS_WIDTH, MIN_DESKTOP_WIDTH), height: height + ROOM_ABOVE_AND_BELOW });
   const clip = await page.evaluate(({ tx, ty, width, height }) => {
     const vp = document.querySelector(".react-flow__viewport");
     // React Flow writes this style only when its own pan or zoom changes.
@@ -114,7 +128,7 @@ async function legendShot(page) {
   const legend = page.locator('[data-testid="legend"]');
   if (!(await legend.count())) return null;
   const size = page.viewportSize();
-  await page.setViewportSize({ width: size.width, height: 4000 });
+  await page.setViewportSize({ width: size.width, height: LEGEND_WINDOW_HEIGHT });
   // A scrolling panel is painted on a layer of its own, whose anti-aliasing
   // varies from one load to the next; painted with the page it does not.
   await page.addStyleTag({ content: '[data-testid="panel-scroll"] { overflow: visible !important; }' });
@@ -127,11 +141,11 @@ async function legendShot(page) {
  * the same. The side panel lays out again after the window is resized, and a
  * picture caught part way differs by a few pixels of anti-aliasing.
  */
-async function settled(take, page, tries = 8) {
-  await page.waitForTimeout(150);
+async function settled(take, page, tries = SETTLE_TRIES) {
+  await page.waitForTimeout(SETTLE_FIRST_MS);
   let last = await take();
   for (let i = 0; i < tries; i++) {
-    await page.waitForTimeout(120);
+    await page.waitForTimeout(SETTLE_RETRY_MS);
     const next = await take();
     if (next.equals(last)) return next;
     last = next;
@@ -149,6 +163,18 @@ async function svgShot(tool, svg) {
 async function diffPngs(tool, before, after) {
   await tool.setContent("<!doctype html><title>diff</title>");
   return tool.evaluate(async ({ a, b }) => {
+    // Run in the page, so its constants are in here.
+    const CHANNELS = 4; // ImageData: r, g, b, alpha per pixel
+    const OPAQUE = 255, WHITE = 255;
+    /** Rec. 601 weights of red, green and blue in a grey of the same brightness. */
+    const LUMA = [0.3, 0.59, 0.11];
+    /** How much of its darkness an unchanged pixel keeps. */
+    const UNCHANGED_FADE = 0.25;
+    const CHANGED_RED = 220;
+    /** Sheet layout, pixels: between the three pictures, the row of captions, and round the box of changes. */
+    const GAP = 12, LABEL = 18, LABEL_BASELINE = 13, LABEL_INSET = 2, BOX_MARGIN = 3.5;
+    /** Bytes per String.fromCharCode call, under the engine's argument limit. */
+    const CHUNK = 0x8000;
     const load = src => new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img); img.onerror = () => reject(new Error("image did not load"));
@@ -164,34 +190,35 @@ async function diffPngs(tool, before, after) {
     const da = data(ia), db = data(ib);
     const out = new ImageData(w, h);
     let pixels = 0, x1 = w, y1 = h, x2 = -1, y2 = -1;
-    for (let i = 0, p = 0; i < da.data.length; i += 4, p++) {
+    for (let i = 0, p = 0; i < da.data.length; i += CHANNELS, p++) {
       const same = da.data[i] === db.data[i] && da.data[i + 1] === db.data[i + 1] && da.data[i + 2] === db.data[i + 2];
       if (same) {
         // the unchanged drawing, faded
-        const grey = 255 - (255 - (db.data[i] * 0.3 + db.data[i + 1] * 0.59 + db.data[i + 2] * 0.11)) * 0.25;
+        const brightness = db.data[i] * LUMA[0] + db.data[i + 1] * LUMA[1] + db.data[i + 2] * LUMA[2];
+        const grey = WHITE - (WHITE - brightness) * UNCHANGED_FADE;
         out.data[i] = out.data[i + 1] = out.data[i + 2] = grey;
       } else {
         pixels++;
         const x = p % w, y = (p - x) / w;
         if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; if (y > y2) y2 = y;
-        out.data[i] = 220; out.data[i + 1] = 0; out.data[i + 2] = 0;
+        out.data[i] = CHANGED_RED; out.data[i + 1] = 0; out.data[i + 2] = 0;
       }
-      out.data[i + 3] = 255;
+      out.data[i + 3] = OPAQUE;
     }
     if (!pixels) return { pixels: 0, sizes: [ia.width, ia.height, ib.width, ib.height] };
-    const GAP = 12, LABEL = 18;
     const sheet = new OffscreenCanvas(w * 3 + GAP * 2, h + LABEL), g = sheet.getContext("2d");
     g.fillStyle = "#fff"; g.fillRect(0, 0, sheet.width, sheet.height);
     g.fillStyle = "#000"; g.font = "12px sans-serif";
-    ["before", "after", `changed: ${pixels} px`].forEach((t, k) => g.fillText(t, k * (w + GAP) + 2, 13));
+    ["before", "after", `changed: ${pixels} px`].forEach((t, k) => g.fillText(t, k * (w + GAP) + LABEL_INSET, LABEL_BASELINE));
     g.drawImage(ia, 0, LABEL); g.drawImage(ib, w + GAP, LABEL);
     const marked = new OffscreenCanvas(w, h); marked.getContext("2d").putImageData(out, 0, 0);
     g.drawImage(marked, (w + GAP) * 2, LABEL);
     g.strokeStyle = "#d00"; g.lineWidth = 1;
-    g.strokeRect((w + GAP) * 2 + x1 - 3.5, LABEL + y1 - 3.5, x2 - x1 + 8, y2 - y1 + 8);
+    // x2 and y2 are the last changed pixel, so the box of changes is one wider and taller than their difference.
+    g.strokeRect((w + GAP) * 2 + x1 - BOX_MARGIN, LABEL + y1 - BOX_MARGIN, x2 - x1 + 1 + 2 * BOX_MARGIN, y2 - y1 + 1 + 2 * BOX_MARGIN);
     const blob = await sheet.convertToBlob({ type: "image/png" });
     const bytes = new Uint8Array(await blob.arrayBuffer());
-    let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    let bin = ""; for (let i = 0; i < bytes.length; i += CHUNK) bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
     return { pixels, box: { x: x1, y: y1, width: x2 - x1 + 1, height: y2 - y1 + 1 }, image: btoa(bin), sizes: [ia.width, ia.height, ib.width, ib.height] };
   }, { a: before.toString("base64"), b: after.toString("base64") });
 }
@@ -254,7 +281,7 @@ await main(async () => {
         const errors = [];
         page.on("pageerror", e => errors.push(e.message));
         await routeFixture(page, fixture);
-        await gotoAndSettle(page, `${side.url}/p/${FIXTURE_ID}`, flags.wait ?? 1500);
+        await gotoAndSettle(page, `${side.url}/p/${FIXTURE_ID}`, flags.wait ?? DEFAULT_WAIT_MS);
         await page.addStyleTag({ content: CHART_ONLY_CSS });
         // Text drawn in a fallback font until the web font arrives.
         await page.evaluate(() => document.fonts.ready);

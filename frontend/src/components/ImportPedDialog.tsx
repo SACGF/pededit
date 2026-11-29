@@ -7,6 +7,9 @@ import { importJson } from "../io/json/index.js";
 import { importPhenopackets, isPhenopacketsJson } from "../io/phenopackets/index.js";
 import type { Pedigree } from "@pedigree-editor/layout-engine";
 
+/** Messages of one severity listed before "and N more". */
+const MAX_ISSUES_SHOWN = 5;
+
 /** Common shape of a PED or JSON import result, as rendered by this dialog. */
 interface DialogResult {
   pedigrees: Array<{ familyId: string; pedigree: Pedigree }>;
@@ -212,7 +215,7 @@ interface IssueGroupProps {
 }
 
 function IssueGroup({ label, items, className, labelClass, itemClass }: IssueGroupProps) {
-  const visible = items.slice(0, 5);
+  const visible = items.slice(0, MAX_ISSUES_SHOWN);
   const overflow = items.length - visible.length;
   return (
     <div className={className}>

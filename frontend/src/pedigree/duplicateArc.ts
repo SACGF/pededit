@@ -5,7 +5,7 @@
  * through a symbol or the text under one.
  */
 import type { TextBlock } from "./geometryTypes";
-import { pathPoints } from "./couplePath";
+import { CURVE_STEPS, pathPoints } from "./couplePath";
 
 /**
  * One dashed arc: the centres of the two copies it joins, half the symbol
@@ -24,6 +24,10 @@ export interface DuplicateArcShape {
 const ARC_CORNER = 10;
 /** How far (px) before the lower copy a routed arc starts to turn down into its top. */
 const ARC_LANDING = 36;
+/** Straight pieces to each curve when a route is costed. */
+const ROUTE_ARC_STEPS = 24;
+/** The same where a drawn arc is checked against text and symbols (the lints, the scene's drawing). */
+export const FINE_ARC_STEPS = 48;
 
 /**
  * SVG path for the dashed line joining two copies of one person, given the
@@ -64,8 +68,9 @@ export function duplicateArcD(arc: DuplicateArcShape): string {
     if (reach < 1) return `${start} L ${legX} ${endY}`;
     // Along the run, then slanting down into the top as an arc on one row does.
     const landing = Math.min(ARC_LANDING, reach - r2);
+    const landingStart = lx - along * landing, landingControl = lx - along * landing / 4;
     return `${start} L ${legX} ${runY - r2} Q ${legX} ${runY} ${legX + along * r2} ${runY}`
-      + ` L ${lx - along * landing} ${runY} Q ${lx - along * landing / 4} ${runY} ${lx} ${endY}`;
+      + ` L ${landingStart} ${runY} Q ${landingControl} ${runY} ${lx} ${endY}`;
   }
   const dir = lx >= ux ? 1 : -1;
   const sx = ux + dir * half;
@@ -74,7 +79,7 @@ export function duplicateArcD(arc: DuplicateArcShape): string {
 }
 
 /** Points along `duplicateArcD`'s line, for keeping text off it. */
-export function duplicateArcPoints(arc: DuplicateArcShape, steps = 12): [number, number][] {
+export function duplicateArcPoints(arc: DuplicateArcShape, steps = CURVE_STEPS): [number, number][] {
   return pathPoints(duplicateArcD(arc), steps);
 }
 
@@ -119,10 +124,12 @@ function segmentInBox(x1: number, y1: number, x2: number, y2: number, left: numb
 
 /** Lowest a routed arc runs above the lower row's symbol tops (px), and the step between two heights. */
 const ARC_RUN_MIN = 8, ARC_RUN_STEP = 7;
+/** An arc passes through a symbol from this far (px) inside its box, so it may run along the outline. */
+const SYMBOL_BOX_INSET = 1;
 
 /**
  * Whose symbol and whose text a dashed arc (as points along it) passes
- * through. A symbol counts from 1px inside its box, text from its box as the
+ * through. A symbol counts from `SYMBOL_BOX_INSET` inside its box, text from its box as the
  * export writes it (`textBlockUnder`), so an arc may run along either.
  * Text that hangs to within ARC_RUN_MIN of the symbol tops the arc ends at
  * is not counted: no arc could pass under it (compact rows with four lines
@@ -135,28 +142,33 @@ export function arcCollisions(pts: [number, number][], others: ArcObstacle[], ha
   const tops = pts.length ? Math.max(pts[0]![1], pts[pts.length - 1]![1]) : Infinity;
   const symbols = new Set<string>(), labels = new Set<string>();
   for (const o of others) {
-    if (through(o.x - half + 1, o.y - half + 1, o.x + half - 1, o.y + half - 1)) symbols.add(o.id);
+    if (through(o.x - half + SYMBOL_BOX_INSET, o.y - half + SYMBOL_BOX_INSET, o.x + half - SYMBOL_BOX_INSET, o.y + half - SYMBOL_BOX_INSET)) symbols.add(o.id);
     if (o.text && o.text.top < tops && o.text.bottom > tops - ARC_RUN_MIN) continue;
     if (o.text && through(o.text.x - o.text.halfWidth, o.text.top, o.text.x + o.text.halfWidth, o.text.bottom)) labels.add(o.id);
   }
   return { symbols: [...symbols], labels: [...labels] };
 }
 
-/** How many px of the line through `pts` run along a drawn line, within 4px of it. Crossing one counts nothing. */
+/** A route runs along a drawn line where it is within this (px) of it and within this sine of its direction. */
+const ALONG_LINE_DISTANCE = 4, ALONG_LINE_MAX_SINE = 0.3;
+/** The route is sampled about this often (px) for that. */
+const ALONG_LINE_SAMPLE = 2;
+
+/** How many px of the line through `pts` run along a drawn line (`ALONG_LINE_DISTANCE`). Crossing one counts nothing. */
 function lengthAlongLines(pts: [number, number][], lines: ArcLine[]): number {
   let on = 0;
   for (let i = 1; i < pts.length; i++) {
     const [ax, ay] = pts[i - 1]!, [bx, by] = pts[i]!;
     const len = Math.hypot(bx - ax, by - ay);
     if (len === 0) continue;
-    const n = Math.max(1, Math.ceil(len / 2));
+    const n = Math.max(1, Math.ceil(len / ALONG_LINE_SAMPLE));
     for (let k = 0; k < n; k++) {
       const x = ax + ((bx - ax) * (k + 0.5)) / n, y = ay + ((by - ay) * (k + 0.5)) / n;
       const along = lines.some(([x1, y1, x2, y2]) => {
         const dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy;
-        if (len2 === 0 || Math.abs((bx - ax) * dy - (by - ay) * dx) > 0.3 * len * Math.sqrt(len2)) return false;
+        if (len2 === 0 || Math.abs((bx - ax) * dy - (by - ay) * dx) > ALONG_LINE_MAX_SINE * len * Math.sqrt(len2)) return false;
         const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / len2));
-        return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy)) <= 4;
+        return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy)) <= ALONG_LINE_DISTANCE;
       });
       if (along) on += len / n;
     }
@@ -166,6 +178,10 @@ function lengthAlongLines(pts: [number, number][], lines: ArcLine[]): number {
 
 /** What going round the far side of the upper copy costs, in px of running along a line. */
 const FAR_SIDE_COST = 8;
+/** What passing through a symbol, and through text, costs on the same scale: symbols count most, then text. */
+const SYMBOL_HIT_COST = 1000, LABEL_HIT_COST = 100;
+/** A route must beat the best so far by more than this to replace it. */
+const COST_EPS = 1e-6;
 
 /**
  * The route for the arc between copies at `a` and `b` when its usual line
@@ -184,9 +200,9 @@ export function chooseArcRoute(
   { slotWidth, others, lines, taken = [] }: { slotWidth: number; others: ArcObstacle[]; lines: ArcLine[]; taken?: number[] },
 ): { legDx?: number; bulge: number } | undefined {
   const cost = (rise: number, legDx?: number) => {
-    const pts = duplicateArcPoints({ a, b, half, bulge: rise, legDx }, 24);
+    const pts = duplicateArcPoints({ a, b, half, bulge: rise, legDx }, ROUTE_ARC_STEPS);
     const hit = arcCollisions(pts, others, half);
-    return { hits: hit.symbols.length + hit.labels.length, cost: 1000 * hit.symbols.length + 100 * hit.labels.length + lengthAlongLines(pts, lines) };
+    return { hits: hit.symbols.length + hit.labels.length, cost: SYMBOL_HIT_COST * hit.symbols.length + LABEL_HIT_COST * hit.labels.length + lengthAlongLines(pts, lines) };
   };
   const usual = cost(bulge);
   if (usual.hits === 0) return undefined;
@@ -195,7 +211,7 @@ export function chooseArcRoute(
   let best: { legDx?: number; bulge: number } | undefined, bestCost = usual.cost;
   const consider = (h: number, legDx: number | undefined, extra = 0) => {
     const c = cost(h, legDx).cost + extra;
-    if (c < bestCost - 1e-6) { best = legDx === undefined ? { bulge: h } : { legDx, bulge: h }; bestCost = c; }
+    if (c < bestCost - COST_EPS) { best = legDx === undefined ? { bulge: h } : { legDx, bulge: h }; bestCost = c; }
   };
   if (Math.abs(a.y - b.y) < 2 * half) {
     for (const h of heights.slice(1)) consider(h, undefined);

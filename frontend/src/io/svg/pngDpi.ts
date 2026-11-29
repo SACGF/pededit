@@ -22,6 +22,26 @@ export const DEFAULT_PNG_DPI = 300;
 export const MAX_CANVAS_SIDE = 16384;
 export const MAX_CANVAS_AREA = 64_000_000;
 
+const METRES_PER_INCH = 0.0254;
+
+// A PNG file: an 8-byte signature, then chunks. Each chunk is a 4-byte
+// length of its data, a 4-byte type, the data, and a 4-byte CRC of the type
+// and data.
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+const CHUNK_LENGTH_BYTES = 4;
+const CHUNK_TYPE_BYTES = 4;
+const CHUNK_CRC_BYTES = 4;
+const CHUNK_DATA_START = CHUNK_LENGTH_BYTES + CHUNK_TYPE_BYTES;
+const CHUNK_OVERHEAD_BYTES = CHUNK_DATA_START + CHUNK_CRC_BYTES;
+
+// pHYs data: pixels per unit on x (4 bytes), on y (4 bytes), then the unit (1 byte).
+const PHYS_TYPE = [0x70, 0x48, 0x59, 0x73]; // "pHYs"
+const PHYS_X = CHUNK_DATA_START;
+const PHYS_Y = PHYS_X + 4;
+const PHYS_UNIT = PHYS_Y + 4;
+const PHYS_DATA_BYTES = 9;
+const PHYS_UNIT_METRE = 1;
+
 export interface PngSize {
   width: number;
   height: number;
@@ -55,7 +75,7 @@ export function pngSizeForDpi(svgWidth: number, svgHeight: number, dpi: number):
 
 /** Pixels per metre for a DPI, as the pHYs chunk stores it. */
 export function dpiToPixelsPerMetre(dpi: number): number {
-  return Math.round(dpi / 0.0254);
+  return Math.round(dpi / METRES_PER_INCH);
 }
 
 let crcTable: Uint32Array | null = null;
@@ -75,10 +95,8 @@ export function crc32(bytes: Uint8Array): number {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-
 function isPng(png: Uint8Array): boolean {
-  return png.length >= 8 && PNG_SIGNATURE.every((b, i) => png[i] === b);
+  return png.length >= PNG_SIGNATURE.length && PNG_SIGNATURE.every((b, i) => png[i] === b);
 }
 
 interface Chunk { type: string; start: number; end: number }
@@ -87,11 +105,11 @@ interface Chunk { type: string; start: number; end: number }
 function chunks(png: Uint8Array): Chunk[] {
   const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
   const out: Chunk[] = [];
-  let pos = 8;
-  while (pos + 12 <= png.length) {
+  let pos = PNG_SIGNATURE.length;
+  while (pos + CHUNK_OVERHEAD_BYTES <= png.length) {
     const len  = view.getUint32(pos);
-    const type = String.fromCharCode(...png.subarray(pos + 4, pos + 8));
-    const end  = pos + 12 + len;
+    const type = String.fromCharCode(...png.subarray(pos + CHUNK_LENGTH_BYTES, pos + CHUNK_DATA_START));
+    const end  = pos + CHUNK_OVERHEAD_BYTES + len;
     if (end > png.length) throw new Error(`PNG chunk ${type} runs past the end of the file`);
     out.push({ type, start: pos, end });
     pos = end;
@@ -102,15 +120,16 @@ function chunks(png: Uint8Array): Chunk[] {
 
 /** A pHYs chunk (length, type, data, CRC) giving `dpi` on both axes, unit metre. */
 export function physChunk(dpi: number): Uint8Array {
-  const chunk = new Uint8Array(21);
+  const chunk = new Uint8Array(CHUNK_OVERHEAD_BYTES + PHYS_DATA_BYTES);
   const view  = new DataView(chunk.buffer);
   const ppm   = dpiToPixelsPerMetre(dpi);
-  view.setUint32(0, 9);
-  chunk.set([0x70, 0x48, 0x59, 0x73], 4); // "pHYs"
-  view.setUint32(8, ppm);
-  view.setUint32(12, ppm);
-  chunk[16] = 1; // unit: metre
-  view.setUint32(17, crc32(chunk.subarray(4, 17)));
+  const crcAt = CHUNK_DATA_START + PHYS_DATA_BYTES;
+  view.setUint32(0, PHYS_DATA_BYTES);
+  chunk.set(PHYS_TYPE, CHUNK_LENGTH_BYTES);
+  view.setUint32(PHYS_X, ppm);
+  view.setUint32(PHYS_Y, ppm);
+  chunk[PHYS_UNIT] = PHYS_UNIT_METRE;
+  view.setUint32(crcAt, crc32(chunk.subarray(CHUNK_LENGTH_BYTES, crcAt)));
   return chunk;
 }
 
@@ -146,10 +165,10 @@ export function readPngDpi(png: Uint8Array): { x: number; y: number } | null {
   const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
   for (const c of chunks(png)) {
     if (c.type === "IDAT") return null;
-    if (c.type === "pHYs" && png[c.start + 16] === 1) {
+    if (c.type === "pHYs" && png[c.start + PHYS_UNIT] === PHYS_UNIT_METRE) {
       return {
-        x: Math.round(view.getUint32(c.start + 8) * 0.0254),
-        y: Math.round(view.getUint32(c.start + 12) * 0.0254),
+        x: Math.round(view.getUint32(c.start + PHYS_X) * METRES_PER_INCH),
+        y: Math.round(view.getUint32(c.start + PHYS_Y) * METRES_PER_INCH),
       };
     }
   }

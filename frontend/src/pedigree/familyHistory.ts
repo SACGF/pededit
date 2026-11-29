@@ -8,6 +8,10 @@
  */
 
 export const FAMILY_HISTORY_FONT_SIZE = 12;
+/** How far (px) left of centre the "?" moves to clear a line of descent coming down into the symbol. */
+export const FAMILY_HISTORY_DESCENT_SHIFT = 9;
+/** Gap (px) between the top of the symbol box and the baseline of the "?". */
+const FAMILY_HISTORY_GAP = 4;
 export const FAMILY_HISTORY_LEGEND_LABEL = "Family history not known (?)";
 
 /**
@@ -17,6 +21,6 @@ export const FAMILY_HISTORY_LEGEND_LABEL = "Family history not known (?)";
  * moves left of that line so the two do not overlap.
  */
 export function familyHistoryMarkAt(size: number, hasParents: boolean, x = 0, y = 0): { x: number; y: number } {
-  return { x: x + size / 2 - (hasParents ? 9 : 0), y: y - 4 };
+  return { x: x + size / 2 - (hasParents ? FAMILY_HISTORY_DESCENT_SHIFT : 0), y: y - FAMILY_HISTORY_GAP };
 }
 

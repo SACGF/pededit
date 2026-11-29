@@ -9,6 +9,10 @@ const READ_DELAY_MS = 250;
 /** Line height and padding of the box, in px: the marks behind the text are placed with them. */
 const LINE_PX = 20;
 const PAD_PX = 8;
+/** Lines kept in view above a line gone to from a message. */
+const LINES_ABOVE = 2;
+/** Messages listed before "and N more". */
+const MAX_MARKS_SHOWN = 5;
 
 interface Reading { marks: PedTextMark[]; note: string | null }
 
@@ -122,7 +126,7 @@ export function PedTextTab() {
     const start = lines.slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0);
     box.focus();
     box.setSelectionRange(start, start + (lines[line - 1]?.length ?? 0));
-    box.scrollTop = Math.max(0, (line - 3) * LINE_PX);
+    box.scrollTop = Math.max(0, (line - 1 - LINES_ABOVE) * LINE_PX);
   }
 
   async function copy() {
@@ -207,11 +211,11 @@ export function PedTextTab() {
   );
 }
 
-/** Up to five messages, each a button that selects its row. */
+/** The first messages (`MAX_MARKS_SHOWN`), each a button that selects its row. */
 function MarkList({ marks, onGoTo }: { marks: PedTextMark[]; onGoTo: (line: number | null) => void }) {
   return (
     <ul className="space-y-0.5">
-      {marks.slice(0, 5).map((m, k) => (
+      {marks.slice(0, MAX_MARKS_SHOWN).map((m, k) => (
         <li key={k}>
           {m.line === null ? m.message : (
             <button type="button" className="text-left hover:underline" onClick={() => onGoTo(m.line)}>
@@ -220,7 +224,7 @@ function MarkList({ marks, onGoTo }: { marks: PedTextMark[]; onGoTo: (line: numb
           )}
         </li>
       ))}
-      {marks.length > 5 && <li className="italic">and {marks.length - 5} more</li>}
+      {marks.length > MAX_MARKS_SHOWN && <li className="italic">and {marks.length - MAX_MARKS_SHOWN} more</li>}
     </ul>
   );
 }

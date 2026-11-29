@@ -10,6 +10,9 @@ import type { LinePoint, Segment } from "./geometryTypes";
 import { NODE_SIZE } from "./constants";
 import { symbolTopInset } from "./lifeStatus";
 
+/** How far (px) inside the box a line leaves a circle's or diamond's lower side. */
+const EXIT_INSET = 1;
+
 /**
  * Where a line of descent leaves a parent's symbol on its way down to
  * (tx, ty): the bottom middle when the target is roughly below, otherwise
@@ -22,8 +25,8 @@ export function symbolExitPoint(p: LinePoint, tx: number, size = NODE_SIZE): [nu
   const dx = tx - p.x;
   if (Math.abs(dx) < half || !p.sex) return [p.x, p.y + half];
   const s = Math.sign(dx);
-  if (p.sex === "female") { const r = (half - 1) * Math.SQRT1_2; return [p.x + s * r, p.y + r]; }
-  if (p.sex === "unknown") return [p.x + s * (half - 1), p.y];
+  if (p.sex === "female") { const r = (half - EXIT_INSET) * Math.SQRT1_2; return [p.x + s * r, p.y + r]; }
+  if (p.sex === "unknown") return [p.x + s * (half - EXIT_INSET), p.y];
   return [p.x + s * half, p.y + half];
 }
 

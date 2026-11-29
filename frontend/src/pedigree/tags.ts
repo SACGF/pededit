@@ -6,6 +6,7 @@ import { tagPaint, carrierPaintFrom, tagFillMode, tint, isTagFill, CARRIER_TINT,
 import type { TagPaint } from "./tagFills";
 import { affectedControlOn, carrierConditions, isConditionTag, plainAffected, plainCarrier } from "./conditions";
 import type { TagFill } from "@pedigree-editor/layout-engine";
+import { NODE_SIZE } from "./constants";
 
 /**
  * Tag helpers shared by the canvas renderer, the SVG exporters and the legend.
@@ -477,6 +478,8 @@ export const ANNOTATION_ROW_HEIGHT = 12;
 export const ANNOTATION_Y = 7;
 export const ANNOTATION_DOT_RADIUS = 3.5;
 const ANNOTATION_GAP = 4;
+/** A proband's row starts no further left than this (px) inside the symbol's left edge. */
+const ANNOTATION_PROBAND_INSET = 2;
 
 export interface AnnotationItem {
   tag: Tag;
@@ -495,12 +498,12 @@ export interface AnnotationItem {
  * proband the row starts no further left than the symbol's left edge.
  * `size` is the symbol size (NODE_SIZE on the canvas and in the exporters).
  */
-export function annotationRow(individual: Individual, pedigree: Pedigree, size = 40): AnnotationItem[] {
+export function annotationRow(individual: Individual, pedigree: Pedigree, size = NODE_SIZE): AnnotationItem[] {
   const tags = tagsOf(individual, pedigree).filter(t => t.style === "dot");
   if (tags.length === 0) return [];
   const widths = tags.map(() => ANNOTATION_DOT_RADIUS * 2);
   const total = widths.reduce((a, b) => a + b, 0) + ANNOTATION_GAP * (tags.length - 1);
-  let x = individual.proband ? Math.max(-total / 2, -size / 2 + 2) : -total / 2;
+  let x = individual.proband ? Math.max(-total / 2, -size / 2 + ANNOTATION_PROBAND_INSET) : -total / 2;
   return tags.map((tag, i) => {
     const width = widths[i]!;
     const item = { tag, x: x + width / 2, width, color: tagPaint(tag, pedigree).color };
@@ -516,9 +519,11 @@ export const LEGEND_FONT_SIZE = 10;
 
 /** Font size of a text tag's swatch in the key: the size it has under the symbol (`LABEL_FONT_SIZE`). */
 export const TAG_TEXT_FONT_SIZE = 10;
-/** Rough width of a text tag's swatch, regular weight as under the symbol (`LABEL_CHAR_WIDTH`). */
+/** Advance (px) per character of a text tag's swatch: the value of `LABEL_CHAR_WIDTH`, which labels.ts cannot lend because it imports this file. */
+const TAG_TEXT_CHAR_WIDTH = 5.8;
+/** Rough width of a text tag's swatch, regular weight as under the symbol. */
 export function tagTextWidth(tag: Tag): number {
-  return tagCanvasText(tag).length * 5.8;
+  return tagCanvasText(tag).length * TAG_TEXT_CHAR_WIDTH;
 }
 export const LEGEND_LABEL_GAP = 8;
 export const LEGEND_CHAR_WIDTH = 6;

@@ -1,4 +1,5 @@
 import type { AlignState } from "./types.js";
+import { SEX_MALE, SEX_FEMALE, SPOUSELIST_COLS, SL_HUSBAND, SL_WIFE, SL_ANCHOR_SEX, SL_HINT } from "./types.js";
 import { alignped3 } from "./alignped3.js";
 import { alignped2 } from "./alignped2.js";
 
@@ -38,35 +39,35 @@ export function alignped1(
   const lev = level[x]!;
 
   // ---- Part 1: find this individual's spouses in the spouselist ----
-  // If x appears in column 1 → x is male (husband).
-  // If x appears in column 2 → x is female (wife).
-  // Anchoring rule: include this marriage if hint (col4) matches anchor (col3) or is 0.
-  let sex: 1 | 2 = 2;
+  // If x appears in the husband column → x is male.
+  // If x appears in the wife column → x is female.
+  // Anchoring rule: include this marriage if hint (sl4) matches anchor (sl3) or is 0.
+  let sex: typeof SEX_MALE | typeof SEX_FEMALE = SEX_FEMALE;
   for (let r = 0; r < spouselistRows; r++) {
-    if (spouselist[r * 4] === x) { sex = 1; break; }
+    if (spouselist[r * SPOUSELIST_COLS + SL_HUSBAND] === x) { sex = SEX_MALE; break; }
   }
 
   const sprows: number[] = []; // 0-based row indices of matching marriages
   const spouse: number[] = [];
 
-  if (sex === 1) {
+  if (sex === SEX_MALE) {
     for (let r = 0; r < spouselistRows; r++) {
-      if (spouselist[r * 4] !== x) continue;
-      const sl3 = spouselist[r * 4 + 2]!;
-      const sl4 = spouselist[r * 4 + 3]!;
+      if (spouselist[r * SPOUSELIST_COLS + SL_HUSBAND] !== x) continue;
+      const sl3 = spouselist[r * SPOUSELIST_COLS + SL_ANCHOR_SEX]!;
+      const sl4 = spouselist[r * SPOUSELIST_COLS + SL_HINT]!;
       if (sl4 === sl3 || sl4 === 0) {
         sprows.push(r);
-        spouse.push(spouselist[r * 4 + 1]!);
+        spouse.push(spouselist[r * SPOUSELIST_COLS + SL_WIFE]!);
       }
     }
   } else {
     for (let r = 0; r < spouselistRows; r++) {
-      if (spouselist[r * 4 + 1] !== x) continue;
-      const sl3 = spouselist[r * 4 + 2]!;
-      const sl4 = spouselist[r * 4 + 3]!;
+      if (spouselist[r * SPOUSELIST_COLS + SL_WIFE] !== x) continue;
+      const sl3 = spouselist[r * SPOUSELIST_COLS + SL_ANCHOR_SEX]!;
+      const sl4 = spouselist[r * SPOUSELIST_COLS + SL_HINT]!;
       if (sl4 !== sl3 || sl4 === 0) {
         sprows.push(r);
-        spouse.push(spouselist[r * 4]!);
+        spouse.push(spouselist[r * SPOUSELIST_COLS + SL_HUSBAND]!);
       }
     }
   }
@@ -101,8 +102,9 @@ export function alignped1(
 
   for (let i = 0; i < filteredSprows.length; i++) {
     const r = filteredSprows[i]!;
-    const sl3 = spouselist[r * 4 + 2]!;
-    if (sl3 === 3 - sex) {
+    const sl3 = spouselist[r * SPOUSELIST_COLS + SL_ANCHOR_SEX]!;
+    const otherSex = sex === SEX_MALE ? SEX_FEMALE : SEX_MALE;
+    if (sl3 === otherSex) {
       lspouseArr.push(filteredSpouse[i]!);
     } else if (sl3 === sex) {
       rspouseArr.push(filteredSpouse[i]!);
@@ -113,7 +115,7 @@ export function alignped1(
 
   if (undecidedSpouse.length > 0) {
     // nleft = total to go left - already decided left count
-    const nleft = Math.max(0, Math.floor((filteredSprows.length + (sex === 2 ? 1 : 0)) / 2) - lspouseArr.length);
+    const nleft = Math.max(0, Math.floor((filteredSprows.length + (sex === SEX_FEMALE ? 1 : 0)) / 2) - lspouseArr.length);
     const take = Math.min(nleft, undecidedSpouse.length);
     for (let i = 0; i < take; i++) lspouseArr.push(undecidedSpouse[i]!);
     // R: rspouse <- c(spouse[indx[-(1:nleft)]], rspouse) — the undecided ones keep their order
@@ -246,13 +248,9 @@ function removeRows(
   for (let r = 0; r < rows; r++) {
     if (!toRemove.has(r)) kept.push(r);
   }
-  const newSpouselist = new Int32Array(kept.length * 4);
-  for (let i = 0; i < kept.length; i++) {
-    const r = kept[i]!;
-    newSpouselist[i * 4] = spouselist[r * 4]!;
-    newSpouselist[i * 4 + 1] = spouselist[r * 4 + 1]!;
-    newSpouselist[i * 4 + 2] = spouselist[r * 4 + 2]!;
-    newSpouselist[i * 4 + 3] = spouselist[r * 4 + 3]!;
-  }
+  const newSpouselist = new Int32Array(kept.length * SPOUSELIST_COLS);
+  kept.forEach((r, i) => {
+    newSpouselist.set(spouselist.subarray(r * SPOUSELIST_COLS, (r + 1) * SPOUSELIST_COLS), i * SPOUSELIST_COLS);
+  });
   return { newSpouselist, newRows: kept.length };
 }

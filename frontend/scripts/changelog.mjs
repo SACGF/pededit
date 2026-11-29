@@ -22,6 +22,11 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = "SACGF/pededit";
+const GITHUB_TIMEOUT_MS = 15_000;
+/** Items per page of a GitHub list, the most the API gives. */
+const PER_PAGE = 100;
+/** Room for every commit message of the repository in one `git log` (256 MB). */
+const GIT_LOG_MAX_BYTES = 1 << 28;
 const here = dirname(fileURLToPath(import.meta.url));
 const outArg = process.argv.indexOf("--out");
 const out = outArg > 0 ? resolve(process.argv[outArg + 1]) : resolve(here, "../public/changelog.json");
@@ -36,7 +41,7 @@ async function get(path) {
         "User-Agent": "pededit-changelog",
         ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}),
       },
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`GET ${url}: HTTP ${res.status}`);
     results.push(...(await res.json()));
@@ -49,7 +54,7 @@ const AWAITING_TESTING = "Human work required";
 
 // Issue numbers cited as (#N) in a commit message reachable from HEAD.
 const cited = new Set(
-  [...execFileSync("git", ["log", "--format=%B"], { cwd: here, encoding: "utf8", maxBuffer: 1 << 28 })
+  [...execFileSync("git", ["log", "--format=%B"], { cwd: here, encoding: "utf8", maxBuffer: GIT_LOG_MAX_BYTES })
     .matchAll(/\(#(\d+)\)/g)].map((m) => Number(m[1])),
 );
 
@@ -59,10 +64,10 @@ function isFinished(issue) {
     && issue.labels.some((l) => (typeof l === "string" ? l : l.name) === AWAITING_TESTING);
 }
 
-const milestones = await get("milestones?state=all&per_page=100");
+const milestones = await get(`milestones?state=all&per_page=${PER_PAGE}`);
 const releases = [];
 for (const m of milestones) {
-  const issues = (await get(`issues?milestone=${m.number}&state=all&per_page=100`))
+  const issues = (await get(`issues?milestone=${m.number}&state=all&per_page=${PER_PAGE}`))
     .filter((i) => !i.pull_request && isFinished(i))
     .sort((a, b) => a.number - b.number)
     .map((i) => ({ number: i.number, title: i.title, url: i.html_url }));

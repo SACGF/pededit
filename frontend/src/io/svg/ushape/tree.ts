@@ -9,13 +9,13 @@ import { consanguinityTest } from "../../../pedigree/consanguinity";
 import { twinMembership } from "../../../pedigree/twins";
 import { consanguinityLabelText, consanguinityLabelWidth } from "../../../pedigree/consanguinityLabel";
 import { NODE_SIZE } from "../../../pedigree/constants";
-import { HALF, COUPLE_GAP, DUP_LINK_INSET, CLABEL_PAD, CLABEL_BASELINE, CLABEL_ENDED_BASELINE, CLABEL_CAP, CLABEL_REACH, MIN_LABEL_RADIUS, groupBy } from "./constants";
+import { HALF, COUPLE_GAP, DUP_LINK_INSET, DUP_LINK_CLEARANCE, CLABEL_PAD, CLABEL_BASELINE, CLABEL_ENDED_BASELINE, CLABEL_CAP, CLABEL_REACH, MIN_LABEL_RADIUS, groupBy } from "./constants";
 import { couplesOf, partnerIn } from "../../../pedigree/graph";
 import type { NameWeight } from "../../../pedigree/labels";
 
 /** How far a label may be lifted off a curve before it reaches the dashed links just inside the symbols. */
 export function maxLabelSag(w: Union): number {
-  return HALF + DUP_LINK_INSET - 1.5 - CLABEL_CAP - (w.ended ? CLABEL_ENDED_BASELINE : CLABEL_BASELINE);
+  return HALF + DUP_LINK_INSET - DUP_LINK_CLEARANCE - CLABEL_CAP - (w.ended ? CLABEL_ENDED_BASELINE : CLABEL_BASELINE);
 }
 
 export type Partnership = Pedigree["partnerships"][number];

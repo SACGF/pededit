@@ -1,5 +1,6 @@
 import { placementParentOf, type Individual, type Pedigree, type ReproductiveRole } from "@pedigree-editor/layout-engine";
 import { parentCoupleOf } from "./graph";
+import { CENTRED_BASELINE_DROP } from "./constants";
 
 /**
  * Assisted reproduction (NSGC 2008 Fig. 3). Framework-free. This file holds
@@ -41,14 +42,17 @@ export function roleLegendLabel(role: ReproductiveRole): string {
 export const CARRIER_LINE_LEGEND = "Carried the pregnancy, not the genetic mother";
 export const SOCIAL_LINE_LEGEND = "Not a genetic parent (dashed line)";
 
+/** Font size of the letter, as a share of the symbol's size. */
+const ROLE_LETTER_SCALE = 0.45;
+
 /** Font size of the letter inside a symbol of the given size. */
 export function roleLetterFontSize(size: number): number {
-  return Math.round(size * 0.45);
+  return Math.round(size * ROLE_LETTER_SCALE);
 }
 
 /** Baseline of the letter, centred in a size × size box whose top is at oy. */
 export function roleLetterBaselineY(size: number, oy = 0): number {
-  return oy + size / 2 + roleLetterFontSize(size) * 0.36;
+  return oy + size / 2 + roleLetterFontSize(size) * CENTRED_BASELINE_DROP;
 }
 
 /** The letter is drawn in white on a black-filled symbol (`SymbolPaint.base`). */

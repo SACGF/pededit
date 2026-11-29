@@ -46,6 +46,9 @@ export function ageElement(value: string, gestational = false): TimeElement | un
   return te && elementText(te) === value ? te : undefined;
 }
 
+/** A decade of age ("40s") as an ageRange: from its first year to this many years later (40 to 49). */
+const DECADE_LAST_YEAR = 9;
+
 function toElement(value: string, gestational: boolean): TimeElement | undefined {
   let m: RegExpMatchArray | null;
   if ((m = value.match(/^(\d+)y$/))) return duration(`P${m[1]}Y`);
@@ -54,7 +57,7 @@ function toElement(value: string, gestational: boolean): TimeElement | undefined
   if ((m = value.match(/^(\d+)d$/))) return duration(`P${m[1]}D`);
   if ((m = value.match(/^(\d*)0s$/))) {
     const start = Number(`${m[1]}0`);
-    return { ageRange: { start: { iso8601duration: `P${start}Y` }, end: { iso8601duration: `P${start + 9}Y` } } };
+    return { ageRange: { start: { iso8601duration: `P${start}Y` }, end: { iso8601duration: `P${start + DECADE_LAST_YEAR}Y` } } };
   }
   const term = ONSET_TERMS[value];
   return term ? { ontologyClass: { ...term } } : undefined;
@@ -78,7 +81,7 @@ export function elementText(te: unknown): string | undefined {
     const end = isObject(field(range, "end")) ? field(field(range, "end") as Obj, "iso8601duration") : undefined;
     const s = typeof start === "string" ? start.match(/^P(\d+)Y$/) : null;
     const e = typeof end === "string" ? end.match(/^P(\d+)Y$/) : null;
-    if (s && e && Number(s[1]) % 10 === 0 && Number(e[1]) === Number(s[1]) + 9) return `${s[1]}s`;
+    if (s && e && Number(s[1]) % 10 === 0 && Number(e[1]) === Number(s[1]) + DECADE_LAST_YEAR) return `${s[1]}s`;
     const a = durationText(start), b = durationText(end);
     return a && b ? `${a} to ${b}` : a ?? b;
   }

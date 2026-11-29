@@ -148,20 +148,32 @@ export interface FillBox {
   size: number;
 }
 
+/** Pattern lines or rows of dots across a symbol's width. */
+const PATTERN_REPEATS = 10;
+/** Least distance (px) between them: a 16px legend swatch gets this, so its quarter still shows three repeats. */
+const MIN_PATTERN_SPACING = 2.5;
+/** A symbol is this many pattern line widths across (a 1px line at 40px), and the least a line is (px). */
+const PATTERN_LINE_WIDTHS_ACROSS = 40, MIN_PATTERN_LINE_WIDTH = 0.6;
+/** The two sets of crosshatch diagonals are this many times the usual spacing apart. */
+const CROSSHATCH_SPACING = 1.5;
+/** How much of a colour `tint` keeps unless told. */
+const DEFAULT_TINT = 0.25;
+/** What `tint` gives for a colour it cannot read. */
+const UNREADABLE_TINT = "#cccccc";
+
 /** Distance between pattern lines or dots for a symbol of this size (4 at 40px, 2.5 at a 16px swatch). */
 export function patternSpacing(size: number): number {
-  // Finer on a 16px legend swatch, so its quarter still shows three repeats.
-  return Math.max(2.5, size / 10);
+  return Math.max(MIN_PATTERN_SPACING, size / PATTERN_REPEATS);
 }
 
 export function patternLineWidth(size: number): number {
-  return Math.max(0.6, size / 40);
+  return Math.max(MIN_PATTERN_LINE_WIDTH, size / PATTERN_LINE_WIDTHS_ACROSS);
 }
 
 /** Mix a #rgb / #rrggbb colour with white; `amount` is how much of the colour is kept. */
-export function tint(color: string, amount = 0.25): string {
+export function tint(color: string, amount = DEFAULT_TINT): string {
   const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim());
-  if (!m) return "#cccccc";
+  if (!m) return UNREADABLE_TINT;
   let hex = m[1]!;
   if (hex.length === 3) hex = hex.split("").map(c => c + c).join("");
   const mix = (i: number) => {
@@ -200,7 +212,7 @@ function patternLinesD(fill: TagFill, box: FillBox): string {
   if (fill === "horizontal") horizontal();
   else if (fill === "vertical") vertical();
   else if (fill === "diagonal") diagonals(1, s);
-  else if (fill === "crosshatch") { diagonals(1, s * 1.5); diagonals(-1, s * 1.5); }
+  else if (fill === "crosshatch") { diagonals(1, s * CROSSHATCH_SPACING); diagonals(-1, s * CROSSHATCH_SPACING); }
   return segs.join("");
 }
 

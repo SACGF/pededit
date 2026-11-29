@@ -7,10 +7,13 @@ interface ZoomedView {
   width: number;
 }
 
+/** The page counts as zoomed in when the visual viewport's scale is above this. */
+const ZOOMED_SCALE = 1.01;
+
 /** The visual viewport while the browser has zoomed the page in, else null. */
 function zoomedView(): ZoomedView | null {
   const vv = typeof window === "undefined" ? undefined : window.visualViewport;
-  if (!vv || vv.scale <= 1.01) return null;
+  if (!vv || vv.scale <= ZOOMED_SCALE) return null;
   return { scale: vv.scale, left: vv.offsetLeft, top: vv.offsetTop, width: vv.width };
 }
 

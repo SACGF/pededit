@@ -8,12 +8,19 @@ import { onsetsOf } from "../../pedigree/onset";
 import { consanguinityWording } from "../../pedigree/consanguinityLabel";
 import { asDrawn, drawnPedigree, isBranchPlaceholderId } from "../../pedigree/collapse";
 
+const MS_PER_YEAR = 365.25 * 24 * 3600 * 1000;
+// Age ranges of a de-identified figure: the age (years) each one ends
+// below. From TEEN_BELOW_YEARS on, the range is the decade ("30s").
+const INFANT_BELOW_YEARS = 1;
+const CHILD_BELOW_YEARS = 10;
+const TEEN_BELOW_YEARS = 18;
+
 function ageBucket(dob: string, referenceDate = new Date()): string {
   const birth = new Date(dob);
-  const ageYears = (referenceDate.getTime() - birth.getTime()) / (365.25 * 24 * 3600 * 1000);
-  if (ageYears < 1)  return "infant";
-  if (ageYears < 10) return "child";
-  if (ageYears < 18) return "teen";
+  const ageYears = (referenceDate.getTime() - birth.getTime()) / MS_PER_YEAR;
+  if (ageYears < INFANT_BELOW_YEARS) return "infant";
+  if (ageYears < CHILD_BELOW_YEARS) return "child";
+  if (ageYears < TEEN_BELOW_YEARS) return "teen";
   const decade = Math.floor(ageYears / 10) * 10;
   return `${decade}s`;
 }

@@ -18,6 +18,8 @@ import { uShapeExportLayout } from "../pedigree/uShapeView";
 import { selectionLabel, selectionPedigree, selectionSubset } from "../pedigree/selectionSubset";
 import { downloadBlob } from "../utils/download";
 
+const CM_PER_INCH = 2.54;
+
 interface ExportDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -135,7 +137,7 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
 
   const svgSize = svgString ? svgPixelSize(svgString) : null;
   const pngSize = svgSize ? pngSizeForDpi(svgSize.width, svgSize.height, pngDpi) : null;
-  const cm = (cssPx: number) => (cssPx / CSS_PX_PER_INCH * 2.54).toFixed(1);
+  const cm = (cssPx: number) => (cssPx / CSS_PX_PER_INCH * CM_PER_INCH).toFixed(1);
 
   async function handleDownload() {
     if (!svgString) return;

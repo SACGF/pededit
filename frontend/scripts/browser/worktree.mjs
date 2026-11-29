@@ -21,6 +21,21 @@ const CACHE_DIR = path.join(REPO_ROOT, "node_modules", ".cache", "pededit-browse
 export const WORKTREES_DIR = path.join(REPO_ROOT, ".worktrees");
 export const CONFIG_NAME = "vite.worktree.config.ts";
 
+/** A worktree's Vite takes the first free port from here, clear of the main checkout's 5173. */
+export const WORKTREE_VITE_FIRST_PORT = 5180;
+/** How many ports freePort tries before giving up. */
+const PORTS_TRIED = 200;
+/** One "is it answering" request. */
+export const PROBE_TIMEOUT_MS = 2000;
+/** How long a server is given to answer after it is started, and how often it is asked. */
+export const START_TIMEOUT_MS = 90_000;
+export const START_POLL_MS = 300;
+/** Lines of its log shown when a server does not come up. */
+export const LOG_TAIL_LINES = 15;
+/** Characters of the sha a worktree directory is named by, and of a sha in a message. */
+export const DIR_SHA_CHARS = 12;
+export const SHORT_SHA_CHARS = 7;
+
 const git = (args, cwd = REPO_ROOT) =>
   execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 
@@ -33,7 +48,7 @@ export function resolveCommit(ref) {
 export function freePort(from, host = "localhost") {
   return new Promise((resolve, reject) => {
     const tryPort = port => {
-      if (port > from + 200) { reject(new Error(`no free port from ${from}`)); return; }
+      if (port > from + PORTS_TRIED) { reject(new Error(`no free port from ${from}`)); return; }
       const server = net.createServer();
       server.once("error", () => tryPort(port + 1));
       // Vite listens on localhost, which may be IPv6; test the same name.
@@ -44,7 +59,7 @@ export function freePort(from, host = "localhost") {
 }
 
 async function answering(url) {
-  try { await fetch(url, { signal: AbortSignal.timeout(2000) }); return true; } catch { return false; }
+  try { await fetch(url, { signal: AbortSignal.timeout(PROBE_TIMEOUT_MS) }); return true; } catch { return false; }
 }
 
 /** Check out `ref` under .worktrees/ (reusing a checkout of the same commit) and return its directory. */
@@ -52,7 +67,7 @@ export function ensureWorktree(ref, { own = false } = {}) {
   const sha = resolveCommit(ref);
   // `own`: a directory no other run shares, so that removing it afterwards
   // cannot take the checkout from under a second run of the same commit.
-  const dir = path.join(WORKTREES_DIR, sha.slice(0, 12) + (own ? `-${process.pid}` : ""));
+  const dir = path.join(WORKTREES_DIR, sha.slice(0, DIR_SHA_CHARS) + (own ? `-${process.pid}` : ""));
   if (!existsSync(path.join(dir, "frontend", "package.json"))) {
     mkdirSync(WORKTREES_DIR, { recursive: true });
     git(["worktree", "prune"]);
@@ -87,7 +102,7 @@ export default mergeConfig(base, {
  */
 export async function startWorktree(ref, { port, own = false } = {}) {
   const { sha, dir } = ensureWorktree(ref, { own });
-  const chosen = port ?? await freePort(5180);
+  const chosen = port ?? await freePort(WORKTREE_VITE_FIRST_PORT);
   const url = `http://localhost:${chosen}`;
   mkdirSync(CACHE_DIR, { recursive: true });
   const log = path.join(CACHE_DIR, `worktree-${path.basename(dir)}.log`);
@@ -98,16 +113,16 @@ export async function startWorktree(ref, { port, own = false } = {}) {
   });
   child.unref();
   const stop = () => { try { process.kill(-child.pid, "SIGTERM"); } catch { try { process.kill(child.pid, "SIGTERM"); } catch { /* gone */ } } };
-  const deadline = Date.now() + 90_000;
+  const deadline = Date.now() + START_TIMEOUT_MS;
   while (!(await answering(`${url}/`))) {
     let alive = true;
     try { process.kill(child.pid, 0); } catch { alive = false; }
     if (!alive || Date.now() > deadline) {
       stop();
-      throw new Error(`Vite for ${sha.slice(0, 7)} did not come up; last lines of ${log}:\n` +
-        readFileSync(log, "utf8").split("\n").slice(-15).join("\n"));
+      throw new Error(`Vite for ${sha.slice(0, SHORT_SHA_CHARS)} did not come up; last lines of ${log}:\n` +
+        readFileSync(log, "utf8").split("\n").slice(-LOG_TAIL_LINES).join("\n"));
     }
-    await new Promise(r => setTimeout(r, 300));
+    await new Promise(r => setTimeout(r, START_POLL_MS));
   }
   return { url, sha, dir, pid: child.pid, log, stop };
 }

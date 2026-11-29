@@ -73,6 +73,20 @@ const MINIMAP_SHAPE: Record<string, string> = { male: "minimap-square", female: 
 
 /** Minimap line width in flow units, like the symbol outlines, so lines shrink with the symbols. */
 const MINIMAP_LINE_WIDTH = 3;
+/** Stroke of a symbol's outline on the minimap, in canvas px. */
+const MINIMAP_SYMBOL_STROKE = 4;
+/** A press on the minimap that moves further than this (px) is a pan of it, not a click. */
+const MINIMAP_CLICK_SLOP = 3;
+/** How long (ms) the view takes to move when the canvas pans by itself. */
+const VIEW_MOVE_MS = 200;
+/** Frames a reveal waits for the person's node to be on the canvas. */
+const REVEAL_TRIES = 10;
+/** Someone nearer the canvas's edge than this (px) is brought into view. */
+const VIEW_MARGIN = 40;
+/** The same below the selected person, with room for the text under the symbol. */
+const VIEW_MARGIN_BELOW = 70;
+/** React Flow's default gap (px) between background dots, used when snap is off. */
+const DEFAULT_DOT_GAP = 20;
 
 /**
  * The lines on the minimap, in flow coordinates from the live node positions
@@ -166,7 +180,7 @@ function PedigreeMinimap({ pedigree }: { pedigree: Pedigree }) {
         }}
         nodeColor={n => { const ind = individual(n); return ind && isAffected(ind, pedigree) ? "black" : "white"; }}
         nodeStrokeColor="black"
-        nodeStrokeWidth={4}
+        nodeStrokeWidth={MINIMAP_SYMBOL_STROKE}
         bgColor="white"
         maskColor="rgba(229, 231, 235, 0.7)"
         maskStrokeColor="#6b7280"
@@ -174,8 +188,8 @@ function PedigreeMinimap({ pedigree }: { pedigree: Pedigree }) {
         style={{ border: "1px solid #d1d5db", margin: 0 }}
         onClick={(e, position) => {
           const from = down.current;
-          if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) > 3) return;
-          void setCenter(position.x, position.y, { zoom: getZoom(), duration: 200 });
+          if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) > MINIMAP_CLICK_SLOP) return;
+          void setCenter(position.x, position.y, { zoom: getZoom(), duration: VIEW_MOVE_MS });
         }}
       />
     </div>
@@ -281,19 +295,19 @@ function RevealOnRequest() {
     const attempt = () => {
       const node = getNodes().find(n => (n.data as Partial<RFNodeData>)?.individual?.id === request.id);
       if (!node) {
-        if (++tries < 10) frame = requestAnimationFrame(attempt);
+        if (++tries < REVEAL_TRIES) frame = requestAnimationFrame(attempt);
         return;
       }
       const { x, y, zoom } = getViewport();
       const { width: w, height: h } = size.current;
-      const margin = 40;
+      const margin = VIEW_MARGIN;
       const nodeW = (node.width ?? NODE_SIZE) * zoom;
       const nodeH = (node.height ?? NODE_SIZE) * zoom;
       const left = node.position.x * zoom + x;
       const top = node.position.y * zoom + y;
       if (left >= margin && top >= margin && left + nodeW <= w - margin && top + nodeH <= h - margin) return;
       // Centre the node, as the user's eye goes to the middle of the canvas.
-      void setViewport({ x: w / 2 - (node.position.x * zoom + nodeW / 2), y: h / 2 - (node.position.y * zoom + nodeH / 2), zoom }, { duration: 200 });
+      void setViewport({ x: w / 2 - (node.position.x * zoom + nodeW / 2), y: h / 2 - (node.position.y * zoom + nodeH / 2), zoom }, { duration: VIEW_MOVE_MS });
     };
     frame = requestAnimationFrame(attempt);
     return () => cancelAnimationFrame(frame);
@@ -322,12 +336,12 @@ function KeepSelectedInView() {
     // The node's position is its centre (nodeOrigin). Room below for the labels.
     const halfW = (node.width ?? NODE_SIZE) * zoom / 2, halfH = (node.height ?? NODE_SIZE) * zoom / 2;
     const cx = node.position.x * zoom + x, cy = node.position.y * zoom + y;
-    const side = Math.min(40, width / 4), above = Math.min(40, height / 4), below = Math.min(70, height / 3);
+    const side = Math.min(VIEW_MARGIN, width / 4), above = Math.min(VIEW_MARGIN, height / 4), below = Math.min(VIEW_MARGIN_BELOW, height / 3);
     // Into [lo, hi], or the middle where the canvas is too small for the margins.
     const into = (c: number, lo: number, hi: number, size: number) => (lo > hi ? size / 2 : Math.min(Math.max(c, lo), hi)) - c;
     const dx = into(cx, side + halfW, width - side - halfW, width);
     const dy = into(cy, above + halfH, height - below - halfH, height);
-    if (dx || dy) void setViewport({ x: x + dx, y: y + dy, zoom }, { duration: 200 });
+    if (dx || dy) void setViewport({ x: x + dx, y: y + dy, zoom }, { duration: VIEW_MOVE_MS });
   }, [width, height, getNodes, getViewport, setViewport]);
   return null;
 }
@@ -479,11 +493,10 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
     [computedNodes, titleNode],
   );
 
-  // Background dots follow the snap grid when snap is on (React Flow's
-  // default of 20 otherwise). React Flow centres a dot in each pattern tile,
+  // Background dots follow the snap grid when snap is on. React Flow centres a dot in each pattern tile,
   // so shift by half a tile to put the dots on grid points.
   const grid = activeSnapGrid(pedigree);
-  const dotGap = grid > 0 ? backgroundDotGap(grid) : 20;
+  const dotGap = grid > 0 ? backgroundDotGap(grid) : DEFAULT_DOT_GAP;
   const DOT_SIZE = 1;
 
   const handlePaneClick = useCallback(() => {

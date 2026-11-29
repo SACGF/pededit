@@ -1,4 +1,5 @@
 import type { LayoutInput, Pedigree, Individual } from "./types.js";
+import { SEX_MALE, SEX_FEMALE, SEX_UNKNOWN } from "./types.js";
 
 /** Raw flat row from a PED file (1-based sex, 0 = no parent). */
 export interface FlatPedRow {
@@ -29,7 +30,7 @@ export function buildLayoutInput(rows: FlatPedRow[]): LayoutInput {
     const idx = i + 1;
     findex[idx] = row.father === 0 ? 0 : (idToIdx.get(row.father) ?? 0);
     mindex[idx] = row.mother === 0 ? 0 : (idToIdx.get(row.mother) ?? 0);
-    sex[idx] = row.sex === 1 ? 1 : row.sex === 2 ? 2 : 3;
+    sex[idx] = row.sex === 1 ? SEX_MALE : row.sex === 2 ? SEX_FEMALE : SEX_UNKNOWN;
   }
 
   return { n, findex, mindex, sex };

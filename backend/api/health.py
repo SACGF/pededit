@@ -31,6 +31,8 @@ from peded.version import VERSION
 
 logger = logging.getLogger(__name__)
 
+BYTES_PER_MB = 1024 * 1024
+
 LOOPBACK_ADDRESSES = {"127.0.0.1", "::1"}
 # Any of these means a proxy passed the request on, so the real client is
 # somewhere else even though REMOTE_ADDR is loopback. The Nginx vhost sets
@@ -59,7 +61,7 @@ def disk_ok() -> bool:
     be read is logged and skipped: failing to measure is not the same as
     being full, and it must not take the site out of the monitor's good books.
     """
-    floor = settings.HEALTH_DISK_MIN_FREE_MB * 1024 * 1024
+    floor = settings.HEALTH_DISK_MIN_FREE_MB * BYTES_PER_MB
     ok = True
     for path in settings.HEALTH_DISK_PATHS:
         try:
@@ -72,7 +74,7 @@ def disk_ok() -> bool:
         if free < floor:
             logger.error(
                 "health check: %s has %d MB free, below the %d MB floor",
-                path, free // (1024 * 1024), settings.HEALTH_DISK_MIN_FREE_MB,
+                path, free // BYTES_PER_MB, settings.HEALTH_DISK_MIN_FREE_MB,
             )
             ok = False
     return ok

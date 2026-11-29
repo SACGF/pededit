@@ -1,6 +1,11 @@
 // /example/<slug> (#150, #151): the link draws the example from the bundle
 // and saves nothing until the visitor changes something. The first change
 // saves one copy and the URL becomes its /p/<id>, keeping the undo history.
+/** Longer than the editor's auto-save debounce (2 s, useEditorSession.ts), so a save would have been sent. */
+const PAST_AUTO_SAVE_MS = 2500;
+/** Longer than the wait before a failed copy is tried again (10 s, useEditorSession.ts). */
+const PAST_COPY_RETRY_MS = 11_000;
+
 export default {
   name: "example-link",
   about: "/example/targaryen draws the example with no save, the first edit creates one copy at /p/<id> with undo kept, a failed create keeps the edits, an unknown slug goes home",
@@ -23,7 +28,7 @@ export default {
 
     await t.click('a[href="/example/targaryen"]');
     await t.waitFor('button[title="Add male"]');
-    await t.sleep(2500);
+    await t.sleep(PAST_AUTO_SAVE_MS);
     t.equal(new URL(t.page.url()).pathname, "/example/targaryen", "following the link stays on the example's URL");
     t.equal(writes, 0, "and writes nothing to the server, even after the auto-save delay");
     t.equal(await t.people(), targaryen.people, "the editor draws the example's people");
@@ -84,7 +89,7 @@ export default {
     t.equal(new URL(t.page.url()).pathname, "/example/simple-family", "and stays on the example URL");
     t.equal(await t.people(), simple.people + 1, "with the edit still on screen");
     refuse = false;
-    await t.sleep(11_000);
+    await t.sleep(PAST_COPY_RETRY_MS);
     t.match(new URL(t.page.url()).pathname, /^\/p\/[0-9a-f-]{36}$/, "the retry saves the copy once the server answers");
     const retried = t.currentId();
     t.equal((await t.stored(retried)).data?.individuals?.length, simple.people + 1, "with the edit");

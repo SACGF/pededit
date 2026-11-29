@@ -4,6 +4,12 @@
 // was never pinned. The pill moves with the person, so the mouse is over it
 // only when the release comes before React has drawn the last move; the
 // move and the release are sent together through CDP to make that certain.
+// Screen pixels.
+/** The first move after the press, enough for React Flow to start a drag. */
+const DRAG_START_MOVE = 2;
+/** Where the mouse goes after the drop, to show the person no longer follows it. */
+const MOVE_AFTER_DROP = { dx: 120, dy: 60 };
+
 export default {
   name: "drop-on-disabled-button",
   about: "A dragged person let go over a disabled hover pill button is dropped and pinned (#185)",
@@ -30,7 +36,7 @@ export default {
     const cdp = await t.page.context().newCDPSession(t.page);
     const send = (type, p, buttons) => cdp.send("Input.dispatchMouseEvent", { type, x: p.x, y: p.y, button: "left", buttons, clickCount: 1 });
     await send("mousePressed", from, 1);
-    await send("mouseMoved", { x: from.x + 2, y: from.y + 2 }, 1);
+    await send("mouseMoved", { x: from.x + DRAG_START_MOVE, y: from.y + DRAG_START_MOVE }, 1);
     await t.sleep(300);
     t.equal(await t.count(".react-flow__node.dragging"), 1, "pressing and moving starts a drag");
     // The jump onto the button and the release together: the release is handled before React draws the jump.
@@ -40,7 +46,7 @@ export default {
     t.equal(await t.count(".react-flow__node.dragging"), 0, "letting go over the disabled button ends the drag");
     const dropped = await where();
     t.ok(dropped.pinned && (dropped.x !== start.x || dropped.y !== start.y), "and pins the person where they were dropped");
-    await t.page.mouse.move(from.x + 120, from.y + 60, { steps: 5 });
+    await t.page.mouse.move(from.x + MOVE_AFTER_DROP.dx, from.y + MOVE_AFTER_DROP.dy, { steps: 5 });
     await t.sleep(300);
     t.equal(await where(), dropped, "moving the mouse afterwards leaves them there");
     t.ok(!!(await t.pedigree()).pinnedPositions?.g3c, "the pin is in the pedigree");

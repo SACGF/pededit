@@ -1,6 +1,6 @@
 import { produce } from "immer";
 import { isAffected, type Partnership, type Pedigree, type Sex } from "@pedigree-editor/layout-engine";
-import { parsePed } from "../../io/ped/parser";
+import { PLINK_COLUMNS, parsePed } from "../../io/ped/parser";
 import { validatePedRows } from "../../io/ped/validator";
 import { recogniseSex } from "../../io/ped/converter";
 import { exportIds } from "../../io/ped/exporter";
@@ -170,6 +170,7 @@ const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every(x
 const sexOf = (row: PedRow): Sex => recogniseSex(row.sex) ?? "unknown";
 const affectedOf = (row: PedRow) => row.affection === "2";
 
+
 /** Read `text` and apply it to the session's pedigree. */
 export function applyPedText(session: PedTextSession, text: string): PedTextResult {
   const failed = (marks: PedTextMark[], familyId = session.familyId): PedTextResult => ({ pedigree: null, marks, note: null, familyId });
@@ -182,10 +183,10 @@ export function applyPedText(session: PedTextSession, text: string): PedTextResu
   // Without a header, four or five columns are a layout too (id, father,
   // mother, sex), so the first row of a new pedigree would be read as one
   // while it is typed. Here a row has all six columns or a header says otherwise.
-  if (!parsed.headed && parsed.width < 6) {
+  if (!parsed.headed && parsed.width < PLINK_COLUMNS) {
     const lines = new Set([...parsed.rows.map(r => r.lineNumber), ...parsed.issues.flatMap(i => i.lineNumbers ?? [])]);
     return failed([...lines].sort((a, b) => a - b).map(line => ({
-      line, severity: "error" as const, message: "Fewer than 6 columns: family, person, father, mother, sex, affected.",
+      line, severity: "error" as const, message: `Fewer than ${PLINK_COLUMNS} columns: family, person, father, mother, sex, affected.`,
     })));
   }
 

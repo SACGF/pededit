@@ -1,5 +1,8 @@
 import type { ClinicalDetailField } from "../../pedigree/clinicalDetails";
 
+/** Padding (px) around a figure when `SvgExportOptions.padding` is not given. */
+export const DEFAULT_PADDING = 40;
+
 export interface SvgExportOptions {
   /**
    * Replace names/DOB/age/notes with NSGC generation-individual notation
@@ -27,7 +30,7 @@ export interface SvgExportOptions {
    */
   deidentifyKeepClinical?: readonly ClinicalDetailField[];
 
-  /** Padding (px) added on all four sides. Default: 40. */
+  /** Padding (px) added on all four sides. Default: DEFAULT_PADDING. */
   padding?: number;
 
   /**

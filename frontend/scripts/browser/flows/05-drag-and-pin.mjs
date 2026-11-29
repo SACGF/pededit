@@ -1,5 +1,10 @@
 // Drag a person: they are pinned where they were dropped, the pin survives a
 // reload, and "Reset layout" clears it.
+/** How far the person is dragged, in canvas units. */
+const DRAG = { dx: 120, dy: 60 };
+/** How far short of the drag the drop may be, canvas units: React Flow starts a drag only after a few pixels. */
+const DRAG_LOSS = 16;
+
 export default {
   name: "drag-and-pin",
   about: "A dragged person stays where they were dropped after a reload, until Reset layout",
@@ -21,11 +26,11 @@ export default {
     t.equal((await t.pedigree()).unlockedIndividuals, ["g3c"], "the hover pill unlocks the person");
 
     const zoom = await t.eval(() => new DOMMatrixReadOnly(getComputedStyle(document.querySelector(".react-flow__viewport")).transform).a);
-    await t.drag(node, Math.round(120 * zoom), Math.round(60 * zoom));
+    // t.drag takes screen pixels.
+    await t.drag(node, Math.round(DRAG.dx * zoom), Math.round(DRAG.dy * zoom));
     const dropped = await where();
     t.ok(dropped.pinned, "after a drag the person is pinned");
-    // React Flow starts a drag only after a few pixels, so a little of the movement is lost.
-    t.ok(Math.abs(dropped.x - start.x - 120) <= 16 && Math.abs(dropped.y - start.y - 60) <= 16,
+    t.ok(Math.abs(dropped.x - start.x - DRAG.dx) <= DRAG_LOSS && Math.abs(dropped.y - start.y - DRAG.dy) <= DRAG_LOSS,
       `they moved by about the drag (from ${start.x},${start.y} to ${dropped.x},${dropped.y})`);
     t.ok(!!(await t.pedigree()).pinnedPositions?.g3c, "and the pin is in the pedigree");
     t.equal(await t.eval(() => window.__pededit.check().map(f => f.code)), [], "the lines still reach them (render lint)");

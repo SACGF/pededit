@@ -15,6 +15,16 @@ const HALF = NODE_SIZE / 2;
 const SVG_NS = "http://www.w3.org/2000/svg";
 /** Height kept clear for the banner when fitting (px). */
 const BANNER_ROOM = 40;
+/** A fit never enlarges the figure beyond this zoom, and leaves this share of the view to it. */
+const MAX_FIT_ZOOM = 1.5, FIT_SHARE = 0.95;
+/** Gap (px) between a symbol and the outline of a selected person, and of the person a hovered problem is about. */
+const SELECTED_OUTLINE_GAP = 3, PROBLEM_OUTLINE_GAP = 7;
+/** Someone nearer the edge of the view than this (px) is brought to its centre; less in a small view. */
+const REVEAL_MARGIN = 40;
+/** Zoom per unit of wheel movement (as an exponent), for a wheel that reports lines and one that reports px. */
+const WHEEL_ZOOM_PER_LINE = 0.05, WHEEL_ZOOM_PER_PX = 0.002;
+/** What one press of the zoom in button multiplies the zoom by; zoom out is its inverse. */
+const ZOOM_BUTTON_STEP = 1.25;
 
 interface View { x: number; y: number; k: number }
 
@@ -87,7 +97,7 @@ export function UShapeView({ onPersonTap, onPaneTap }: { onPersonTap?: () => voi
     if (!c || !size || !c.clientWidth || !c.clientHeight) return false;
     // The banner takes the top; the figure (title first) goes below it.
     const top = BANNER_ROOM, h = Math.max(1, c.clientHeight - top);
-    const k = clampZoom(Math.min(c.clientWidth / size.w, h / size.h, 1.5) * 0.95);
+    const k = clampZoom(Math.min(c.clientWidth / size.w, h / size.h, MAX_FIT_ZOOM) * FIT_SHARE);
     setView({ x: (c.clientWidth - size.w * k) / 2, y: top + (h - size.h * k) / 2, k });
     return true;
   }, [figureSize]);
@@ -115,11 +125,12 @@ export function UShapeView({ onPersonTap, onPaneTap }: { onPersonTap?: () => voi
         g.appendChild(rect);
       }
     };
+    const square = (gap: number) => ({ x: String(-HALF - gap), y: String(-HALF - gap), width: String(NODE_SIZE + 2 * gap), height: String(NODE_SIZE + 2 * gap) });
     for (const id of selectedIds) {
-      outline(id, { x: String(-HALF - 3), y: String(-HALF - 3), width: String(NODE_SIZE + 6), height: String(NODE_SIZE + 6), fill: "none", stroke: "#ef4444", "stroke-width": "2" });
+      outline(id, { ...square(SELECTED_OUTLINE_GAP), fill: "none", stroke: "#ef4444", "stroke-width": "2" });
     }
     if (problemHighlightId) {
-      outline(problemHighlightId, { x: String(-HALF - 7), y: String(-HALF - 7), width: String(NODE_SIZE + 14), height: String(NODE_SIZE + 14), fill: "none", stroke: "black", "stroke-width": "2", "stroke-dasharray": "4 3" });
+      outline(problemHighlightId, { ...square(PROBLEM_OUTLINE_GAP), fill: "none", stroke: "black", "stroke-width": "2", "stroke-dasharray": "4 3" });
     }
   }, [drawing, selectedIds, problemHighlightId]);
 
@@ -129,7 +140,7 @@ export function UShapeView({ onPersonTap, onPaneTap }: { onPersonTap?: () => voi
     const el = root && personElements(root, id)[0];
     if (!c || !el) return;
     const box = c.getBoundingClientRect(), r = el.getBoundingClientRect();
-    const margin = Math.min(40, box.width / 4, box.height / 4);
+    const margin = Math.min(REVEAL_MARGIN, box.width / 4, box.height / 4);
     if (r.left >= box.left + margin && r.right <= box.right - margin && r.top >= box.top + margin && r.bottom <= box.bottom - margin) return;
     const cx = (r.left + r.right) / 2 - box.left, cy = (r.top + r.bottom) / 2 - box.top;
     setView(v => ({ ...v, x: v.x + box.width / 2 - cx, y: v.y + box.height / 2 - cy }));
@@ -172,7 +183,7 @@ export function UShapeView({ onPersonTap, onPaneTap }: { onPersonTap?: () => voi
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const box = c.getBoundingClientRect();
-      zoomAt(e.clientX - box.left, e.clientY - box.top, Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.002)));
+      zoomAt(e.clientX - box.left, e.clientY - box.top, Math.exp(-e.deltaY * (e.deltaMode === WheelEvent.DOM_DELTA_LINE ? WHEEL_ZOOM_PER_LINE : WHEEL_ZOOM_PER_PX)));
     };
     c.addEventListener("wheel", onWheel, { passive: false });
     return () => c.removeEventListener("wheel", onWheel);
@@ -316,8 +327,8 @@ export function UShapeView({ onPersonTap, onPaneTap }: { onPersonTap?: () => voi
 
       {drawing && (
         <div data-u-shape-chrome className="absolute bottom-3 left-3 z-10 flex flex-col border border-gray-300 bg-white text-gray-700 cursor-default">
-          <ZoomButton label="Zoom in" onClick={() => zoomBy(1.25)}>+</ZoomButton>
-          <ZoomButton label="Zoom out" onClick={() => zoomBy(0.8)}>−</ZoomButton>
+          <ZoomButton label="Zoom in" onClick={() => zoomBy(ZOOM_BUTTON_STEP)}>+</ZoomButton>
+          <ZoomButton label="Zoom out" onClick={() => zoomBy(1 / ZOOM_BUTTON_STEP)}>−</ZoomButton>
           <ZoomButton label="Fit view" onClick={() => { fit(); }}>⤢</ZoomButton>
         </div>
       )}

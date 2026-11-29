@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { GOOGLE_CLIENT_ID, ROLLBAR_ACCESS_TOKEN } from "../config";
 import { backupStatement } from "../utils/backupStatement";
+import { RECENT_PEDIGREES_LIMIT } from "../utils/recentPedigrees";
 
 export const YOUR_DATA_PATH = "/your-data";
 export const YOUR_DATA_TITLE = "What happens to your pedigrees";
@@ -127,7 +128,7 @@ function YourData() {
       term: "In this browser",
       text: (
         <>
-          <span className={name}>Recent on this device</span> (links and titles of the last 20 pedigrees opened
+          <span className={name}>Recent on this device</span> (links and titles of the last {RECENT_PEDIGREES_LIMIT} pedigrees opened
           here), two display settings and, while signed in, your sign-in tokens. Anyone using this browser can
           see that list; signing out removes your account&apos;s pedigrees from it.
         </>

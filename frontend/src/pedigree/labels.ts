@@ -47,6 +47,20 @@ export function nameCharWidth(weight: NameWeight = "bold"): number {
 /** Height (px) of a line of text under a symbol, on the canvas and in figures. */
 export const LABEL_LINE_HEIGHT = 13;
 export const MAX_LABEL_LINES = 2;
+/**
+ * How far (px) below its baseline a line of small text is taken to reach
+ * (descenders), where a box is put round it: the text under a symbol, a
+ * couple's label, a copy number.
+ */
+export const DESCENDER_DROP = 3;
+/** Fewest characters a label is given room for, however narrow the slot. */
+const MIN_LABEL_CHARS = 4;
+/**
+ * Gap (px) left between a label and the slot's edges, both sides together.
+ * 5 so that a compact slot (68px) holds ten bold letters: at 6px it held
+ * nine, and a ten-letter first name broke one letter from its end.
+ */
+const LABEL_SLOT_GAP = 5;
 export const ELLIPSIS = "…";
 
 /** The pedigree's name label setting; anything absent or unrecognised is "wrap". */
@@ -70,14 +84,9 @@ export function textWidth(text: string, charWidth = LABEL_CHAR_WIDTH): number {
   return text.length * charWidth;
 }
 
-/**
- * Widest a label may be under a symbol in a slot `slotWidth` px wide: a
- * small gap each side. The gap is 5px in all so that a compact slot (68px)
- * holds ten bold letters: at 6px it held nine, and a ten-letter first name
- * broke one letter from its end.
- */
+/** Widest a label may be under a symbol in a slot `slotWidth` px wide: a small gap each side. */
 export function labelMaxWidth(slotWidth: number): number {
-  return Math.max(LABEL_CHAR_WIDTH * 4, slotWidth - 5);
+  return Math.max(LABEL_CHAR_WIDTH * MIN_LABEL_CHARS, slotWidth - LABEL_SLOT_GAP);
 }
 
 /**
@@ -400,6 +409,10 @@ export function titleWidth(title: string): number {
 
 /** Height (px) of the canvas title's line box. */
 export const TITLE_LINE_HEIGHT = TITLE_FONT_SIZE + 4;
+/** The title's baseline sits about a third of the font size below the centre of its line box. */
+export const TITLE_BASELINE_DROP = TITLE_FONT_SIZE / 3;
+/** Width (px) added to the estimated title width for its line box, both sides together. */
+const TITLE_BOX_PAD = 8;
 
 /**
  * Where the canvas draws the chart title: the centre of its line box,
@@ -421,7 +434,6 @@ export function chartTitlePlace(
   for (const { position: { x, y } } of symbols) {
     minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y);
   }
-  // The baseline sits about a third of the font size below the box centre.
   const baseline = Math.min(minY - half, aboveTop) - TITLE_GAP - DECEASED_OVERHANG;
-  return { x: (minX + maxX) / 2, y: baseline - TITLE_FONT_SIZE / 3, width: Math.ceil(titleWidth(title)) + 8, height: TITLE_LINE_HEIGHT };
+  return { x: (minX + maxX) / 2, y: baseline - TITLE_BASELINE_DROP, width: Math.ceil(titleWidth(title)) + TITLE_BOX_PAD, height: TITLE_LINE_HEIGHT };
 }

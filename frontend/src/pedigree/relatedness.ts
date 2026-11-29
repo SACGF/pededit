@@ -37,6 +37,10 @@ const EPS = 1e-9;
 
 /** Largest denominator still written as a fraction; beyond it only the decimal is readable. */
 const MAX_DENOMINATOR = 256;
+/** Significant figures of the decimal beside it. */
+const DECIMAL_DIGITS = 4;
+/** On the figure: the largest denominator written as a fraction, and the significant figures of a decimal. */
+const BRIEF_MAX_DENOMINATOR = 64, BRIEF_DIGITS = 2;
 
 /**
  * A kinship or inbreeding coefficient as text. Coefficients are sums of
@@ -45,7 +49,7 @@ const MAX_DENOMINATOR = 256;
  */
 export function formatCoefficient(x: number): string {
   if (!(x > EPS)) return "0";
-  const decimal = String(Number(x.toPrecision(4)));
+  const decimal = String(Number(x.toPrecision(DECIMAL_DIGITS)));
   const fraction = asFraction(x, MAX_DENOMINATOR);
   return fraction ? (fraction.includes("/") ? `${fraction} (${decimal})` : fraction) : decimal;
 }
@@ -57,7 +61,7 @@ export function formatCoefficient(x: number): string {
  */
 export function briefCoefficient(x: number): string {
   if (!(x > EPS)) return "0";
-  return asFraction(x, 64) ?? x.toPrecision(2);
+  return asFraction(x, BRIEF_MAX_DENOMINATOR) ?? x.toPrecision(BRIEF_DIGITS);
 }
 
 /** True when the pedigree draws its coefficients ("Show kinship and inbreeding coefficients" in Settings). */

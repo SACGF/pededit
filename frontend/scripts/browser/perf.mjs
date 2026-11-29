@@ -9,7 +9,30 @@ import { writeFileSync } from "node:fs";
 import {
   COMMON_HELP, DEFAULT_BASE, REPO_ROOT, FIXTURE_ID, UsageError, closeBrowser, main, parseArgs, launchBrowser,
   newContext, contextOptions, resolveTarget, assertServerUp, loadFixture, routeFixture, servedInfo, servedLines, SourceMapper,
+  DEFAULT_VIEWPORT,
 } from "./harness.mjs";
+
+// Defaults of the flags, as HELP states them.
+const DEFAULT_THROTTLE = "1,4,6";
+const DEFAULT_REPS = 5;
+const DEFAULT_TOP = 12;
+
+/** Mouse moves a drag is made of, and how far each goes, screen pixels. */
+const DRAG_MOVES = 60;
+const DRAG_MOVE_DX = 2;
+const DRAG_MOVE_DY = -1;
+/** The deltaY of one notch of a mouse wheel. */
+const WHEEL_NOTCH = 120;
+/** Between two interactions, for the page to finish with the first. */
+const BETWEEN_ACTIONS_MS = 300;
+/** How long the editor page is given to load, throttled. */
+const OPEN_TIMEOUT_MS = 180_000;
+/** Runs of each computation timed on its own in the page. */
+const COMPUTE_RUNS = 3;
+const PACKAGE_SOURCE_TIMEOUT_MS = 10_000;
+/** CDP profiles and traces count in microseconds. */
+const US_PER_MS = 1000;
+const PROFILE_SAMPLE_INTERVAL_US = 200;
 
 const SIZE_DIR = path.join(REPO_ROOT, "test-data", "pedigrees", "size");
 const DEFAULT_FIXTURES = [
@@ -27,17 +50,17 @@ rate, and prints markdown tables of the median with the lowest and highest run.
   --fixture SPEC      A pedigree to measure (repeatable). Default: House
                       Targaryen (96 people) and the generated families in
                       test-data/pedigrees/size/ (101, 238 and 513 people).
-  --throttle LIST     CPU throttling rates, comma separated (default 1,4,6).
+  --throttle LIST     CPU throttling rates, comma separated (default ${DEFAULT_THROTTLE}).
                       1 is this machine as it is; 4 and 6 are Chrome's
                       "4x slowdown" and "6x slowdown".
-  --reps N            Page loads per pedigree and rate (default 5).
+  --reps N            Page loads per pedigree and rate (default ${DEFAULT_REPS}).
   --profile           Also say where the time goes (not throttled): main thread
                       time by kind of work, and JavaScript time by package,
                       source file and function, for opening, the edit, the
                       drag, the drop, the hover and the zoom. A production
                       build needs --sourcemap to be told apart by source file,
                       and its functions are named by source line.
-  --top N             Functions listed per profile (default 12).
+  --top N             Functions listed per profile (default ${DEFAULT_TOP}).
   --app URL           Measure the page served here, for a production build
                       (vite build, then vite preview). Fixtures are still read
                       through the dev server at ${DEFAULT_BASE}.
@@ -57,13 +80,13 @@ none did), with the time to the first frame alone in a second table:
            the layout, since no structure changed (#189)
   hover    moving the mouse onto another person
   zoom     one wheel notch
-  drag     dragging that person through 60 mouse moves sent as fast as the
+  drag     dragging that person through ${DRAG_MOVES} mouse moves sent as fast as the
            page takes them: the time per redraw of the person somewhere new
            (17 ms is the full 60 frames a second)
   drop     releasing them, which pins them (the layout is reused too)
 and, in the dev build, three computations run on their own in the page: the
 layout engine, buildScene (engine included) and the editor's problems.
-The pedigree is drawn fitted to a 1440x900 window with nodes unlocked
+The pedigree is drawn fitted to a ${DEFAULT_VIEWPORT} window with nodes unlocked
 (canvasSettings.nodesMoveable), so that a drag needs no hover pill.
 ${COMMON_HELP}`;
 
@@ -78,7 +101,10 @@ ${COMMON_HELP}`;
  * not in either number.
  */
 function installPerf({ expected, fixtureUrl }) {
-  const LONG = 25, QUIET = 6, MAX = 300_000;
+  // LONG: a frame slower than this (ms) is the page still working. QUIET: frames in a row
+  // without one before the page counts as settled. MAX: give up (ms). STILL: frames a watched
+  // node must stay put before its drag counts as drawn.
+  const LONG = 25, QUIET = 6, MAX = 300_000, STILL = 12;
   try { performance.setResourceTimingBufferSize(5000); } catch { /* not there */ }
   const afterPaint = cb => requestAnimationFrame(() => {
     const ch = new MessageChannel();
@@ -117,7 +143,7 @@ function installPerf({ expected, fixtureUrl }) {
     load: location.pathname.startsWith("/p/") ? follow(0, drawn).then(r => ({ ...r, dataAt })) : null,
     /**
      * Watch a person's node move, frame by frame, from now until it has been
-     * still for 12 frames after `moved()` is called: { ms, updates, longest },
+     * still for STILL frames after `moved()` is called: { ms, updates, longest },
      * the time to the last move drawn, how many frames drew it somewhere new,
      * and the longest wait between two of them. Frames alone would not do:
      * the page can keep drawing frames in which the node has not caught up.
@@ -135,7 +161,7 @@ function installPerf({ expected, fixtureUrl }) {
           lastChange = now;
           still = 0;
         } else still++;
-        if (done && still >= 12) done({ ms: lastChange - t0, updates, longest });
+        if (done && still >= STILL) done({ ms: lastChange - t0, updates, longest });
         else afterPaint(step);
       };
       afterPaint(step);
@@ -203,8 +229,6 @@ function nearestPerson(page, notId = null) {
   }, notId);
 }
 
-const DRAG_MOVES = 60;
-
 /**
  * Open the fixture in a new page and return the page with its load timing.
  * `beforeGoto` runs on a blank page of the same origin, so a profiler started
@@ -225,7 +249,7 @@ async function openEditor(context, fixture, appBase, rate, beforeGoto = null) {
   await page.goto(blank);
   if (rate > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate });
   if (beforeGoto) await beforeGoto(page, cdp);
-  await page.goto(new URL(`/p/${FIXTURE_ID}`, appBase).toString(), { waitUntil: "load", timeout: 180_000 });
+  await page.goto(new URL(`/p/${FIXTURE_ID}`, appBase).toString(), { waitUntil: "load", timeout: OPEN_TIMEOUT_MS });
   const load = await page.evaluate(() => window.__perf.load);
   if (!load || load.paint === null) throw new Error(`${fixture.label}: the pedigree was never drawn${errors.length ? ` (${errors[0]})` : ""}`);
   return { page, cdp, load, errors };
@@ -244,7 +268,7 @@ async function interact(page, around) {
   const stepsBefore = isDev ? await undoSteps() : null;
 
   await page.mouse.move(who.x, who.y);
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(BETWEEN_ACTIONS_MS);
   await run("select", () => timed(page, "click", () => page.mouse.click(who.x, who.y)));
   if (await page.locator(".react-flow__node.selected").count() === 0) throw new Error("the click selected nobody");
   await run("edit", () => timed(page, "keydown", () => page.keyboard.press("a")));
@@ -252,10 +276,10 @@ async function interact(page, around) {
   if (other) {
     await run("hover", () => timed(page, "pointermove", () => page.mouse.move(other.x, other.y)));
     await page.mouse.move(who.x, who.y);
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(BETWEEN_ACTIONS_MS);
   }
-  await run("zoom", () => timed(page, "wheel", () => page.mouse.wheel(0, -120)));
-  await page.waitForTimeout(300);
+  await run("zoom", () => timed(page, "wheel", () => page.mouse.wheel(0, -WHEEL_NOTCH)));
+  await page.waitForTimeout(BETWEEN_ACTIONS_MS);
 
   // Drag: the wheel zoomed about the mouse, so the person is still under it.
   await page.mouse.down();
@@ -264,7 +288,7 @@ async function interact(page, around) {
     await page.evaluate(id => window.__perf.watchNode(id), who.id);
     for (let i = 1; i <= DRAG_MOVES; i++) {
       // Up and to the right, away from the hover pill below the person, so the drop lands on the canvas.
-      await page.mouse.move(who.x + i * 2, who.y - i);
+      await page.mouse.move(who.x + i * DRAG_MOVE_DX, who.y + i * DRAG_MOVE_DY);
     }
     const f = await page.evaluate(() => window.__perf.moved());
     if (!f.updates) throw new Error("the drag moved nobody");
@@ -290,7 +314,7 @@ async function oneRep(context, fixture, appBase, rate) {
       openFrame: load.dataAt === null ? null : load.paint - load.dataAt,
       navigation: load.settled,
     };
-    const compute = await page.evaluate(computeTimes, { n: 3 });
+    const compute = await page.evaluate(computeTimes, { n: COMPUTE_RUNS });
     if (compute) Object.assign(m, compute);
     const acts = await interact(page, (_name, fn) => fn());
     for (const [name, r] of Object.entries(acts)) {
@@ -317,7 +341,7 @@ async function packageAt(url, line) {
   if (!packageMaps.has(url)) {
     const marks = [];
     try {
-      const text = await (await fetch(url, { signal: AbortSignal.timeout(10_000) })).text();
+      const text = await (await fetch(url, { signal: AbortSignal.timeout(PACKAGE_SOURCE_TIMEOUT_MS) })).text();
       text.split("\n").forEach((l, i) => {
         const m = /^\/\/ .*node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(l);
         if (m) marks.push([i, m[1]]);
@@ -367,7 +391,7 @@ async function summariseProfile(profile) {
   const parent = new Map();
   for (const n of profile.nodes) for (const c of n.children ?? []) parent.set(c, n.id);
   const self = new Map();
-  profile.samples.forEach((id, i) => self.set(id, (self.get(id) ?? 0) + (profile.timeDeltas[i] ?? 0) / 1000));
+  profile.samples.forEach((id, i) => self.set(id, (self.get(id) ?? 0) + (profile.timeDeltas[i] ?? 0) / US_PER_MS));
   const info = new Map();
   for (const n of profile.nodes) {
     const { source, line } = await sourceOf(n.callFrame);
@@ -420,7 +444,7 @@ function summariseTrace(buffer) {
     list.sort((a, b) => a.ts - b.ts || b.dur - a.dur);
     const kinds = { script: 0, style: 0, layout: 0, paint: 0, gc: 0, other: 0 };
     const stack = [];
-    const close = e => { kinds[TRACE_KIND(e.name)] += (e.dur - e.children) / 1000; };
+    const close = e => { kinds[TRACE_KIND(e.name)] += (e.dur - e.children) / US_PER_MS; };
     for (const e of list) {
       e.children = 0;
       while (stack.length && stack[stack.length - 1].ts + stack[stack.length - 1].dur <= e.ts) close(stack.pop());
@@ -441,7 +465,7 @@ async function profileFixture(browser, context, fixture, appBase) {
     cdpNow = cdp;
     await browser.startTracing(null, { categories: ["devtools.timeline"] });
     await cdp.send("Profiler.enable");
-    await cdp.send("Profiler.setSamplingInterval", { interval: 200 });
+    await cdp.send("Profiler.setSamplingInterval", { interval: PROFILE_SAMPLE_INTERVAL_US });
     await cdp.send("Profiler.start");
   };
   const stop = async name => {
@@ -524,10 +548,10 @@ await main(async () => {
   });
   if (flags.help) { console.log(HELP); return 0; }
   if (positional.length) throw new UsageError("usage: perf.mjs takes no URL; give pedigrees with --fixture");
-  const rates = (flags.throttle ?? "1,4,6").split(",").map(Number);
+  const rates = (flags.throttle ?? DEFAULT_THROTTLE).split(",").map(Number);
   if (rates.some(r => !Number.isFinite(r) || r < 1)) throw new UsageError("--throttle wants rates of 1 or more, comma separated");
-  const reps = flags.reps ?? 5;
-  const top = flags.top ?? 12;
+  const reps = flags.reps ?? DEFAULT_REPS;
+  const top = flags.top ?? DEFAULT_TOP;
   const devBase = resolveTarget("/", { allowRemote: flags["allow-remote"] });
   const appBase = flags.app ? resolveTarget(flags.app, { allowRemote: flags["allow-remote"] }) : devBase;
   await assertServerUp(devBase);
@@ -544,7 +568,7 @@ await main(async () => {
     ...(flags.app ? [`app: ${appBase} (${build}); fixtures read through the dev server`] : [`app: ${build}`]),
     ...servedLines(served),
     `machine: ${cpus.length} x ${cpus[0]?.model ?? "unknown CPU"}, load average ${os.loadavg().map(x => x.toFixed(2)).join(" ")} when this was written`,
-    `chromium ${chromium}, headless, ${flags.viewport ?? "1440x900"}; ${reps} page loads per row; ${new Date().toISOString()}`,
+    `chromium ${chromium}, headless, ${flags.viewport ?? DEFAULT_VIEWPORT}; ${reps} page loads per row; ${new Date().toISOString()}`,
   ];
   const writeOut = complete => {
     if (flags.out) writeFileSync(path.resolve(flags.out), JSON.stringify({ complete, header: headerLines(), rows, profiles }, null, 2) + "\n");

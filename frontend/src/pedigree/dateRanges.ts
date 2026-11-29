@@ -32,7 +32,7 @@ export function ageAtDeath(birth: PartialDate, death: PartialDate): string | und
   if (years >= 1) return `${years}y`;
   const months = (death.y - birth.y) * 12 + death.m - birth.m - (death.d < birth.d ? 1 : 0);
   if (months >= 1) return `${months} mo`;
-  const days = Math.round((Date.UTC(death.y, death.m - 1, death.d) - Date.UTC(birth.y, birth.m - 1, birth.d)) / 86_400_000);
+  const days = Math.round((Date.UTC(death.y, death.m - 1, death.d) - Date.UTC(birth.y, birth.m - 1, birth.d)) / DAY);
   return days >= 0 ? `${days} d` : undefined;
 }
 

@@ -6,6 +6,8 @@ import type { PedRow } from "./types.js";
  * parent. They are internal and never shown as a label.
  */
 export const PHANTOM_ID_PREFIX = "__phantom_";
+/** Characters of a random UUID that make a phantom ID unique. */
+const PHANTOM_ID_RANDOM_CHARS = 8;
 
 export function isPhantomId(id: string): boolean {
   return id.startsWith(PHANTOM_ID_PREFIX);
@@ -41,7 +43,7 @@ export function convertFamily(rows: PedRow[]): Pedigree {
   const phantomRegistry = new Map<string, string>(); // pKey → generated_iid
 
   function getOrCreatePhantom(role: "father" | "mother"): string {
-    const phantomId = `${PHANTOM_ID_PREFIX}${role}_${crypto.randomUUID().slice(0, 8)}`;
+    const phantomId = `${PHANTOM_ID_PREFIX}${role}_${crypto.randomUUID().slice(0, PHANTOM_ID_RANDOM_CHARS)}`;
     allIndividuals.push({
       id: phantomId,
       sex: role === "father" ? "male" : "female",

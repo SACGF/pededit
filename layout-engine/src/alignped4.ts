@@ -1,6 +1,11 @@
 import type { AlignState } from "./types.js";
 import { solveQP } from "quadprog";
 
+/** kinship2's default `align`: [penalty exponent, spouse weight]. */
+const DEFAULT_ALIGN_PARAMS: [number, number] = [1.5, 2];
+/** The least the width exceeds the widest row by. kinship2's value. */
+const WIDTH_MARGIN = 0.01;
+
 /**
  * Port of R alignped4().
  *
@@ -15,7 +20,7 @@ import { solveQP } from "quadprog";
  * sibships under a narrower row of parents cannot centre.
  *
  * align parameter:
- *   true  → use defaults [1.5, 2]
+ *   true  → use DEFAULT_ALIGN_PARAMS
  *   [a,b] → penalty exponent and spouse weight
  */
 export function alignped4(
@@ -26,15 +31,15 @@ export function alignped4(
   align: boolean | [number, number],
   widthSlack = 0,
 ): Float64Array[] {
-  const alignParams: [number, number] = align === true || align === false ? [1.5, 2] : align;
+  const alignParams: [number, number] = align === true || align === false ? DEFAULT_ALIGN_PARAMS : align;
 
   const maxlev = rval.n.length - 1;
   const nTotal = Array.from(rval.n).slice(1).reduce((s, v) => s + v, 0);
 
-  // Ensure width is at least max row width + a tiny amount (plus any slack asked for)
+  // Ensure width is at least max row width + WIDTH_MARGIN (plus any slack asked for)
   let maxN = 0;
   for (let i = 1; i <= maxlev; i++) maxN = Math.max(maxN, rval.n[i] ?? 0);
-  width = Math.max(width, maxN + 0.01 + widthSlack);
+  width = Math.max(width, maxN + WIDTH_MARGIN + widthSlack);
 
   // Build myid: for each plotting position, its 1-based index in the flat parameter vector.
   // Each level gets its own Int32Array sized to that level's nid row — using a fixed size

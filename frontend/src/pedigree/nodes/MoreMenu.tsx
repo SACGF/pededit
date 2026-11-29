@@ -37,6 +37,10 @@ interface MoreMenuProps {
 }
 
 const MENU_BASE_CLASS = "w-44 p-1 overflow-y-auto";
+/** Gap (px) Radix keeps between a menu and the window's edges. */
+const MENU_EDGE_GAP = 8;
+/** As tall as the window less the gap at top and bottom. Written out (16px is twice `MENU_EDGE_GAP`): Tailwind reads whole class names. */
+const MENU_FULL_HEIGHT_CLASS = "max-h-[calc(100dvh-16px)]";
 
 /**
  * Where a popover holding `MoreMenuItems` or `CoupleMenuItems` opens, and
@@ -50,8 +54,8 @@ const MENU_BASE_CLASS = "w-44 p-1 overflow-y-auto";
 export function useMenuPlacement(beside: "left" | "right" = "right") {
   const small = useSmallScreen();
   return small
-    ? { side: "bottom" as const, collisionPadding: 8, className: `${MENU_BASE_CLASS} max-h-(--radix-popover-content-available-height)` }
-    : { side: beside, align: "start" as const, collisionPadding: 8, className: `${MENU_BASE_CLASS} max-h-[calc(100dvh-16px)]` };
+    ? { side: "bottom" as const, collisionPadding: MENU_EDGE_GAP, className: `${MENU_BASE_CLASS} max-h-(--radix-popover-content-available-height)` }
+    : { side: beside, align: "start" as const, collisionPadding: MENU_EDGE_GAP, className: `${MENU_BASE_CLASS} ${MENU_FULL_HEIGHT_CLASS}` };
 }
 
 /** The "···" button in the hover pill and the menu it opens. */

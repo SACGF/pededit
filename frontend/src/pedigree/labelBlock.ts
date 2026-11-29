@@ -1,5 +1,5 @@
 import { NODE_SIZE } from "./constants";
-import { LABEL_FONT_SIZE, LABEL_LINE_HEIGHT, linesWidth, nameCharWidth, textWidth } from "./labels";
+import { DESCENDER_DROP, LABEL_FONT_SIZE, LABEL_LINE_HEIGHT, linesWidth, nameCharWidth, textWidth } from "./labels";
 import { ANNOTATION_ROW_HEIGHT } from "./tags";
 import { CAPTION_ROW_HEIGHT, captionBaselineY } from "./lifeStatus";
 import type { TextBlock } from "./geometryTypes";
@@ -24,6 +24,10 @@ export const CAPTION_SHIFT = CAPTION_ROW_HEIGHT + 3;
  * corner and reaches about 9px below it, where that line's left end would be.
  */
 export const ARROW_TEXT_SHIFT = 6;
+/** A first line reaching within this (px) of the symbol's left edge, or past it, is under the arrowhead. */
+const ARROW_EDGE_MARGIN = 2;
+/** Width (px) a white backing, and the hit box of a cut name, adds to its text, both sides together. */
+export const BACKING_PAD = 4;
 
 /** A box from the symbol's centre: a white backing behind lines of text. */
 export interface TextBacking { x: number; y: number; width: number; height: number }
@@ -55,11 +59,11 @@ export function textUnder(
   const details = glyph.detailLines;
   const shifted = !!glyph.caption || glyph.annotations.length > 0;
   const firstWidth = nameLines.length > 0 ? textWidth(nameLines[0]!, nameCharWidth(glyph.nameWeight)) : textWidth(details[0] ?? "");
-  const underArrow = !!glyph.arrow && !shifted && firstWidth / 2 > NODE_SIZE / 2 - 2;
+  const underArrow = !!glyph.arrow && !shifted && firstWidth / 2 > NODE_SIZE / 2 - ARROW_EDGE_MARGIN;
   const first = TEXT_OFFSET_Y + (glyph.caption ? CAPTION_SHIFT : 0) + (glyph.annotations.length > 0 ? ANNOTATION_SHIFT : 0)
     + (underArrow ? ARROW_TEXT_SHIFT : 0);
   const backing = (lines: string[], baseline: number, charWidth?: number): TextBacking => {
-    const width = linesWidth(lines, charWidth) + 4;
+    const width = linesWidth(lines, charWidth) + BACKING_PAD;
     return { x: -width / 2, y: baseline - LABEL_FONT_SIZE, width, height: lines.length * LABEL_LINE_HEIGHT };
   };
   const detailTop = first + nameLines.length * LABEL_LINE_HEIGHT;
@@ -86,13 +90,17 @@ export function textBlockUnder(glyph: PersonGlyph, x: number, y: number): TextBl
   return {
     x,
     top: y + NODE_SIZE / 2,
-    bottom: y + last + 3,
+    bottom: y + last + DESCENDER_DROP,
     halfWidth: Math.max(linesWidth(glyph.figureNameLines, nameCharWidth(glyph.nameWeight)), linesWidth(glyph.detailLines)) / 2,
   };
 }
 
 /** Font size (px) of the copy number beside someone drawn more than once. */
 export const COPY_NUMBER_FONT_SIZE = 10;
+/** The copy number starts this far (px) right of the symbol's top right corner, its baseline as far below the top. */
+const COPY_NUMBER_OFFSET = 2;
+/** The box a copy number takes: this far (px) above the symbol top and below it. */
+const COPY_NUMBER_RISE = 8, COPY_NUMBER_DROP = 5;
 
 /**
  * Where the copy number of someone drawn more than once starts, from the
@@ -100,7 +108,7 @@ export const COPY_NUMBER_FONT_SIZE = 10;
  * top right corner. The canvas and the exports both write it here.
  */
 export function copyNumberAt(size = NODE_SIZE): { x: number; y: number } {
-  return { x: size / 2 + 2, y: -size / 2 + 2 };
+  return { x: size / 2 + COPY_NUMBER_OFFSET, y: -size / 2 + COPY_NUMBER_OFFSET };
 }
 
 /**
@@ -108,6 +116,6 @@ export function copyNumberAt(size = NODE_SIZE): { x: number; y: number } {
  * twice takes (`copyNumberAt`), with a few px to spare above and below.
  */
 export function copyNumberBlock(x: number, y: number, index: number): TextBlock {
-  const left = x + NODE_SIZE / 2, right = x + NODE_SIZE / 2 + 2 + textWidth(String(index));
-  return { x: (left + right) / 2, top: y - NODE_SIZE / 2 - 8, bottom: y - NODE_SIZE / 2 + 5, halfWidth: (right - left) / 2 };
+  const left = x + NODE_SIZE / 2, right = x + NODE_SIZE / 2 + COPY_NUMBER_OFFSET + textWidth(String(index));
+  return { x: (left + right) / 2, top: y - NODE_SIZE / 2 - COPY_NUMBER_RISE, bottom: y - NODE_SIZE / 2 + COPY_NUMBER_DROP, halfWidth: (right - left) / 2 };
 }

@@ -16,7 +16,7 @@ import type { Scene, SceneCoupleLine, SceneLine, ScenePerson, AssistedLineData, 
 import { coupleLineGeometry, sibshipLineGeometry, type SibshipEnd } from "./lineGeometry";
 import { assistedEdgeSegment } from "./assistedLines";
 import { pathPoints } from "./couplePath";
-import { duplicateArcPoints } from "./duplicateArc";
+import { duplicateArcPoints, FINE_ARC_STEPS } from "./duplicateArc";
 import { textUnder, copyNumberAt } from "./labelBlock";
 import { textWidth } from "./labels";
 import { consanguinityLabelBaselines, consanguinityLabelPlacements, consanguinityLabelWidth } from "./consanguinityLabel";
@@ -69,7 +69,7 @@ export function sceneDrawing(scene: Scene): SceneDrawing {
   for (const edge of scene.duplicates) {
     const from = byId.get(edge.source), to = byId.get(edge.target);
     if (!from || !to) continue;
-    out.arcs.push({ edge, from, points: duplicateArcPoints({ a: from.position, b: to.position, half, ...edge.data }, 48) });
+    out.arcs.push({ edge, from, points: duplicateArcPoints({ a: from.position, b: to.position, half, ...edge.data }, FINE_ARC_STEPS) });
   }
   for (const person of scene.people) {
     const { x, y } = person.position, glyph = person.glyph;

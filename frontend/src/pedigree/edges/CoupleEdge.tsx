@@ -7,6 +7,9 @@ import { CoupleLine, CoupleText } from "../chart/CoupleLine";
 export type CoupleEdgeType = Edge<CoupleEdgeData, "coupleEdge">;
 export type ConsanguineousEdgeType = Edge<CoupleEdgeData, "consanguineousEdge">;
 
+/** Width (px) of the invisible stroke over a couple line that takes the mouse. */
+const COUPLE_HIT_WIDTH = 12;
+
 /**
  * A couple line on the canvas: `CoupleLine` between the partners' live
  * positions, so it follows a drag, with a wide invisible stroke so the
@@ -19,7 +22,7 @@ function CoupleLineEdge({ source, target, data, double }: { source: string; targ
   if (!left || !right || !data) return null;
   return (
     <g data-partnership-id={data.partnershipId}>
-      <path d={coupleLineGeometry(data, double, left, right).course} stroke="transparent" strokeWidth={12} fill="none" style={{ pointerEvents: "stroke" }} />
+      <path d={coupleLineGeometry(data, double, left, right).course} stroke="transparent" strokeWidth={COUPLE_HIT_WIDTH} fill="none" style={{ pointerEvents: "stroke" }} />
       <CoupleLine data={data} double={double} left={left} right={right} />
       {double && <CoupleText data={data} left={left} right={right} />}
     </g>

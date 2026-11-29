@@ -26,6 +26,31 @@ export const FIXTURE_ID = "fixture";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
 
+// Defaults of the common timing and size flags, as COMMON_HELP states them.
+/** --wait: after network idle, for React Flow to lay out. */
+export const DEFAULT_WAIT_MS = 1500;
+/** --step-wait: after each step. */
+export const DEFAULT_STEP_WAIT_MS = 300;
+/** --timeout: how long a step waits for its element. */
+export const DEFAULT_STEP_TIMEOUT_MS = 5000;
+/** --viewport. */
+export const DEFAULT_VIEWPORT = "1440x900";
+
+/** How long waitForSaved waits: auto-save is a 2 s debounce, then the request. */
+export const SAVED_TIMEOUT_MS = 8000;
+/** Is anything listening: assertServerUp and the /__pededit/commit question. */
+const SERVER_PROBE_TIMEOUT_MS = 3000;
+/** A GET the dev servers answer from memory: the token check, a source map. */
+const FETCH_TIMEOUT_MS = 5000;
+/** A POST or DELETE of a pedigree through the real API. */
+const API_WRITE_TIMEOUT_MS = 10_000;
+const NETWORK_IDLE_TIMEOUT_MS = 10_000;
+const GOTO_TIMEOUT_MS = 30_000;
+/** How long closeBrowser waits for chromium before giving up on it. */
+const BROWSER_CLOSE_TIMEOUT_MS = 5000;
+/** Mouse moves a --drag is made of, so the page sees a drag and not a jump. */
+const DRAG_MOUSE_STEPS = 12;
+
 // ── Arguments ────────────────────────────────────────────────────────────────
 
 /**
@@ -73,9 +98,14 @@ const STEPS = {
 export const STEP_KINDS = Object.keys(STEPS);
 
 /** One option of a help text: the flag, then its help, continuation lines indented under it. */
+const HELP_INDENT = 2;
+/** Width of the flag column, as COMMON_HELP is typed. */
+const HELP_FLAG_WIDTH = 19;
+/** Where the help text starts: indent, flag column, one space. */
+const HELP_TEXT_COLUMN = HELP_INDENT + HELP_FLAG_WIDTH + 1;
 const helpRow = (flag, help) => {
   const [first, ...rest] = help.split("\n");
-  return [`  ${flag.padEnd(19)} ${first}`, ...rest.map(l => `${" ".repeat(22)}${l}`)].join("\n");
+  return [`${" ".repeat(HELP_INDENT)}${flag.padEnd(HELP_FLAG_WIDTH)} ${first}`, ...rest.map(l => `${" ".repeat(HELP_TEXT_COLUMN)}${l}`)].join("\n");
 };
 
 /** Flags shared by every tool: name -> kind ("bool" | "string" | "number" | "multi"). */
@@ -169,12 +199,12 @@ Common options:
   --as-agent          Sign in as the claude_agent user (needs Django running).
 Timing and output:
   --out-dir DIR       Where downloads (and shot.mjs PNGs) go.
-  --wait MS           Extra wait after network idle (default 1500).
-  --step-wait MS      Wait after each step (default 300).
-  --timeout MS        How long a step waits for its element (default 5000).
+  --wait MS           Extra wait after network idle (default ${DEFAULT_WAIT_MS}).
+  --step-wait MS      Wait after each step (default ${DEFAULT_STEP_WAIT_MS}).
+  --timeout MS        How long a step waits for its element (default ${DEFAULT_STEP_TIMEOUT_MS}).
   --first             Let a step selector match several visible elements and
                       use the first, instead of failing the step.
-  --viewport WxH      Browser size (default 1440x900).
+  --viewport WxH      Browser size (default ${DEFAULT_VIEWPORT}).
   --json              Machine-readable output.
   --verbose           Full stacks and messages in the text report.
   --allow-remote      Allow a non-localhost URL. Never point this at pededit.com.
@@ -208,7 +238,7 @@ export function baseUrl({ allowRemote = false } = {}) {
 export async function assertServerUp(url) {
   const origin = new URL(url).origin;
   try {
-    await fetch(origin, { signal: AbortSignal.timeout(3000) });
+    await fetch(origin, { signal: AbortSignal.timeout(SERVER_PROBE_TIMEOUT_MS) });
   } catch {
     throw new UsageError(
       `nothing is listening on ${origin}. Start the dev servers with ` +
@@ -220,7 +250,7 @@ export async function assertServerUp(url) {
 // ── Browser ──────────────────────────────────────────────────────────────────
 
 export function parseViewport(spec) {
-  const m = /^(\d+)x(\d+)$/.exec(spec ?? "1440x900");
+  const m = /^(\d+)x(\d+)$/.exec(spec ?? DEFAULT_VIEWPORT);
   if (!m) throw new UsageError(`--viewport wants WIDTHxHEIGHT, got ${spec}`);
   return { width: Number(m[1]), height: Number(m[2]) };
 }
@@ -288,7 +318,7 @@ async function assertAgentTokensAccepted(tokens, base = DEFAULT_BASE) {
   let res;
   try {
     res = await fetch(new URL("/api/auth/me/", base), {
-      headers: { Authorization: `Bearer ${tokens.access}` }, signal: AbortSignal.timeout(5000),
+      headers: { Authorization: `Bearer ${tokens.access}` }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
   } catch { return; }
   if (res.status === 401) {
@@ -442,7 +472,7 @@ export async function postFixture(fixture, base, tokens = null) {
   try {
     res = await fetch(new URL("/api/pedigrees/", base), {
       method: "POST", headers, body: JSON.stringify({ title: fixture.title, data: fixture.pedigree }),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(API_WRITE_TIMEOUT_MS),
     });
   } catch (e) {
     throw new UsageError(`--fixture-via-api: POST /api/pedigrees/ failed (${e.message}); is Django up? \`servers.mjs up\``);
@@ -512,12 +542,12 @@ export function collect(page) {
 
 /** networkidle is not "rendered": React Flow lays out on animation frames after idle. */
 export async function settle(page, ms) {
-  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+  await page.waitForLoadState("networkidle", { timeout: NETWORK_IDLE_TIMEOUT_MS }).catch(() => {});
   if (ms > 0) await page.waitForTimeout(ms);
 }
 
 export async function gotoAndSettle(page, url, waitMs) {
-  const response = await page.goto(url, { waitUntil: "networkidle", timeout: 30_000 }).catch(async e => {
+  const response = await page.goto(url, { waitUntil: "networkidle", timeout: GOTO_TIMEOUT_MS }).catch(async e => {
     // networkidle can time out on a busy page; fall back to load.
     if (/Timeout/.test(e.message)) return page.goto(url, { waitUntil: "load" });
     throw e;
@@ -619,7 +649,7 @@ async function chooseItem(page, text, { timeout, first }) {
 }
 
 /** Auto-save is a 2 s debounce; wait for the editor to report a clean store. */
-export async function waitForSaved(page, timeout = 8000) {
+export async function waitForSaved(page, timeout = SAVED_TIMEOUT_MS) {
   return page.waitForFunction(
     () => !window.__pededit || !window.__pededit.usePedigreeStore.getState().isDirty,
     null, { timeout },
@@ -676,7 +706,7 @@ async function dragStep(page, step, c) {
   const x = box.x + box.width / 2, y = box.y + box.height / 2;
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x + Number(m[1]), y + Number(m[2]), { steps: 12 });
+  await page.mouse.move(x + Number(m[1]), y + Number(m[2]), { steps: DRAG_MOUSE_STEPS });
   await page.mouse.up();
   c.record.from = { x, y };
 }
@@ -708,7 +738,7 @@ async function downloadStep(page, step, c) {
 }
 
 async function reloadStep(page, _step, c) {
-  if (!(await waitForSaved(page))) c.record.note = "auto-save had not finished after 8 s; reloaded anyway";
+  if (!(await waitForSaved(page))) c.record.note = `auto-save had not finished after ${SAVED_TIMEOUT_MS / 1000} s; reloaded anyway`;
   await page.reload({ waitUntil: "networkidle" }).catch(() => page.reload({ waitUntil: "load" }));
   await page.waitForTimeout(c.wait);
 }
@@ -718,7 +748,7 @@ async function reloadStep(page, _step, c) {
  * findings.steps. A step that cannot run is recorded as failed and the rest
  * still run; a usage error stops the run.
  */
-export async function runSteps(page, steps, findings, { timeout = 5000, stepWait = 300, first = false, wait = 1500, downloadDir = null } = {}) {
+export async function runSteps(page, steps, findings, { timeout = DEFAULT_STEP_TIMEOUT_MS, stepWait = DEFAULT_STEP_WAIT_MS, first = false, wait = DEFAULT_WAIT_MS, downloadDir = null } = {}) {
   const opts = { timeout, first };
   for (const step of steps) {
     const record = { ...step, ok: true };
@@ -791,9 +821,9 @@ function recordDiff(findings, stage, diffs) {
  * the POSTed pedigree with what loaded.)
  * Run it last: the reload resets menus and selection.
  */
-export async function persistCheck(page, findings, { reload = true, wait = 1500 }) {
+export async function persistCheck(page, findings, { reload = true, wait = DEFAULT_WAIT_MS }) {
   if (!reload || !(await page.evaluate(() => !!window.__pededit))) return;
-  if (!(await waitForSaved(page))) findings.persist.push({ stage: "save", kind: "changed", path: "", before: "dirty", after: "auto-save had not finished after 8 s" });
+  if (!(await waitForSaved(page))) findings.persist.push({ stage: "save", kind: "changed", path: "", before: "dirty", after: `auto-save had not finished after ${SAVED_TIMEOUT_MS / 1000} s` });
   const before = await page.evaluate(() => window.__pededit.pedigree());
   await page.reload({ waitUntil: "networkidle" }).catch(() => page.reload({ waitUntil: "load" }));
   await page.waitForTimeout(wait);
@@ -804,16 +834,21 @@ export async function persistCheck(page, findings, { reload = true, wait = 1500 
 // ── Mapping frames back to source ────────────────────────────────────────────
 
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+// A source map's VLQ: each base64 digit holds 5 bits of the value, lowest
+// first, and a sixth bit saying another digit follows.
+const VLQ_BITS_PER_DIGIT = 5;
+const VLQ_CONTINUES = 1 << VLQ_BITS_PER_DIGIT;
+const VLQ_VALUE_MASK = VLQ_CONTINUES - 1;
 
 function decodeVlq(segment) {
   const out = [];
   let value = 0, shift = 0;
   for (const ch of segment) {
     let digit = B64.indexOf(ch);
-    const more = digit & 32;
-    digit &= 31;
+    const more = digit & VLQ_CONTINUES;
+    digit &= VLQ_VALUE_MASK;
     value += digit << shift;
-    if (more) { shift += 5; continue; }
+    if (more) { shift += VLQ_BITS_PER_DIGIT; continue; }
     out.push(value & 1 ? -(value >>> 1) : value >>> 1);
     value = 0;
     shift = 0;
@@ -860,7 +895,7 @@ export class SourceMapper {
   }
 
   async #load(url) {
-    const code = await (await fetch(url, { signal: AbortSignal.timeout(5000) })).text();
+    const code = await (await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })).text();
     const m = /\/\/[#@] sourceMappingURL=(\S+)\s*$/.exec(code);
     if (!m) return null;
     let map, mapUrl = url;
@@ -870,7 +905,7 @@ export class SourceMapper {
       map = JSON.parse(m[1].slice(0, comma).includes("base64") ? Buffer.from(body, "base64").toString("utf8") : decodeURIComponent(body));
     } else {
       mapUrl = new URL(m[1], url).toString();
-      map = await (await fetch(mapUrl, { signal: AbortSignal.timeout(5000) })).json();
+      map = await (await fetch(mapUrl, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })).json();
     }
     return { map, mapUrl, lines: decodeMappings(map.mappings) };
   }
@@ -1038,7 +1073,7 @@ export function hasFindings(f) {
 /** Ask the dev server (vite.config.ts) which checkout and commit it serves. */
 export async function servedInfo(base) {
   try {
-    const res = await fetch(new URL("/__pededit/commit", base), { signal: AbortSignal.timeout(3000) });
+    const res = await fetch(new URL("/__pededit/commit", base), { signal: AbortSignal.timeout(SERVER_PROBE_TIMEOUT_MS) });
     if (!res.ok || !/json/.test(res.headers.get("content-type") ?? "")) return null;
     return await res.json();
   } catch {
@@ -1063,7 +1098,7 @@ export function servedLines(info) {
 
 /** Close the browser, but never let a stuck chromium hang the caller's shell. */
 export async function closeBrowser(browser) {
-  await Promise.race([browser.close().catch(() => {}), new Promise(r => setTimeout(r, 5000).unref())]);
+  await Promise.race([browser.close().catch(() => {}), new Promise(r => setTimeout(r, BROWSER_CLOSE_TIMEOUT_MS).unref())]);
 }
 
 /**
@@ -1110,14 +1145,14 @@ export async function openPage(context, { url, fixture, steps = [], flags = {} }
     }
   }
   const started = Date.now();
-  const response = await gotoAndSettle(page, url, flags.wait ?? 1500);
+  const response = await gotoAndSettle(page, url, flags.wait ?? DEFAULT_WAIT_MS);
   if (sent) {
     // What the backend kept of the POST, before any step edits the pedigree.
     const loaded = await page.evaluate(() => window.__pededit?.pedigree() ?? null);
     if (loaded) recordDiff(findings, "POST then load", diffJson(sent, loaded));
   }
   await runSteps(page, steps, findings, {
-    timeout: flags.timeout ?? 5000, stepWait: flags["step-wait"] ?? 300, first: !!flags.first, wait: flags.wait ?? 1500,
+    timeout: flags.timeout ?? DEFAULT_STEP_TIMEOUT_MS, stepWait: flags["step-wait"] ?? DEFAULT_STEP_WAIT_MS, first: !!flags.first, wait: flags.wait ?? DEFAULT_WAIT_MS,
     downloadDir: flags["out-dir"] ? path.resolve(flags["out-dir"]) : null,
   });
   return { page, findings, status: response?.status() ?? null, url, fixture, sent, ms: Date.now() - started };
@@ -1131,7 +1166,7 @@ export async function finishPage(run, flags) {
   run.findings.render = await renderLint(run.page);
   if (flags["fixture-via-api"] && run.fixture) {
     run.findings.persistChecked = true;
-    await persistCheck(run.page, run.findings, { reload: !flags["no-persist-check"], wait: flags.wait ?? 1500 });
+    await persistCheck(run.page, run.findings, { reload: !flags["no-persist-check"], wait: flags.wait ?? DEFAULT_WAIT_MS });
   }
   await cleanupFixture(run, flags);
 }
@@ -1151,7 +1186,7 @@ export async function cleanupFixture(run, flags) {
   if (!flags.cleanup && hasFindings(run.findings)) { c.note = "kept so the findings can be looked at (--cleanup deletes it anyway)"; return; }
   await run.page.goto("about:blank").catch(() => {});
   try {
-    const res = await fetch(new URL(`/api/pedigrees/${c.id}/`, run.url), { method: "DELETE", signal: AbortSignal.timeout(10_000) });
+    const res = await fetch(new URL(`/api/pedigrees/${c.id}/`, run.url), { method: "DELETE", signal: AbortSignal.timeout(API_WRITE_TIMEOUT_MS) });
     if (res.ok || res.status === 404) { c.deleted = true; c.note = "deleted from the local backend"; }
     else c.note = `could not delete: DELETE -> ${res.status}`;
   } catch (e) {

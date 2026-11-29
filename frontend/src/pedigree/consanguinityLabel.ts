@@ -1,7 +1,8 @@
 import type { Partnership, Pedigree } from "@pedigree-editor/layout-engine";
 import type { TextBlock } from "./geometryTypes";
 import { CONSANGUINEOUS_GAP, DECEASED_OVERHANG, NODE_SIZE, ROW_HEIGHT } from "./constants";
-import { LABEL_FONT_SIZE, textWidth, wrapLabel } from "./labels";
+import { DESCENDER_DROP, LABEL_FONT_SIZE, textWidth, wrapLabel } from "./labels";
+import { FAMILY_HISTORY_DESCENT_SHIFT } from "./familyHistory";
 import { kinshipLabel, kinshipOf } from "./relatedness";
 import { nameCoupleRelationship } from "./relationship";
 import { wholePedigree } from "./collapse";
@@ -27,8 +28,19 @@ import { wholePedigree } from "./collapse";
 export const CONSANGUINITY_LABEL_FONT_SIZE = 9;
 export const CONSANGUINITY_LABEL_LINE_HEIGHT = 11;
 /** Cap height (px) of the label font, for the top of the text. */
-const CAP = 7;
+export const CONSANGUINITY_LABEL_CAP = 7;
+const CAP = CONSANGUINITY_LABEL_CAP;
 const SCALE = CONSANGUINITY_LABEL_FONT_SIZE / LABEL_FONT_SIZE;
+/** Gap (px) from the label's bottom baseline down to the symbol tops (and a deceased slash). */
+const GAP_ABOVE_SYMBOLS = 3;
+/** Gap (px) from the label's bottom baseline down to the upper of the two lines. */
+const GAP_ABOVE_LINE = 5;
+/** How far (px) the label keeps from a line of descent coming down into the middle of a symbol top. */
+const DESCENT_CLEARANCE = 4;
+/** How far (px) the label keeps from the centre of a "?" for family history not known. */
+const QUESTION_MARK_CLEARANCE = 8;
+/** Margin (px) round the label's text in the box that must be clear, and in its white backing. */
+const BOX_PAD = 1;
 
 /** Estimated width (px) of one line of the label. */
 export function consanguinityLabelWidth(text: string): number {
@@ -79,10 +91,12 @@ export interface SymbolTop { hasParents: boolean; familyHistoryUnknown: boolean 
  * written over.
  */
 export function consanguinityLabelLimits(lx: number, rx: number, left: SymbolTop, right: SymbolTop): [number, number] {
-  const leftLimit = left.hasParents ? lx + 4 : left.familyHistoryUnknown ? lx + 8 : lx - NODE_SIZE / 2;
+  // With a line of descent the "?" is left of it: clear of the label on the
+  // left partner, the nearer of the two to the label on the right partner.
+  const leftLimit = left.hasParents ? lx + DESCENT_CLEARANCE : left.familyHistoryUnknown ? lx + QUESTION_MARK_CLEARANCE : lx - NODE_SIZE / 2;
   const rightLimit = right.hasParents
-    ? rx - (right.familyHistoryUnknown ? 17 : 4)
-    : right.familyHistoryUnknown ? rx - 8 : rx + NODE_SIZE / 2;
+    ? rx - (right.familyHistoryUnknown ? FAMILY_HISTORY_DESCENT_SHIFT + QUESTION_MARK_CLEARANCE : DESCENT_CLEARANCE)
+    : right.familyHistoryUnknown ? rx - QUESTION_MARK_CLEARANCE : rx + NODE_SIZE / 2;
   return [leftLimit, rightLimit];
 }
 
@@ -122,7 +136,9 @@ export function wrapConsanguinityLabel(text: string, maxWidth: number, rowHeight
  * above the line where it hops higher than that.
  */
 export function consanguinityLabelBaseline(cy: number, hop: number): number {
-  return Math.min(cy - NODE_SIZE / 2 - DECEASED_OVERHANG - 3, cy - hop - CONSANGUINEOUS_GAP / 2 - 5);
+  const aboveSymbols = cy - NODE_SIZE / 2 - DECEASED_OVERHANG - GAP_ABOVE_SYMBOLS;
+  const aboveLine = cy - hop - CONSANGUINEOUS_GAP / 2 - GAP_ABOVE_LINE;
+  return Math.min(aboveSymbols, aboveLine);
 }
 
 /** Baselines of each line, top line first, moved down by `dy` (`ConsanguinityLabelOffset`). */
@@ -144,8 +160,16 @@ export function consanguinityLabelTop(cy: number, hop: number, lines: number, dy
  */
 export interface ConsanguinityLabelOffset { dx: number; dy: number; backed?: boolean }
 
-/** How far (px) a label may be raised, in steps of 3, to clear what is under its usual place. */
-const MAX_RAISE = 12;
+/** How far (px) a label may be raised, a step at a time, to clear what is under its usual place. */
+const MAX_RAISE = 12, RAISE_STEP = 3;
+/** Gap (px) kept beside a block of text; above and below, touching boxes already leave one. */
+const SIDE_GAP = 2;
+/** A slide stops this far (px) past the text in the way and its SIDE_GAP: the box pad and half a px more. */
+const SLIDE_CLEAR = BOX_PAD + 0.5;
+/** Slack (px) in testing a slide against the limits. */
+const LIMIT_EPS = 0.01;
+/** Room (px) the low place needs between the two symbols beyond the label's width. */
+const LOW_PLACE_MARGIN = 12;
 
 /**
  * Where a couple's label can go without touching anything drawn near it.
@@ -158,7 +182,7 @@ const MAX_RAISE = 12;
  *   2. the same height, slid along the line as little as gets it clear,
  *      inside `limits` (`consanguinityLabelLimits`: lines of descent and
  *      "?" marks on the tops);
- *   3. both again, raised 3, 6, 9 and then 12 px (the sibship bar above is
+ *   3. both again, raised `RAISE_STEP` at a time up to `MAX_RAISE` (the sibship bar above is
  *      among the `blocks`, so it is never crossed);
  *   4. low, just above the double line between the two symbols, when the
  *      gap between them is wide enough, the line is straight (no hop) and
@@ -187,30 +211,30 @@ function searchLabelPlace(o: Parameters<typeof placeConsanguinityLabel>[0], bloc
   const mid = (lx + rx) / 2;
   const half = Math.max(...lines.map(consanguinityLabelWidth)) / 2;
   const box = (dx: number, dy: number) => ({
-    left: mid + dx - half - 1, right: mid + dx + half + 1,
-    top: consanguinityLabelTop(cy, hop, lines.length, dy) - 1,
-    bottom: consanguinityLabelBaseline(cy, hop) + dy + 3,
+    left: mid + dx - half - BOX_PAD, right: mid + dx + half + BOX_PAD,
+    top: consanguinityLabelTop(cy, hop, lines.length, dy) - BOX_PAD,
+    bottom: consanguinityLabelBaseline(cy, hop) + dy + DESCENDER_DROP,
   });
   // Text boxes run from cap height to below the descenders, so touching
-  // boxes still leave a visible gap above and below; beside, keep 2px.
-  const gap = 2;
+  // boxes still leave a visible gap above and below.
+  const gap = SIDE_GAP;
   const hits = (b: ReturnType<typeof box>) => blocks.filter(t =>
     t.x - t.halfWidth - gap < b.right && b.left < t.x + t.halfWidth + gap && t.top < b.bottom && b.top < t.bottom);
   const minX = limits[0] + half, maxX = limits[1] - half;
 
-  for (let dy = 0; dy >= -MAX_RAISE; dy -= 3) {
+  for (let dy = 0; dy >= -MAX_RAISE; dy -= RAISE_STEP) {
     // Centred, then slid as little as clears what is in the way.
     const inTheWay = hits(box(0, dy));
     if (inTheWay.length === 0) return { dx: 0, dy };
-    const slides = inTheWay.flatMap(t => [t.x - t.halfWidth - gap - half - 1.5 - mid, t.x + t.halfWidth + gap + half + 1.5 - mid])
-      .filter(dx => mid + dx >= minX - 0.01 && mid + dx <= maxX + 0.01)
+    const slides = inTheWay.flatMap(t => [t.x - t.halfWidth - gap - half - SLIDE_CLEAR - mid, t.x + t.halfWidth + gap + half + SLIDE_CLEAR - mid])
+      .filter(dx => mid + dx >= minX - LIMIT_EPS && mid + dx <= maxX + LIMIT_EPS)
       .sort((a, b) => Math.abs(a) - Math.abs(b));
     for (const dx of slides) if (hits(box(dx, dy)).length === 0) return { dx, dy };
   }
 
   // Low, between the symbols, on a straight line.
-  if (hop === 0 && !o.ended && rx - lx - NODE_SIZE - 12 >= 2 * half) {
-    const dy = cy - CONSANGUINEOUS_GAP / 2 - 5 - consanguinityLabelBaseline(cy, hop);
+  if (hop === 0 && !o.ended && rx - lx - NODE_SIZE - LOW_PLACE_MARGIN >= 2 * half) {
+    const dy = cy - CONSANGUINEOUS_GAP / 2 - GAP_ABOVE_LINE - consanguinityLabelBaseline(cy, hop);
     if (hits(box(0, dy)).length === 0) return { dx: 0, dy };
   }
   return null;
@@ -246,7 +270,7 @@ export function highestConsanguinityLabel(scene: Parameters<typeof consanguinity
  * widest. Shared by the canvas, the export and its lint.
  */
 export function consanguinityLabelBacking(x: number, baselines: number[], lines: string[]): { x: number; y: number; width: number; height: number } {
-  const width = Math.max(...lines.map(consanguinityLabelWidth)) + 2;
-  const top = Math.min(...baselines) - CAP - 1;
-  return { x: x - width / 2, y: top, width, height: Math.max(...baselines) + 3 - top };
+  const width = Math.max(...lines.map(consanguinityLabelWidth)) + 2 * BOX_PAD;
+  const top = Math.min(...baselines) - CAP - BOX_PAD;
+  return { x: x - width / 2, y: top, width, height: Math.max(...baselines) + DESCENDER_DROP - top };
 }

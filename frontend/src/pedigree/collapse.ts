@@ -1,5 +1,6 @@
 import { isAffected, type Individual, type Pedigree } from "@pedigree-editor/layout-engine";
 import { isCarrier } from "./conditions";
+import { CENTRED_BASELINE_DROP } from "./constants";
 import { ancestorsOf, childrenOf, couplesOf, descendantsOf, partnerIn } from "./graph";
 import { removeIndividuals, withMarriedInPartners } from "./removal";
 import { filterHidden, withoutFilters } from "./viewFilters";
@@ -376,10 +377,15 @@ export function filterHidingNew(before: Pedigree, after: Pedigree): boolean {
 /** Legend wording for the collapsed-branch group symbol. */
 export const COLLAPSED_BRANCH_LABEL = "Unaffected siblings (number); descendants not shown";
 
+/** Font size of the count, as a share of the symbol's size: up to two digits, and three or more. */
+const BRANCH_COUNT_SCALE = 0.34, BRANCH_COUNT_SCALE_LONG = 0.26;
+/** A count of this many digits or more is written at the smaller size. */
+const BRANCH_COUNT_LONG_DIGITS = 3;
+
 /** Font size of the count inside a group symbol of `symbolSize`: smaller for three digits and more. */
 export function branchCountFontSize(count: number, symbolSize: number): number {
   const digits = String(count).length;
-  return Math.round(symbolSize * (digits >= 3 ? 0.26 : 0.34));
+  return Math.round(symbolSize * (digits >= BRANCH_COUNT_LONG_DIGITS ? BRANCH_COUNT_SCALE_LONG : BRANCH_COUNT_SCALE));
 }
 
 /** Hover text for a group symbol on the canvas: the grouped children, then everyone hidden under the couple. */
@@ -405,5 +411,6 @@ export function branchTooltip(branch: CollapsedBranch): string {
  * dominant-baseline, which some rasterisers ignore.
  */
 export function branchCountBaseline(count: number, symbolSize: number): number {
-  return Math.round(branchCountFontSize(count, symbolSize) * 0.36 * 10) / 10;
+  const drop = branchCountFontSize(count, symbolSize) * CENTRED_BASELINE_DROP;
+  return Math.round(drop * 10) / 10; // to a tenth of a px
 }

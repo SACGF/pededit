@@ -16,10 +16,27 @@ import { ProblemIcon } from "../../components/ProblemsMenu";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Dev-only id under the symbol: UUIDs to 6 characters, long file ids cut to the slot width. */
+/** Characters of a UUID the dev-only id shows. */
+const DEV_ID_UUID_CHARS = 6;
+/** Longest dev-only id that fits a slot at its font size; a longer one is cut to this, ellipsis included. */
+const DEV_ID_MAX_CHARS = 12;
+/** Gap (px) between the last line of text under the symbol and the dev-only id. */
+const DEV_ID_GAP = 4;
+/** How long (ms) the hover pill stays after the mouse leaves the symbol or the pill. */
+const PILL_HIDE_DELAY_MS = 150;
+/** How far (px) outside the symbol's box the outline of a highlighted problem is drawn. */
+const PROBLEM_HIGHLIGHT_OFFSET = 6;
+/** Diameter (px) of the pin dot, and how far it hangs over the symbol's top right corner. */
+const PIN_DOT_SIZE = 7;
+const PIN_DOT_OVERHANG = 3;
+/** Size (px) of the problem marker, and how far it hangs over the symbol's top left corner. */
+const PROBLEM_MARKER_SIZE = 10;
+const PROBLEM_MARKER_OVERHANG = 7;
+
+/** Dev-only id under the symbol: UUIDs to their first characters, long file ids cut to the slot width. */
 function shortDevId(id: string): string {
-  if (UUID_RE.test(id)) return id.slice(0, 6);
-  return id.length > 12 ? id.slice(0, 11) + "\u2026" : id;
+  if (UUID_RE.test(id)) return id.slice(0, DEV_ID_UUID_CHARS);
+  return id.length > DEV_ID_MAX_CHARS ? id.slice(0, DEV_ID_MAX_CHARS - 1) + "\u2026" : id;
 }
 
 export type PedigreeSymbolNodeType = Node<RFNodeData, "pedigreeSymbol">;
@@ -87,7 +104,7 @@ export function PedigreeSymbolNode({ data, selected }: NodeProps<PedigreeSymbolN
   function scheduleHide() {
     hideTimeout.current = setTimeout(() => {
       setIsPillVisible(false);
-    }, 150);
+    }, PILL_HIDE_DELAY_MS);
   }
 
   function cancelHide() {
@@ -121,7 +138,7 @@ export function PedigreeSymbolNode({ data, selected }: NodeProps<PedigreeSymbolN
         boxShadow: isPicked ? "0 0 0 3px #2563eb" : isPickTarget ? "0 0 0 2px #9ca3af" : isSelected ? "0 0 0 2px #ef4444" : undefined,
         cursor: isPicking ? "crosshair" : undefined,
         outline: isProblemHighlight ? "2px dashed black" : undefined,
-        outlineOffset: isProblemHighlight ? 6 : undefined,
+        outlineOffset: isProblemHighlight ? PROBLEM_HIGHLIGHT_OFFSET : undefined,
       }}
       data-picked={isPicked ? "true" : undefined}
       data-problem-highlight={isProblemHighlight ? "true" : undefined}
@@ -164,14 +181,14 @@ export function PedigreeSymbolNode({ data, selected }: NodeProps<PedigreeSymbolN
 
       {/* Dev-mode ID label, so a screenshot of the canvas names each node for bug
           reports. Generated ids are UUIDs, which are wider than a slot and
-          overlap their neighbours, so those show only their first 6
+          overlap their neighbours, so those show only their first
           characters (data-individual-id has the full id). Not for the invented
           partners of single parents in a PED import: their IDs are internal. */}
       {import.meta.env.DEV && !isPhantomId(individual.id) && (
         <div
           style={{
             position: "absolute",
-            top: NODE_SIZE / 2 + lastBaseline + 4,
+            top: NODE_SIZE / 2 + lastBaseline + DEV_ID_GAP,
             left: "50%",
             transform: "translateX(-50%)",
             whiteSpace: "nowrap",
@@ -192,10 +209,10 @@ export function PedigreeSymbolNode({ data, selected }: NodeProps<PedigreeSymbolN
         <div
           style={{
             position: "absolute",
-            top: -3,
-            right: -3,
-            width: 7,
-            height: 7,
+            top: -PIN_DOT_OVERHANG,
+            right: -PIN_DOT_OVERHANG,
+            width: PIN_DOT_SIZE,
+            height: PIN_DOT_SIZE,
             borderRadius: "50%",
             background: "#9ca3af",
             border: "1.5px solid white",
@@ -209,9 +226,9 @@ export function PedigreeSymbolNode({ data, selected }: NodeProps<PedigreeSymbolN
         <div
           data-problem-marker={problemSeverity}
           title={problemTitle}
-          style={{ position: "absolute", top: -7, left: -7, width: 10, height: 10, lineHeight: 0 }}
+          style={{ position: "absolute", top: -PROBLEM_MARKER_OVERHANG, left: -PROBLEM_MARKER_OVERHANG, width: PROBLEM_MARKER_SIZE, height: PROBLEM_MARKER_SIZE, lineHeight: 0 }}
         >
-          <ProblemIcon severity={problemSeverity} size={10} />
+          <ProblemIcon severity={problemSeverity} size={PROBLEM_MARKER_SIZE} />
         </div>
       )}
 

@@ -20,11 +20,14 @@ import {
   drawsPresymptomatic, presymptomaticLine, documentedMarkAt, PRESYMPTOMATIC_RIM, PRESYMPTOMATIC_STROKE,
   DOCUMENTED_FONT_SIZE, DOCUMENTED_MARK,
 } from "../evaluation";
-import { arrowGeometry, PROBAND_LETTER, PROBAND_LETTER_SIZE, type ArrowKind } from "../proband";
-import { DECEASED_OVERHANG, LINE_WIDTH } from "../constants";
-import { COPY_NUMBER_FONT_SIZE, copyNumberAt, textUnder, type TextBacking } from "../labelBlock";
+import { arrowGeometry, ARROWHEAD_SIZE, PROBAND_LETTER, PROBAND_LETTER_SIZE, type ArrowKind } from "../proband";
+import { DECEASED_OVERHANG, LINE_WIDTH, OUTLINE_INSET } from "../constants";
+import { BACKING_PAD, COPY_NUMBER_FONT_SIZE, copyNumberAt, textUnder, type TextBacking } from "../labelBlock";
 import { LABEL_FONT_SIZE, LABEL_LINE_HEIGHT, linesWidth, nameCharWidth, type TextRun } from "../labels";
 import { branchCountBaseline, branchCountFontSize } from "../collapse";
+
+/** Width (px) of the white stroke round a role letter drawn over tag colours. */
+const ROLE_LETTER_HALO = 3;
 
 // ── Fill descriptor ────────────────────────────────────────────────────────────
 
@@ -139,10 +142,8 @@ function AffectedCore({ size, show, outline }: { size: number; show: boolean; ou
 // ── Male (square) ──────────────────────────────────────────────────────────────
 
 function MaleSymbol({ size, fill, sectors, core, clipId, clip }: { size: number; fill: FillDescriptor; sectors: Sector[]; core: boolean; clipId: string; clip: boolean }) {
-  // Inset by half the stroke, as the circle and diamond are, so the outer
-  // edge is the box and a square stands as tall as a circle.
-  const padding = 1;
-  const outline = { x: padding, y: padding, width: size - 2 * padding, height: size - 2 * padding };
+  const inset = OUTLINE_INSET;
+  const outline = { x: inset, y: inset, width: size - 2 * inset, height: size - 2 * inset };
   return (
     <g>
       {clip && <clipPath id={clipId}><rect {...outline} /></clipPath>}
@@ -161,7 +162,7 @@ function MaleSymbol({ size, fill, sectors, core, clipId, clip }: { size: number;
 // ── Female (circle) ────────────────────────────────────────────────────────────
 
 function FemaleSymbol({ size, fill, sectors, core, clipId, clip }: { size: number; fill: FillDescriptor; sectors: Sector[]; core: boolean; clipId: string; clip: boolean }) {
-  const cx = size / 2, cy = size / 2, r = size / 2 - 1;
+  const cx = size / 2, cy = size / 2, r = size / 2 - OUTLINE_INSET;
   return (
     <g>
       {clip && <clipPath id={clipId}><circle cx={cx} cy={cy} r={r} /></clipPath>}
@@ -180,12 +181,12 @@ function FemaleSymbol({ size, fill, sectors, core, clipId, clip }: { size: numbe
 // ── Unknown sex (diamond) ──────────────────────────────────────────────────────
 
 function UnknownSymbol({ size, fill, sectors, core, clipId, clip }: { size: number; fill: FillDescriptor; sectors: Sector[]; core: boolean; clipId: string; clip: boolean }) {
-  const cx = size / 2, cy = size / 2;
+  const cx = size / 2, cy = size / 2, inset = OUTLINE_INSET;
   const points = [
-    `${cx},1`,
-    `${size - 1},${cy}`,
-    `${cx},${size - 1}`,
-    `1,${cy}`,
+    `${cx},${inset}`,
+    `${size - inset},${cy}`,
+    `${cx},${size - inset}`,
+    `${inset},${cy}`,
   ].join(" ");
   return (
     <g>
@@ -371,7 +372,7 @@ function RoleLetter({ letter, size, halo = false, base = "white" }: { letter: st
       x={size / 2} y={roleLetterBaselineY(size)}
       textAnchor="middle" fontFamily="sans-serif" fontSize={roleLetterFontSize(size)} fontWeight="bold"
       fill={roleLetterFill(base)}
-      {...(halo ? { stroke: "white", strokeWidth: 3, paintOrder: "stroke" } : {})}
+      {...(halo ? { stroke: "white", strokeWidth: ROLE_LETTER_HALO, paintOrder: "stroke" } : {})}
       style={{ pointerEvents: "none", userSelect: "none" }}
     >
       {letter}
@@ -408,8 +409,8 @@ export function DeceasedSlash({ size }: { size: number }) {
 /** The arrowhead of the proband and consultand arrows, defined once per drawing as `id`. */
 export function ProbandMarkerDef({ id = "proband-arrowhead" }: { id?: string }) {
   return (
-    <marker id={id} markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto">
-      <path d="M 0 0 L 6 3 L 0 6 Z" fill="black" />
+    <marker id={id} markerWidth={ARROWHEAD_SIZE} markerHeight={ARROWHEAD_SIZE} refX={ARROWHEAD_SIZE} refY={ARROWHEAD_SIZE / 2} orient="auto">
+      <path d={`M 0 0 L ${ARROWHEAD_SIZE} ${ARROWHEAD_SIZE / 2} L 0 ${ARROWHEAD_SIZE} Z`} fill="black" />
     </marker>
   );
 }
@@ -506,7 +507,7 @@ export function TextUnderSymbol({ glyph, nameLines, size, nameCut = false, onNam
       {runs ? runs.map((r, i) => <tspan key={i} fill={r.color}>{i > 0 ? ` ${r.text}` : r.text}</tspan>) : text}
     </text>
   );
-  const nameWidth = linesWidth(nameLines, nameCharWidth(glyph.nameWeight)) + 4;
+  const nameWidth = linesWidth(nameLines, nameCharWidth(glyph.nameWeight)) + BACKING_PAD;
   return (
     <g transform={`translate(${c} ${c})`} style={{ userSelect: "none" }}>
       {nameLines.length > 0 && (

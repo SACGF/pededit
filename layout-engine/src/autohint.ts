@@ -4,6 +4,14 @@ import { alignPedigree } from "./alignPedigree.js";
 import { buildPartnerSet, isPartnerPair } from "./couples.js";
 import { preferPartnerLineages, orderLineages, drawnLeftPartner } from "./partnerSides.js";
 import { isAffected } from "./affected.js";
+import { SPOUSE_HINT_COLS } from "./types.js";
+
+/**
+ * A twin's place within its set is divided by this before it is added to the
+ * set's mean rank: enough to order the twins, too little to move them past a
+ * sibling. kinship2's value.
+ */
+const TWIN_ORDER_DIVISOR = 100;
 
 /**
  * Port of R kinship2 autohint().
@@ -251,7 +259,7 @@ function initialOrder(input: LayoutInput, pedigree: Pedigree, twins: TwinInfo): 
     }
   }
 
-  // R: twins get the mean of their ranks plus twinord/100, then each depth is
+  // R: twins get the mean of their ranks plus twinord/TWIN_ORDER_DIVISOR, then each depth is
   // re-ranked, so a twin set is drawn together in its members' order.
   if (twins.any) {
     const bySet = new Map<number, number[]>();
@@ -263,7 +271,7 @@ function initialOrder(input: LayoutInput, pedigree: Pedigree, twins: TwinInfo): 
     }
     for (const who of bySet.values()) {
       const mean = who.reduce((acc, i) => acc + horder[i]!, 0) / who.length;
-      for (const i of who) horder[i] = mean + twins.ord[i]! / 100;
+      for (const i of who) horder[i] = mean + twins.ord[i]! / TWIN_ORDER_DIVISOR;
     }
     for (const [, members] of depthGroups) {
       const ranked = [...members].sort((a, b) => horder[a]! - horder[b]!);
@@ -297,8 +305,8 @@ type SpouseHint = [number, number, number];
 
 function toHintMatrix(rows: SpouseHint[]): Int32Array | null {
   if (rows.length === 0) return null;
-  const out = new Int32Array(rows.length * 3);
-  rows.forEach((r, i) => { out[i * 3] = r[0]; out[i * 3 + 1] = r[1]; out[i * 3 + 2] = r[2]; });
+  const out = new Int32Array(rows.length * SPOUSE_HINT_COLS);
+  rows.forEach((r, i) => out.set(r, i * SPOUSE_HINT_COLS));
   return out;
 }
 

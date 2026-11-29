@@ -9,6 +9,18 @@ export type M = [number, number, number, number, number, number]; // a b c d e f
 export type P = [number, number];
 export const IDENTITY: M = [1, 0, 0, 1, 0, 0];
 
+/** The box of a line of text, as fractions of its font size: above the baseline and below it. */
+export const TEXT_ASCENT = 0.8;
+export const TEXT_DESCENT = 0.3;
+
+/** An arc becomes a polyline with a point about every this many px along it. */
+const ARC_STEP_PX = 4;
+const MIN_ARC_STEPS = 2;
+/** Straight pieces a quadratic curve is read as. */
+const CURVE_STEPS = 12;
+/** Straight pieces a circle is read as. */
+const CIRCLE_STEPS = 24;
+
 export const mul = (m: M, n: M): M => [
   m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1],
   m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3],
@@ -54,7 +66,7 @@ function arcPoints(p0: P, r: number, large: boolean, sweep: boolean, p1: P): P[]
   let da = Math.atan2(y2 - cy, x2 - cx) - a1;
   if (sweep && da < 0) da += 2 * Math.PI;
   if (!sweep && da > 0) da -= 2 * Math.PI;
-  const steps = Math.max(2, Math.ceil((Math.abs(da) * rr) / 4));
+  const steps = Math.max(MIN_ARC_STEPS, Math.ceil((Math.abs(da) * rr) / ARC_STEP_PX));
   return Array.from({ length: steps + 1 }, (_, i) => [cx + rr * Math.cos(a1 + (da * i) / steps), cy + rr * Math.sin(a1 + (da * i) / steps)] as P);
 }
 
@@ -71,8 +83,8 @@ export function pathPolylines(d: string): P[][] {
     else if (cmd === "L") { cur = [n(), n()]; line.push(cur); }
     else if (cmd === "Q") {
       const c: P = [n(), n()], end: P = [n(), n()], from = cur;
-      for (let k = 1; k <= 12; k++) {
-        const t = k / 12, u = 1 - t;
+      for (let k = 1; k <= CURVE_STEPS; k++) {
+        const t = k / CURVE_STEPS, u = 1 - t;
         line.push([u * u * from[0] + 2 * u * t * c[0] + t * t * end[0], u * u * from[1] + 2 * u * t * c[1] + t * t * end[1]]);
       }
       cur = end;
@@ -88,4 +100,7 @@ export function pathPolylines(d: string): P[][] {
 }
 
 export const circlePolyline = (cx: number, cy: number, r: number): P[] =>
-  Array.from({ length: 25 }, (_, i) => [cx + r * Math.cos((i * Math.PI) / 12), cy + r * Math.sin((i * Math.PI) / 12)] as P);
+  Array.from({ length: CIRCLE_STEPS + 1 }, (_, i) => {
+    const a = (i * Math.PI) / (CIRCLE_STEPS / 2);
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)] as P;
+  });

@@ -14,8 +14,14 @@ export type ArrowKind = "proband" | "consultand";
 
 /** Length (px, along each axis) of the arrow from its tail to the symbol corner. */
 export const ARROW_TAIL = 18;
+/** Length and width (px, in marker units) of the arrowhead of the proband and consultand arrows. */
+export const ARROWHEAD_SIZE = 6;
 export const PROBAND_LETTER = "P";
 export const PROBAND_LETTER_SIZE = 10;
+/** Rough width (px) of the bold "P" at PROBAND_LETTER_SIZE. */
+const LETTER_WIDTH = 7;
+/** How far (px) left of the arrow's tail the "P" ends. */
+const LETTER_TAIL_GAP = 4;
 
 /** Which arrow, if any, points at this person. */
 export function arrowKind(ind: Pick<Individual, "proband" | "consultand">): ArrowKind | undefined {
@@ -32,19 +38,16 @@ export function arrowKind(ind: Pick<Individual, "proband" | "consultand">): Arro
 export function arrowGeometry(size: number, x = 0, y = 0) {
   const tip = { x, y: y + size };
   const tail = { x: x - ARROW_TAIL, y: y + size + ARROW_TAIL };
-  // The "P" ends 4px left of the tail: with a partner on the proband's left
+  // The "P" ends LETTER_TAIL_GAP left of the tail: with a partner on the proband's left
   // their couple's line of descent drops half a slot gap left of the symbol
   // (x - 20), and the letter then sits just clear of it. A white box behind
   // the letter covers any line that does cross it (a pinned node), which
   // then shows a gap rather than running through the P, as the label
   // backing does.
-  const letter = { x: tail.x - 4, y: tail.y + PROBAND_LETTER_SIZE - 1 };
+  const letter = { x: tail.x - LETTER_TAIL_GAP, y: tail.y + PROBAND_LETTER_SIZE - 1 };
   const letterBox = { x: letter.x - LETTER_WIDTH - 1, y: letter.y - PROBAND_LETTER_SIZE + 1, w: LETTER_WIDTH + 1.5, h: PROBAND_LETTER_SIZE };
   return { tip, tail, letter, letterBox };
 }
-
-/** Rough width (px) of the bold "P" at PROBAND_LETTER_SIZE. */
-const LETTER_WIDTH = 7;
 
 /** Legend wording, shared by the in-app legend and the export key. */
 export const ARROW_LEGEND_LABEL: Record<ArrowKind, string> = {

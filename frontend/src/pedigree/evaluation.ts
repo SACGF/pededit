@@ -23,6 +23,7 @@ import { isAffected } from "@pedigree-editor/layout-engine";
 import type { Evaluation, EvaluationResult, Individual, LifeStatus, NotationEdition, Pedigree } from "@pedigree-editor/layout-engine";
 import { usesLossTriangle, symbolTopInset } from "./lifeStatus";
 import { ADOPTION_BRACKET_GAP } from "./adoption";
+import { OUTLINE_INSET } from "./constants";
 
 export const EVALUATION_RESULT_OPTIONS: { value: EvaluationResult; label: string; mark: string }[] = [
   { value: "positive",      label: "Positive (+)",      mark: "+" },
@@ -88,6 +89,10 @@ export function hasDocumentedEvaluation(ind: Pick<Individual, "evaluations">): b
 
 export const DOCUMENTED_FONT_SIZE = 14;
 export const DOCUMENTED_MARK = "*";
+/** Gap (px) between the "*" and the symbol box or adoption bracket on its left. */
+const DOCUMENTED_GAP = 1;
+/** How far (px) below the bottom of the symbol box the baseline of the "*" is. */
+const DOCUMENTED_BASELINE_DROP = 3;
 
 /**
  * Baseline point (text-anchor start) of the "*" for a symbol box of `size`
@@ -97,7 +102,7 @@ export const DOCUMENTED_MARK = "*";
  * beside the corner, clear of the label under the symbol.
  */
 export function documentedMarkAt(size: number, adopted: boolean, x = 0, y = 0): { x: number; y: number } {
-  return { x: x + size + 1 + (adopted ? ADOPTION_BRACKET_GAP + 1 : 0), y: y + size + 3 };
+  return { x: x + size + DOCUMENTED_GAP + (adopted ? ADOPTION_BRACKET_GAP + DOCUMENTED_GAP : 0), y: y + size + DOCUMENTED_BASELINE_DROP };
 }
 
 // ── Presymptomatic carrier line ─────────────────────────────────────────────
@@ -111,6 +116,9 @@ export function drawsPresymptomatic(ind: Pick<Individual, "presymptomatic" | "af
   return !!ind.presymptomatic && !isAffected(ind, pedigree);
 }
 
+/** How far (px) below a loss triangle's apex the line starts. */
+const LOSS_APEX_INSET = 2;
+
 /**
  * The vertical line through the symbol, relative to a box of `size` with
  * top-left (ox, oy): top to bottom of the sex symbol (inside its outline),
@@ -120,9 +128,9 @@ export function presymptomaticLine(status: LifeStatus | undefined, size: number,
   const cx = ox + size / 2;
   if (usesLossTriangle(status)) {
     const inset = symbolTopInset(status, size);
-    return { x1: cx, y1: oy + inset + 2, x2: cx, y2: oy + size - inset };
+    return { x1: cx, y1: oy + inset + LOSS_APEX_INSET, x2: cx, y2: oy + size - inset };
   }
-  return { x1: cx, y1: oy + 1, x2: cx, y2: oy + size - 1 };
+  return { x1: cx, y1: oy + OUTLINE_INSET, x2: cx, y2: oy + size - OUTLINE_INSET };
 }
 
 /** Width of the white rim round the line when tag colours are behind it, as for the carrier dot. */

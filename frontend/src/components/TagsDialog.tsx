@@ -11,7 +11,7 @@ import { useAppStore } from "../store/useAppStore";
 import { tagPresetApi, type TagPresetPayload } from "../api/client";
 import {
   TAG_PALETTE, TAG_STYLE_LABELS, sectionName, carrierFillClash,
-  pedigreeTags, quadrantTags, nextTagColor, unusedTagSuggestions,
+  pedigreeTags, quadrantTags, nextTagColor, unusedTagSuggestions, FIXED_QUADRANTS,
 } from "../pedigree/tags";
 
 interface TagsDialogProps {
@@ -107,7 +107,7 @@ export function TagsDialog({ open, onOpenChange }: TagsDialogProps) {
     // Four quarters is the readable limit, so a fifth starts as a dot tag rather
     // than silently turning every quarter into a pie slice. A new section is a
     // condition until set to trait, so it is named as one.
-    const style: TagStyle = quads.length < 4 ? "quadrant" : "dot";
+    const style: TagStyle = quads.length < FIXED_QUADRANTS ? "quadrant" : "dot";
     const label = style === "quadrant" ? `Condition ${quads.length + 1}` : `Tag ${tags.length - quads.length + 1}`;
     addTag({ label, color: nextTagColor(tags), style });
   }
@@ -300,7 +300,7 @@ export function TagsDialog({ open, onOpenChange }: TagsDialogProps) {
             </div>
           )}
 
-          {quads.length > 4 && (
+          {quads.length > FIXED_QUADRANTS && (
             <p className="text-[10px] text-gray-500">
               More than four conditions and traits: the first four keep their quarter. Anyone with a fifth
               or later has their sections drawn as equal slices, clockwise from the top.

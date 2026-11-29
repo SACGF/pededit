@@ -7,7 +7,7 @@ import { type Pedigree } from "@pedigree-editor/layout-engine";
 import { deidentify } from "../deidentify";
 import { drawnPedigree } from "../../../pedigree/collapse";
 import { exportKeyMarkup } from "../../../pedigree/exportKey";
-import type { SvgExportOptions } from "../types";
+import { DEFAULT_PADDING, type SvgExportOptions } from "../types";
 import { titleWidth } from "../../../pedigree/labels";
 import { CONSANGUINITY_LABEL_FONT_SIZE } from "../../../pedigree/consanguinityLabel";
 import { PersonMarks } from "../../../pedigree/chart/PersonSymbol";
@@ -19,14 +19,26 @@ import { HALF, PROBAND_TAIL, r, escapeXml } from "./constants";
 import { walk } from "./tree";
 import { build, nodeAt, toLayout, glyphOf, type UShapeLayout, type UShapeCoupleLabel, type Built } from "./layout";
 import { trackPath, renderConnectors } from "./connectors";
-import { withKey } from "../keyPlacement";
+import { EMPTY_FIGURE_SVG, withKey } from "../keyPlacement";
+
+// The white backing of a consanguinity label: just the text's box, from cap
+// height above the top baseline to the descenders below the bottom one.
+const BACKING_CAP = 8;
+const BACKING_DESCENT = 2.5;
+const BACKING_SIDE_PAD = 1;
+/** Past the last line of a label that the figure's bounds allow for it. */
+const LABEL_REACH_MARGIN = 6;
+// The chart title: the height added to the figure for it, and its baseline
+// below half the padding.
+const TITLE_BAND_HEIGHT = 28;
+const TITLE_BASELINE = 14;
 
 export function renderCoupleLabels(labels: UShapeCoupleLabel[]): string[] {
   return labels.map(l =>
     `<g transform="translate(${r(l.x)} ${r(l.y)}) rotate(${r(l.rotation)})">` +
     (l.backed
-      // Just the text's box (cap height to descenders), so it hides nothing but the link.
-      ? `<rect x="${r(-l.width / 2 - 1)}" y="${r(Math.min(...l.baselines) - 8)}" width="${r(l.width + 2)}" height="${r(Math.max(...l.baselines) - Math.min(...l.baselines) + 10.5)}" fill="white"/>`
+      // Just the text's box, so it hides nothing but the link.
+      ? `<rect x="${r(-l.width / 2 - BACKING_SIDE_PAD)}" y="${r(Math.min(...l.baselines) - BACKING_CAP)}" width="${r(l.width + 2 * BACKING_SIDE_PAD)}" height="${r(Math.max(...l.baselines) - Math.min(...l.baselines) + (BACKING_CAP + BACKING_DESCENT))}" fill="white"/>`
       : "") +
     l.lines.map((line, i) =>
       `<text x="0" y="${r(l.baselines[i]!)}" text-anchor="middle" font-family="sans-serif" font-size="${CONSANGUINITY_LABEL_FONT_SIZE}" fill="black">${escapeXml(line)}</text>`).join("") +
@@ -68,7 +80,7 @@ export function renderSymbols(pedigree: Pedigree, b: Built, personIds = false): 
               glyph={backed ? { ...glyph, labelsBacked: true } : glyph} nameLines={glyph.figureNameLines} size={NODE_SIZE}
               fullName={glyph.name}
             />
-            <PersonMarks glyph={glyph} clipId={clipId} upright={Math.round(-pos.rotation * 10) / 10} />
+            <PersonMarks glyph={glyph} clipId={clipId} upright={r(-pos.rotation)} />
           </g>,
         ) +
         `</g>`,
@@ -103,21 +115,19 @@ export function renderUShape(pedigree: Pedigree, options: SvgExportOptions = {})
   // De-identified, the names are pedigree numbers, written in regular weight.
   const b = build(working, { partners: options.uShapePartners, nameWeight: options.deidentify ? "regular" : "bold" });
   if (!b) {
-    return { layout: null, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100">
-  <rect width="200" height="100" fill="white"/>
-</svg>` };
+    return { layout: null, svg: EMPTY_FIGURE_SVG };
   }
   const layout = toLayout(working, b);
 
   // Everything hangs off the symbols, so the bounds are the symbol centres plus
   // room for the furthest thing attached to one: the label or the proband arrow.
   const reach = Math.max(
-    HALF + 6 + b.labelLines * LABEL_LINE_HEIGHT,
+    HALF + LABEL_REACH_MARGIN + b.labelLines * LABEL_LINE_HEIGHT,
     (HALF + PROBAND_TAIL) * Math.SQRT2,
   );
-  const padding = options.padding ?? 40;
+  const padding = options.padding ?? DEFAULT_PADDING;
   const margin = reach + padding;
-  const titleH = options.title ? 28 : 0;
+  const titleH = options.title ? TITLE_BAND_HEIGHT : 0;
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   for (const n of [...layout.nodes.values(), ...layout.duplicates]) {
     minX = Math.min(minX, n.x); maxX = Math.max(maxX, n.x);
@@ -134,7 +144,7 @@ export function renderUShape(pedigree: Pedigree, options: SvgExportOptions = {})
   const height = Math.ceil(maxY - minY + 2 * margin + titleH);
 
   const out: string[] = [];
-  if (options.title) out.push(`<g class="chart-title">${svgMarkup(<ChartTitle title={options.title} x={width / 2} y={padding / 2 + 14} />)}</g>`);
+  if (options.title) out.push(`<g class="chart-title">${svgMarkup(<ChartTitle title={options.title} x={width / 2} y={padding / 2 + TITLE_BASELINE} />)}</g>`);
   out.push(`<g transform="translate(${r(margin - minX + shiftX)} ${r(margin - minY + titleH)})">`);
   if (options.debugSpine) out.push(...renderDebugTracks(b, layout));
   out.push(...renderConnectors(b, layout, working));

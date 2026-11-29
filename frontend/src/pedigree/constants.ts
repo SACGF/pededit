@@ -10,6 +10,13 @@ export const NODE_SIZE = 40;
 /** Stroke width (px) of the chart's lines and symbol outlines. */
 export const LINE_WIDTH = 2;
 
+/**
+ * How far (px) a symbol's outline is inset from its box: half the stroke, so
+ * the outer edge of the stroke is the box and a square stands as tall as a
+ * circle.
+ */
+export const OUTLINE_INSET = LINE_WIDTH / 2;
+
 /** Gap (px) between the two lines of a consanguineous (double) couple line. */
 export const CONSANGUINEOUS_GAP = 4;
 
@@ -72,6 +79,14 @@ export const DUPLICATE_ARC_BULGE = 0.7;
 
 /** Key row for the dashed arc joining copies of someone drawn more than once. */
 export const DUPLICATE_LEGEND_LABEL = "Same person drawn more than once";
+
+/**
+ * How far below the point it is centred on a letter's or number's baseline
+ * goes, as a share of its font size (half a capital's height). The letter in
+ * a donor's or surrogate's symbol and the count in a group symbol use it. A
+ * baseline offset rather than dominant-baseline, which some rasterisers ignore.
+ */
+export const CENTRED_BASELINE_DROP = 0.36;
 
 /** How far (px) a deceased or stillbirth slash reaches past the symbol box, at each end. */
 export const DECEASED_OVERHANG = 4;

@@ -18,8 +18,11 @@ import type { LayoutInput, LayoutResult, Pedigree } from "./types.js";
 /** Set of partner pairs keyed by 1-based individual index, both directions. */
 export type PartnerSet = Set<number>;
 
+/** Multiplier for the smaller index in a pair's key: more than any individual index, so no two pairs share a key. */
+const PAIR_KEY_BASE = 1_000_003;
+
 function pairKey(a: number, b: number): number {
-  return Math.min(a, b) * 1_000_003 + Math.max(a, b);
+  return Math.min(a, b) * PAIR_KEY_BASE + Math.max(a, b);
 }
 
 /** Partner pairs implied by the parent indices of a LayoutInput. */

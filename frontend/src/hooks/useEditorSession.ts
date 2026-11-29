@@ -6,6 +6,11 @@ import { forgetRecentPedigree } from "../utils/recentPedigrees";
 import { requestErrorMessage } from "../api/errors";
 import type { ExamplePedigree } from "../data/examples";
 
+/** Auto-save waits this long after the last edit. */
+const AUTOSAVE_DELAY_MS = 2000;
+/** A failed create of an example's copy is tried again after this long. */
+const COPY_RETRY_DELAY_MS = 10_000;
+
 /**
  * What `CanvasPage` does to open, save and close the pedigree its URL
  * names: the example of `/example/<slug>` or the saved pedigree of
@@ -81,7 +86,7 @@ export function useEditorSession({ id, slug, example }: { id?: string; slug?: st
     };
   }, []);
 
-  // Auto-save: debounce 2 s after the last mutation so changes survive a reload.
+  // Auto-save: debounced after the last mutation so changes survive a reload.
   // An example's first edit saves the copy at once, so the link is the
   // visitor's own from then on; a failed create keeps the edits and retries.
   useEffect(() => {
@@ -96,10 +101,10 @@ export function useEditorSession({ id, slug, example }: { id?: string; slug?: st
             setCopyRetries(n => n + 1);
           },
         );
-      }, copyRetries ? 10_000 : 0);
+      }, copyRetries ? COPY_RETRY_DELAY_MS : 0);
       return () => clearTimeout(timer);
     }
-    const timer = setTimeout(() => { saveActivePedigree().catch(() => {}); }, 2000);
+    const timer = setTimeout(() => { saveActivePedigree().catch(() => {}); }, AUTOSAVE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [pedigree, isDirty, activePedigreeId, openExampleInfo, copyRetries, saveActivePedigree, setNotice]);
 

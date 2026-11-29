@@ -1,7 +1,7 @@
 import type { Node, NodeProps } from "@xyflow/react";
 import { NODE_SIZE } from "../constants";
 import { ChartTitle } from "../chart/ChartTitle";
-import { TITLE_FONT_SIZE, TITLE_LINE_HEIGHT, chartTitlePlace } from "../labels";
+import { TITLE_BASELINE_DROP, TITLE_LINE_HEIGHT, chartTitlePlace } from "../labels";
 
 /**
  * The chart title above the pedigree. It is a React Flow node so that
@@ -53,7 +53,7 @@ export function ChartTitleNode({ data }: NodeProps<ChartTitleNodeType>) {
   return (
     <div data-chart-title style={{ width: "100%", height: TITLE_LINE_HEIGHT }}>
       <svg width={data.width} height={TITLE_LINE_HEIGHT} overflow="visible" style={{ display: "block" }}>
-        <ChartTitle title={data.title} x={data.width / 2} y={TITLE_LINE_HEIGHT / 2 + TITLE_FONT_SIZE / 3} />
+        <ChartTitle title={data.title} x={data.width / 2} y={TITLE_LINE_HEIGHT / 2 + TITLE_BASELINE_DROP} />
       </svg>
     </div>
   );

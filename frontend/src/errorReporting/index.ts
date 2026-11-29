@@ -15,6 +15,9 @@ export const errorReportingOn = ROLLBAR_ACCESS_TOKEN !== "";
 /** The build date, never the commit (see `utils/buildInfo.ts`). Sent as the code version Rollbar files source maps under. */
 export const RELEASE = `pededit-frontend@${BUILD_DATE ?? "dev"}`;
 
+/** Stack frames V8 is asked to keep. A report sends up to `MAX_FRAMES` (`scrub.ts`, which is not in this bundle). */
+const STACK_TRACE_LIMIT = 50;
+
 let reporter: Promise<Send> | null = null;
 
 function load(): Promise<Send> {
@@ -34,7 +37,7 @@ export function initErrorReporting(): void {
   if (!errorReportingOn || reporter) return;
   void load().catch(() => {});
   // Chrome keeps 10 frames by default, which is often all React.
-  try { (Error as { stackTraceLimit?: number }).stackTraceLimit = 50; } catch { /* not V8 */ }
+  try { (Error as { stackTraceLimit?: number }).stackTraceLimit = STACK_TRACE_LIMIT; } catch { /* not V8 */ }
   // `error` also fires for failed <img> and <script> loads and for
   // cross-origin "Script error."; those carry no error object and are skipped.
   window.addEventListener("error", (e) => {

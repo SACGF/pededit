@@ -20,6 +20,9 @@ interface RowContext {
   tagLabels: Map<string, string>;
 }
 
+/** Significant digits an inbreeding coefficient is written with. */
+const COEFFICIENT_SIGNIFICANT_DIGITS = 6;
+
 const flag = (v: boolean | undefined) => (v ? "1" : "0");
 
 /**
@@ -68,7 +71,7 @@ const COLUMNS: { header: string; value: (ind: Individual, c: RowContext) => stri
   // Conditions carried, by label like tags: "Cystic fibrosis;Tay-Sachs".
   { header: "carrier_of", value: (ind, c) => carrierConditions(ind, c.pedigree).map(t => t.label).join(";") },
   // Inbreeding coefficient F from the pedigree, as a decimal; 0 when the parents are unrelated or not recorded.
-  { header: "inbreeding_coefficient", value: (ind, c) => String(Number(c.coefficients.inbreeding(ind.id).toPrecision(6))) },
+  { header: "inbreeding_coefficient", value: (ind, c) => String(Number(c.coefficients.inbreeding(ind.id).toPrecision(COEFFICIENT_SIGNIFICANT_DIGITS))) },
 ];
 
 export function exportCsv(pedigree: Pedigree, familyId = "FAM001"): string {

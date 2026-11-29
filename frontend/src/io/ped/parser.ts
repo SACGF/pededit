@@ -55,6 +55,10 @@ const MISSING_PARENT_TOKENS = new Set(["0", "NA", ""]);
 
 /** Fewest columns any layout can have (id fid mid sex). */
 const MIN_COLUMNS = 4;
+/** Columns of the PLINK layout (FID IID PAT MAT SEX PHENO); any beyond are genotypes. */
+export const PLINK_COLUMNS = 6;
+/** A headerless file this wide is either FID IID PAT MAT SEX or id fid mid sex aff. */
+const FIVE_COLUMNS = 5;
 
 /** Matches the literal PLINK header "FID IID PAT MAT SEX PHENO" (optionally after "#"). */
 const PLINK_HEADER_PATTERN = /^#?\s*FID\s+IID\s+PAT\s+MAT\s+SEX\s+PHENO/i;
@@ -352,18 +356,18 @@ const POSITIONAL = { extra: [] as number[], exact: null as number | null, kinshi
 function mapPositionalColumns(lines: Line[]): ColumnMap {
   const width = lines.reduce((w, l) => Math.max(w, l.cells.length), 0);
 
-  if (width >= 6) {
+  if (width >= PLINK_COLUMNS) {
     // PLINK: FID IID PAT MAT SEX PHENO [genotypes...]
-    return { ...POSITIONAL, family: 0, id: 1, father: 2, mother: 3, sex: 4, affection: 5, required: 6, core: 5, width: 6 };
+    return { ...POSITIONAL, family: 0, id: 1, father: 2, mother: 3, sex: 4, affection: 5, required: PLINK_COLUMNS, core: 5, width: PLINK_COLUMNS };
   }
 
-  if (width === 5) {
+  if (width === FIVE_COLUMNS) {
     // A single row says nothing about whether the first column repeats.
-    const firstCells = lines.filter(l => l.cells.length >= 5).map(l => l.cells[0]!);
+    const firstCells = lines.filter(l => l.cells.length >= FIVE_COLUMNS).map(l => l.cells[0]!);
     const sameFamily = firstCells.length >= 2 && firstCells.every(c => c === firstCells[0]);
     return sameFamily
-      ? { ...POSITIONAL, family: 0, id: 1, father: 2, mother: 3, sex: 4, affection: -1, required: 5, core: 5, width: 5, exact: 5 }
-      : { ...POSITIONAL, family: -1, id: 0, father: 1, mother: 2, sex: 3, affection: 4, required: 5, core: 4, width: 5, exact: 5 };
+      ? { ...POSITIONAL, family: 0, id: 1, father: 2, mother: 3, sex: 4, affection: -1, required: FIVE_COLUMNS, core: 5, width: FIVE_COLUMNS, exact: FIVE_COLUMNS }
+      : { ...POSITIONAL, family: -1, id: 0, father: 1, mother: 2, sex: 3, affection: 4, required: FIVE_COLUMNS, core: 4, width: FIVE_COLUMNS, exact: FIVE_COLUMNS };
   }
 
   // id fid mid sex (lines narrower than this are reported as TOO_FEW_COLUMNS)

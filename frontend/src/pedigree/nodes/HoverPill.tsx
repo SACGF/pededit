@@ -6,6 +6,11 @@ import { MoreMenu } from "./MoreMenu";
 import { useSmallScreen } from "../../hooks/useSmallScreen";
 import { lockActionTitle, personAddActions, runPersonAdd } from "../personActions";
 
+/** Gap (px) between the symbol and the pill under it. */
+const PILL_OFFSET = 6;
+/** Widest (px) the full name under the pill is drawn before it wraps. */
+const FULL_NAME_MAX_WIDTH = 280;
+
 interface HoverPillProps {
   nodeId: string;          // React Flow node ID (for NodeToolbar)
   individualId: string;    // pedigree Individual.id
@@ -31,7 +36,7 @@ export function HoverPill({ nodeId, individualId, isVisible, name, nameOnly, onP
       nodeId={nodeId}
       isVisible={isVisible || !!nameOnly}
       position={Position.Bottom}
-      offset={6}
+      offset={PILL_OFFSET}
       // With only the name showing, clicks go through to the label underneath.
       style={isVisible ? undefined : { pointerEvents: "none" }}
     >
@@ -72,7 +77,7 @@ export function HoverPill({ nodeId, individualId, isVisible, name, nameOnly, onP
         <div
           data-full-name
           className="mt-0.5 px-1.5 py-0.5 bg-white border border-gray-300 text-xs text-black text-center pointer-events-none"
-          style={{ maxWidth: 280 }}
+          style={{ maxWidth: FULL_NAME_MAX_WIDTH }}
         >
           {name.trim()}
         </div>

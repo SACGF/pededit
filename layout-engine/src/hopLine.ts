@@ -13,6 +13,13 @@ import type { Sex } from "./types.js";
  *   into the further partner's side.
  * - The line to the couple's children hangs from that level stretch.
  */
+/** Least gap (px) between neighbours that a hop's turn is worked out from, for symbols that touch or overlap. */
+const MIN_HOP_GAP = 8;
+/** Least distance (px) outside a partner's symbol at which a hopping line turns. */
+const MIN_TURN_CLEARANCE = 3;
+/** An only child this fraction of a symbol or less from the middle of its parents' couple line gets a straight line of descent. */
+const STRAIGHT_DESCENT_FRACTION = 1 / 4;
+
 export interface HopLineConstants {
   /** Width and height of each node symbol, in pixels. */
   nodeSize: number;
@@ -76,9 +83,9 @@ export function hopTurn(
   c: Pick<HopLineConstants, "nodeSize" | "coupleHopClearance" | "coupleHopNestStep">,
 ): { turn: number; drop: number } {
   const half = c.nodeSize / 2;
-  const gap = Math.max(8, distance - c.nodeSize);
+  const gap = Math.max(MIN_HOP_GAP, distance - c.nodeSize);
   const turn = half + gap * (1 - c.coupleHopClearance) - Math.max(0, span - 2) * c.coupleHopNestStep;
-  return { turn: Math.max(half + 3, turn), drop: half + gap / 2 };
+  return { turn: Math.max(half + MIN_TURN_CLEARANCE, turn), drop: half + gap / 2 };
 }
 
 /**
@@ -91,7 +98,7 @@ export function hopTurn(
 export function descentX(coupleX: number, childXs: readonly number[], nodeSize: number): number {
   if (childXs.length !== 1) return coupleX;
   const x = childXs[0]!;
-  return Math.abs(x - coupleX) <= nodeSize / 4 ? x : coupleX;
+  return Math.abs(x - coupleX) <= nodeSize * STRAIGHT_DESCENT_FRACTION ? x : coupleX;
 }
 
 /**

@@ -49,18 +49,26 @@ export const CAPTION_FONT_SIZE = 9;
  */
 export const CAPTION_ROW_HEIGHT = CAPTION_FONT_SIZE + 2;
 
+/** How far (px) under the symbol box the first line of text has its baseline. */
+const CAPTION_BASELINE_DROP = 12;
+
 /**
  * Baseline of the caption, measured from the top of the symbol box: where
  * the first line of text under a symbol goes (`TEXT_OFFSET_Y` in
  * labelBlock.ts), leaving a gap between the symbol and a capital letter.
  */
 export function captionBaselineY(size: number): number {
-  return size + 12;
+  return size + CAPTION_BASELINE_DROP;
 }
+
+/** Inset of the loss triangle from the symbol box, as a share of the box. */
+const LOSS_TRIANGLE_INSET = 0.2;
+/** How far (px) the termination slash reaches past the triangle's corners. */
+const LOSS_SLASH_OVERHANG = 3;
 
 /** Inset of the loss triangle from the symbol box, so it reads as "small". */
 function triangleInset(size: number): number {
-  return size * 0.2;
+  return size * LOSS_TRIANGLE_INSET;
 }
 
 /**
@@ -74,6 +82,13 @@ export function symbolTopInset(status: LifeStatus | undefined, size: number): nu
 /** Width of the white rim round a carrier dot drawn over tag colours. */
 export const CARRIER_RIM = 1.5;
 
+/** Centre and radius of the carrier dot in each kind of symbol, as shares of the symbol box. */
+const CARRIER_DOT = {
+  symbol:    { x: 0.5,  y: 0.5,  r: 0.15 },
+  pregnancy: { x: 0.5,  y: 0.74, r: 0.09 },
+  loss:      { x: 0.42, y: 0.65, r: 0.08 },
+} as const;
+
 /**
  * Carrier dot, relative to the top-left of the symbol box. Centred in a sex
  * symbol; below the "P" of a pregnancy (which then shrinks and moves up, see
@@ -81,9 +96,8 @@ export const CARRIER_RIM = 1.5;
  * clear of the termination slash.
  */
 export function carrierDot(status: LifeStatus | undefined, size: number, ox = 0, oy = 0): { cx: number; cy: number; r: number } {
-  if (usesLossTriangle(status)) return { cx: ox + size * 0.42, cy: oy + size * 0.65, r: size * 0.08 };
-  if (status === "pregnancy")   return { cx: ox + size / 2,    cy: oy + size * 0.74, r: size * 0.09 };
-  return { cx: ox + size / 2, cy: oy + size / 2, r: size * 0.15 };
+  const dot = usesLossTriangle(status) ? CARRIER_DOT.loss : status === "pregnancy" ? CARRIER_DOT.pregnancy : CARRIER_DOT.symbol;
+  return { cx: ox + size * dot.x, cy: oy + size * dot.y, r: size * dot.r };
 }
 
 /** Points attribute for the loss triangle (apex up). */
@@ -97,26 +111,33 @@ export function lossTrianglePoints(size: number, ox = 0, oy = 0): string {
 /** End points of the termination slash through the loss triangle. */
 export function lossSlashEnds(size: number, ox = 0, oy = 0): { x1: number; y1: number; x2: number; y2: number } {
   const inset = triangleInset(size);
-  const overhang = 3;
+  const overhang = LOSS_SLASH_OVERHANG;
   return {
     x1: ox + inset - overhang,        y1: oy + inset - overhang,
     x2: ox + size - inset + overhang, y2: oy + size - inset + overhang,
   };
 }
 
+/** Font size of the "P" as a share of the symbol box: alone, and over a carrier dot. */
+const PREGNANCY_LETTER_SCALE = 0.5, PREGNANCY_LETTER_SCALE_OVER_DOT = 0.36;
+/** Baseline of the "P" over a carrier dot, as a share of the symbol box from its top. */
+const PREGNANCY_BASELINE_OVER_DOT = 0.56;
+/** How far below the centre of the box the baseline of a centred "P" goes, as a share of its font size. */
+const PREGNANCY_BASELINE_DROP = 0.35;
+
 /**
  * Font size (px) of the "P" drawn inside a pregnancy symbol. Smaller when a
  * carrier dot has to fit under it.
  */
 export function pregnancyFontSize(size: number, carrier = false): number {
-  return size * (carrier ? 0.36 : 0.5);
+  return size * (carrier ? PREGNANCY_LETTER_SCALE_OVER_DOT : PREGNANCY_LETTER_SCALE);
 }
 
 /** Baseline of the "P": centred, or raised above the carrier dot. */
 export function pregnancyBaselineY(size: number, oy = 0, carrier = false): number {
   return carrier
-    ? oy + size * 0.56
-    : oy + size / 2 + pregnancyFontSize(size) * 0.35;
+    ? oy + size * PREGNANCY_BASELINE_OVER_DOT
+    : oy + size / 2 + pregnancyFontSize(size) * PREGNANCY_BASELINE_DROP;
 }
 
 // ── The editing rule: a pregnancy or loss has no partner or children ───────

@@ -74,6 +74,10 @@ export function isPhenopacketsJson(input: string): boolean {
   }
 }
 
+// The Phenopackets enums as protobuf numbers them (JSON may carry either the name or the number).
+const SEX_ENUM = { UNKNOWN_SEX: 0, FEMALE: 1, MALE: 2, OTHER_SEX: 3 } as const;
+const VITAL_STATUS_DECEASED = 2;
+
 /**
  * Sex as a PED code. Protobuf JSON may write an enum by number, and the
  * numbers are not PED's: FEMALE is 1 and MALE is 2. A field left out is the
@@ -82,10 +86,10 @@ export function isPhenopacketsJson(input: string): boolean {
  */
 function sexCode(v: unknown): string {
   switch (v) {
-    case undefined: case null: case "UNKNOWN_SEX": case 0: return "0";
-    case "FEMALE": case 1: return "2";
-    case "MALE": case 2: return "1";
-    case "OTHER_SEX": case 3: return "0";
+    case undefined: case null: case "UNKNOWN_SEX": case SEX_ENUM.UNKNOWN_SEX: return "0";
+    case "FEMALE": case SEX_ENUM.FEMALE: return "2";
+    case "MALE": case SEX_ENUM.MALE: return "1";
+    case "OTHER_SEX": case SEX_ENUM.OTHER_SEX: return "0";
     default: return String(v);
   }
 }
@@ -136,7 +140,7 @@ export function importPhenopackets(input: string): PhenopacketsImportResult {
     }
     const parent = (v: unknown) => text(v) || "0";
     const sex = field(person, "sex");
-    if (sex === "OTHER_SEX" || sex === 3) {
+    if (sex === "OTHER_SEX" || sex === SEX_ENUM.OTHER_SEX) {
       issues.push({
         severity: "warning",
         code: PhenopacketsIssueCode.OTHER_SEX,
@@ -225,7 +229,7 @@ function readFamily(family: Obj, pedigrees: Pedigree[], issues: PhenopacketsIssu
     if (isObject(vital)) {
       notRead(vital, VITAL_READ, "vitalStatus", unread);
       const status = field(vital, "status");
-      if (status === "DECEASED" || status === 2) {
+      if (status === "DECEASED" || status === VITAL_STATUS_DECEASED) {
         ind.deceased = true;
         const death = field(vital, "timeOfDeath");
         if (death !== undefined) {

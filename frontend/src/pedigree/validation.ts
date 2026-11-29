@@ -195,6 +195,9 @@ export function ageInYears(text: string | undefined): { years: number; atDeath: 
   return m ? { years: +m[2]!, atDeath: !!m[1] } : undefined;
 }
 
+/** Twins share the mean of their places, each a hundredth of a place after the one before, so they keep their own order. */
+const TWIN_PLACE_DIVISOR = 100;
+
 /**
  * Siblings drawn out of birth order (`siblings-out-of-order`), one report per sibship: the
  * first sibling, left to right, born certainly before someone drawn to
@@ -218,7 +221,7 @@ function siblingsOutOfOrder(pedigree: Pedigree, byId: Map<string, Individual>): 
     (p.twins ?? []).forEach((set, n) => {
       const members = set.members.filter(m => place.has(m));
       const mean = members.reduce((acc, m) => acc + place.get(m)!, 0) / members.length;
-      members.forEach((m, k) => { place.set(m, mean + k / 100); twinOf.set(m, n); });
+      members.forEach((m, k) => { place.set(m, mean + k / TWIN_PLACE_DIVISOR); twinOf.set(m, n); });
     });
     const drawn = [...ranked].sort((a, b) => place.get(a.id)! - place.get(b.id)!);
     for (let j = 1; j < drawn.length; j++) {
@@ -274,6 +277,13 @@ function missingReferences(ind: Individual, pedigree: Pedigree, byId: Map<string
 const shown = (text: string | undefined) => text?.trim() ?? "";
 
 /** The starter rules. Keep each small and uncontroversial: a warning nobody can clear trains people to ignore them. */
+/** A genetic parent younger than this (years) at the birth is flagged. */
+const MIN_PARENT_AGE = 12;
+/** A genetic mother older than this (years) at the birth is flagged. */
+const MAX_MOTHER_AGE = 55;
+/** Someone not marked deceased and older than this (years) today is flagged. */
+const MAX_LIVING_AGE = 110;
+
 export const RULES: Rule[] = [
   {
     id: "dob-unparseable",
@@ -398,25 +408,25 @@ export const RULES: Rule[] = [
       })),
   },
   {
-    // 2. Under 12 at the birth: either genetic parent.
+    // 2. Under MIN_PARENT_AGE at the birth: either genetic parent.
     id: "parent-too-young",
     individual: (ind, ctx) => parentBirths(ind, ctx)
-      .filter(({ birth, parentBirth }) => !certainlyBefore(birth, parentBirth) && ageRange(parentBirth, birth).max < 12)
+      .filter(({ birth, parentBirth }) => !certainlyBefore(birth, parentBirth) && ageRange(parentBirth, birth).max < MIN_PARENT_AGE)
       .map(({ parent }) => ({
         severity: "warning" as const,
         field: "dob" as const,
-        message: `${capitalised(parentWords(parent))} was under 12 at the birth (born ${shown(parent.dob)}).`,
+        message: `${capitalised(parentWords(parent))} was under ${MIN_PARENT_AGE} at the birth (born ${shown(parent.dob)}).`,
       })),
   },
   {
-    // 2. The genetic mother over 55 at the birth (an egg donor's age is what counts).
+    // 2. The genetic mother over MAX_MOTHER_AGE at the birth (an egg donor's age is what counts).
     id: "mother-too-old",
     individual: (ind, ctx) => parentBirths(ind, ctx)
-      .filter(({ parent, birth, parentBirth }) => parent.sex === "female" && ageRange(parentBirth, birth).min > 55)
+      .filter(({ parent, birth, parentBirth }) => parent.sex === "female" && ageRange(parentBirth, birth).min > MAX_MOTHER_AGE)
       .map(({ parent }) => ({
         severity: "warning" as const,
         field: "dob" as const,
-        message: `${capitalised(parentWords(parent))} was over 55 at the birth (born ${shown(parent.dob)}).`,
+        message: `${capitalised(parentWords(parent))} was over ${MAX_MOTHER_AGE} at the birth (born ${shown(parent.dob)}).`,
       })),
   },
   {
@@ -467,10 +477,10 @@ export const RULES: Rule[] = [
     id: "living-over-110",
     individual: (ind, ctx) => {
       const birth = parsed(ind.dob);
-      return !ind.deceased && !ind.lifeStatus && !!birth && ageRange(birth, ctx.today).min > 110 && {
+      return !ind.deceased && !ind.lifeStatus && !!birth && ageRange(birth, ctx.today).min > MAX_LIVING_AGE && {
         severity: "warning",
         field: "dod",
-        message: `Not marked deceased, but born ${shown(ind.dob)}: over 110 today.`,
+        message: `Not marked deceased, but born ${shown(ind.dob)}: over ${MAX_LIVING_AGE} today.`,
         fix: { label: "Mark deceased", edit: { op: "setDeceased", id: ind.id, deceased: true } },
       };
     },

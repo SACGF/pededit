@@ -22,11 +22,19 @@
  * check of the layout's arithmetic, as the other lints are.
  */
 import type { Pedigree } from "@pedigree-editor/layout-engine";
-import { LABEL_CHAR_WIDTH, NAME_CHAR_WIDTH, textWidth, titleWidth, TITLE_FONT_SIZE } from "../../pedigree/labels";
+import { LABEL_CHAR_WIDTH, LABEL_FONT_SIZE, NAME_CHAR_WIDTH, textWidth, titleWidth, TITLE_FONT_SIZE } from "../../pedigree/labels";
 import { exportUShapeSvg } from "./uShapeExporter";
 import type { SvgExportOptions } from "./types";
 import { keyPlacementProblems } from "./keyPlacement";
-import { IDENTITY, apply, attrsOf, circlePolyline, invert, mul, num, parseTransform, pathPolylines, type M, type P } from "./svgGeometry";
+import { IDENTITY, TEXT_ASCENT, TEXT_DESCENT, apply, attrsOf, circlePolyline, invert, mul, num, parseTransform, pathPolylines, type M, type P } from "./svgGeometry";
+import { DUP_DASH, DUP_STROKE_WIDTH } from "./ushape/connectors";
+
+// A consanguinity label's box, as fractions of its font size: from cap
+// height above the top baseline to below the descenders of the bottom one.
+const CLABEL_CAP_HEIGHT = 0.78;
+const CLABEL_DESCENT = 0.25;
+/** Clear space the label's box keeps at its sides and above. */
+const CLABEL_BOX_PAD = 1;
 
 export interface UShapeLintFinding {
   code: "consanguinity-label-collides" | "title-collides" | "key-collides";
@@ -83,7 +91,7 @@ export function lintUShapeSvg(svg: string): UShapeLintFinding[] {
     const inLabel = top().kind === "label";
     const at = (pts: P[]) => pts.map(p => apply(m, p));
     if (tag === "text") {
-      const size = num(a, "font-size") || 10;
+      const size = num(a, "font-size") || LABEL_FONT_SIZE;
       // Bold (a name) is wider than the regular estimate.
       const boldScale = a["font-weight"] === "bold" ? NAME_CHAR_WIDTH / LABEL_CHAR_WIDTH : 1;
       const text = (textContent ?? "").replace(/<title>[^]*?<\/title>/g, "").replace(/<[^>]*>/g, "").replace(/&#?[a-z0-9]+;/gi, "x");
@@ -91,16 +99,18 @@ export function lintUShapeSvg(svg: string): UShapeLintFinding[] {
       if (top().kind === "title") {
         const w = titleWidth(text), [x, y] = apply(m, [num(a, "x"), num(a, "y")]);
         const fs = num(a, "font-size") || TITLE_FONT_SIZE;
-        titles.push({ text, box: [x - w / 2, y - 0.8 * fs, x + w / 2, y + 0.3 * fs] });
+        titles.push({ text, box: [x - w / 2, y - TEXT_ASCENT * fs, x + w / 2, y + TEXT_DESCENT * fs] });
         continue;
       }
       // The standard export writes each line straight into the group.
       if (top().kind === "labels") { labels.push({ m, lines: [{ text, y: num(a, "y"), size }], backed: false, x: num(a, "x") }); continue; }
       if (inLabel) { labels[labels.length - 1]!.lines.push({ text, y: num(a, "y"), size }); continue; }
-      const w = textWidth(text) * size / 10 * boldScale;
+      // `textWidth` is the width at LABEL_FONT_SIZE.
+      const w = textWidth(text) * size / LABEL_FONT_SIZE * boldScale;
       const x = num(a, "x"), y = num(a, "y");
       const left = a["text-anchor"] === "end" ? x - w : a["text-anchor"] === "middle" ? x - w / 2 : x;
-      const box: P[] = [[left, y - 0.8 * size], [left + w, y - 0.8 * size], [left + w, y + 0.3 * size], [left, y + 0.3 * size], [left, y - 0.8 * size]];
+      const boxTop = y - TEXT_ASCENT * size, boxBottom = y + TEXT_DESCENT * size;
+      const box: P[] = [[left, boxTop], [left + w, boxTop], [left + w, boxBottom], [left, boxBottom], [left, boxTop]];
       shapes.push({ what: `the text "${text}"`, pts: at(box), pad: 0 });
       continue;
     }
@@ -110,8 +120,8 @@ export function lintUShapeSvg(svg: string): UShapeLintFinding[] {
     if (!stroke && !filled) continue; // white backings and the background
     const pad = stroke / 2;
     const what = a["stroke-dasharray"] ? "a dashed line" : "a line or symbol";
-    // The thin dashed link between two copies of someone (uShapeExporter's DUP_ATTRS).
-    const dupLink = a["stroke-dasharray"] === "4 3" && stroke === 1;
+    // The thin dashed link between two copies of someone (DUP_ATTRS).
+    const dupLink = a["stroke-dasharray"] === DUP_DASH && stroke === DUP_STROKE_WIDTH;
     if (tag === "line") shapes.push({ what, pts: at([[num(a, "x1"), num(a, "y1")], [num(a, "x2"), num(a, "y2")]]), pad, dupLink });
     else if (tag === "rect") {
       const x = num(a, "x"), y = num(a, "y"), w = num(a, "width"), h = num(a, "height");
@@ -130,12 +140,12 @@ export function lintUShapeSvg(svg: string): UShapeLintFinding[] {
   for (const l of labels) {
     if (!l.lines.length) continue;
     const inv = invert(l.m);
-    const w = Math.max(...l.lines.map(t => textWidth(t.text) * t.size / 10));
+    const w = Math.max(...l.lines.map(t => textWidth(t.text) * t.size / LABEL_FONT_SIZE));
     const size = l.lines[0]!.size;
     const x = l.x ?? 0;
     const box: [number, number, number, number] = [
-      x - w / 2 - 1, Math.min(...l.lines.map(t => t.y)) - 0.78 * size - 1,
-      x + w / 2 + 1, Math.max(...l.lines.map(t => t.y)) + 0.25 * size,
+      x - w / 2 - CLABEL_BOX_PAD, Math.min(...l.lines.map(t => t.y)) - CLABEL_CAP_HEIGHT * size - CLABEL_BOX_PAD,
+      x + w / 2 + CLABEL_BOX_PAD, Math.max(...l.lines.map(t => t.y)) + CLABEL_DESCENT * size,
     ];
     const text = l.lines.map(t => t.text).join(" ");
     // A label on a white backing may have a dashed link pass behind it.

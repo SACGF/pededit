@@ -8,6 +8,9 @@ import { requestErrorMessage } from "../api/errors";
 
 type CredentialResponse = { credential?: string };
 
+/** Width (px) of Google's button: what the card has inside its padding (`max-w-sm` is 384, `p-6` is 24 a side). */
+const GOOGLE_BUTTON_WIDTH = "336";
+
 export default function LoginPage() {
   const { googleLogin } = useAppStore();
   const navigate = useNavigate();
@@ -66,7 +69,7 @@ export default function LoginPage() {
                 <GoogleLogin
                   onSuccess={handleGoogleSuccess}
                   onError={() => setError("Google sign-in failed.")}
-                  width="336"
+                  width={GOOGLE_BUTTON_WIDTH}
                   text="continue_with"
                   shape="rectangular"
                   theme="outline"

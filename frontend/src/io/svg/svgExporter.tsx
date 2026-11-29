@@ -9,8 +9,11 @@ import { exportKeyMarkup } from "../../pedigree/exportKey";
 import { ProbandMarkerDef } from "../../pedigree/chart/symbols";
 import { Chart } from "../../pedigree/chart/Chart";
 import { ChartTitle } from "../../pedigree/chart/ChartTitle";
-import type { SvgExportOptions } from "./types";
-import { withKey } from "./keyPlacement";
+import { DEFAULT_PADDING, type SvgExportOptions } from "./types";
+import { EMPTY_FIGURE_SVG, withKey } from "./keyPlacement";
+
+/** The chart title's baseline, below the figure's top padding. */
+const TITLE_BASELINE = 16;
 
 /*
  * The standard figure export: the scene the canvas draws (`buildScene`),
@@ -31,11 +34,10 @@ interface CanvasBounds {
 
 /** Where the drawing sits in the figure, and the figure's size, from the scene's bounds. */
 function computeBounds(scene: Scene, options: SvgExportOptions, legend: { width: number; height: number }): CanvasBounds {
-  const padding = options.padding ?? 40;
-  // The title's baseline is at padding + 16, TITLE_GAP above the top row of
-  // symbols plus room for a deceased slash, which reaches DECEASED_OVERHANG
-  // above the row.
-  const titleHeight = options.title ? 16 + TITLE_GAP + DECEASED_OVERHANG : 0;
+  const padding = options.padding ?? DEFAULT_PADDING;
+  // The title's baseline is TITLE_GAP above the top row of symbols plus room
+  // for a deceased slash, which reaches DECEASED_OVERHANG above the row.
+  const titleHeight = options.title ? TITLE_BASELINE + TITLE_GAP + DECEASED_OVERHANG : 0;
   const b = scene.bounds!;
 
   // The key goes in a corner afterwards (`withKey`), growing the figure
@@ -55,9 +57,7 @@ function computeBounds(scene: Scene, options: SvgExportOptions, legend: { width:
 
 export function exportSvg(pedigree: Pedigree, options: SvgExportOptions = {}): string {
   if (pedigree.individuals.length === 0) {
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100">
-  <rect width="200" height="100" fill="white"/>
-</svg>`;
+    return EMPTY_FIGURE_SVG;
   }
 
   // What the canvas draws: hidden descendants left out.
@@ -65,14 +65,14 @@ export function exportSvg(pedigree: Pedigree, options: SvgExportOptions = {}): s
   const working = options.deidentify ? deidentify(pedigree, options) : drawnPedigree(pedigree);
   // De-identified, the names are pedigree numbers, written in regular weight.
   const scene = buildScene(working, { compact: options.compact, nameWeight: options.deidentify ? "regular" : undefined });
-  const padding = options.padding ?? 40;
+  const padding = options.padding ?? DEFAULT_PADDING;
   const legend = options.key === false ? { width: 0, height: 0, markup: [] } : exportKeyMarkup(working, padding, 0, { duplicates: scene.duplicates.length > 0 });
   const { offsetX, offsetY, width, height } = computeBounds(scene, options, legend);
 
   const lines: string[] = [];
 
   // The title is outside the drawing's groups: it is not a label.
-  if (options.title) lines.push(`<g class="chart-title">${svgMarkup(<ChartTitle title={options.title} x={width / 2} y={padding + 16} />)}</g>`);
+  if (options.title) lines.push(`<g class="chart-title">${svgMarkup(<ChartTitle title={options.title} x={width / 2} y={padding + TITLE_BASELINE} />)}</g>`);
   // Names are always wrapped in a file, which cannot be hovered.
   lines.push(`<g transform="translate(${offsetX} ${offsetY})">`, svgMarkup(<Chart scene={scene} figure />), `</g>`);
 

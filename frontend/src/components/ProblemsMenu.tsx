@@ -11,6 +11,9 @@ import { ProblemFixes } from "./ProblemFixes";
 /** The problem gone to last, by the list or the keyboard, and where it was in the list. */
 let lastProblem: { id: string; index: number } | null = null;
 
+/** Animation frames `focusProblem` waits for the problem's field to be rendered before giving up. */
+const FOCUS_FRAMES = 30;
+
 /**
  * Select the person a problem is about, pan the canvas to them if they
  * are off-screen, and focus their field in the edit panel. The
@@ -30,7 +33,7 @@ export function focusProblem(problem: Problem): void {
   let tries = 0;
   const look = () => {
     const el = document.querySelector<HTMLElement>(selector);
-    if (!el) { if (++tries < 30) requestAnimationFrame(look); return; }
+    if (!el) { if (++tries < FOCUS_FRAMES) requestAnimationFrame(look); return; }
     el.scrollIntoView({ block: "center" });
     el.querySelector<HTMLElement>("input:not([type=checkbox]), select, textarea, button")?.focus();
   };

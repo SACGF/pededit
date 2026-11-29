@@ -27,6 +27,7 @@ LIVE_DB="${RESTORE_TEST_LIVE_DB-pededit}"
 # The newest dump should be last night's. Older than this and backups have
 # stopped, which is the thing this test most needs to notice.
 MAX_AGE_HOURS="${RESTORE_TEST_MAX_AGE_HOURS:-48}"
+SECONDS_PER_HOUR=3600
 SCRATCH="pededit_restore_test_$$"
 
 fail() {
@@ -52,7 +53,7 @@ DUMP="${1:-}"
 if [[ -z "$DUMP" ]]; then
     DUMP=$(find "$BACKUP_DIR" -maxdepth 1 -name 'pededit-db-*.dump' | sort | tail -n 1)
     [[ -n "$DUMP" ]] || fail "no pededit-db-*.dump in $BACKUP_DIR: the nightly backup has never succeeded"
-    age_hours=$(( ($(date +%s) - $(stat -c '%Y' "$DUMP")) / 3600 ))
+    age_hours=$(( ($(date +%s) - $(stat -c '%Y' "$DUMP")) / SECONDS_PER_HOUR ))
     (( age_hours <= MAX_AGE_HOURS )) \
         || fail "the newest dump, $DUMP, is $age_hours hours old: backups have stopped (systemctl status pededit-backup)"
 fi

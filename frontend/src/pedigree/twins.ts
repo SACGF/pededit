@@ -74,6 +74,8 @@ export function zygositiesInUse(pedigree: Pedigree): Set<Zygosity> {
 
 /** Font size (px) of the "?" on a fork of unknown zygosity. */
 export const TWIN_QUESTION_FONT_SIZE = 11;
+/** How far (px) below the point it is centred on the baseline of the "?" goes. */
+export const TWIN_QUESTION_BASELINE_DROP = TWIN_QUESTION_FONT_SIZE * 0.35;
 
 /**
  * Individual id to twin set key ("partnershipId:index") and zygosity, for

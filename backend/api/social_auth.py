@@ -22,6 +22,9 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from .throttling import AuthLoginThrottle
 
+# How long a request to GitHub may take before sign-in gives up.
+GITHUB_TIMEOUT_SECONDS = 10
+
 
 def _jwt_pair(user):
     refresh = RefreshToken.for_user(user)
@@ -98,7 +101,7 @@ class GitHubLoginView(APIView):
                 "code": ser.validated_data["code"],
             },
             headers={"Accept": "application/json"},
-            timeout=10,
+            timeout=GITHUB_TIMEOUT_SECONDS,
         )
         token_data = token_resp.json()
         access_token = token_data.get("access_token")
@@ -115,7 +118,7 @@ class GitHubLoginView(APIView):
 
         # Fetch user profile
         user_resp = http_requests.get(
-            "https://api.github.com/user", headers=gh_headers, timeout=10
+            "https://api.github.com/user", headers=gh_headers, timeout=GITHUB_TIMEOUT_SECONDS
         )
         if user_resp.status_code != 200:
             return Response(
@@ -130,7 +133,7 @@ class GitHubLoginView(APIView):
             emails_resp = http_requests.get(
                 "https://api.github.com/user/emails",
                 headers=gh_headers,
-                timeout=10,
+                timeout=GITHUB_TIMEOUT_SECONDS,
             )
             if emails_resp.status_code == 200:
                 for entry in emails_resp.json():

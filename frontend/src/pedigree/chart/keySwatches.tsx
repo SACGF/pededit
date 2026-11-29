@@ -1,15 +1,20 @@
 import type { Pedigree, Tag, LifeStatus, Sex } from "@pedigree-editor/layout-engine";
 import type { Zygosity, ChildlessStatus, Adoption, ReproductiveRole } from "@pedigree-editor/layout-engine";
-import { conditionSection, conditionPaint, conditionCarrierPaint, sectorPath, tagCanvasText, PLAIN_CARRIER_TAG, PLAIN_CARRIER_ANGLES, ANNOTATION_DOT_RADIUS, TAG_TEXT_FONT_SIZE } from "../tags";
+import { conditionSection, conditionPaint, conditionCarrierPaint, sectorPath, tagCanvasText, PLAIN_CARRIER_TAG, PLAIN_CARRIER_ANGLES, ANNOTATION_DOT_RADIUS, TAG_TEXT_FONT_SIZE, LEGEND_SWATCH } from "../tags";
 import { SymbolShape, standaloneGlyph, ProbandArrow, FamilyHistoryMark, DocumentedMark, RegionFill } from "./symbols";
+import { OUTLINE_INSET } from "../constants";
+import { ARROWHEAD_SIZE } from "../proband";
+import { DUPLICATE_ARC_DASH } from "./DuplicateArc";
 import { PLAIN_CARRIER_PAINT } from "../tagFills";
-import { lifeStatusCaption } from "../lifeStatus";
+import { lifeStatusCaption, carrierDot } from "../lifeStatus";
 import { type ArrowKind } from "../proband";
 import { ADOPTION_DASH } from "../adoption";
 import { endedMarkSegments } from "../ended";
+import { CHILDLESS_DROP, CHILDLESS_BAR, CHILDLESS_BAR_GAP } from "../childless";
+import { TWIN_QUESTION_FONT_SIZE } from "../twins";
 import { segmentsPathD } from "../sibshipPath";
 import type { KeyRow } from "../keyRows";
-import { LINE_WIDTH } from "../constants";
+import { LINE_WIDTH, DECEASED_OVERHANG } from "../constants";
 
 /**
  * The swatches of the chart's key, one `<svg>` each with its own size and
@@ -23,50 +28,88 @@ export const LEGEND_SYMBOL_SIZE = 24;
 /** Width (px) of the legend's swatch column, which the widest swatches (couple lines) fill. */
 export const LEGEND_ICON_WIDTH = 48;
 const SZ = LEGEND_SYMBOL_SIZE;
+/** Room (px) round the symbol in an ordinary swatch. */
+const SWATCH_MARGIN = 2;
+/** Side (px) of an ordinary swatch: the symbol and its margin. */
+const SWATCH = SZ + 2 * SWATCH_MARGIN;
+/** Room (px) round the symbol where a mark reaches outside it: the deceased slash, a loss's caption. */
+const WIDE_MARGIN = 6;
+const WIDE_SWATCH = SZ + 2 * WIDE_MARGIN;
+/** Height (px) of a swatch that is a line alone. */
+const LINE_SWATCH_HEIGHT = 20;
+/** The middle of a line swatch: where its couple line runs, and where marks hang from it. */
+const LINE_X = LEGEND_ICON_WIDTH / 2, LINE_Y = LINE_SWATCH_HEIGHT / 2;
+/** Each line of the consanguineous swatch is this far (px) from the middle. */
+const DOUBLE_LINE_OFFSET = 3;
+/** Width (px) of a text tag's swatch. */
+const TEXT_SWATCH_WIDTH = 40;
+/** Outline width (px) of a tag's square swatch. */
+const TAG_SWATCH_STROKE = 1.5;
+/** Font size (px) of a mark that is its own swatch: "+/-", "E", "F". */
+const MARK_FONT_SIZE = 12;
+/** Font size (px) of the AMAB / AFAB / UAAB swatch. */
+const CODE_FONT_SIZE = 10;
+/** Font size (px) of the "n" in the collapsed branch swatch. */
+const BRANCH_N_FONT_SIZE = 11;
+
+/** An ordinary swatch: the symbol's box from (0, 0), with `SWATCH_MARGIN` round it. */
+function SymbolSwatch({ children }: { children: React.ReactNode }) {
+  return <svg width={SWATCH} height={SWATCH} viewBox={`${-SWATCH_MARGIN} ${-SWATCH_MARGIN} ${SWATCH} ${SWATCH}`}>{children}</svg>;
+}
+
+/** A swatch with no symbol box (text, a dot, lines), drawn from its top left corner. */
+function PlainSwatch({ width = SWATCH, height = SWATCH, children }: { width?: number; height?: number; children: React.ReactNode }) {
+  return <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>{children}</svg>;
+}
+
+/** A swatch of lines alone, as wide as the swatch column. */
+function LineSwatch({ height = LINE_SWATCH_HEIGHT, children }: { height?: number; children: React.ReactNode }) {
+  return <PlainSwatch width={LEGEND_ICON_WIDTH} height={height}>{children}</PlainSwatch>;
+}
+
+/**
+ * The outline of a plain sex symbol in the box from (0, 0) to (SZ, SZ), inset
+ * by half its stroke as on the chart.
+ */
+function Outline({ sex, fill }: { sex: Sex; fill: string }) {
+  const c = SZ / 2, i = OUTLINE_INSET;
+  return (
+    <>
+      {sex === "male" && (
+        <rect x={i} y={i} width={SZ - 2 * i} height={SZ - 2 * i} stroke="black" strokeWidth={LINE_WIDTH} fill={fill} />
+      )}
+      {sex === "female" && (
+        <circle cx={c} cy={c} r={c - i} stroke="black" strokeWidth={LINE_WIDTH} fill={fill} />
+      )}
+      {sex === "unknown" && (
+        <polygon
+          points={`${c},${i} ${SZ - i},${c} ${c},${SZ - i} ${i},${c}`}
+          stroke="black" strokeWidth={LINE_WIDTH} fill={fill}
+        />
+      )}
+    </>
+  );
+}
 
 // ── Inline SVG symbol renderers ────────────────────────────────────────────────
 
 function SymbolSvg({ sex, affected = false, carrier = false }: { sex: Sex; affected?: boolean; carrier?: boolean }) {
   const fill = affected ? "black" : "white";
-  const cx = SZ / 2, cy = SZ / 2, r = SZ / 2 - 1;
   return (
-    <svg width="28" height="28" viewBox="-2 -2 28 28">
-      {sex === "male" && (
-        <rect x={1} y={1} width={SZ - 2} height={SZ - 2} stroke="black" strokeWidth={LINE_WIDTH} fill={fill} />
-      )}
-      {sex === "female" && (
-        <circle cx={cx} cy={cy} r={r} stroke="black" strokeWidth={LINE_WIDTH} fill={fill} />
-      )}
-      {sex === "unknown" && (
-        <polygon
-          points={`${cx},1 ${SZ - 1},${cy} ${cx},${SZ - 1} 1,${cy}`}
-          stroke="black" strokeWidth={LINE_WIDTH} fill={fill}
-        />
-      )}
+    <SymbolSwatch>
+      <Outline sex={sex} fill={fill} />
       {carrier && !affected && (
-        <circle cx={cx} cy={cy} r={SZ * 0.15} fill="black" />
+        <circle {...carrierDot(undefined, SZ)} fill="black" />
       )}
-    </svg>
+    </SymbolSwatch>
   );
 }
 
 function DeceasedSvg({ sex }: { sex: Sex }) {
-  const cx = SZ / 2, cy = SZ / 2, r = SZ / 2 - 1;
   return (
-    <svg width="36" height="36" viewBox="-6 -6 36 36">
-      {sex === "male" && (
-        <rect x={1} y={1} width={SZ - 2} height={SZ - 2} stroke="black" strokeWidth={LINE_WIDTH} fill="white" />
-      )}
-      {sex === "female" && (
-        <circle cx={cx} cy={cy} r={r} stroke="black" strokeWidth={LINE_WIDTH} fill="white" />
-      )}
-      {sex === "unknown" && (
-        <polygon
-          points={`${cx},1 ${SZ - 1},${cy} ${cx},${SZ - 1} 1,${cy}`}
-          stroke="black" strokeWidth={LINE_WIDTH} fill="white"
-        />
-      )}
-      <line x1={-4} y1={-4} x2={SZ + 4} y2={SZ + 4} stroke="black" strokeWidth={LINE_WIDTH} />
+    <svg width={WIDE_SWATCH} height={WIDE_SWATCH} viewBox={`${-WIDE_MARGIN} ${-WIDE_MARGIN} ${WIDE_SWATCH} ${WIDE_SWATCH}`}>
+      <Outline sex={sex} fill="white" />
+      <line x1={-DECEASED_OVERHANG} y1={-DECEASED_OVERHANG} x2={SZ + DECEASED_OVERHANG} y2={SZ + DECEASED_OVERHANG} stroke="black" strokeWidth={LINE_WIDTH} />
     </svg>
   );
 }
@@ -85,27 +128,27 @@ function FamilyHistorySvg({ sex }: { sex: Sex }) {
 function PlainCarrierSvg({ sex }: { sex: Sex }) {
   const [start, end] = PLAIN_CARRIER_ANGLES;
   return (
-    <svg width="28" height="28" viewBox="-2 -2 28 28">
+    <SymbolSwatch>
       <SymbolShape glyph={{ ...standaloneGlyph({ id: "legend", sex, affected: false, sibOrder: 0 }), paint: { sectors: [{ tag: PLAIN_CARRIER_TAG, start, end, ...PLAIN_CARRIER_PAINT, carrier: true }], base: "white", core: false, dot: false } }} size={SZ} clipId={`legend-plain-carrier-${sex}`} />
-    </svg>
+    </SymbolSwatch>
   );
 }
 
 /** Presymptomatic carrier: the canvas's own symbol with its vertical line. */
 function PresymptomaticSvg({ sex }: { sex: Sex }) {
   return (
-    <svg width="28" height="28" viewBox="-2 -2 28 28">
+    <SymbolSwatch>
       <SymbolShape glyph={standaloneGlyph({ id: "legend", sex, affected: false, presymptomatic: true, sibOrder: 0 })} size={SZ} />
-    </svg>
+    </SymbolSwatch>
   );
 }
 
 /** "+/-" (2022) or "E" (2008) for the result marks row. */
 function EvaluationSvg({ mark }: { mark: string }) {
   return (
-    <svg width="28" height="28" viewBox="0 0 28 28">
-      <text x={14} y={18} textAnchor="middle" fontFamily="sans-serif" fontSize={12} fill="black">{mark}</text>
-    </svg>
+    <PlainSwatch>
+      <text x={SWATCH / 2} y={SWATCH / 2 + MARK_FONT_SIZE / 3} textAnchor="middle" fontFamily="sans-serif" fontSize={MARK_FONT_SIZE} fill="black">{mark}</text>
+    </PlainSwatch>
   );
 }
 
@@ -122,26 +165,14 @@ function DocumentedSvg({ sex }: { sex: Sex }) {
 
 /** Proband arrow with its "P", or the consultand's without, drawn by the canvas's own ProbandArrow. */
 function ProbandSvg({ sex, kind }: { sex: Sex; kind: ArrowKind }) {
-  const cx = SZ / 2, cy = SZ / 2, r = SZ / 2 - 1;
   return (
     <svg width="46" height="46" viewBox="-30 -2 56 56">
       <defs>
-        <marker id="legend-arrowhead" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto">
-          <polygon points="0 0, 6 3, 0 6" fill="black" />
+        <marker id="legend-arrowhead" markerWidth={ARROWHEAD_SIZE} markerHeight={ARROWHEAD_SIZE} refX={ARROWHEAD_SIZE} refY={ARROWHEAD_SIZE / 2} orient="auto">
+          <polygon points={`0 0, ${ARROWHEAD_SIZE} ${ARROWHEAD_SIZE / 2}, 0 ${ARROWHEAD_SIZE}`} fill="black" />
         </marker>
       </defs>
-      {sex === "male" && (
-        <rect x={1} y={1} width={SZ - 2} height={SZ - 2} stroke="black" strokeWidth={LINE_WIDTH} fill="white" />
-      )}
-      {sex === "female" && (
-        <circle cx={cx} cy={cy} r={r} stroke="black" strokeWidth={LINE_WIDTH} fill="white" />
-      )}
-      {sex === "unknown" && (
-        <polygon
-          points={`${cx},1 ${SZ - 1},${cy} ${cx},${SZ - 1} 1,${cy}`}
-          stroke="black" strokeWidth={LINE_WIDTH} fill="white"
-        />
-      )}
+      <Outline sex={sex} fill="white" />
       <ProbandArrow size={SZ} kind={kind} markerId="legend-arrowhead" />
     </svg>
   );
@@ -152,35 +183,36 @@ function ProbandSvg({ sex, kind }: { sex: Sex; kind: ArrowKind }) {
  * text. `carrier`: the condition's carrier fill.
  */
 export function TagSwatchSvg({ tag, pedigree, carrier = false }: { tag: Tag; pedigree: Pedigree; carrier?: boolean }) {
-  const s = 16, x = 6, y = 6, cx = x + s / 2, cy = y + s / 2;
+  // The square at the size the export key draws it, in the middle of an ordinary swatch.
+  const s = LEGEND_SWATCH, x = (SWATCH - s) / 2, y = x, cx = x + s / 2, cy = y + s / 2;
   const paint = carrier ? conditionCarrierPaint(tag, pedigree) : conditionPaint(tag, pedigree);
   if (tag.style === "quadrant") {
     const [start, end] = conditionSection(tag, pedigree).angles;
     const clipId = `legend-clip-${tag.id}${carrier ? "-carrier" : ""}`;
     return (
-      <svg width="28" height="28" viewBox="0 0 28 28">
+      <PlainSwatch>
         <clipPath id={clipId}><rect x={x} y={y} width={s} height={s} /></clipPath>
-        <rect x={x} y={y} width={s} height={s} fill="white" stroke="black" strokeWidth={1.5} />
+        <rect x={x} y={y} width={s} height={s} fill="white" stroke="black" strokeWidth={TAG_SWATCH_STROKE} />
         <g clipPath={`url(#${clipId})`}>
           <RegionFill fill={paint.fill} color={paint.color} d={sectorPath(cx, cy, s, start, end)} box={{ x, y, size: s }} clipId={`${clipId}-fill`} />
         </g>
-        <rect x={x} y={y} width={s} height={s} fill="none" stroke="black" strokeWidth={1.5} />
-      </svg>
+        <rect x={x} y={y} width={s} height={s} fill="none" stroke="black" strokeWidth={TAG_SWATCH_STROKE} />
+      </PlainSwatch>
     );
   }
   if (tag.style === "dot") {
     return (
-      <svg width="28" height="28" viewBox="0 0 28 28">
-        <circle cx={14} cy={14} r={ANNOTATION_DOT_RADIUS} fill={paint.color} />
-      </svg>
+      <PlainSwatch>
+        <circle cx={SWATCH / 2} cy={SWATCH / 2} r={ANNOTATION_DOT_RADIUS} fill={paint.color} />
+      </PlainSwatch>
     );
   }
   return (
-    <svg width="40" height="28" viewBox="0 0 40 28">
-      <text x={20} y={14 + TAG_TEXT_FONT_SIZE / 2 - 1} textAnchor="middle" fontFamily="sans-serif" fontSize={TAG_TEXT_FONT_SIZE} fill={paint.color}>
+    <PlainSwatch width={TEXT_SWATCH_WIDTH}>
+      <text x={TEXT_SWATCH_WIDTH / 2} y={SWATCH / 2 + TAG_TEXT_FONT_SIZE / 2 - 1} textAnchor="middle" fontFamily="sans-serif" fontSize={TAG_TEXT_FONT_SIZE} fill={paint.color}>
         {tagCanvasText(tag)}
       </text>
-    </svg>
+    </PlainSwatch>
   );
 }
 
@@ -188,9 +220,9 @@ export function TagSwatchSvg({ tag, pedigree, carrier = false }: { tag: Tag; ped
 function AffectedCoreSvg({ sex }: { sex: Sex }) {
   const sample: Tag = { id: "legend-sample", label: "", color: "#bdbdbd", style: "quadrant" };
   return (
-    <svg width="28" height="28" viewBox="-2 -2 28 28">
+    <SymbolSwatch>
       <SymbolShape glyph={{ ...standaloneGlyph({ id: "", sex, affected: true, sibOrder: 0 }), paint: { sectors: [{ tag: sample, start: 0, end: 360, color: sample.color, fill: "solid" }], base: "white", core: true, dot: false } }} size={SZ} clipId="legend-affected-core" />
-    </svg>
+    </SymbolSwatch>
   );
 }
 
@@ -206,18 +238,18 @@ function AdoptedSvg({ sex, adopted }: { sex: Sex; adopted: Adoption }) {
 /** "D" or "S" inside the symbol, from the canvas renderer. */
 function RoleSvg({ sex, role }: { sex: Sex; role: ReproductiveRole }) {
   return (
-    <svg width="28" height="28" viewBox="-2 -2 28 28">
+    <SymbolSwatch>
       <SymbolShape glyph={standaloneGlyph({ id: "", sex, affected: false, sibOrder: 0, reproductiveRole: role })} size={SZ} clipId={`legend-role-${role}`} />
-    </svg>
+    </SymbolSwatch>
   );
 }
 
 /** A slanting line of assisted reproduction, dashed for a social parent. */
 function AssistedLineSvg({ dashed }: { dashed: boolean }) {
   return (
-    <svg width="48" height="20" viewBox="0 0 48 20">
+    <LineSwatch>
       <line x1={14} y1={2} x2={34} y2={18} stroke="black" strokeWidth={LINE_WIDTH} strokeDasharray={dashed ? ADOPTION_DASH : undefined} />
-    </svg>
+    </LineSwatch>
   );
 }
 
@@ -225,19 +257,19 @@ function AssistedLineSvg({ dashed }: { dashed: boolean }) {
 function CollapsedBranchSvg() {
   const c = SZ / 2;
   return (
-    <svg width="28" height="28" viewBox="-2 -2 28 28">
-      <polygon points={`${c},1 ${SZ - 1},${c} ${c},${SZ - 1} 1,${c}`} stroke="black" strokeWidth={LINE_WIDTH} fill="white" />
-      <text x={c} y={c + 4} textAnchor="middle" fontFamily="sans-serif" fontSize={11} fontStyle="italic">n</text>
-    </svg>
+    <SymbolSwatch>
+      <Outline sex="unknown" fill="white" />
+      <text x={c} y={c + 4} textAnchor="middle" fontFamily="sans-serif" fontSize={BRANCH_N_FONT_SIZE} fontStyle="italic">n</text>
+    </SymbolSwatch>
   );
 }
 
 /** Pregnancy / loss symbols reuse the canvas renderer so the legend matches exactly. */
 function LifeStatusSvg({ sex, lifeStatus }: { sex: Sex; lifeStatus: LifeStatus }) {
   // Extra room below for the "SB" / "ECT" caption and the stillbirth slash overhang.
-  const h = lifeStatusCaption(lifeStatus) ? 42 : 40;
+  const h = WIDE_SWATCH + (lifeStatusCaption(lifeStatus) ? 6 : 4);
   return (
-    <svg width="36" height={h} viewBox={`-6 -6 36 ${h}`}>
+    <svg width={WIDE_SWATCH} height={h} viewBox={`${-WIDE_MARGIN} ${-WIDE_MARGIN} ${WIDE_SWATCH} ${h}`}>
       <SymbolShape glyph={standaloneGlyph({ id: "", sex, affected: false, sibOrder: 0, lifeStatus })} size={SZ} clipId={`legend-life-${lifeStatus}`} />
     </svg>
   );
@@ -245,34 +277,37 @@ function LifeStatusSvg({ sex, lifeStatus }: { sex: Sex; lifeStatus: LifeStatus }
 
 function CoupleSvg() {
   return (
-    <svg width="48" height="20" viewBox="0 0 48 20">
-      <line x1={0} y1={10} x2={48} y2={10} stroke="black" strokeWidth={LINE_WIDTH} />
-    </svg>
+    <LineSwatch>
+      <line x1={0} y1={LINE_Y} x2={LEGEND_ICON_WIDTH} y2={LINE_Y} stroke="black" strokeWidth={LINE_WIDTH} />
+    </LineSwatch>
   );
 }
 
 /** Couple line with the childless mark under it. */
 function ChildlessSvg({ status }: { status: ChildlessStatus }) {
+  // The mark at its size on the chart, hung from a couple line near the top of the swatch.
+  const top = 4, bar = top + CHILDLESS_DROP;
+  const left = LINE_X - CHILDLESS_BAR / 2, right = LINE_X + CHILDLESS_BAR / 2;
   return (
-    <svg width="48" height="28" viewBox="0 0 48 28">
-      <line x1={0} y1={4} x2={48} y2={4} stroke="black" strokeWidth={LINE_WIDTH} />
-      <line x1={24} y1={4} x2={24} y2={22} stroke="black" strokeWidth={LINE_WIDTH} />
-      <line x1={17} y1={22} x2={31} y2={22} stroke="black" strokeWidth={LINE_WIDTH} />
-      {status === "infertility" && <line x1={17} y1={18} x2={31} y2={18} stroke="black" strokeWidth={LINE_WIDTH} />}
-    </svg>
+    <LineSwatch height={SWATCH}>
+      <line x1={0} y1={top} x2={LEGEND_ICON_WIDTH} y2={top} stroke="black" strokeWidth={LINE_WIDTH} />
+      <line x1={LINE_X} y1={top} x2={LINE_X} y2={bar} stroke="black" strokeWidth={LINE_WIDTH} />
+      <line x1={left} y1={bar} x2={right} y2={bar} stroke="black" strokeWidth={LINE_WIDTH} />
+      {status === "infertility" && <line x1={left} y1={bar - CHILDLESS_BAR_GAP} x2={right} y2={bar - CHILDLESS_BAR_GAP} stroke="black" strokeWidth={LINE_WIDTH} />}
+    </LineSwatch>
   );
 }
 
 /** Twin fork: two drops from one point on the bar, a bar across for MZ, "?" for unknown. */
 function TwinsSvg({ zygosity }: { zygosity: Zygosity }) {
   return (
-    <svg width="48" height="28" viewBox="0 0 48 28">
+    <LineSwatch height={SWATCH}>
       <line x1={8} y1={3} x2={40} y2={3} stroke="black" strokeWidth={LINE_WIDTH} />
       <line x1={24} y1={3} x2={12} y2={27} stroke="black" strokeWidth={LINE_WIDTH} />
       <line x1={24} y1={3} x2={36} y2={27} stroke="black" strokeWidth={LINE_WIDTH} />
       {zygosity === "monozygotic" && <line x1={18} y1={15} x2={30} y2={15} stroke="black" strokeWidth={LINE_WIDTH} />}
-      {zygosity === "unknown" && <text x={24} y={19} textAnchor="middle" fontFamily="sans-serif" fontSize={11} fontWeight="bold">?</text>}
-    </svg>
+      {zygosity === "unknown" && <text x={24} y={19} textAnchor="middle" fontFamily="sans-serif" fontSize={TWIN_QUESTION_FONT_SIZE} fontWeight="bold">?</text>}
+    </LineSwatch>
   );
 }
 
@@ -280,36 +315,36 @@ function TwinsSvg({ zygosity }: { zygosity: Zygosity }) {
 /** The dashed arc joining two copies of someone drawn more than once. */
 function DuplicateArcSvg() {
   return (
-    <svg width="48" height="20" viewBox="0 0 48 20">
-      <path d="M 4 17 Q 24 -5 44 17" stroke="black" strokeWidth={LINE_WIDTH} strokeDasharray="6 4" fill="none" />
-    </svg>
+    <LineSwatch>
+      <path d="M 4 17 Q 24 -5 44 17" stroke="black" strokeWidth={LINE_WIDTH} strokeDasharray={DUPLICATE_ARC_DASH} fill="none" />
+    </LineSwatch>
   );
 }
 
 function EndedSvg() {
   return (
-    <svg width="48" height="20" viewBox="0 0 48 20">
-      <line x1={0} y1={10} x2={48} y2={10} stroke="black" strokeWidth={LINE_WIDTH} />
-      <path d={segmentsPathD(endedMarkSegments(24, 10))} stroke="black" strokeWidth={LINE_WIDTH} fill="none" />
-    </svg>
+    <LineSwatch>
+      <line x1={0} y1={LINE_Y} x2={LEGEND_ICON_WIDTH} y2={LINE_Y} stroke="black" strokeWidth={LINE_WIDTH} />
+      <path d={segmentsPathD(endedMarkSegments(LINE_X, LINE_Y))} stroke="black" strokeWidth={LINE_WIDTH} fill="none" />
+    </LineSwatch>
   );
 }
 
 function ConsanguineousSvg() {
   return (
-    <svg width="48" height="20" viewBox="0 0 48 20">
-      <line x1={0} y1={7}  x2={48} y2={7}  stroke="black" strokeWidth={LINE_WIDTH} />
-      <line x1={0} y1={13} x2={48} y2={13} stroke="black" strokeWidth={LINE_WIDTH} />
-    </svg>
+    <LineSwatch>
+      <line x1={0} y1={LINE_Y - DOUBLE_LINE_OFFSET} x2={LEGEND_ICON_WIDTH} y2={LINE_Y - DOUBLE_LINE_OFFSET} stroke="black" strokeWidth={LINE_WIDTH} />
+      <line x1={0} y1={LINE_Y + DOUBLE_LINE_OFFSET} x2={LEGEND_ICON_WIDTH} y2={LINE_Y + DOUBLE_LINE_OFFSET} stroke="black" strokeWidth={LINE_WIDTH} />
+    </LineSwatch>
   );
 }
 
 /** The AMAB / AFAB / UAAB code written under a symbol drawn by gender identity. */
 function CodeSvg({ code }: { code: string }) {
   return (
-    <svg width="28" height="28" viewBox="0 0 28 28">
-      <text x={14} y={17} textAnchor="middle" fontFamily="sans-serif" fontSize={10} fill="black">{code}</text>
-    </svg>
+    <PlainSwatch>
+      <text x={SWATCH / 2} y={SWATCH / 2 + 3} textAnchor="middle" fontFamily="sans-serif" fontSize={CODE_FONT_SIZE} fill="black">{code}</text>
+    </PlainSwatch>
   );
 }
 

@@ -12,6 +12,9 @@ function nameOf(pedigree: Pedigree, id: string): string {
   return personLabel(pedigree, id, "unnamed");
 }
 
+/** Most matches the search lists. */
+const MAX_MATCHES = 8;
+
 function matchRank(ind: Pedigree["individuals"][number], q: string): number {
   const name = (ind.name ?? "").trim().toLowerCase();
   if (name === q) return 0;
@@ -47,7 +50,7 @@ export function PickingBanner() {
       .filter(i => !isPartner || !linkPartnerProblem(pedigree, picking.individualId, i.id))
       .filter(i => picking.kind !== "donor" || !addDonorProblem(pedigree, picking.childId, picking.gamete, i.id))
       .filter(i => picking.kind !== "surrogate" || !addSurrogateProblem(pedigree, picking.childId, i.id))
-      .slice(0, 8)
+      .slice(0, MAX_MATCHES)
     : [];
 
   const partnership = picking.kind === "child" ? pedigree.partnerships.find(p => p.id === picking.partnershipId) : undefined;

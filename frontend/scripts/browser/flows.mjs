@@ -13,8 +13,20 @@ import { pathToFileURL } from "node:url";
 import {
   BROWSER_DIR, FRONTEND_DIR, REPO_ROOT, UsageError, closeBrowser, main, parseArgs, launchBrowser, newContext,
   assertServerUp, loadFixture, postFixture, collect, gotoAndSettle, runSteps, waitForSaved, resolveFindings, SourceMapper,
-  servedInfo, servedLines, displayPath, baseUrl, errorLines, STEP_KINDS,
+  servedInfo, servedLines, displayPath, baseUrl, errorLines, parseViewport, STEP_KINDS,
+  DEFAULT_STEP_TIMEOUT_MS, SAVED_TIMEOUT_MS,
 } from "./harness.mjs";
+
+// The flows wait less than the one-page tools by default: each asserts what it waits for.
+/** --wait: settle time after a load. */
+const FLOW_WAIT_MS = 1200;
+/** --step-wait: pause after each step. */
+const FLOW_STEP_WAIT_MS = 250;
+/** Is Django answering at all, before any flow runs. */
+const HEALTH_TIMEOUT_MS = 5000;
+/** Longest value shown in a failed check, and longest response body. */
+const SHOWN_VALUE_CHARS = 300;
+const SHOWN_BODY_CHARS = 3000;
 
 const HELP = `usage: node frontend/scripts/browser/flows.mjs [NAME ...] [--list] [--verbose]
 
@@ -28,15 +40,15 @@ failed. Exits 0 when all pass.
   --verbose           Print every check as it passes.
   --out-dir DIR       Where downloads and failure screenshots go
                       (default frontend/test-output/browser/flows/).
-  --wait MS           Settle time after a load (default 1200).
-  --timeout MS        Per-step timeout (default 5000).
-  --step-wait MS      Pause after each step (default 250).`;
+  --wait MS           Settle time after a load (default ${FLOW_WAIT_MS}).
+  --timeout MS        Per-step timeout (default ${DEFAULT_STEP_TIMEOUT_MS}).
+  --step-wait MS      Pause after each step (default ${FLOW_STEP_WAIT_MS}).`;
 
 class CheckFailed extends Error {}
 
 const show = v => {
   const s = typeof v === "string" ? JSON.stringify(v) : JSON.stringify(v);
-  return s === undefined ? String(v) : s.length > 300 ? `${s.slice(0, 300)}...` : s;
+  return s === undefined ? String(v) : s.length > SHOWN_VALUE_CHARS ? `${s.slice(0, SHOWN_VALUE_CHARS)}...` : s;
 };
 /**
  * JSON with every object's keys in order, so two values holding the same
@@ -69,7 +81,7 @@ function makeT({ context, base, flags, outDir, name }) {
     /** Open a path of the app. */
     async open(target = "/") {
       if (!t.page) await t._newPage();
-      await gotoAndSettle(t.page, new URL(target, base).toString(), flags.wait ?? 1200);
+      await gotoAndSettle(t.page, new URL(target, base).toString(), flags.wait ?? FLOW_WAIT_MS);
     },
     /** Save a fixture through the API (anonymously, or as the agent) and open it in the editor. Returns its id. */
     async openFixture(spec) {
@@ -95,7 +107,7 @@ function makeT({ context, base, flags, outDir, name }) {
     async steps(...steps) {
       const before = t.findings.steps.length;
       await runSteps(t.page, steps, t.findings, {
-        timeout: flags.timeout ?? 5000, stepWait: flags["step-wait"] ?? 250, wait: flags.wait ?? 1200, downloadDir: t.downloads,
+        timeout: flags.timeout ?? DEFAULT_STEP_TIMEOUT_MS, stepWait: flags["step-wait"] ?? FLOW_STEP_WAIT_MS, wait: flags.wait ?? FLOW_WAIT_MS, downloadDir: t.downloads,
       });
       const failed = t.findings.steps.slice(before).find(s => !s.ok);
       if (failed) throw new CheckFailed(`step --${failed.kind} ${failed.arg ?? ""} could not run: ${failed.error}`);
@@ -149,7 +161,7 @@ function makeT({ context, base, flags, outDir, name }) {
     drawn: () => t.page.evaluate(() => [...new Set([...document.querySelectorAll("[data-individual-id]")].map(e => e.getAttribute("data-individual-id")))]),
     undoDepth: () => t.page.evaluate(() => window.__pededit.usePedigreeStore.getState().past.length),
     async saved() {
-      if (!(await waitForSaved(t.page))) throw new CheckFailed("auto-save had not finished after 8 s");
+      if (!(await waitForSaved(t.page))) throw new CheckFailed(`auto-save had not finished after ${SAVED_TIMEOUT_MS / 1000} s`);
     },
     /**
      * A request to the API through Vite, as a script would make it: `token`
@@ -181,7 +193,7 @@ function makeT({ context, base, flags, outDir, name }) {
     async status(res, expected, what) {
       if (res.status !== expected) {
         const body = await res.text().catch(e => `(could not read the body: ${e.message})`);
-        const shown = body.length > 3000 ? `${body.slice(0, 3000)}...` : body;
+        const shown = body.length > SHOWN_BODY_CHARS ? `${body.slice(0, SHOWN_BODY_CHARS)}...` : body;
         throw new CheckFailed(`${what}: expected status ${expected}, got ${res.status} from ${res.url}; body:\n${shown.replace(/^/gm, "            ")}`);
       }
       t._pass(what);
@@ -244,7 +256,7 @@ await main(async () => {
   // The flows create and delete pedigrees, so they never run against another machine.
   const base = baseUrl();
   await assertServerUp(base);
-  try { await fetch(new URL("/api/health/", base), { signal: AbortSignal.timeout(5000) }); }
+  try { await fetch(new URL("/api/health/", base), { signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS) }); }
   catch { throw new UsageError("the flows need Django as well as Vite: node frontend/scripts/browser/servers.mjs up"); }
   const served = await servedInfo(base);
   const outDir = path.resolve(flags["out-dir"] ?? path.join(FRONTEND_DIR, "test-output", "browser", "flows"));
@@ -257,7 +269,7 @@ await main(async () => {
   try {
     for (const flow of chosen) {
       const started = Date.now();
-      const context = await newContext(browser, { asAgent: flow.asAgent ?? false, viewport: flow.viewport ?? { width: 1440, height: 900 }, device: flow.device });
+      const context = await newContext(browser, { asAgent: flow.asAgent ?? false, viewport: flow.viewport ?? parseViewport(), device: flow.device });
       const t = makeT({ context, base, flags, outDir, name: flow.name });
       let failure = null;
       try {

@@ -281,9 +281,11 @@ echo "==> Waiting for the health check"
 # check tells its commit to (backend/api/health.py).
 EXPECTED="$NEW"
 HEALTH_URL="http://127.0.0.1:8000/api/health/"
+# Asked once a second for this long before the deploy is called failed.
+HEALTH_WAIT_SECONDS=30
 CODE=""
 BODY=""
-for _ in $(seq 1 30); do
+for _ in $(seq 1 "$HEALTH_WAIT_SECONDS"); do
     if OUT=$(curl -sS -w '\n%{http_code}' "$HEALTH_URL" 2>/dev/null); then
         CODE="${OUT##*$'\n'}"
         BODY="${OUT%$'\n'*}"
@@ -299,7 +301,7 @@ for _ in $(seq 1 30); do
     fi
     sleep 1
 done
-echo "Error: $HEALTH_URL did not return 200 within 30s" >&2
+echo "Error: $HEALTH_URL did not return 200 within ${HEALTH_WAIT_SECONDS}s" >&2
 if [[ -n "$CODE" ]]; then
     # 503 names the failing check: "database": "unavailable" or "disk": "low".
     echo "       last answer: HTTP $CODE $BODY" >&2

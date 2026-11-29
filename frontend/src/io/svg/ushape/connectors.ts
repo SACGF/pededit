@@ -8,7 +8,7 @@ import { symbolTopInset } from "../../../pedigree/lifeStatus";
 import { assistedLinks } from "../../../pedigree/assisted";
 import { ADOPTION_DASH } from "../../../pedigree/adoption";
 import { endedBreakX, endedMarkSegments, middleTaken } from "../../../pedigree/ended";
-import { twinMembership, TWIN_QUESTION_FONT_SIZE } from "../../../pedigree/twins";
+import { twinMembership, TWIN_QUESTION_BASELINE_DROP, TWIN_QUESTION_FONT_SIZE } from "../../../pedigree/twins";
 import { activeChildless, CHILDLESS_DROP, CHILDLESS_BAR, CHILDLESS_BAR_GAP, CHILDLESS_REASON_FONT_SIZE } from "../../../pedigree/childless";
 import { CONSANGUINEOUS_GAP, LINE_WIDTH, NODE_SIZE } from "../../../pedigree/constants";
 import { HALF, BAR_CLEARANCE, DUP_LINK_INSET, groupBy, r, escapeXml } from "./constants";
@@ -22,6 +22,13 @@ import { trackPoint, memberU, descentU, type Geom, type UShapeLayout, type Built
 function childDropEndOffset(ind: Individual | undefined): number {
   return -NODE_SIZE / 2 + symbolTopInset(ind?.lifeStatus, NODE_SIZE);
 }
+
+/** Distance along the track, either side of a point, between the two points that give the track's direction there. */
+const TANGENT_STEP = 0.01;
+/** A diagonal follows the curve with a point every this many px along the track. */
+const DIAGONAL_STEP_PX = 12;
+/** A sibship bar shorter than this is not drawn. */
+const MIN_BAR_LENGTH = 0.01;
 
 export const LINE_ATTRS = `fill="none" stroke="black" stroke-width="${LINE_WIDTH}" stroke-linecap="round"`;
 
@@ -44,8 +51,7 @@ export function trackPath(u1: number, u2: number, offset: number, g: Geom, attrs
 
 /** A short segment along the track direction at (u, offset), centred there, 2 * halfLen long. */
 export function tangentSeg(u: number, offset: number, halfLen: number, g: Geom): string {
-  const eps = 0.01;
-  const a = trackPoint(u - eps, offset, g), b = trackPoint(u + eps, offset, g);
+  const a = trackPoint(u - TANGENT_STEP, offset, g), b = trackPoint(u + TANGENT_STEP, offset, g);
   const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
   const dx = (b.x - a.x) / len * halfLen, dy = (b.y - a.y) / len * halfLen;
   const c = trackPoint(u, offset, g);
@@ -54,8 +60,7 @@ export function tangentSeg(u: number, offset: number, halfLen: number, g: Geom):
 
 /** The ended relationship strokes across the track at position u, leaning with the track. */
 export function endedSegs(u: number, offset: number, g: Geom): string[] {
-  const eps = 0.01;
-  const a = trackPoint(u - eps, offset, g), b = trackPoint(u + eps, offset, g);
+  const a = trackPoint(u - TANGENT_STEP, offset, g), b = trackPoint(u + TANGENT_STEP, offset, g);
   const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
   const tx = (b.x - a.x) / len, ty = (b.y - a.y) / len;
   const c = trackPoint(u, offset, g);
@@ -82,7 +87,7 @@ export const ADOPTED_IN_ATTRS = `${LINE_ATTRS} stroke-dasharray="${ADOPTION_DASH
  * across the tracks when the two points are far apart along the U).
  */
 export function diagonalPath(u1: number, o1: number, u2: number, o2: number, g: Geom, attrs = LINE_ATTRS): string {
-  const steps = Math.max(1, Math.ceil(Math.abs(u2 - u1) / 12));
+  const steps = Math.max(1, Math.ceil(Math.abs(u2 - u1) / DIAGONAL_STEP_PX));
   const pts: string[] = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
@@ -98,7 +103,9 @@ export function diagonalMid(u1: number, o1: number, u2: number, o2: number, g: G
   return { x: pt.x, y: pt.y };
 }
 
-export const DUP_ATTRS = `fill="none" stroke="black" stroke-width="1" stroke-dasharray="4 3"`;
+export const DUP_STROKE_WIDTH = 1;
+export const DUP_DASH = "4 3";
+export const DUP_ATTRS = `fill="none" stroke="black" stroke-width="${DUP_STROKE_WIDTH}" stroke-dasharray="${DUP_DASH}"`;
 
 export function renderConnectors(b: Built, layout: UShapeLayout, pedigree: Pedigree): string[] {
   const g = b.geom;
@@ -169,7 +176,7 @@ export function renderConnectors(b: Built, layout: UShapeLayout, pedigree: Pedig
       // The bar ends where the outermost drops start, at a twin fork rather than over the twin.
       const starts = w.kids.map(c => { const key = twins.get(c.blood)?.twinSet; return key !== undefined && forkU.has(key) ? forkU.get(key)! : c.u; });
       const lo = Math.min(uP, ...starts), hi = Math.max(uP, ...starts);
-      if (hi - lo > 0.01) out.push(trackPath(lo, hi, bar, g));
+      if (hi - lo > MIN_BAR_LENGTH) out.push(trackPath(lo, hi, bar, g));
       for (const l of links) {
         if (linkDone.has(linkKey(l)) || l.child !== w.kids[0]!.blood) continue;
         const from = layout.nodes.get(l.from);
@@ -203,7 +210,7 @@ export function renderConnectors(b: Built, layout: UShapeLayout, pedigree: Pedig
         for (let i = 0; i + 1 < sorted.length; i++) {
           const pa = mid(sorted[i]!), pb = mid(sorted[i + 1]!);
           if (z === "monozygotic") out.push(`<line x1="${r(pa.x)}" y1="${r(pa.y)}" x2="${r(pb.x)}" y2="${r(pb.y)}" ${LINE_ATTRS}/>`);
-          else out.push(`<text x="${r((pa.x + pb.x) / 2)}" y="${r((pa.y + pb.y) / 2 + TWIN_QUESTION_FONT_SIZE * 0.35)}" text-anchor="middle" font-family="sans-serif" font-size="${TWIN_QUESTION_FONT_SIZE}" font-weight="bold" fill="black">?</text>`);
+          else out.push(`<text x="${r((pa.x + pb.x) / 2)}" y="${r((pa.y + pb.y) / 2 + TWIN_QUESTION_BASELINE_DROP)}" text-anchor="middle" font-family="sans-serif" font-size="${TWIN_QUESTION_FONT_SIZE}" font-weight="bold" fill="black">?</text>`);
         }
       }
     }

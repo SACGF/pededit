@@ -14,6 +14,9 @@
 
 export const MAX_TEXT = 200;
 const MAX_FRAMES = 50;
+/** Component names a report keeps from React's component stack. */
+const MAX_COMPONENTS = 30;
+const MS_PER_SECOND = 1000;
 export const ID_PLACEHOLDER = "[id]";
 
 const UUID = /[0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12}/g;
@@ -131,7 +134,7 @@ export function componentNames(componentStack: unknown): string[] {
   for (const line of componentStack.split("\n")) {
     const name = /^\s*(?:at\s+)?([A-Za-z_$][\w$.]*)/.exec(line)?.[1];
     if (name && name !== "at" && IDENTIFIER.test(name.replace(/\./g, "_"))) names.push(name);
-    if (names.length >= 30) break;
+    if (names.length >= MAX_COMPONENTS) break;
   }
   return names;
 }
@@ -204,7 +207,7 @@ export function buildReport(thrown: unknown, ctx: ReportContext): Report {
 
   return {
     uuid: ctx.eventId ?? newUuid(),
-    timestamp: Math.floor((ctx.now ?? new Date()).getTime() / 1000),
+    timestamp: Math.floor((ctx.now ?? new Date()).getTime() / MS_PER_SECOND),
     environment: ctx.environment,
     level: "error",
     platform: "browser",

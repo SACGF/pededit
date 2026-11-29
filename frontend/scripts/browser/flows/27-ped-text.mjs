@@ -3,14 +3,16 @@
 // keeps the last good text; what is recorded on the chart survives a text
 // edit; a stretch of typing is one undo step; an edit on the chart writes the
 // text again.
+/** Longer than the pause after which the box reads its text (READ_DELAY_MS, PedTextTab.tsx). */
+const PAST_READ_DELAY_MS = 600;
+
 export default {
   name: "ped-text",
   about: "Import dialog's PED text link opens a blank pedigree on the Text tab; typed rows are drawn, a bad row is underlined and the chart stays; a note survives a text edit; one undo step; a chart edit rewrites the text; Export > PED as text; Copy",
   async run(t) {
     const box = '[data-testid="ped-text-input"]';
     const value = () => t.eval(sel => document.querySelector(sel).value, box);
-    // The box reads the text after a pause.
-    const typed = async text => { await t.fill(box, text); await t.sleep(600); };
+    const typed = async text => { await t.fill(box, text); await t.sleep(PAST_READ_DELAY_MS); };
     const named = async name => (await t.pedigree()).individuals.find(i => i.name === name);
 
     await t.open("/");

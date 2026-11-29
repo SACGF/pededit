@@ -5,6 +5,9 @@ import { sameSexCouple } from "../sameSex";
 import { personCouples } from "../partners";
 import { MenuItem } from "./menuParts";
 
+/** The count the panel opens with. */
+const DEFAULT_COUNT = 2;
+
 function clampCount(n: number): number {
   if (!Number.isFinite(n)) return 1;
   return Math.min(MAX_ADD_CHILDREN, Math.max(1, Math.floor(n)));
@@ -23,8 +26,8 @@ export function AddChildrenPanel({ individualId, partnershipId: fixed, onAdd }: 
   onAdd: (sex: Sex, count: number, partnershipId: string | undefined) => void;
 }) {
   const pedigree = usePedigreeStore(s => s.pedigree);
-  const [count, setCount] = useState(2);
-  const [draft, setDraft] = useState("2");
+  const [count, setCount] = useState(DEFAULT_COUNT);
+  const [draft, setDraft] = useState(String(DEFAULT_COUNT));
   const partners = personCouples(pedigree, individualId);
   const [chosen, setPartnershipId] = useState<string | undefined>(partners[0]?.partnershipId);
   const partnershipId = fixed ?? chosen;

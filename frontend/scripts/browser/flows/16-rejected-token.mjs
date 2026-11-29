@@ -4,6 +4,9 @@
 // it was: the landing page, or the pedigree its link opened, without a reload.
 import { mintAgentTokens } from "../harness.mjs";
 
+/** For the page to ask for a refresh, be refused and drop its tokens. */
+const REFRESH_SETTLE_MS = 3000;
+
 export default {
   name: "rejected-token",
   about: "A rejected sign-in token: one refresh, then signed out and still on the page, the pedigree still opens (#191)",
@@ -25,7 +28,7 @@ export default {
       refreshes = 0;
       loads = 0;
       await t.open(path);
-      await t.sleep(3000);
+      await t.sleep(REFRESH_SETTLE_MS);
       t.equal(refreshes, 1, `on ${where}, a rejected token is refreshed once`);
       t.equal(loads, 1, "and the page is not reloaded");
       t.equal(new URL(t.page.url()).pathname, path, "it stays where it was");

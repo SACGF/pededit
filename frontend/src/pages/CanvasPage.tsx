@@ -25,6 +25,9 @@ import { DEFAULT_PEDIGREE_NAME } from "../pedigree/labels";
 /**
  * Shown on small screens until dismissed: viewing works by touch, editing is built for a mouse and keyboard.
  */
+/** How long a notice stays before it fades; an error stays longer. */
+const NOTICE_MS = 5000;
+const ERROR_NOTICE_MS = 8000;
 const SMALL_SCREEN_NOTICE = "Drag to move, pinch to zoom. Editing is easier on a computer.";
 const SMALL_SCREEN_NOTICE_KEY = "smallScreenNoticeDismissed";
 
@@ -72,7 +75,7 @@ export default function CanvasPage() {
   // Notices (what an edit did, or why it was refused) fade after a few seconds.
   useEffect(() => {
     if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), notice.kind === "error" ? 8000 : 5000);
+    const timer = setTimeout(() => setNotice(null), notice.kind === "error" ? ERROR_NOTICE_MS : NOTICE_MS);
     return () => clearTimeout(timer);
   }, [notice, setNotice]);
 

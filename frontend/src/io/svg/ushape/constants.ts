@@ -16,6 +16,7 @@ export const FAMILY_GAP = 16;          // extra spacing between cousins (differe
 export const COUPLE_GAP = 80;          // couple centre-to-centre spacing
 export const BAR_CLEARANCE = 12;       // gap between a sibship bar and the child symbols
 export const DUP_LINK_INSET = 6;       // "same person" link runs this far inside the symbols
+export const DUP_LINK_CLEARANCE = 1.5; // a lifted consanguinity label stays this far from that link
 export const TARGET_ASPECT = 1.35;     // height / width the figure aims for (portrait page)
 export const MIN_ASPECT = 0.5;         // a fan flatter than this is no better than the ordinary export
 export const MAX_PLACE_ATTEMPTS = 4;
@@ -28,8 +29,21 @@ export const CLABEL_BASELINE = CONSANGUINEOUS_GAP / 2 + 4;            // bottom 
 export const CLABEL_ENDED_BASELINE = ENDED_STROKE_DY + 4;      // above the strokes of an ended relationship
 export const CLABEL_CAP = 9;           // from the baseline to above the cap height, with a pixel to spare
 export const CLABEL_REACH = 3;         // past the text's ends that the label keeps clear of the line
-// Smallest founder-track radius build() ever uses: 1.4 ringGaps of at least one label line.
-export const MIN_LABEL_RADIUS = 1.4 * (NODE_SIZE + 8 + LABEL_LINE_HEIGHT + BAR_CLEARANCE + 6);
+export const CLABEL_CLEAR_SIDE = 2;    // past the text's ends that the label keeps clear of other lines
+export const CLABEL_CLEAR_BELOW = 4;   // below the bottom baseline that it keeps clear of them
+export const CLABEL_SLIDE_STEP = 4;    // a label in the way of a line is tried this much further along, either side
+export const SLOT_LABEL_GAP = 12;      // added to the widest label for the spacing between siblings
+export const LABEL_SPACE_ABOVE = 8;    // ring gap: between a symbol and the lines of its label
+export const LABEL_SPACE_BELOW = 6;    // ring gap: added past the label lines and the bar's clearance
+export const MIN_RADIUS_RING_GAPS = 1.4; // the founder track's radius is at least this many ring gaps
+
+/** Distance between generation tracks when the longest label has `labelLines` lines: a symbol, its label, and the sibship bar beyond with its clearance. */
+export function ringGapFor(labelLines: number): number {
+  return NODE_SIZE + LABEL_SPACE_ABOVE + labelLines * LABEL_LINE_HEIGHT + BAR_CLEARANCE + LABEL_SPACE_BELOW;
+}
+
+// Smallest founder-track radius build() ever uses: the ring gaps of at least one label line.
+export const MIN_LABEL_RADIUS = MIN_RADIUS_RING_GAPS * ringGapFor(1);
 
 export function r(n: number): number { return Math.round(n * 10) / 10; }
 

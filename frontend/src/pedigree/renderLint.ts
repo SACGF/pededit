@@ -47,9 +47,9 @@ import { drawnPedigree } from "./collapse";
 import { assistedLinks } from "./assisted";
 import type { Scene, ScenePerson } from "./scene";
 import { DECEASED_OVERHANG, NODE_SIZE } from "./constants";
-import { chartTitlePlace, linesWidth, nameCharWidth, textWidth, titleWidth } from "./labels";
-import { consanguinityLabelBaseline, consanguinityLabelPlacements, consanguinityLabelTop, consanguinityLabelWidth } from "./consanguinityLabel";
-import { duplicateArcPoints } from "./duplicateArc";
+import { chartTitlePlace, DESCENDER_DROP, linesWidth, nameCharWidth, textWidth, titleWidth } from "./labels";
+import { CONSANGUINITY_LABEL_CAP, consanguinityLabelBaseline, consanguinityLabelPlacements, consanguinityLabelTop, consanguinityLabelWidth } from "./consanguinityLabel";
+import { duplicateArcPoints, FINE_ARC_STEPS } from "./duplicateArc";
 import { textBlockUnder } from "./labelBlock";
 import { arcCollisions } from "./duplicateArc";
 import { pairKey } from "./graph";
@@ -100,6 +100,18 @@ const MIN_BAR_GAP = 4;
 const TOUCH = 1.5;
 /** A sibship drop meets a double (consanguineous) couple line between its two lines, 2px from each. */
 const COUPLE_TOUCH = 3;
+/** How near (px) the end of a couple line must come to a symbol's side to meet it. */
+const SIDE_TOLERANCE = 0.5;
+/** A line runs through a symbol from this far (px) inside its box. */
+const SYMBOL_BOX_INSET = 1;
+/** The text under two people in one row overlaps when it comes closer than this (px). */
+const MIN_LABEL_GAP = 2;
+/** Cap height (px) taken for the text under a symbol and a copy number, for the top of their boxes. */
+export const LABEL_CAP = 8;
+/** Margin (px) round text and lines in the boxes a couple's label is tested against. */
+export const BOX_PAD = 1;
+/** The box of a "?" for family history not known, from its baseline point: half its width, its height and what it reaches below (px). */
+const QUESTION_MARK_HALF_WIDTH = 4, QUESTION_MARK_HEIGHT = 10, QUESTION_MARK_DROP = 1;
 
 export function lintScene(full: Pedigree, scene: Scene, options: { title?: string } = {}): LintFinding[] {
   const pedigree = drawnPedigree(full); // hidden descendants are meant to be missing
@@ -311,7 +323,7 @@ export function lintScene(full: Pedigree, scene: Scene, options: { title?: strin
       const wa = labelW(A), wb = labelW(B);
       if (wa === 0 || wb === 0) continue;
       const gap = Math.abs(A.position.x - B.position.x) - (wa + wb) / 2;
-      if (gap < 2) {
+      if (gap < MIN_LABEL_GAP) {
         const a = A.individual.id, b = B.individual.id;
         if (a === b) continue; // two copies of one person never share a row this closely unless pinned
         out.push({ code: "labels-overlap", message: `the labels of ${label(a)} and ${label(b)} overlap`, individuals: [a, b] });
@@ -327,7 +339,7 @@ export function lintScene(full: Pedigree, scene: Scene, options: { title?: strin
     if (!s || !t) continue;
     const who = s.individual.id;
     const hit = arcCollisions(
-      duplicateArcPoints({ a: s.position, b: t.position, half, ...e.data }, 48),
+      duplicateArcPoints({ a: s.position, b: t.position, half, ...e.data }, FINE_ARC_STEPS),
       scene.people.filter(n => n.individual.id !== who).map(n => ({
         id: n.individual.id, x: n.position.x, y: n.position.y,
         text: textBlockUnder(n.glyph, n.position.x, n.position.y),
@@ -392,8 +404,8 @@ function lintLines(drawing: SceneDrawing, scene: Scene, label: (id: string) => s
   /** Does the end p of a couple line meet symbol n on its side `side` (1 right, -1 left)? */
   const meetsSide = (n: ScenePerson, [px, py]: Point, side: 1 | -1) => {
     const dx = side * (px - n.position.x), dy = n.position.y - py;
-    if (Math.abs(dx - half) < 0.5 && Math.abs(dy) <= COUPLE_TOUCH) return true;
-    return dy > 0 && dy < half && Math.abs(dx - symbolSideDx(n.glyph.shape, dy)) < 0.5;
+    if (Math.abs(dx - half) < SIDE_TOLERANCE && Math.abs(dy) <= COUPLE_TOUCH) return true;
+    return dy > 0 && dy < half && Math.abs(dx - symbolSideDx(n.glyph.shape, dy)) < SIDE_TOLERANCE;
   };
 
   const coupleSegs: Segment[] = [];
@@ -409,7 +421,7 @@ function lintLines(drawing: SceneDrawing, scene: Scene, label: (id: string) => s
     }
     for (const n of scene.people) {
       if (n === c.left || n === c.right) continue;
-      if (segmentsOf(c.course).some(sg => segCrossesBox(sg, pos(n), half - 1))) {
+      if (segmentsOf(c.course).some(sg => segCrossesBox(sg, pos(n), half - SYMBOL_BOX_INSET))) {
         once(`thru-${c.edge.id}-${n.id}`, { code: "couple-through-symbol", message: `couple line ${label(a)} = ${label(b)} runs through ${label(n.individual.id)}`, individuals: [a, b, n.individual.id] });
       }
     }
@@ -420,7 +432,7 @@ function lintLines(drawing: SceneDrawing, scene: Scene, label: (id: string) => s
   const ends = (s: Segment): Point[] => [[s[0], s[1]], [s[2], s[3]]];
   const throughSymbol = (s: Segment, endsAt: ScenePerson[], what: string) => {
     for (const n of scene.people) {
-      if (endsAt.includes(n) || !segCrossesBox(s, pos(n), half - 1)) continue;
+      if (endsAt.includes(n) || !segCrossesBox(s, pos(n), half - SYMBOL_BOX_INSET)) continue;
       once(`lts-${what}-${n.id}`, { code: "line-through-symbol", message: `a ${what} runs through ${label(n.individual.id)}`, individuals: [n.individual.id] });
     }
   };
@@ -457,22 +469,22 @@ function lintConsanguinityLabels(drawing: SceneDrawing, scene: Scene): LintFindi
   const half = NODE_SIZE / 2;
   type Box = [number, number, number, number];
   const overlaps = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-  const textBox = (t: { x: number; y: number; width: number }, cap: number): Box => [t.x - t.width / 2 - 1, t.y - cap - 1, t.x + t.width / 2 + 1, t.y + 3];
-  const segBox = ([x1, y1, x2, y2]: Segment): Box => [Math.min(x1, x2) - 1, Math.min(y1, y2) - 1, Math.max(x1, x2) + 1, Math.max(y1, y2) + 1];
+  const textBox = (t: { x: number; y: number; width: number }, cap: number): Box => [t.x - t.width / 2 - BOX_PAD, t.y - cap - BOX_PAD, t.x + t.width / 2 + BOX_PAD, t.y + DESCENDER_DROP];
+  const segBox = ([x1, y1, x2, y2]: Segment): Box => [Math.min(x1, x2) - BOX_PAD, Math.min(y1, y2) - BOX_PAD, Math.max(x1, x2) + BOX_PAD, Math.max(y1, y2) + BOX_PAD];
   const lineSegs = [...drawing.sibships.flatMap(d => d.segments), ...drawing.couples.flatMap(c => c.paths.flatMap(segmentsOf))];
   const arcSegs = drawing.arcs.flatMap(a => segmentsOf(a.points));
-  const boxes = drawing.coupleTexts.map(t => ({ t, box: textBox(t, 7) }));
+  const boxes = drawing.coupleTexts.map(t => ({ t, box: textBox(t, CONSANGUINITY_LABEL_CAP) }));
   boxes.forEach(({ t, box }, i) => {
     const hit = (what: string) => out.push({ code: "consanguinity-label-collides", message: `the label "${t.text}" above a double line runs into ${what}`, individuals: [] });
     const sym = scene.people.find(({ position: { x, y } }) => overlaps(box, [x - half - DECEASED_OVERHANG, y - half - DECEASED_OVERHANG, x + half + DECEASED_OVERHANG, y + half]));
     if (sym) { hit(`the symbol of ${sym.individual.id}`); return; }
-    const q = drawing.questionMarks.find(([x, y]) => overlaps(box, [x - 4, y - 10, x + 4, y + 1]));
+    const q = drawing.questionMarks.find(([x, y]) => overlaps(box, [x - QUESTION_MARK_HALF_WIDTH, y - QUESTION_MARK_HEIGHT, x + QUESTION_MARK_HALF_WIDTH, y + QUESTION_MARK_DROP]));
     if (q) { hit(`the "?" at (${Math.round(q[0])}, ${Math.round(q[1])})`); return; }
     if (lineSegs.some(s => overlaps(box, segBox(s)))) { hit("a line"); return; }
     if (!t.backed && arcSegs.some(s => overlaps(box, segBox(s)))) { hit("a dashed arc between two copies"); return; }
-    const other = drawing.texts.find(o => overlaps(box, textBox(o, 8)));
+    const other = drawing.texts.find(o => overlaps(box, textBox(o, LABEL_CAP)));
     if (other) { hit(`the label "${other.text}"`); return; }
-    const copy = drawing.copyNumbers.find(c => overlaps(box, [c.x - 1, c.y - 8, c.x + textWidth(c.text) + 1, c.y + 3]));
+    const copy = drawing.copyNumbers.find(c => overlaps(box, [c.x - BOX_PAD, c.y - LABEL_CAP, c.x + textWidth(c.text) + BOX_PAD, c.y + DESCENDER_DROP]));
     if (copy) { hit(`the copy number "${copy.text}"`); return; }
     const twin = boxes.find((o, j) => j !== i && overlaps(box, o.box));
     if (twin) hit(`the label "${twin.t.text}"`);
@@ -503,11 +515,11 @@ function lintTitle(title: string, scene: Scene): LintFinding[] {
   const pos = new Map(scene.people.map(n => [n.id, n.position]));
   for (const e of scene.duplicates) {
     const a = pos.get(e.source), b = pos.get(e.target);
-    if (a && b && duplicateArcPoints({ a, b, half, ...e.data }, 48).some(inBox)) return found("a dashed arc between two copies");
+    if (a && b && duplicateArcPoints({ a, b, half, ...e.data }, FINE_ARC_STEPS).some(inBox)) return found("a dashed arc between two copies");
   }
   for (const p of consanguinityLabelPlacements(scene)) {
     const lw = Math.max(...p.lines.map(consanguinityLabelWidth));
-    if (overlaps([p.x - lw / 2, consanguinityLabelTop(p.cy, p.hop, p.lines.length, p.dy), p.x + lw / 2, consanguinityLabelBaseline(p.cy, p.hop) + p.dy + 3])) {
+    if (overlaps([p.x - lw / 2, consanguinityLabelTop(p.cy, p.hop, p.lines.length, p.dy), p.x + lw / 2, consanguinityLabelBaseline(p.cy, p.hop) + p.dy + DESCENDER_DROP])) {
       return found(`the label "${p.lines.join(" ")}" above a double line`);
     }
   }

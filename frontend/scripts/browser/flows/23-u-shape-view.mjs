@@ -2,6 +2,12 @@
 // bent round a U in place of the chart. People are selected on it and edited
 // on the Person tab, the U redraws, and what only the chart can do (drag,
 // right-click menus, rubber band, adding someone unconnected) says why not.
+// Screen pixels.
+/** A drag of a person. */
+const PERSON_DRAG = { dx: 60, dy: 40 };
+/** Half the side of the rubber band tried round the middle of the U. */
+const BAND_HALF = 40;
+
 export default {
   name: "u-shape-view",
   about: "U-shape view: select on the U, edit on the Person tab, the U redraws; drag, menus, rubber band and Add say why not; not saved",
@@ -47,7 +53,7 @@ export default {
     await t.rightClick(person(pick));
     t.match(await notice(), /no menus on the chart/, "a right-click on a person says the U has no menus");
     const pinsBefore = JSON.stringify((await t.pedigree()).pinnedPositions ?? {});
-    await t.drag(person(pick), 60, 40);
+    await t.drag(person(pick), PERSON_DRAG.dx, PERSON_DRAG.dy);
     t.match(await notice(), /cannot be moved in the U-shape view/, "dragging a person says nobody is moved on the U");
     t.equal(JSON.stringify((await t.pedigree()).pinnedPositions ?? {}), pinsBefore, "and nobody is pinned");
     const selectedBefore = (await state()).selected;
@@ -56,9 +62,9 @@ export default {
     // The middle of the U is empty.
     const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
     t.equal(await t.eval(([x, y]) => !document.elementFromPoint(x, y)?.closest("[data-id]"), [cx, cy]), true, "the middle of the U is empty");
-    await t.page.mouse.move(cx - 40, cy - 40);
+    await t.page.mouse.move(cx - BAND_HALF, cy - BAND_HALF);
     await t.page.mouse.down();
-    await t.page.mouse.move(cx + 40, cy + 40, { steps: 5 });
+    await t.page.mouse.move(cx + BAND_HALF, cy + BAND_HALF, { steps: 5 });
     await t.page.mouse.up();
     await t.page.keyboard.up("Shift");
     t.match(await notice(), /no rubber band/, "Shift+drag says there is no rubber band");

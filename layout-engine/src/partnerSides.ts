@@ -1,4 +1,5 @@
 import type { Hints, LayoutInput, LayoutResult, Pedigree } from "./types.js";
+import { SPOUSE_HINT_COLS } from "./types.js";
 
 /**
  * Which side a partner is drawn on, and which partner a couple is drawn
@@ -43,7 +44,7 @@ export function applyPartnerSides(
 
   const rows: [number, number, number][] = [];
   const hsp = hints.spouse;
-  if (hsp) for (let k = 0; k + 2 < hsp.length; k += 3) rows.push([hsp[k]!, hsp[k + 1]!, hsp[k + 2]!]);
+  if (hsp) for (let k = 0; k + 2 < hsp.length; k += SPOUSE_HINT_COLS) rows.push([hsp[k]!, hsp[k + 1]!, hsp[k + 2]!]);
 
   const userRows: [number, number, number][] = [];
   const done = new Set<number>();
@@ -78,8 +79,8 @@ export function applyPartnerSides(
 
   // The user's rows go first: buildSpouseList keeps the first row per couple.
   const all = [...userRows, ...rows];
-  const spouse = new Int32Array(all.length * 3);
-  all.forEach((r, i) => { spouse[i * 3] = r[0]; spouse[i * 3 + 1] = r[1]; spouse[i * 3 + 2] = r[2]; });
+  const spouse = new Int32Array(all.length * SPOUSE_HINT_COLS);
+  all.forEach((r, i) => spouse.set(r, i * SPOUSE_HINT_COLS));
   return { order: hints.order, spouse };
 }
 

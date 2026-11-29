@@ -5,7 +5,7 @@ import {
 } from "@pedigree-editor/layout-engine";
 import {
   COUPLE_HOP, COUPLE_HOP_STEP, COUPLE_HOP_CLEARANCE, COUPLE_HOP_NEST_STEP,
-  COUPLE_PORT_STEP, COUPLE_PORT_MAX, COUPLE_PORT_DOUBLE_EXTRA, CONSANGUINEOUS_GAP, NODE_SIZE,
+  COUPLE_PORT_STEP, COUPLE_PORT_MAX, COUPLE_PORT_DOUBLE_EXTRA, CONSANGUINEOUS_GAP, LINE_WIDTH, NODE_SIZE,
 } from "./constants";
 
 /** The editor's sizes for the engine's hop line geometry (layout-engine/src/hopLine.ts). */
@@ -111,8 +111,11 @@ export function couplePathD(left: CoupleEnd, right: CoupleEnd, hopHeight = 0, sh
   return `M ${left.x + reach(left)} ${y1} L ${ax} ${y1} L ${ax} ${top} L ${bx} ${top} L ${bx} ${y2} L ${right.x - reach(right)} ${y2}`;
 }
 
+/** Straight pieces a curve is cut into for most measuring. */
+export const CURVE_STEPS = 12;
+
 /** Points along a path of M, L and Q commands with absolute coordinates, `steps` to each curve. */
-export function pathPoints(d: string, steps = 12): [number, number][] {
+export function pathPoints(d: string, steps = CURVE_STEPS): [number, number][] {
   const out: [number, number][] = [];
   let x = 0, y = 0;
   for (const m of d.matchAll(/([MLQ])([^MLQ]*)/g)) {
@@ -142,6 +145,9 @@ export function consanguineousPathsD(left: CoupleEnd, right: CoupleEnd, hopHeigh
   return [couplePathD(left, right, hopHeight, h), couplePathD(left, right, hopHeight, -h)];
 }
 
+/** What reaches above a hop's course: the upper line of a double line, and half the stroke. */
+const HOP_TOP_REACH = CONSANGUINEOUS_GAP / 2 + LINE_WIDTH / 2;
+
 /**
  * The highest point any hopping couple line reaches, or Infinity when none
  * hops: the top of its raised part, with the upper line of a double line and
@@ -156,7 +162,7 @@ export function highestHop(scene: {
   let top = Infinity;
   for (const e of scene.couples) {
     const a = pos.get(e.source), b = pos.get(e.target), hop = e.data.hopHeight;
-    if (a && b && hop > 0) top = Math.min(top, Math.min(a.y, b.y) - hop - 3);
+    if (a && b && hop > 0) top = Math.min(top, Math.min(a.y, b.y) - hop - HOP_TOP_REACH);
   }
   return top;
 }

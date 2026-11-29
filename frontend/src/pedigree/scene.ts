@@ -386,6 +386,9 @@ export function buildScene(full: Pedigree, options: SceneOptions = {}): Scene {
   };
 }
 
+/** Room (px) the bounds leave beyond the proband's arrow and its letter, left and below. */
+const PROBAND_MARGIN = 4;
+
 /**
  * The box of everything drawn: the symbols, the proband's arrow on the left
  * and below, room under the lowest row for the most lines of text anyone
@@ -399,7 +402,7 @@ function sceneBounds(people: ScenePerson[], aboveTop: number, showsFullNotes: bo
     minY = Math.min(minY, y); maxY = Math.max(maxY, y);
   }
   const glyphs = people.map(p => p.glyph);
-  const proband = glyphs.some(g => g.arrow) ? ARROW_TAIL + PROBAND_LETTER_SIZE + 4 : 0;
+  const proband = glyphs.some(g => g.arrow) ? ARROW_TAIL + PROBAND_LETTER_SIZE + PROBAND_MARGIN : 0;
   // Names wrap to the slot width, the age or DOB takes a line, so does each
   // age of onset and the pedigree number: allow for the most lines anyone
   // takes, or with notes in full (where one person's notes can run to many
@@ -782,6 +785,11 @@ function duplicateArcBlocks(edges: SceneLine<DuplicateArcData>[], slotPos: Map<s
   });
 }
 
+/** Half the width (px) of the box a line of a sibship takes, and half the height of its bar's. */
+const LINE_BLOCK_HALF_WIDTH = 1, BAR_BLOCK_HALF_HEIGHT = 2;
+/** Short boxes a twin's slanting drop is cut into. */
+const FORK_BLOCK_STEPS = 8;
+
 /**
  * Sibship bars and the drops from them, as thin boxes, so a raised couple
  * label stays under them. A twin's drop runs slantwise from the set's fork
@@ -800,20 +808,20 @@ function sibshipBlocks(edges: SceneLine<SibshipData>[], nodes: ScenePerson[]): T
       if (set !== undefined) forkX.set(set, [...(forkX.get(set) ?? []), d.childXs[i]!]);
     });
     return [
-      { x: (lo + hi) / 2, halfWidth: (hi - lo) / 2 + 1, top: d.sibBarY - 2, bottom: d.sibBarY + 2 },
+      { x: (lo + hi) / 2, halfWidth: (hi - lo) / 2 + LINE_BLOCK_HALF_WIDTH, top: d.sibBarY - BAR_BLOCK_HALF_HEIGHT, bottom: d.sibBarY + BAR_BLOCK_HALF_HEIGHT },
       // The line of descent from the couple line down to the bar, which a
       // couple label in the row below may be raised into.
-      ...(d.hopDrop ? [] : [{ x: d.coupleX, halfWidth: 1, top: d.coupleY, bottom: d.sibBarY }]),
+      ...(d.hopDrop ? [] : [{ x: d.coupleX, halfWidth: LINE_BLOCK_HALF_WIDTH, top: d.coupleY, bottom: d.sibBarY }]),
       ...d.childXs.flatMap((x, i) => {
         const bottom = (d.childYs[i] ?? d.childY) - NODE_SIZE / 2;
         const members = forkX.get(twinSetOf.get(d.childIds[i]!) ?? "");
-        if (!members || members.length < 2) return [{ x, halfWidth: 1, top: d.sibBarY, bottom }];
+        if (!members || members.length < 2) return [{ x, halfWidth: LINE_BLOCK_HALF_WIDTH, top: d.sibBarY, bottom }];
         const from = members.reduce((a, b) => a + b, 0) / members.length;
-        const steps = 8;
+        const steps = FORK_BLOCK_STEPS;
         return Array.from({ length: steps }, (_, k) => {
           const x0 = from + (x - from) * k / steps, x1 = from + (x - from) * (k + 1) / steps;
           const y0 = d.sibBarY + (bottom - d.sibBarY) * k / steps, y1 = d.sibBarY + (bottom - d.sibBarY) * (k + 1) / steps;
-          return { x: (x0 + x1) / 2, halfWidth: Math.abs(x1 - x0) / 2 + 1, top: y0, bottom: y1 };
+          return { x: (x0 + x1) / 2, halfWidth: Math.abs(x1 - x0) / 2 + LINE_BLOCK_HALF_WIDTH, top: y0, bottom: y1 };
         });
       }),
     ];
