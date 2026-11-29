@@ -14,6 +14,26 @@ export default {
     await t.holding("Shift", () => t.click(t.person("g3a")));
     t.equal(await selected(), ["g3b"], "Shift+click on a selected person takes them out");
 
+    // The band takes a symbol when it covers the symbol's centre: just past
+    // the centre is in, just short of it is out.
+    const band = async (toX) => {
+      await t.press("Escape");
+      const r = await t.eval(() => {
+        const b = document.querySelector('[data-individual-id="g1f"]').getBoundingClientRect();
+        return { left: b.left, top: b.top, bottom: b.bottom, mid: (b.left + b.right) / 2 };
+      });
+      await t.page.keyboard.down("Shift");
+      await t.page.mouse.move(r.left - 30, r.top - 30);
+      await t.page.mouse.down();
+      await t.page.mouse.move(r.mid + toX, r.bottom + 14, { steps: 5 });
+      await t.page.mouse.up();
+      await t.page.keyboard.up("Shift");
+      await t.sleep(300);
+      return selected();
+    };
+    t.equal(await band(4), ["g1f"], "a band over the centre of a symbol selects it, without covering it all");
+    t.equal(await band(-4), [], "a band short of the centre does not");
+
     // Rubber band: Shift+drag on the background from above-left of the top
     // couple to below-right of them.
     await t.press("Escape");

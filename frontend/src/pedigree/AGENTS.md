@@ -58,9 +58,11 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   canvas copies it onto each node's React Flow `selected` flag (every copy
   of a selected person), which is what makes React Flow drag the selected,
   draggable nodes together and snap the group's delta rather than each
-  node. React Flow's own select changes are dropped except inside a
-  rubber band (Shift+drag, `onSelectionStart` / `onSelectionEnd`, added to
-  the selection at the end); clicks select through `PedigreeSymbolNode`
+  node. React Flow's own select changes are dropped. A rubber band
+  (Shift+drag, `onSelectionStart` / `onSelectionEnd`, added to the
+  selection at the end) takes the people whose symbol's centre is inside
+  it (`BandNodes` in `PedigreeCanvas.tsx`, as React Flow's `selectionMode`
+  offers only the whole node or any touch); clicks select through `PedigreeSymbolNode`
   (Shift / Ctrl / Cmd toggles). Pressing on an unselected person selects
   them alone on pointerdown, before React Flow collects the drag items,
   so dragging them does not take an old selection along. The hover pill

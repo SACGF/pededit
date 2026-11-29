@@ -332,6 +332,38 @@ function KeepSelectedInView() {
   return null;
 }
 
+/**
+ * Reports the nodes a rubber band holds as it is drawn: those whose centre
+ * is inside it. React Flow's own rule is the whole node or any touch of it;
+ * the whole node misses a symbol clipped by a pixel, and a touch takes a
+ * neighbour the band only grazed.
+ */
+function BandNodes({ onChange }: { onChange: (nodeIds: Set<string>) => void }) {
+  const flowStore = useStoreApi();
+  const report = useRef(onChange);
+  report.current = onChange;
+  useEffect(() => {
+    let seen: unknown = null;
+    return flowStore.subscribe(() => {
+      const { userSelectionRect: band, transform: [tx, ty, zoom], nodeLookup } = flowStore.getState();
+      if (!band || band === seen) return;
+      seen = band;
+      // The band is in screen pixels; node positions are in chart units.
+      const left = (band.x - tx) / zoom, top = (band.y - ty) / zoom;
+      const right = left + band.width / zoom, bottom = top + band.height / zoom;
+      const inside = new Set<string>();
+      for (const [id, n] of nodeLookup) {
+        if (n.selectable === false || n.hidden) continue;
+        const { x, y } = n.internals.positionAbsolute;
+        const cx = x + (n.measured.width ?? 0) / 2, cy = y + (n.measured.height ?? 0) / 2;
+        if (cx >= left && cx <= right && cy >= top && cy <= bottom) inside.add(id);
+      }
+      report.current(inside);
+    });
+  }, [flowStore]);
+  return null;
+}
+
 const MIN_ZOOM = 0.1;
 
 // ── Canvas ─────────────────────────────────────────────────────────────────────
@@ -358,9 +390,9 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
   const { nodes: computedNodes, coupleEdges, sibshipEdges, duplicateEdges, assistedEdges } = useMemo(() => sceneToFlow(scene), [scene]);
 
   // Rubber band in progress (Shift+drag): the React Flow node ids inside
-  // it so far, or null. While set, React Flow's own select changes drive the
-  // highlight; the store gets the result when the band ends. The band adds
-  // to the selection it started with (Shift adds, as for a click).
+  // it so far (`BandNodes`), or null. While set, they drive the highlight;
+  // the store gets the result when the band ends. The band adds to the
+  // selection it started with (Shift adds, as for a click).
   const boxRef = useRef<Set<string> | null>(null);
   const boxBaseRef = useRef<Set<string>>(new Set());
   const individualOfRef = useRef(new Map<string, string>());
@@ -385,20 +417,25 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
   const onNodesChange = useCallback(
     (changes: NodeChange<Node<RFNodeData>>[]) => {
       // The store owns the selection: node clicks go through
-      // PedigreeSymbolNode, so React Flow's own select changes count only
-      // inside a rubber band. Deleting is the store's job too.
-      const box = boxRef.current;
-      const kept = changes.filter(c => {
-        if (c.type === "remove") return false;
-        if (c.type !== "select") return true;
-        if (!box) return false;
-        if (c.selected) box.add(c.id); else box.delete(c.id);
-        return true;
-      }).map(c => (c.type === "select" ? { ...c, selected: inBox(c.id) } : c));
+      // PedigreeSymbolNode and a rubber band through `BandNodes`, so React
+      // Flow's own select changes are dropped. Deleting is the store's job too.
+      const kept = changes.filter(c => c.type !== "remove" && c.type !== "select");
       if (kept.length > 0) setRfNodes(prev => applyNodeChanges(kept, prev));
     },
     [],
   );
+
+  const handleBandNodes = useCallback((nodeIds: Set<string>) => {
+    if (!boxRef.current) return;
+    boxRef.current = nodeIds;
+    setRfNodes(prev => {
+      const next = prev.map(n => {
+        const selected = inBox(n.id);
+        return n.selected === selected ? n : { ...n, selected };
+      });
+      return next.some((n, i) => n !== prev[i]) ? next : prev;
+    });
+  }, []);
 
   const handleSelectionStart = useCallback(() => {
     boxRef.current = new Set();
@@ -597,6 +634,7 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
         <FitOnLayoutChange compact={compact} expected={fitExpected} box={fitBox} />
         <RevealOnRequest />
         <KeepSelectedInView />
+        <BandNodes onChange={handleBandNodes} />
         <Controls showFitView={false}>
           <FitButton box={fitBox} />
         </Controls>
