@@ -132,18 +132,18 @@
               <g>
                 <g data-tag-fill="vertical">
                   <clipPath id="symbol-clip-2-s0">
-                    <path d="M 20 20 L 48.284 -8.284 A 40 40 0 0 1 60 20 Z"/>
+                    <path d="M 20 24.971 L 48.284 -3.314 A 40 40 0 0 1 60 24.971 Z"/>
                   </clipPath>
-                  <path d="M 20 20 L 48.284 -8.284 A 40 40 0 0 1 60 20 Z" fill="white"/>
+                  <path d="M 20 24.971 L 48.284 -3.314 A 40 40 0 0 1 60 24.971 Z" fill="white"/>
                   <path clip-path="url(#symbol-clip-2-s0)" d="M2 0V40M6 0V40M10 0V40M14 0V40M18 0V40M22 0V40M26 0V40M30 0V40M34 0V40M38 0V40" fill="none" stroke="#000000" stroke-width="1"/>
                 </g>
               </g>
               <g data-carrier-sector="f4">
                 <g data-tag-fill="horizontal">
                   <clipPath id="symbol-clip-2-s1">
-                    <path d="M 20 20 L 60 20 A 40 40 0 0 1 48.284 48.284 Z"/>
+                    <path d="M 20 24.971 L 60 24.971 A 40 40 0 0 1 48.284 53.255 Z"/>
                   </clipPath>
-                  <path d="M 20 20 L 60 20 A 40 40 0 0 1 48.284 48.284 Z" fill="white"/>
+                  <path d="M 20 24.971 L 60 24.971 A 40 40 0 0 1 48.284 53.255 Z" fill="white"/>
                   <path clip-path="url(#symbol-clip-2-s1)" d="M0 2H40M0 6H40M0 10H40M0 14H40M0 18H40M0 22H40M0 26H40M0 30H40M0 34H40M0 38H40" fill="none" stroke="#8c8c8c" stroke-width="1"/>
                 </g>
               </g>

@@ -10,7 +10,7 @@ import { fillLayers, type FillBox } from "../tagFills";
 import type { TagFill } from "@pedigree-editor/layout-engine";
 import {
   usesLossTriangle, lifeStatusCaption, captionBaselineY, CAPTION_FONT_SIZE,
-  lossTrianglePoints, lossSlashEnds, pregnancyFontSize, pregnancyBaselineY, carrierDot, CARRIER_RIM,
+  lossTrianglePoints, lossSectionCentreY, lossSlashEnds, pregnancyFontSize, pregnancyBaselineY, carrierDot, CARRIER_RIM,
 } from "../lifeStatus";
 import type { LifeStatus } from "@pedigree-editor/layout-engine";
 import { adoptionBracketSegments } from "../adoption";
@@ -80,9 +80,10 @@ interface ShapeProps {
 /**
  * Tag sectors, clipped to the symbol outline. The radius is the full symbol
  * size so the clip, not the arc, defines the edge: a quarter of a square comes
- * out square-cornered.
+ * out square-cornered. `centreY` is the height the sections are cut around,
+ * the middle of the box unless the outline needs another (`lossSectionCentreY`).
  */
-function Sectors({ sectors, size, clipId }: { sectors: Sector[]; size: number; clipId: string }) {
+function Sectors({ sectors, size, clipId, centreY = size / 2 }: { sectors: Sector[]; size: number; clipId: string; centreY?: number }) {
   if (sectors.length === 0) return null;
   const c = size / 2;
   const box = { x: 0, y: 0, size };
@@ -93,7 +94,7 @@ function Sectors({ sectors, size, clipId }: { sectors: Sector[]; size: number; c
         <g key={s.tag.id} data-carrier-sector={s.carrier ? s.tag.id : undefined}>
           <RegionFill
             fill={s.fill ?? "solid"} color={s.color ?? s.tag.color} box={box}
-            d={sectorPath(c, c, size, s.start, s.end)} clipId={`${clipId}-s${i}`}
+            d={sectorPath(c, centreY, size, s.start, s.end)} clipId={`${clipId}-s${i}`}
           />
         </g>
       ))}
@@ -219,7 +220,7 @@ function LossTriangle({ size, fill, slash, sectors, core, clipId, clip }: {
         stroke="black" strokeWidth={LINE_WIDTH}
         fill={fill.type === "solid" ? "black" : "white"}
       />
-      <Sectors sectors={sectors} size={size} clipId={clipId} />
+      <Sectors sectors={sectors} size={size} clipId={clipId} centreY={lossSectionCentreY(size)} />
       <AffectedCore size={size} show={core} outline={<polygon points={points} />} />
       {sectors.length > 0 && <polygon points={points} stroke="black" strokeWidth={LINE_WIDTH} fill="none" />}
       {slash && <SlashOverFill {...s} fill={fill} clipId={clipId} />}

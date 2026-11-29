@@ -100,6 +100,18 @@ export function carrierDot(status: LifeStatus | undefined, size: number, ox = 0,
   return { cx: ox + size * dot.x, cy: oy + size * dot.y, r: size * dot.r };
 }
 
+/**
+ * y of the point a loss triangle's condition sections are cut around. A
+ * triangle has a quarter of its area above mid-height, so quarters cut
+ * around the middle of the box leave the upper two an eighth each. The cut
+ * 1/√2 of the way from the apex to the base halves the area, which makes
+ * the four quarters equal; left and right halves are the same either way.
+ */
+export function lossSectionCentreY(size: number, oy = 0): number {
+  const inset = triangleInset(size);
+  return oy + inset + (size - 2 * inset) * Math.SQRT1_2;
+}
+
 /** Points attribute for the loss triangle (apex up). */
 export function lossTrianglePoints(size: number, ox = 0, oy = 0): string {
   const inset = triangleInset(size);

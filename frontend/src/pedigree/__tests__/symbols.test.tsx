@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { LifeStatus, Sex } from "@pedigree-editor/layout-engine";
 import { SymbolShape, standaloneGlyph, type SymbolGlyph } from "../chart/symbols";
-import { carrierDot, lossTrianglePoints, usesLossTriangle } from "../lifeStatus";
+import { carrierDot, lossSectionCentreY, lossTrianglePoints, usesLossTriangle } from "../lifeStatus";
 import { person } from "../../fixtures/features";
 
 const SIZE = 40;
@@ -82,6 +82,20 @@ describe("SymbolShape, tags on pregnancy and pregnancy loss", () => {
     expect(clipOutline(html)).toBe("triangle");
     expect(html).toContain("#d62728");
     expect(drawn(html).texts).toEqual(["ECT"]);
+  });
+
+  it("cuts the loss triangle's sections lower than the middle, so its quarters have equal areas", () => {
+    const [ax, top, , bottom] = lossTrianglePoints(SIZE).split(/[ ,]/).map(Number) as [number, number, number, number];
+    const cy = lossSectionCentreY(SIZE);
+    // The part of a triangle above a cut is the square of the cut's share of the height.
+    expect(((cy - top) / (bottom - top)) ** 2).toBeCloseTo(0.5, 10);
+    // The sector is drawn from that point, on the triangle's axis.
+    const path = (html: string) => /<path d="M ([\d.]+) ([\d.]+) L/.exec(html)!.slice(1).map(Number);
+    const [x, y] = path(render(tagged("female", "miscarriage"), "c3"));
+    expect(x).toBe(ax);
+    expect(y).toBeCloseTo(cy, 2);
+    // Other symbols are still cut around the middle of the box.
+    expect(path(render(tagged("male", "pregnancy"), "c4"))).toEqual([SIZE / 2, SIZE / 2]);
   });
 
   it("keeps sectors on the sex symbol of a pregnancy", () => {

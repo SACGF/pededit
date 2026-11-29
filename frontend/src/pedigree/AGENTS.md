@@ -350,7 +350,8 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   in halves, or in the next even number of equal sections that holds them
   all (quarters, sixths, eighths), so five conditions leave a sixth empty as
   three leave a quarter empty. An even number keeps the cut from 12 to 6
-  o'clock. An affected person with any section keeps
+  o'clock. On a pregnancy loss triangle the sections are cut around a
+  lower point (`lossSectionCentreY`), which gives its quarters equal areas. An affected person with any section keeps
   a black centre (the outline scaled by `AFFECTED_CORE_SCALE`, white rim),
   otherwise four tagged quarters hide the affected fill. `symbols.tsx`
   (`AffectedCore`) draws it for the canvas, the legend and the exports.
