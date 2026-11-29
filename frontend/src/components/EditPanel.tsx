@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
-import { ChevronDown, Network, User } from "lucide-react";
+import { ChevronDown, Network, User, Users } from "lucide-react";
 import { PedTextTab } from "./panel/PedTextTab";
 import { usePedigreeFields } from "../store/usePedigreeStore";
 import { useSmallScreen } from "../hooks/useSmallScreen";
@@ -33,7 +33,8 @@ type PanelTab = "person" | "pedigree" | "text";
  * shortcut. Every selection write makes a new `selectedIds` array, so
  * clicking the person already selected switches back too. Choosing the
  * Pedigree tab keeps the selection, so Person returns to the same people.
- * Person is disabled while nobody is selected. The figure legend is on the
+ * Person is disabled while nobody is selected, and reads "People (3)", with
+ * how many, while several are. The figure legend is on the
  * Pedigree tab only; the Person tab has the person's own conditions and tags
  * with the same swatches.
  *
@@ -90,7 +91,7 @@ export function EditPanel({ onManageTags, size = "half", onSizeChange }: EditPan
     <div className="flex h-full flex-col">
       <div role="tablist" aria-label="Side panel" className={`flex shrink-0 text-xs border-b max-lg:order-last max-lg:border-b-0 max-lg:text-sm ${open ? "max-lg:border-t" : ""}`}>
         <PanelTabButton tab="person" active={open && shown === "person"} onSelect={selectTab} disabled={!anyone && !small}
-          title={anyone ? undefined : "Select someone on the chart to edit them"} icon={<User size={16} />}>Person</PanelTabButton>
+          title={anyone ? undefined : "Select someone on the chart to edit them"} icon={multiple ? <Users size={16} /> : <User size={16} />}>{multiple ? `People (${selectedIds.length})` : "Person"}</PanelTabButton>
         <PanelTabButton tab="pedigree" active={open && shown === "pedigree"} onSelect={selectTab} icon={<Network size={16} />}>Pedigree</PanelTabButton>
         {!small && <PanelTabButton tab="text" active={shown === "text"} onSelect={selectTab} icon={null}
           title="The pedigree as PED text: type or paste rows and the chart follows">Text</PanelTabButton>}

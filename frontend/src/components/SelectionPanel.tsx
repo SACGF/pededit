@@ -9,7 +9,8 @@ import { MoreMenu } from "../pedigree/nodes/MoreMenu";
 import { CoupleBlock } from "./panel/CoupleSections";
 
 /**
- * The edit panel with several people selected: how many, the batch lock /
+ * The edit panel with several people selected (the tab says how many, as
+ * "People (3)"): the batch lock /
  * unlock, a "More" button opening the same menu as right-clicking one of
  * them (so the U-shape view, which has no menus on the chart, reaches every
  * batch edit, #243), and for both partners of a couple that couple's fields.
@@ -25,9 +26,6 @@ export function SelectionPanel() {
 
   return (
     <div className="space-y-3" data-selection-panel>
-      <div className="text-xs font-medium text-gray-500 uppercase tracking-wide">
-        {selectedIds.length} selected
-      </div>
       <p className="text-xs text-gray-500">
         Drag any unlocked one to move them together. Shift+click or Ctrl+click adds or removes
         someone; Shift+drag on the canvas selects an area.
