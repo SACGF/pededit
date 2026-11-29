@@ -1,5 +1,13 @@
 // Shift+click and rubber band selection, then a batch change from the
 // "N selected" menu, as one undo step.
+// Screen pixels, for where a rubber band starts and ends round a symbol.
+/** Clear of a symbol's edge, on the empty background. */
+const BAND_CLEAR = 30;
+/** Below a symbol, past its lower edge. */
+const BAND_BELOW = 14;
+/** Either side of a symbol's centre, for the centre rule. */
+const PAST_CENTRE = 4;
+
 export default {
   name: "multi-select-batch",
   about: "Select several people by Shift+click and by rubber band, change them all from the menu, undo in one step",
@@ -14,43 +22,45 @@ export default {
     await t.holding("Shift", () => t.click(t.person("g3a")));
     t.equal(await selected(), ["g3b"], "Shift+click on a selected person takes them out");
 
-    // The band takes a symbol when it covers the symbol's centre: just past
-    // the centre is in, just short of it is out.
-    const band = async (toX) => {
-      await t.press("Escape");
-      const r = await t.eval(() => {
-        const b = document.querySelector('[data-individual-id="g1f"]').getBoundingClientRect();
-        return { left: b.left, top: b.top, bottom: b.bottom, mid: (b.left + b.right) / 2 };
-      });
+    // Rubber band: Shift+drag on the background. Symbols are measured on
+    // the page, so only the gaps round them are fixed here.
+    const rect = id => t.eval(i => {
+      const b = document.querySelector(`[data-individual-id="${i}"]`).getBoundingClientRect();
+      return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, centreX: (b.left + b.right) / 2 };
+    }, id);
+    const shiftDrag = async (from, to) => {
       await t.page.keyboard.down("Shift");
-      await t.page.mouse.move(r.left - 30, r.top - 30);
+      await t.page.mouse.move(from.x, from.y);
       await t.page.mouse.down();
-      await t.page.mouse.move(r.mid + toX, r.bottom + 14, { steps: 5 });
+      await t.page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 5 });
+      await t.page.mouse.move(to.x, to.y, { steps: 5 });
       await t.page.mouse.up();
       await t.page.keyboard.up("Shift");
       await t.sleep(300);
+    };
+
+    // The band takes a symbol when it covers the symbol's centre: just past
+    // the centre is in, just short of it is out.
+    const bandTo = async (pastCentre) => {
+      await t.press("Escape");
+      const f = await rect("g1f");
+      await shiftDrag(
+        { x: f.left - BAND_CLEAR, y: f.top - BAND_CLEAR },
+        { x: f.centreX + pastCentre, y: f.bottom + BAND_BELOW },
+      );
       return selected();
     };
-    t.equal(await band(4), ["g1f"], "a band over the centre of a symbol selects it, without covering it all");
-    t.equal(await band(-4), [], "a band short of the centre does not");
+    t.equal(await bandTo(PAST_CENTRE), ["g1f"], "a band over the centre of a symbol selects it, without covering it all");
+    t.equal(await bandTo(-PAST_CENTRE), [], "a band short of the centre does not");
 
-    // Rubber band: Shift+drag on the background from above-left of the top
-    // couple to below-right of them.
+    // From above-left of the top couple to below-right of them.
     await t.press("Escape");
     t.equal(await selected(), [], "Escape clears the selection");
-    const box = await t.eval(() => {
-      const r = id => document.querySelector(`[data-individual-id="${id}"]`).getBoundingClientRect();
-      const a = r("g1f"), b = r("g1m");
-      return { x1: Math.min(a.left, b.left) - 30, y1: a.top - 30, x2: Math.max(a.right, b.right) + 30, y2: a.bottom + 14 };
-    });
-    await t.page.keyboard.down("Shift");
-    await t.page.mouse.move(box.x1, box.y1);
-    await t.page.mouse.down();
-    await t.page.mouse.move((box.x1 + box.x2) / 2, (box.y1 + box.y2) / 2, { steps: 5 });
-    await t.page.mouse.move(box.x2, box.y2, { steps: 5 });
-    await t.page.mouse.up();
-    await t.page.keyboard.up("Shift");
-    await t.sleep(300);
+    const a = await rect("g1f"), b = await rect("g1m");
+    await shiftDrag(
+      { x: Math.min(a.left, b.left) - BAND_CLEAR, y: a.top - BAND_CLEAR },
+      { x: Math.max(a.right, b.right) + BAND_CLEAR, y: a.bottom + BAND_BELOW },
+    );
     t.equal(await selected(), ["g1f", "g1m"], "Shift+drag selects the two people inside the box");
 
     const depth = await t.undoDepth();
