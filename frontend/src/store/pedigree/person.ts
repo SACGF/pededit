@@ -153,6 +153,14 @@ export function personSlice(tools: EditTools): PersonSlice {
         : `Marked ${n} ${status === "carrier" ? "carrier" : "presymptomatic carrier"}.`);
     },
 
+    setPresymptomaticMany: (ids, presymptomatic) => {
+      const { pedigree } = get();
+      mutateEach(ids, ind => !!ind.presymptomatic !== presymptomatic, ind => {
+        if (presymptomatic) applyCarrier(ind, false, pedigree);
+        setOptional(ind, "presymptomatic", presymptomatic);
+      }, n => presymptomatic ? `Marked ${n} presymptomatic.` : `Cleared presymptomatic from ${n}.`);
+    },
+
     setConsultandMany: (ids, consultand) => {
       mutateEach(ids, ind => !!ind.consultand !== consultand, ind => { setOptional(ind, "consultand", consultand); },
         n => consultand ? `Marked ${n} as ${n === 1 ? "consultand" : "consultands"}.` : `Unmarked ${n} as ${n === 1 ? "consultand" : "consultands"}.`);

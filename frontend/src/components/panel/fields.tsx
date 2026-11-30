@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import { worstSeverity, type Problem, type ProblemField } from "@/pedigree/validation";
 import { ProblemIcon } from "@/components/ProblemsMenu";
@@ -71,10 +71,39 @@ export function ProblemHighlight({ children, problemFor, problemField, problems 
   );
 }
 
+/** The value of a select's `MixedOption`. */
+export const MIXED = "mixed";
+
+/**
+ * A select's choice for several people who differ: shown while they do, and
+ * never offered in the list, so choosing anything applies it to everyone.
+ */
+export function MixedOption() {
+  return <option value={MIXED} disabled hidden>Mixed</option>;
+}
+
+/**
+ * A checkbox for one person or for several. `mixed`, when several differ,
+ * draws the dash (`indeterminate`, which only script can set); the browser
+ * then ticks it on a click, so a click sets everyone and the next clears.
+ */
+export function MixedCheckbox({ mixed, ...props }: { mixed?: boolean } & InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <input
+      type="checkbox"
+      ref={el => { if (el) el.indeterminate = !!mixed; }}
+      aria-checked={mixed ? "mixed" : undefined}
+      {...props}
+    />
+  );
+}
+
 /** A checkbox with its text after it. `className` is the row's, for the few rows laid out differently. */
-export function CheckboxRow({ label, checked, onChange, name, ariaLabel, title, disabled, className = "flex items-center gap-2 cursor-pointer" }: {
+export function CheckboxRow({ label, checked, mixed, onChange, name, ariaLabel, title, disabled, className = "flex items-center gap-2 cursor-pointer" }: {
   label: ReactNode;
   checked: boolean;
+  /** Several people who differ (`MixedCheckbox`). */
+  mixed?: boolean;
   onChange: (checked: boolean) => void;
   name?: string;
   ariaLabel?: string;
@@ -84,8 +113,8 @@ export function CheckboxRow({ label, checked, onChange, name, ariaLabel, title, 
 }) {
   return (
     <label className={className} title={title}>
-      <input
-        type="checkbox"
+      <MixedCheckbox
+        mixed={mixed}
         name={name}
         checked={checked}
         disabled={disabled}

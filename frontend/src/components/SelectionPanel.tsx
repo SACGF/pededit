@@ -7,15 +7,18 @@ import { capitalised } from "../utils/text";
 import { coupleOfPair, personCouples } from "../pedigree/partners";
 import { MoreMenu } from "../pedigree/nodes/MoreMenu";
 import { CoupleBlock } from "./panel/CoupleSections";
+import { BatchForm } from "./panel/BatchForm";
 
 /**
- * The edit panel with several people selected (the tab says how many, as
- * "People (3)"): the batch lock /
- * unlock, a "More" button opening the same menu as right-clicking one of
- * them (so the U-shape view, which has no menus on the chart, reaches every
- * batch edit, #243), and for both partners of a couple that couple's fields.
+ * The Person tab with several people selected (the tab itself says how
+ * many, as "People (3)"): the form of what can be recorded for all of them
+ * (`panel/BatchForm.tsx`), for two their relatedness and, when they are
+ * partners, that couple's fields, then the actions: the batch lock / unlock
+ * and a "More" button opening the same menu as right-clicking one of them
+ * (so the U-shape view, which has no menus on the chart, reaches every
+ * batch edit).
  */
-export function SelectionPanel() {
+export function SelectionPanel({ onManageTags }: { onManageTags?: () => void }) {
   const { pedigree, selectedId, selectedIds, setSelectedId, unlockIndividuals, lockIndividuals } = usePedigreeFields("pedigree", "selectedId", "selectedIds", "setSelectedId", "unlockIndividuals", "lockIndividuals");
   const { toUnlock, toLock } = batchLockState(pedigree, selectedIds);
   const moveable = pedigree.canvasSettings?.nodesMoveable ?? false;
@@ -26,15 +29,12 @@ export function SelectionPanel() {
 
   return (
     <div className="space-y-3" data-selection-panel>
-      <p className="text-xs text-gray-500">
-        Drag any unlocked one to move them together. Shift+click or Ctrl+click adds or removes
-        someone; Shift+drag on the canvas selects an area.
-      </p>
+      <BatchForm ids={selectedIds} onManageTags={onManageTags} />
       {pair && <PairRelatedness pedigree={pedigree} a={pair[0]} b={pair[1]} />}
       {couple && (
         <CoupleBlock partnershipId={couple.partnershipId} label={couple.label} partner={couple.phrase} fromId={selectedIds[0]} consanguineous />
       )}
-      <div className="flex flex-col items-start gap-1">
+      <div className="border-t pt-3 flex flex-col items-start gap-1">
         {toUnlock.length > 0 && (
           <PanelButton onClick={() => unlockIndividuals(toUnlock)} title={BATCH_UNLOCK_TITLE}>
             Unlock {toUnlock.length}
@@ -53,13 +53,17 @@ export function SelectionPanel() {
             individualId={selectedId}
             triggerClassName="text-xs border rounded px-2 py-1 hover:bg-gray-100"
           >
-            More for the {selectedIds.length}...
+            More
           </MoreMenu>
         )}
         <PanelButton onClick={() => setSelectedId(null)} title="Escape">
           Clear selection
         </PanelButton>
       </div>
+      <p className="text-[10px] text-gray-500">
+        Drag any unlocked one to move them together. Shift+click or Ctrl+click adds or removes
+        someone; Shift+drag on the canvas selects an area.
+      </p>
     </div>
   );
 }

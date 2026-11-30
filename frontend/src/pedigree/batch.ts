@@ -1,16 +1,20 @@
-import type { Pedigree, Sex } from "@pedigree-editor/layout-engine";
+import type { Adoption, Pedigree, Sex } from "@pedigree-editor/layout-engine";
 import { twinSetOf } from "./twins";
 import { geneticParentsSexProblem } from "./sameSex";
 import { affectedControlOn, conditionStateOf, conditionTags, soleCondition, type ConditionState } from "./conditions";
 
 /**
  * Batch status changes on a multiple selection: what the more menu's
- * "N selected" items show and which of them are allowed. The store applies
+ * "N selected" items and the Person tab's form for several
+ * (`components/panel/BatchForm.tsx`) show, and which are allowed. The store applies
  * the edits (`setAffectedMany` and friends), each as one undo step.
  */
 
 /** Carrier status is one choice: a carrier dot, the presymptomatic line, or neither. */
 export type CarrierStatus = "carrier" | "presymptomatic" | "none";
+
+/** The tooltip of every Presymptomatic control. */
+export const PRESYMPTOMATIC_TITLE = "Clinically unaffected now but may develop the condition: a vertical line through the symbol (NSGC)";
 
 export function carrierStatusOf(
   ind: { carrier?: boolean; presymptomatic?: boolean; tags?: string[]; carrierTags?: string[] },
@@ -31,6 +35,9 @@ export interface BatchStatus {
   deceased: number;
   carrier: Record<CarrierStatus, number>;
   sex: Record<Sex, number>;
+  consultand: number;
+  familyHistoryUnknown: number;
+  adopted: Record<Adoption | "none", number>;
   /** Tag id to how many of the selected carry it. */
   tags: Record<string, number>;
   /** Condition (quadrant tag) id to how many of the selected are in each state. */
@@ -46,6 +53,9 @@ export function batchStatus(pedigree: Pedigree, ids: string[]): BatchStatus {
     deceased: 0,
     carrier: { carrier: 0, presymptomatic: 0, none: 0 },
     sex: { male: 0, female: 0, unknown: 0 },
+    consultand: 0,
+    familyHistoryUnknown: 0,
+    adopted: { in: 0, out: 0, none: 0 },
     tags: {},
     conditions: {},
   };
@@ -57,9 +67,57 @@ export function batchStatus(pedigree: Pedigree, ids: string[]): BatchStatus {
     out.carrier[carrierStatusOf(ind, pedigree)]++;
     for (const t of conditions) out.conditions[t.id]![conditionStateOf(ind, t.id)]++;
     out.sex[ind.sex]++;
+    if (ind.consultand) out.consultand++;
+    if (ind.familyHistoryUnknown) out.familyHistoryUnknown++;
+    out.adopted[ind.adopted ?? "none"]++;
     for (const t of ind.tags ?? []) out.tags[t] = (out.tags[t] ?? 0) + 1;
   }
   return out;
+}
+
+/** What a control for several people shows: they all have it, none has, or they differ. */
+export type Shared = "all" | "none" | "mixed";
+
+/** `count` of `of` people have something. */
+export function shared(count: number, of: number): Shared {
+  return count === 0 ? "none" : count === of ? "all" : "mixed";
+}
+
+/** The one value everybody has, or null when they differ: a count per value, of `of` people. */
+export function sharedValue<T extends string>(counts: Record<T, number>, of: number): T | null {
+  return (Object.keys(counts) as T[]).find(k => counts[k] === of) ?? null;
+}
+
+/** What the Person tab's "Conditions and tags" rows show (`components/ConditionsAndTags.tsx`). */
+export interface TagRows {
+  /** How many people the rows are about. */
+  people: number;
+  /** A condition's state, or null when the people differ. */
+  conditionState: (tagId: string) => ConditionState | null;
+  /** How many of the people have a tag. */
+  tagCount: (tagId: string) => number;
+}
+
+/** The rows for one person. */
+export function personTagRows(ind: { tags?: string[]; carrierTags?: string[] }): TagRows {
+  return {
+    people: 1,
+    conditionState: tagId => conditionStateOf(ind, tagId),
+    tagCount: tagId => ind.tags?.includes(tagId) ? 1 : 0,
+  };
+}
+
+/** The rows for several selected people. */
+export function batchTagRows(status: BatchStatus): TagRows {
+  const people = status.ids.length;
+  return {
+    people,
+    conditionState: tagId => {
+      const counts = status.conditions[tagId];
+      return counts ? sharedValue(counts, people) : "none";
+    },
+    tagCount: tagId => status.tags[tagId] ?? 0,
+  };
 }
 
 /**

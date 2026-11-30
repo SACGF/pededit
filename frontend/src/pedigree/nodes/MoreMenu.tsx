@@ -12,7 +12,7 @@ import { moveSiblingProblem } from "../actionInventory";
 import { ADD_PARENTS_HAS_PARENTS, ADD_SIBLING_NEEDS_PARENTS } from "../personActions";
 import { ZYGOSITY_OPTIONS, adjacentSibling, twinSetOf, twinSetProblem } from "../twins";
 import { hasDescendants } from "../collapse";
-import { batchSexProblem, carrierStatusOf } from "../batch";
+import { PRESYMPTOMATIC_TITLE, batchSexProblem, carrierStatusOf } from "../batch";
 import { CONDITION_NOT_RECORDED, affectedControlOn, conditionMode, conditionStateOf, conditionTags, soleCondition } from "../conditions";
 import { coupleOfPair, personCouples } from "../partners";
 import { hasParents, parentCoupleOf } from "../graph";
@@ -298,7 +298,7 @@ export function MoreMenuItems({ individualId, onDone }: { individualId: string; 
           })()}
           <MenuItem
             onClick={() => action(() => setPresymptomatic(individualId, !individual.presymptomatic))}
-            title="Clinically unaffected now but may develop the condition: a vertical line through the symbol (NSGC)"
+            title={PRESYMPTOMATIC_TITLE}
             checked={!!individual.presymptomatic}
           >
             Presymptomatic carrier

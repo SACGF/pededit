@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  ACTIONS, FLAG_TABLE, RELATION_TABLE, SCOPE_TABLE, STORE_ACTIONS, cellActions, selectionTargets,
+  ACTIONS, FLAG_TABLE, NOT_ON_BATCH_TAB, RELATION_TABLE, SCOPE_TABLE, STORE_ACTIONS, cellActions, selectionTargets,
   type ActionId, type Cell,
 } from "../actionInventory";
 import { usePedigreeStore } from "../../store/usePedigreeStore";
@@ -46,6 +46,23 @@ describe("the three tables", () => {
       ...Object.values(ACTIONS).map(a => (a as { inverse?: unknown }).inverse).filter(isAction),
     ]);
     expect(Object.entries(ACTIONS).filter(([id, a]) => !named.has(id) && !(a as { view?: true }).view).map(([id]) => id)).toEqual([]);
+  });
+});
+
+describe("flags for several people", () => {
+  it("each is in the more menu and on the Person tab's form for several, or says why it is not on the form (#254)", () => {
+    const surfaces = (id: ActionId): readonly string[] => ACTIONS[id].surfaces;
+    for (const [flag, reach] of Object.entries(FLAG_TABLE)) {
+      for (const id of cellActions(reach.several)) {
+        expect(surfaces(id), `${flag}: ${id}`).toContain("batchMenu");
+        const why = NOT_ON_BATCH_TAB[id];
+        if (why === undefined) expect(surfaces(id), `${flag}: ${id}`).toContain("batchTab");
+        else {
+          expect(why.length, id).toBeGreaterThan(10);
+          expect(surfaces(id), `${id} is on the form and has a reason not to be`).not.toContain("batchTab");
+        }
+      }
+    }
   });
 });
 

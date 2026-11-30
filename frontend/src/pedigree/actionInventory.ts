@@ -5,7 +5,8 @@
  * `__tests__/actionInventory.test.ts` fails on a cell that is neither, on an
  * add without its inverse, and on a store action nothing reaches.
  *
- * The menus, the hover pill and the Person tab are still written by hand
+ * The menus, the hover pill and the Person tab (`personTab` for one person,
+ * `batchTab` for several) are still written by hand
  * (the Person tab is forms; some items open a panel in the menu). This is
  * the inventory they are checked against, not a renderer. A new action goes
  * here and in the surface that shows it; a new store action in
@@ -64,7 +65,7 @@ export function selectionTargets(pedigree: Pedigree, ids: string[], partnershipI
 // ── Actions ─────────────────────────────────────────────────────────────────
 
 /** Where an action is shown. */
-export type Surface = "pill" | "menu" | "personTab" | "coupleMenu" | "batchMenu" | "shortcut";
+export type Surface = "pill" | "menu" | "personTab" | "coupleMenu" | "batchMenu" | "batchTab" | "shortcut";
 
 export interface ActionSpec {
   target: TargetKind;
@@ -143,16 +144,16 @@ export const ACTIONS = {
   "siblings.twins": { target: "siblings", label: "Twins", surfaces: ["batchMenu"], inverse: "siblings.notTwins" },
   "siblings.notTwins": { target: "siblings", label: "Not twins", surfaces: ["batchMenu"] },
   // The batch.
-  "people.affected": { target: "people", label: "Mark N affected", surfaces: ["batchMenu", "shortcut"] },
-  "people.deceased": { target: "people", label: "Mark N deceased", surfaces: ["batchMenu", "shortcut"] },
-  "people.carrier": { target: "people", label: "Mark N carrier / presymptomatic / clear", surfaces: ["batchMenu"] },
-  "people.consultand": { target: "people", label: "Mark N as consultands", surfaces: ["batchMenu"] },
-  "people.familyHistoryUnknown": { target: "people", label: "Family history not known for N", surfaces: ["batchMenu"] },
-  "people.adoption": { target: "people", label: "Adoption of N", surfaces: ["batchMenu"] },
-  "people.sex": { target: "people", label: "Sex of N", surfaces: ["batchMenu"] },
-  "people.condition": { target: "people", label: "Conditions of N", surfaces: ["batchMenu"] },
-  "people.tag": { target: "people", label: "Tags of N", surfaces: ["batchMenu"] },
-  "people.lock": { target: "people", label: "Unlock N / Lock N", surfaces: ["batchMenu"] },
+  "people.affected": { target: "people", label: "Mark N affected", surfaces: ["batchMenu", "batchTab", "shortcut"] },
+  "people.deceased": { target: "people", label: "Mark N deceased", surfaces: ["batchMenu", "batchTab", "shortcut"] },
+  "people.carrier": { target: "people", label: "Mark N carrier / presymptomatic / clear", surfaces: ["batchMenu", "batchTab"] },
+  "people.consultand": { target: "people", label: "Mark N as consultands", surfaces: ["batchMenu", "batchTab"] },
+  "people.familyHistoryUnknown": { target: "people", label: "Family history not known for N", surfaces: ["batchMenu", "batchTab"] },
+  "people.adoption": { target: "people", label: "Adoption of N", surfaces: ["batchMenu", "batchTab"] },
+  "people.sex": { target: "people", label: "Sex of N", surfaces: ["batchMenu", "batchTab"] },
+  "people.condition": { target: "people", label: "Conditions of N", surfaces: ["batchMenu", "batchTab"] },
+  "people.tag": { target: "people", label: "Tags of N", surfaces: ["batchMenu", "batchTab"] },
+  "people.lock": { target: "people", label: "Unlock N / Lock N", surfaces: ["batchMenu", "batchTab"] },
   "people.unpin": { target: "people", label: "Unpin N", surfaces: ["batchMenu"] },
   "people.hideDescendants": { target: "people", label: "Hide descendants of N", surfaces: ["batchMenu"] },
   "people.setParents": { target: "people", label: "Set parents of N...", surfaces: ["batchMenu"], inverse: "people.detachFromParents" },
@@ -230,6 +231,16 @@ export const FLAG_TABLE: Record<(typeof FLAGS)[number], { one: Cell; several: Ce
   tag: { one: "person.tag", several: "people.tag" },
   lock: { one: "person.lock", several: "people.lock" },
   pin: { one: "person.unpin", several: "people.unpin" },
+};
+
+/**
+ * The flags several people can have that the Person tab's form for several
+ * (`batchTab`, `components/panel/BatchForm.tsx`) does not show, each with its
+ * reason. Every other `several` action of `FLAG_TABLE` is in the more menu
+ * and on that form.
+ */
+export const NOT_ON_BATCH_TAB: Partial<Record<ActionId, string>> = {
+  "people.unpin": "Not something recorded about a person: it puts them back where the layout draws them, an action of the more menu, as for one person.",
 };
 
 // ── Table 3: scope by verb ──────────────────────────────────────────────────
@@ -310,6 +321,7 @@ export const STORE_ACTIONS: Record<EditActions, ActionId | { internal: string }>
   setAffectedMany: "people.affected",
   setDeceasedMany: "people.deceased",
   setCarrierStatusMany: "people.carrier",
+  setPresymptomaticMany: "people.carrier",
   setSexMany: "people.sex",
   setIndividualTagMany: "people.tag",
   setConditionStatusMany: "people.condition",

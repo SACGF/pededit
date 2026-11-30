@@ -157,8 +157,8 @@ reporting is off, and the dev server never reports.
   other partner>" (`CoupleMenuItems` with `fromId`). All three render
   `CoupleMenuItems`, so a new couple item goes there only. The Person
   tab's couple blocks (`CoupleBlock`) have a "More" button opening the same
-  items, and the panel for several selected a "More" button opening the
-  batch menu, so the U-shape view reaches them too (#243). A donor pair
+  items, and the Person tab for several selected a "More" button opening
+  the batch menu, so the U-shape view reaches them too (#243). A donor pair
   is not a couple: no menu or form about relationships lists it
   (`personCouples(...).donorPair`).
   `drawBesidePlan` stores a side with the choice (the one swapped to if any,
@@ -404,8 +404,8 @@ reporting is off, and the dev server never reports.
   only selects the pair, with no edit. Batch edits
   (`pinIndividuals`, `lockIndividuals`, `unlockIndividuals`,
   `deleteIndividuals`, and the #35 status setters `setAffectedMany`,
-  `setDeceasedMany`, `setCarrierStatusMany`, `setSexMany`,
-  `setIndividualTagMany`) are one undo step each. The #35 setters go
+  `setDeceasedMany`, `setCarrierStatusMany`, `setPresymptomaticMany`,
+  `setSexMany`, `setIndividualTagMany`) are one undo step each. The #35 setters go
   through `mutateEach`, which skips people already in the target state,
   makes no undo step when nobody changes, and posts an undoable notice
   ("Marked 3 affected."). Their rules and menu counts are in
@@ -437,6 +437,26 @@ reporting is off, and the dev server never reports.
   a file in `components/panel/` that reads the store itself, and
   `panel/fields.tsx` holds what they share (`Field`, `ProblemHighlight`,
   `CheckboxRow`, `OptionSelect`, `Hint`).
+  With several people selected the Person tab is `SelectionPanel`, whose
+  form is `panel/BatchForm.tsx` (#254): what one person's form records that
+  can be the same for all of them, in the same order, drawn by the same
+  components (`SexControl` and `CarrierSelect` in `panel/StatusControls.tsx`,
+  `ConditionsAndTags`, which takes `TagRows` from `personTagRows` or
+  `batchTagRows`), so a change to a control shows on both forms. A control
+  the people differ on is mixed: a dash in a checkbox (`MixedCheckbox`),
+  "Mixed" in a select (`MixedOption`, never a choice in the list), no sex
+  pressed; a choice applies to everyone through the `...Many` store actions.
+  The counts are `batchStatus`, the same ones the batch menu reads. A flag
+  that applies to several goes in `FLAG_TABLE` and must be in the batch
+  menu and on this form, or in `NOT_ON_BATCH_TAB` with its reason (a test
+  in `actionInventory.test.ts` fails otherwise). With any condition defined
+  the form has no plain Affected box or Carrier select, as conditions are
+  recorded in their rows; the batch menu keeps "Mark N affected" for the
+  plain flag. Clearing Presymptomatic uses `setPresymptomaticMany`, because
+  `setCarrierStatusMany(ids, "none")` would also clear a carrier of the only
+  condition. What is one person's own is not on the form: name, dates, age,
+  onset, notes, evaluations, proband, pregnancy / loss, gender identity,
+  donor, surrogate, social parents.
   "Conditions and tags" (`CONDITIONS_AND_TAGS`) is the user-facing name for
   what the tags dialog defines; "tag" stays the code's word. Every other
   user-facing word follows `claude/glossary.md` (#137).

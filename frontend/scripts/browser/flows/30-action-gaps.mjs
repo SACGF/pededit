@@ -148,7 +148,7 @@ export default {
     // Row 11: the Person tab with several selected.
     await select(["g1f", "g1m"]);
     t.equal(await t.count('[data-selection-panel] [data-partner-row="pp1"]'), 1, "row 11: both partners selected, the panel shows the couple's fields");
-    await t.click('[data-selection-panel] button:has-text("More for the 2")');
+    await t.click('[data-selection-panel] button:text-is("More"):not([data-couple-more])');
     t.match(await t.text('[role="dialog"], [data-radix-popper-content-wrapper]'), /2 selected/i, "and its More button opens the batch menu");
     await t.press("Escape");
 

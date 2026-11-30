@@ -103,7 +103,7 @@ export function EditPanel({ onManageTags, size = "half", onSizeChange }: EditPan
           {!onPerson ? (
             <PedigreeTab pedigree={pedigree} onManageTags={onManageTags} />
           ) : multiple ? (
-            <SelectionPanel />
+            <SelectionPanel onManageTags={onManageTags} />
           ) : individual ? (
             <>
               {/* The hover pill's buttons: on a phone, and in the U-shape view, which has no pill (#220). */}

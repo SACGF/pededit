@@ -82,7 +82,8 @@ export function SelectionMenuSection({ individualId, action }: { individualId: s
 /**
  * The items for a multiple selection: each applies to every selected
  * person as one undo step, and is left out when it would change nobody.
- * What applies to several is in `FLAG_TABLE` (`actionInventory.ts`); items
+ * What applies to several is in `FLAG_TABLE` (`actionInventory.ts`), and the
+ * Person tab shows the same flags as a form (`panel/BatchForm.tsx`); items
  * that only make sense for one person (proband, add, sibling order,
  * pregnancy, assisted reproduction) are not offered, each with its reason
  * there. Twins and "Make partners" are in `GroupMenuItems`, for the
@@ -99,9 +100,8 @@ export function BatchMenuItems({ ids, action }: { ids: string[]; action: MenuAct
   const n = st.ids.length;
   const item = (show: boolean, text: string, fn: () => void, title?: string) =>
     show ? <MenuItem key={text} onClick={() => action(fn)} title={title}>{text}</MenuItem> : null;
-  const people = st.ids.map(id => pedigree.individuals.find(i => i.id === id)!);
-  const consultands = people.filter(i => i.consultand).length;
-  const historyUnknown = people.filter(i => i.familyHistoryUnknown).length;
+  const consultands = st.consultand;
+  const historyUnknown = st.familyHistoryUnknown;
   const withParents = st.ids.filter(id => hasParents(pedigree, id));
   return (
     <>
@@ -135,7 +135,7 @@ export function BatchMenuItems({ ids, action }: { ids: string[]; action: MenuAct
             <MenuItem
               key={text}
               onClick={() => action(() => setAdoptedMany(st.ids, value))}
-              active={people.every(i => i.adopted === value)}
+              active={st.adopted[value ?? "none"] === n}
               title={value ? `Adopted ${value}: brackets round each symbol, siblings adopted together` : "Not adopted"}
             >
               {text}

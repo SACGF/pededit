@@ -71,7 +71,9 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   symbol. React Flow's box round a finished selection is hidden in
   `index.css`, and its delete key is off (the store deletes).
   `selection.ts` has the batch lock counts used by the more menu's
-  "N selected" section and the Person tab's `SelectionPanel`.
+  "N selected" section and the Person tab's `SelectionPanel`, and
+  `batch.ts` the status counts (`batchStatus`) that the batch menu and the
+  Person tab's form for several (`components/panel/BatchForm.tsx`) both read.
 - The minimap (#6, #125) is React Flow's `<MiniMap pannable>`, on by
   default; Settings > "Show minimap" turns it off per browser (localStorage
   `showMinimap`, read in `CanvasPage`, only `"false"` hides it). It is always the

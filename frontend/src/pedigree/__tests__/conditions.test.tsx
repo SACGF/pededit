@@ -24,7 +24,7 @@ import { exportJson, importJson } from "../../io/json";
 import { exportPed, importPed } from "../../io/ped";
 import { EXAMPLES } from "../../data/examples";
 import { affectedOnlySeeds } from "../viewFilters";
-import { batchStatus } from "../batch";
+import { batchStatus, personTagRows } from "../batch";
 import { findProblems } from "../validation";
 import { usePedigreeStore } from "../../store/usePedigreeStore";
 import { F, couple, build } from "../../fixtures/features";
@@ -598,7 +598,7 @@ describe("renderers (#115)", () => {
     const p = { ...family([trait, CF, TS], "nsgc2022"), individuals: family().individuals.map(i => i.id === "c" ? { ...i, tags: ["ts", "tall"] } : i) };
     const noop = () => {};
     const out = renderToStaticMarkup(
-      <ConditionsAndTags pedigree={p} individual={byId(p, "c")} onConditionState={noop} onToggleTag={noop} onSetTagOnset={noop} />,
+      <ConditionsAndTags pedigree={p} {...personTagRows(byId(p, "c"))} onConditionState={noop} onToggleTag={noop} onset={{ of: () => "", set: noop }} />,
     );
     expect(out).toContain(CONDITIONS_AND_TAGS);
     // Conditions before the trait, although the trait is defined first.

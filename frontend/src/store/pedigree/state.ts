@@ -300,6 +300,8 @@ export interface PersonSlice {
   setDeceasedMany: (ids: string[], deceased: boolean) => void;
   /** Carrier dot, presymptomatic line or neither, kept exclusive as `setCarrier` / `setPresymptomatic` do. */
   setCarrierStatusMany: (ids: string[], status: CarrierStatus) => void;
+  /** `setPresymptomatic` for several people: clearing it leaves any carrier status alone. */
+  setPresymptomaticMany: (ids: string[], presymptomatic: boolean) => void;
   /** Refused with the reason (see `batchSexProblem`); monozygotic twins follow. */
   setSexMany: (ids: string[], sex: Sex) => string | null;
   setIndividualTagMany: (ids: string[], tagId: string, on: boolean) => void;

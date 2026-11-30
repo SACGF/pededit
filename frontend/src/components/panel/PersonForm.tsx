@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Individual, Pedigree, Sex, LifeStatus, Adoption, GenderIdentity } from "@pedigree-editor/layout-engine";
+import type { Individual, Pedigree, LifeStatus, Adoption, GenderIdentity } from "@pedigree-editor/layout-engine";
 import { usePedigreeFields } from "@/store/usePedigreeStore";
 import { Input } from "@/components/ui/input";
 import { ConditionsAndTags } from "@/components/ConditionsAndTags";
@@ -14,21 +14,20 @@ import type { ProblemField } from "@/pedigree/validation";
 import {
   CONDITION_NOT_RECORDED, affectedControlOn, conditionMode, plainAffected, plainCarrier, resolvePlainAffected, soleCondition,
 } from "@/pedigree/conditions";
-import { batchSexProblem, carrierStatusOf } from "@/pedigree/batch";
-import { notationOf } from "@/pedigree/notation";
+import { PRESYMPTOMATIC_TITLE, carrierStatusOf, personTagRows } from "@/pedigree/batch";
 import { symbolPaint, PLAIN_CARRIER_TAG } from "@/pedigree/tags";
 import { childrenOf } from "@/pedigree/graph";
-import { capitalised } from "@/utils/text";
 import { ChevronRight } from "lucide-react";
 import { CheckboxRow, Field, Hint, OptionSelect, ProblemHighlight, SELECT, type ProblemsOn } from "./fields";
 import { EvaluationsForm } from "./EvaluationsForm";
 import { TwinsForm } from "./TwinsForm";
+import { CarrierSelect, SexControl } from "./StatusControls";
 import { AssistedForm } from "./AssistedForm";
 import { PartnersForm, RelatednessSection } from "./CoupleSections";
 
 /** The Person tab for one selected person. */
 export function PersonForm({ individual, onManageTags }: { individual: Individual; onManageTags?: () => void }) {
-  const { pedigree, updateIndividual, setDeceased, setDateOfDeath, setCarrier, setPresymptomatic, setFamilyHistoryUnknown, setLifeStatus, setAdopted, setOnset, setAffected, setProband, setConsultand, setConditionStatus, setIndividualTag } = usePedigreeFields("pedigree", "updateIndividual", "setDeceased", "setDateOfDeath", "setCarrier", "setPresymptomatic", "setFamilyHistoryUnknown", "setLifeStatus", "setAdopted", "setOnset", "setAffected", "setProband", "setConsultand", "setConditionStatus", "setIndividualTag");
+  const { pedigree, updateIndividual, setSex, setDeceased, setDateOfDeath, setCarrier, setPresymptomatic, setFamilyHistoryUnknown, setLifeStatus, setAdopted, setOnset, setAffected, setProband, setConsultand, setConditionStatus, setIndividualTag } = usePedigreeFields("pedigree", "updateIndividual", "setSex", "setDeceased", "setDateOfDeath", "setCarrier", "setPresymptomatic", "setFamilyHistoryUnknown", "setLifeStatus", "setAdopted", "setOnset", "setAffected", "setProband", "setConsultand", "setConditionStatus", "setIndividualTag");
   // A pregnancy or pregnancy loss cannot have a partner or children, and vice versa.
   const isLifeStatusLocked = lifeStatusLocked(pedigree, individual);
   // With any condition defined, conditions are recorded only in "Conditions and tags" and
@@ -59,7 +58,12 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           />
         </Field>
 
-        <SexControl individual={individual} />
+        <SexControl
+          ids={[individual.id]}
+          sex={individual.sex}
+          atBirth={!!individual.genderIdentity && !individual.lifeStatus}
+          onSex={sex => setSex(individual.id, sex)}
+        />
 
         <div className="text-xs text-gray-600 space-y-1" data-testid="status">
           {withConditions ? (
@@ -80,25 +84,15 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
               )}
               {/* One carrier status: the plain carrier, or the presymptomatic vertical line. */}
               <ProblemHighlight {...problemsOn("carrier")}>
-              <div className="flex items-center gap-2">
-                <span className="shrink-0">Carrier</span>
-                <select
-                  value={carrierStatusOf(individual, pedigree) === "none" ? "" : carrierStatusOf(individual, pedigree)}
-                  aria-label="Carrier status"
-                  onChange={e => {
-                    const v = e.target.value;
-                    if (v === "carrier") setCarrier(individual.id, true);
-                    else if (v === "presymptomatic") setPresymptomatic(individual.id, true);
+                <CarrierSelect
+                  status={carrierStatusOf(individual, pedigree)}
+                  onChange={status => {
+                    if (status === "carrier") setCarrier(individual.id, true);
+                    else if (status === "presymptomatic") setPresymptomatic(individual.id, true);
                     else if (individual.presymptomatic) setPresymptomatic(individual.id, false);
                     else setCarrier(individual.id, false);
                   }}
-                  className="w-full min-w-0 h-6 border rounded px-1 text-xs bg-white focus:outline-hidden focus:ring-1 focus:ring-black"
-                >
-                  <option value="">No</option>
-                  <option value="carrier">{notationOf(pedigree) === "nsgc2008" ? "Carrier (dot)" : "Carrier (half patterned)"}</option>
-                  <option value="presymptomatic">Presymptomatic (vertical line)</option>
-                </select>
-              </div>
+                />
               </ProblemHighlight>
             </>
           )}
@@ -179,10 +173,10 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
 
       <ConditionsAndTags
         pedigree={pedigree}
-        individual={individual}
+        {...personTagRows(individual)}
         onConditionState={(tagId, state) => setConditionStatus(individual.id, tagId, state)}
         onToggleTag={(tagId, on) => setIndividualTag(individual.id, tagId, on)}
-        onSetTagOnset={(tagId, value) => setOnset(individual.id, tagId, value)}
+        onset={{ of: tagId => individual.tagOnset?.[tagId] ?? "", set: (tagId, value) => setOnset(individual.id, tagId, value) }}
         onManageTags={onManageTags}
       />
 
@@ -316,7 +310,7 @@ function PlainStatusForm({ individual, problemsOn }: { individual: Individual; p
         <CheckboxRow
           name="presymptomatic"
           label="Presymptomatic (vertical line)"
-          title="Clinically unaffected now but may develop the condition: a vertical line through the symbol (NSGC)"
+          title={PRESYMPTOMATIC_TITLE}
           checked={!!individual.presymptomatic}
           onChange={on => setPresymptomatic(individual.id, on)}
         />
@@ -337,43 +331,6 @@ function OnsetInput({ value, onChange }: { value: string | undefined; onChange: 
         className="h-6 text-xs"
         placeholder="e.g. 45y, 40s, childhood"
       />
-    </div>
-  );
-}
-
-/**
- * Sex, with the more menu's rules: a choice `batchSexProblem` refuses
- * is greyed out, and the reason is its tooltip, so it shows only when someone
- * reaches for that choice. `aria-disabled` rather than `disabled`, because a
- * disabled button gets no hover in some browsers and so no tooltip.
- */
-function SexControl({ individual }: { individual: Individual }) {
-  const { pedigree, setSex } = usePedigreeFields("pedigree", "setSex");
-  const sexes = ["male", "female", "unknown"] as const;
-  const problemOf = (sex: Sex) => individual.sex === sex ? null : batchSexProblem(pedigree, [individual.id], sex);
-  // Full width, with no label column: three buttons do not fit beside one.
-  const atBirth = !!individual.genderIdentity && !individual.lifeStatus;
-  return (
-    <div className="space-y-1 text-xs text-gray-600">
-      {atBirth && <div>Sex assigned at birth</div>}
-      <div className="flex">
-        <div className="flex flex-1 border rounded overflow-hidden" role="group" aria-label={atBirth ? "Sex assigned at birth" : "Sex"}>
-          {sexes.map(sex => (
-            <button
-              key={sex}
-              type="button"
-              data-sex={sex}
-              aria-pressed={individual.sex === sex}
-              aria-disabled={!!problemOf(sex) || undefined}
-              title={problemOf(sex) ?? undefined}
-              onClick={() => { if (individual.sex !== sex && !problemOf(sex)) setSex(individual.id, sex); }}
-              className={`flex-1 px-1 h-6 text-xs border-l first:border-l-0 ${individual.sex === sex ? "bg-black text-white" : "bg-white hover:bg-gray-100"} aria-disabled:text-gray-300 aria-disabled:hover:bg-white aria-disabled:cursor-not-allowed`}
-            >
-              {capitalised(sex)}
-            </button>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }
