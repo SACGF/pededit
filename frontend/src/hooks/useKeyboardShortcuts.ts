@@ -17,6 +17,9 @@ function typing(): boolean {
 export function useKeyboardShortcuts() {
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
+      // Chrome's autofill and some password managers dispatch a keydown
+      // that is a plain Event with no key.
+      if (typeof e.key !== "string") return;
       const store = usePedigreeStore.getState();
       const { selectedIds, picking, pedigree } = store;
       const meta = e.metaKey || e.ctrlKey;
