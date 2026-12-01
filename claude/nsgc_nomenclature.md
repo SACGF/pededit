@@ -19,9 +19,9 @@ programmes use it. PedEdit follows it unless this file says otherwise.
   gender inclusivity. J Genet Couns 31:1238-1248. doi:10.1002/jgc4.1621.
   Paywalled. It keeps the 2008 nomenclature except where it says otherwise;
   its changes are summarised under "The 2022 revision" below.
-- Resta RG et al. (2022). Both sides now: changing a long-standing pedigree
-  tradition of men on the left and women on the right. J Genet Couns.
-  doi:10.1002/jgc4.1662.
+- Resta RG et al. (2023). Both sides now: changing a long-standing pedigree
+  tradition of men on the left and women on the right. J Genet Couns
+  32(3):530-531. doi:10.1002/jgc4.1662.
 
 We keep no copies of the papers, here or in the private repo,
 because they are copyrighted. This file states the rules in our own words so
@@ -309,7 +309,7 @@ recommendations stand except as below. No new symbols.
   draws it (the "Assisted reproduction" example has one). Trans couples
   need nothing: partners are paired by sex and drawn by gender (#26).
 - Frozen embryos: still no symbol (chart notes suffice for now).
-- Partners are no longer placed man left, woman right (Resta et al. 2022).
+- Partners are no longer placed man left, woman right (Resta et al. 2023).
 
 ## Where we differ on purpose
 

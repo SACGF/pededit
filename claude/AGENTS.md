@@ -11,13 +11,10 @@ what you need.
 - `nsgc_nomenclature.md`: the NSGC pedigree standard we follow, rule by rule,
   with where PedEdit conforms and the open gaps. Check it before drawing any
   new symbol, line or label.
-- `search_report.md` — survey of 60+ existing pedigree tools with a feature
-  gap analysis in three tiers (open source table stakes, commercial only,
-  nobody does it).
 - `phase_7_*.md`, `export_u_plan.md`: per-feature design
   notes, each tied to a GitHub issue. Write a new one for any feature that
   needs more than a paragraph of design, and link it from the issue.
-User research, outreach plans and paper drafts are **not** here. They live in
+User research, the survey of other pedigree tools, outreach plans and paper drafts are **not** here. They live in
 the private repo `SACGF/pededit_private` (usually checked out as a sibling
 directory `../pededit_private`). Do not copy material from there into this
 public repo.

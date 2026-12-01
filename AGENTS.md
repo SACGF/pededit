@@ -63,6 +63,5 @@ JSON field and the frontend store mirror it.
 | page checks, flows, the phone check, CI | `frontend/scripts/browser/README.md` |
 | a dead code finding | `frontend/AGENTS.md`, "Dead code" |
 | deploying, tagging a release, rolling back | `deploy/AGENTS.md` |
-| comparing with other pedigree tools | `claude/search_report.md` |
 
-Strategy, user research and outreach notes are in the private repo `SACGF/pededit_private`, not here.
+Strategy, user research, the survey of other pedigree tools, outreach notes and the paper are in the private repo `SACGF/pededit_private`, not here.
