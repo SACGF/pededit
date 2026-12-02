@@ -84,6 +84,8 @@ none did), with the time to the first frame alone in a second table:
            page takes them: the time per redraw of the person somewhere new
            (17 ms is the full 60 frames a second)
   drop     releasing them, which pins them (the layout is reused too)
+  add son  "Add son" on that person's hover pill: a change of structure,
+           which lays the family out again (#190)
 and, in the dev build, three computations run on their own in the page: the
 layout engine, buildScene (engine included) and the editor's problems.
 The pedigree is drawn fitted to a ${DEFAULT_VIEWPORT} window with nodes unlocked
@@ -297,6 +299,18 @@ async function interact(page, around) {
   await run("drop", () => timed(page, "pointerup", () => page.mouse.up()));
   // The toolbar shows "Reset layout" only while someone is pinned (a production build has no store to ask).
   if (await page.locator('[data-testid="toolbar"] button:has-text("Reset layout")').count() === 0) throw new Error("the drag did not pin the person");
+
+  // A change of structure, which no cached layout serves.
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(BETWEEN_ACTIONS_MS);
+  await page.locator(`.react-flow__node [data-individual-id="${who.id}"]`).first().hover();
+  const addSon = page.locator('button[title="Add son"]').first();
+  await addSon.waitFor({ state: "visible", timeout: 10_000 });
+  await page.waitForTimeout(BETWEEN_ACTIONS_MS);
+  const people = () => page.locator(".react-flow__node [data-individual-id]").count();
+  const before = await people();
+  await run("addSon", () => timed(page, "click", () => addSon.click()));
+  if (await people() <= before) throw new Error("Add son added nobody");
   return out;
 }
 
@@ -501,8 +515,9 @@ const cell = xs => {
 const COLUMNS = [
   ["engine", "layout engine"], ["buildScene", "buildScene"], ["problems", "problems"], ["open", "open"], ["select", "select"],
   ["edit", "edit"], ["hover", "hover"], ["zoom", "zoom"], ["drag", "drag update"], ["drop", "drop"],
+  ["addSon", "add son"],
 ];
-const FIRST_FRAME = [["openFrame", "open"], ["selectFrame", "select"], ["editFrame", "edit"], ["hoverFrame", "hover"], ["zoomFrame", "zoom"], ["dragWorst", "longest wait in the drag"], ["dropFrame", "drop"]];
+const FIRST_FRAME = [["openFrame", "open"], ["selectFrame", "select"], ["editFrame", "edit"], ["hoverFrame", "hover"], ["zoomFrame", "zoom"], ["dragWorst", "longest wait in the drag"], ["dropFrame", "drop"], ["addSonFrame", "add son"]];
 
 function table(rows, columns) {
   const lines = [

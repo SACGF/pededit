@@ -499,10 +499,11 @@ What the columns are:
   page and visible. Loading the app's own code is left out (in the dev build
   that is Vite serving hundreds of modules).
 - `select` (a click on the person nearest the middle), `edit` (the A key,
-  which redraws everyone and reuses the layout, #189: neither it nor the
-  drop times a change of structure, which still lays out again), `hover` (the mouse moving
+  which redraws everyone and reuses the layout, #189), `hover` (the mouse moving
   onto another person), `zoom` (one wheel notch), `drop` (releasing a dragged
-  person, which pins them): from the input event,
+  person, which pins them), `add son` (the "Add son" button on that person's
+  hover pill: a change of structure, so the family is laid out again, #190):
+  from the input event,
   before the app's handlers, until the page is quiet again, which is the end
   of the last frame that took longer than 25 ms, or of the first frame when
   none did. So nothing reads below about 10 ms, and work of under 25 ms that
@@ -519,8 +520,8 @@ compositing on other threads are not measured. Each pedigree is drawn fitted
 to the window with every node unlocked (`canvasSettings.nodesMoveable`), so a
 drag needs no hover pill, with the minimap on as it is by default.
 
-`--profile` adds, for each pedigree and for open, edit, hover, zoom, drag and
-drop (unthrottled, one run): main thread time by kind of work (script, style,
+`--profile` adds, for each pedigree and for open, edit, hover, zoom, drag,
+drop and add son (unthrottled, one run): main thread time by kind of work (script, style,
 layout, paint, garbage collection) from a chromium trace, and from the CPU
 profiler the JavaScript time by npm package or source file, the top
 functions by their own time, and this repository's functions by time
