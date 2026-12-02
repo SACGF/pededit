@@ -64,15 +64,30 @@ export function solveQP(n: number, q: number, dmat: Float64Array, dvec: Float64A
   return { solution: sol, message };
 }
 
-/** Cholesky factor of D in place (LINPACK dpofa); returns 0, or the order of the leading minor that is not positive. */
+/**
+ * Cholesky factor of D in place (LINPACK dpofa); returns 0, or the order of
+ * the leading minor that is not positive. R keeps D's skyline: column j of R
+ * is zero above the first non-zero of column j of D. So each column starts
+ * there and each dot product at the later of its two columns' starts, which
+ * skips only terms that are exactly zero and gives the same numbers as the
+ * dense loops, in a fraction of the time for the layout's sparse D.
+ */
 function dpofa(a: Float64Array, ld: number, n: number): number {
+  const first = new Int32Array(n + 1);
+  for (let j = 1; j <= n; j++) {
+    const cj = j * ld;
+    let f = 1;
+    while (f < j && a[cj + f] === 0) f++;
+    first[j] = f;
+  }
   for (let j = 1; j <= n; j++) {
     let s = 0;
     const cj = j * ld;
-    for (let k = 1; k < j; k++) {
+    const fj = first[j]!;
+    for (let k = fj; k < j; k++) {
       const ck = k * ld;
       let t = a[cj + k]!;
-      for (let i = 1; i < k; i++) t -= a[cj + i]! * a[ck + i]!;
+      for (let i = Math.max(fj, first[k]!); i < k; i++) t -= a[cj + i]! * a[ck + i]!;
       t /= a[ck + k]!;
       a[cj + k] = t;
       s += t * t;
@@ -101,19 +116,29 @@ function dposl(a: Float64Array, ld: number, n: number, b: Float64Array): void {
   }
 }
 
-/** Replace R with its inverse in place (the inverse part of LINPACK dpori). */
+/**
+ * Replace R with its inverse in place (the inverse part of LINPACK dpori).
+ * A step whose multiplier is zero adds nothing and is skipped, and column k
+ * is added only from its first non-zero row: the same numbers as the dense
+ * loops.
+ */
 function dpori(a: Float64Array, ld: number, n: number): void {
   for (let k = 1; k <= n; k++) {
     const ck = k * ld;
     a[ck + k] = 1 / a[ck + k]!;
     let t = -a[ck + k]!;
-    for (let i = 1; i < k; i++) a[ck + i] = a[ck + i]! * t;
+    let fk = k;
+    for (let i = 1; i < k; i++) {
+      a[ck + i] = a[ck + i]! * t;
+      if (fk === k && a[ck + i] !== 0) fk = i;
+    }
     if (n < k + 1) break;
     for (let j = k + 1; j <= n; j++) {
       const cj = j * ld;
       t = a[cj + k]!;
+      if (t === 0) continue;
       a[cj + k] = 0;
-      for (let i = 1; i <= k; i++) a[cj + i] = a[cj + i]! + t * a[ck + i]!;
+      for (let i = fk; i <= k; i++) a[cj + i] = a[cj + i]! + t * a[ck + i]!;
     }
   }
 }
