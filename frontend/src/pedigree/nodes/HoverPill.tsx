@@ -23,8 +23,7 @@ interface HoverPillProps {
 }
 
 export function HoverPill({ nodeId, individualId, isVisible, name, nameOnly, onPillEnter, onPillLeave, onMenuClose }: HoverPillProps) {
-  // Every node has a pill, shown or not, so it reads only this person's
-  // answers from the store: a whole-store read redrew every pill on a hover (#197).
+  // Mounted only while it shows, for one person at a time.
   const unlockIndividual = usePedigreeStore(s => s.unlockIndividual);
   const lockIndividual = usePedigreeStore(s => s.lockIndividual);
   const nodesMoveable = usePedigreeStore(s => s.pedigree.canvasSettings?.nodesMoveable ?? false);
@@ -88,9 +87,9 @@ export function HoverPill({ nodeId, individualId, isVisible, name, nameOnly, onP
 }
 
 /**
- * The add buttons, from `personAddActions` as on the Person tab. NodeToolbar
- * mounts its children only while the pill shows, so reading the whole
- * pedigree here costs the other nodes nothing.
+ * The add buttons, from `personAddActions` as on the Person tab. Mounted
+ * only while the pill shows, so reading the whole pedigree here costs the
+ * other nodes nothing.
  */
 function AddButtons({ individualId }: { individualId: string }) {
   const { pedigree, ...edits } = usePedigreeFields("pedigree", "addParent", "addChild", "addSibling", "addPartner");

@@ -128,6 +128,10 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   deceased slash, proband arrow, carrier dot, condition and trait sections and annotation row.
 - `nodes/PedigreeSymbolNode.tsx` — wraps `PersonSymbol` with the hover
   pill, more menu, selection outline, pin indicator and problem marker.
+  The pill is mounted only while it shows: React Flow's `NodeToolbar`
+  subscribes to the flow store and counts the selected nodes on each
+  change, so one per person would make every pan, zoom and drag step
+  quadratic.
 - `nodes/HoverPill.tsx`: add parents / son / daughter / child of unknown
   sex / sibling buttons, a partner button on wide screens only
   (`wideOnly`: on a phone the pill is already wider than the screen), and

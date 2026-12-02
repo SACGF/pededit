@@ -100,6 +100,8 @@ export function PedigreeSymbolNode({ data, selected }: NodeProps<PedigreeSymbolN
   // placed as the export places them.
   const textAt = textUnder(glyph, nameLines);
   const lastBaseline = Math.max(NODE_SIZE / 2 - 2, ...textAt.nameY, ...textAt.detailY);
+  const pillShown = (isPillVisible || (isTouchPill && isSelected)) && !isPicking;
+  const nameOnly = isNameHovered && nameCut;
 
   function scheduleHide() {
     hideTimeout.current = setTimeout(() => {
@@ -238,17 +240,23 @@ export function PedigreeSymbolNode({ data, selected }: NodeProps<PedigreeSymbolN
       <Handle type="source" position={Position.Bottom} id="sibship-out" style={{ opacity: 0 }} />
       <Handle type="target" position={Position.Top}    id="sibship-in"  style={{ opacity: 0 }} />
 
-      {/* Hover pill — rendered via NodeToolbar outside node clip boundary */}
-      <HoverPill
-        nodeId={nodeId}
-        individualId={individual.id}
-        isVisible={(isPillVisible || (isTouchPill && isSelected)) && !isPicking}
-        name={individual.name}
-        nameOnly={isNameHovered && nameCut}
-        onPillEnter={cancelHide}
-        onPillLeave={scheduleHide}
-        onMenuClose={scheduleHide}
-      />
+      {/* Hover pill, drawn by NodeToolbar outside the node's clip. Mounted
+          only while it shows: a NodeToolbar subscribes to React Flow's store
+          and counts the selected nodes on every change of it, so one for
+          every person would make each pan, zoom and drag step quadratic in
+          the size of the pedigree. */}
+      {(pillShown || nameOnly) && (
+        <HoverPill
+          nodeId={nodeId}
+          individualId={individual.id}
+          isVisible={pillShown}
+          name={individual.name}
+          nameOnly={nameOnly}
+          onPillEnter={cancelHide}
+          onPillLeave={scheduleHide}
+          onMenuClose={scheduleHide}
+        />
+      )}
     </div>
   );
 }
