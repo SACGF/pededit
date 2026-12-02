@@ -56,21 +56,43 @@ export function alignPedigree(
   pedigree: Pedigree,
   options: AlignOptions = {},
 ): LayoutResult {
-  const { packed = true, width = DEFAULT_WIDTH, align = true, improve = false, widthSlack = 0 } = options;
+  return alignPrepared(prepareLayout(pedigree), options);
+}
 
+/**
+ * What a layout of one pedigree needs before its hints: the same for every
+ * run of the duplicate fixup, which lays one pedigree out many times with
+ * different hints (`autohint.ts`), so it is worked out once for all of them.
+ */
+export interface PreparedLayout {
+  asGiven: Pedigree;
+  /** The pedigree with `parentOf` as drawn (`placementParentOf`). */
+  pedigree: Pedigree;
+  input: LayoutInput;
+  /** 1-based generation of each person, 1 at the top. */
+  level: Int32Array;
+  /** Each person's ancestors, filled in as they are asked for. */
+  ancestors: Map<number, Set<number>>;
+}
+
+export function prepareLayout(asGiven: Pedigree): PreparedLayout {
   // 1. Convert to LayoutInput (1-based). A child of assisted reproduction may
   // hang from the couple carrying it rather than its genetic parents.
-  const asGiven = pedigree;
-  pedigree = { ...pedigree, parentOf: placementParentOf(pedigree) };
+  const pedigree = { ...asGiven, parentOf: placementParentOf(asGiven) };
   const input = pedigreeToLayoutInput(pedigree);
-
   // 2. Assign generations
   const level = generationLevels(input);
+  return { asGiven, pedigree, input, level, ancestors: new Map() };
+}
+
+export function alignPrepared(prepared: PreparedLayout, options: AlignOptions = {}): LayoutResult {
+  const { packed = true, width = DEFAULT_WIDTH, align = true, improve = false, widthSlack = 0 } = options;
+  const { asGiven, pedigree, input, level } = prepared;
 
   // 3. Get ordering hints
   // The sides the user chose for couples override kinship2's own,
   // also inside autohint's trial runs, so its fixup works around them.
-  const ownHints = options.hints ?? autohint(input, pedigree, { balancePartners: improve, swapFamilies: improve });
+  const ownHints = options.hints ?? autohint(input, pedigree, { balancePartners: improve, swapFamilies: improve, prepared });
   const hints = applyPartnerSides(ownHints, pedigree, anchorablePartners(input, level, ownHints));
 
   // 4. Build spouselist
@@ -129,6 +151,8 @@ export function alignPedigree(
 
   // 7. Mark consanguineous couples with spouse=2
   function getAncestors(me: number): Set<number> {
+    const known = prepared.ancestors.get(me);
+    if (known) return known;
     const alist = new Set<number>([me]);
     while (true) {
       const before = alist.size;
@@ -141,6 +165,7 @@ export function alignPedigree(
       if (alist.size === before) break;
     }
     alist.delete(me);
+    prepared.ancestors.set(me, alist);
     return alist;
   }
 

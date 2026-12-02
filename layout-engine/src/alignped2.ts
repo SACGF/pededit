@@ -38,9 +38,11 @@ export function alignped2(
 
       // Special case: if rval2 is a single-element tree and sorted[i] is already
       // in rval at this level, skip merging (avoid duplicate)
-      const alreadyPresent =
-        rval2.n[mylev] === 1 &&
-        Array.from(rval.nid[mylev] ?? []).some(v => Math.floor(v) === sorted[i]);
+      let alreadyPresent = false;
+      if (rval2.n[mylev] === 1) {
+        const row = rval.nid[mylev] ?? [];
+        for (let c = 0; c < row.length && !alreadyPresent; c++) alreadyPresent = Math.floor(row[c]!) === sorted[i];
+      }
 
       if (!alreadyPresent) {
         const merged = alignped3(rval, rval2, packed);

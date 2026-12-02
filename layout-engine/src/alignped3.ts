@@ -1,4 +1,5 @@
 import type { AlignState } from "./types.js";
+import { float64Rows, int32Rows } from "./rows.js";
 
 /**
  * Port of R alignped3().
@@ -19,14 +20,9 @@ export function alignped3(x1: AlignState, x2: AlignState, packed: boolean, space
 
   // Allocate output arrays (1-based)
   const n = new Int32Array(maxlev + 1);
-  const nid: Float64Array[] = [];
-  const pos: Float64Array[] = [];
-  const fam: Int32Array[] = [];
-  for (let i = 0; i <= maxlev; i++) {
-    nid.push(new Float64Array(maxcol + 1));
-    pos.push(new Float64Array(maxcol + 1));
-    fam.push(new Int32Array(maxcol + 1));
-  }
+  const nid = float64Rows(maxlev + 1, maxcol + 1);
+  const pos = float64Rows(maxlev + 1, maxcol + 1);
+  const fam = int32Rows(maxlev + 1, maxcol + 1);
 
   // Copy x1 into left side
   for (let i = 1; i <= maxlev; i++) {
@@ -42,9 +38,12 @@ export function alignped3(x1: AlignState, x2: AlignState, packed: boolean, space
   }
 
   // Make a mutable copy of x2.fam so we can adjust pointers
-  const fam2: Int32Array[] = [];
+  let fam2cols = 1;
+  for (let i = 0; i <= maxlev; i++) fam2cols = Math.max(fam2cols, x2.fam[i]?.length ?? 1);
+  const fam2 = int32Rows(maxlev + 1, fam2cols);
   for (let i = 0; i <= maxlev; i++) {
-    fam2.push(new Int32Array(x2.fam[i] ?? new Int32Array(1)));
+    const row = x2.fam[i];
+    if (row) fam2[i]!.set(row);
   }
 
   // ---- Slide (unpacked case) ----
@@ -123,9 +122,9 @@ export function alignped3(x1: AlignState, x2: AlignState, packed: boolean, space
 
   if (finalMaxcol < maxcol) {
     for (let i = 0; i <= maxlev; i++) {
-      nid[i] = nid[i]!.slice(0, finalMaxcol + 1) as Float64Array;
-      pos[i] = pos[i]!.slice(0, finalMaxcol + 1) as Float64Array;
-      fam[i] = fam[i]!.slice(0, finalMaxcol + 1) as Int32Array;
+      nid[i] = nid[i]!.subarray(0, finalMaxcol + 1);
+      pos[i] = pos[i]!.subarray(0, finalMaxcol + 1);
+      fam[i] = fam[i]!.subarray(0, finalMaxcol + 1);
     }
   }
 

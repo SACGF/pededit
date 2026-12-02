@@ -207,7 +207,8 @@ demonstrably worse, while keeping the port as the tested baseline:
   kept, up to three rounds and 40 trials. Things to know:
   - It only runs when the fixup left a duplicate, so most pedigrees pay
     nothing. A trial is a whole fixup without the quadratic program: about
-    10 ms on Targaryen (96 people, 14 such couples), 0.2 s for the pass.
+    2 ms on Targaryen (96 people, 14 such couples), 70 ms for the pass in
+    Node. How it is kept to that is under "Speed" below.
   - A swap is kept for fewer duplicates, or the same number with shorter
     arcs. The arc-only step is needed: `targaryen.ped` takes one such swap
     before the swap that draws Laenor once.
@@ -231,6 +232,21 @@ demonstrably worse, while keeping the port as the tested baseline:
   (`kindepth`, `autohint`, `alignped1` to `alignped3`) is tens of
   milliseconds at 513 people. With `improve` on and duplicates left
   after the fixup, `swapFamilies` adds up to 40 more fixups (see above).
+- The duplicate fixup and the family swaps lay one family out about a
+  hundred times on Targaryen, so each of those layouts is kept cheap, with
+  the same result:
+  - `prepareLayout` (`alignPedigree.ts`) does once what does not depend on
+    the hints (the placement parents, `LayoutInput`, the generations, and
+    each person's ancestors as they are asked for), and every run of the
+    fixup lays out from it with `alignPrepared`.
+  - The fixup returns the layout it made last, which is the layout of the
+    hints it returns unless `balanceSpouseHints` changed them, so a trial is
+    scored without laying it out again; and `swapFamilies` fixes each
+    distinct order once, since different swaps can give the same ranks.
+  - alignped1 and alignped3 make a fresh set of rows for every person and
+    every merge. Each set is views into a large shared block (`rows.ts`):
+    a typed array of more than a few dozen bytes otherwise gets its own
+    buffer outside the heap, which cost more than the work done with it.
 - The engine keeps nothing between calls. The editor keeps results itself
   (`frontend/src/pedigree/layoutCache.ts`), through `AlignOptions.alignFamily`,
   which `alignPedigreeByFamily` calls in place of `alignPedigree` for each

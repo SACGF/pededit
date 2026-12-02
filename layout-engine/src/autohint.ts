@@ -1,6 +1,6 @@
 import type { LayoutInput, Hints, Pedigree, Individual, SiblingOrderMode, LayoutResult } from "./types.js";
 import { kindepth } from "./kindepth.js";
-import { alignPedigree } from "./alignPedigree.js";
+import { alignPrepared, prepareLayout, type PreparedLayout } from "./alignPedigree.js";
 import { buildPartnerSet, isPartnerPair } from "./couples.js";
 import { preferPartnerLineages, orderLineages, drawnLeftPartner } from "./partnerSides.js";
 import { isAffected } from "./affected.js";
@@ -49,9 +49,15 @@ export interface AutohintOptions {
    * or shorter dashed arcs (#77). Off by default, as `balancePartners` is.
    */
   swapFamilies?: boolean;
+  /**
+   * `prepareLayout` of `pedigree`, when the caller has it. The fixup's runs
+   * lay the pedigree out with it instead of preparing it again each time.
+   */
+  prepared?: PreparedLayout;
 }
 
 export function autohint(input: LayoutInput, pedigree: Pedigree, options: AutohintOptions = {}): Hints {
+  const prepared = options.prepared ?? prepareLayout(pedigree);
   const twins = twinSets(input, pedigree);
   const horder = initialOrder(input, pedigree, twins);
   // Chosen partner sides where both partners have parents swap families.
@@ -60,20 +66,30 @@ export function autohint(input: LayoutInput, pedigree: Pedigree, options: Autohi
     if (chosenSides) preferPartnerLineages(order, input, pedigree, kindepth(input, true));
   };
   applyChosenSides(horder);
-  const fixup = (order: Float64Array): Hints => {
+  const fixup = (order: Float64Array): Fixed => {
     try {
       // fixupDuplicates shifts sibling ranks in place, so give it a copy.
-      return fixupDuplicates(pedigree, input, order.slice(), twins, options);
+      return fixupDuplicates(prepared, input, order.slice(), twins, options);
     } catch {
       // R wraps autohint in try() and, when it fails, lays out with a plain
       // ordering and no spouse hints. Discard any ranks the fixup had already
       // shifted before failing, as R does: its changes were local to autohint.
-      return { order, spouse: null };
+      return { hints: { order, spouse: null }, layout: null };
     }
   };
-  const hints = fixup(horder);
-  if (!options.swapFamilies) return hints;
-  return swapFamilies(pedigree, input, horder, hints, fixup, applyChosenSides);
+  const fixed = fixup(horder);
+  if (!options.swapFamilies) return fixed.hints;
+  return swapFamilies(prepared, input, horder, fixed, fixup, applyChosenSides);
+}
+
+/**
+ * The fixup's hints, and the layout they give with `align: false` when the
+ * fixup made it as its last step (null when it did not, so it must be laid
+ * out again to be scored).
+ */
+interface Fixed {
+  hints: Hints;
+  layout: LayoutResult | null;
 }
 
 // ── Family swaps (#77) ─────────────────────────────────────────────────────────
@@ -126,17 +142,20 @@ function duplicateCost(plist: LayoutResult): { duplicates: number; arcLength: nu
  * user are left alone and their lines keep the order that choice needs.
  */
 function swapFamilies(
-  pedigree: Pedigree,
+  prepared: PreparedLayout,
   input: LayoutInput,
   horder: Float64Array,
-  hints: Hints,
-  fixup: (order: Float64Array) => Hints,
+  fixed: Fixed,
+  fixup: (order: Float64Array) => Fixed,
   applyChosenSides: (order: Float64Array) => void,
 ): Hints {
-  const layoutOf = (h: Hints): LayoutResult | null => {
-    try { return alignPedigree(pedigree, { hints: h, align: false }); } catch { return null; }
+  const layoutOf = ({ hints: h, layout: l }: Fixed): LayoutResult | null => {
+    if (l) return l;
+    try { return alignPrepared(prepared, { hints: h, align: false }); } catch { return null; }
   };
-  let layout = layoutOf(hints);
+  const pedigree = prepared.pedigree;
+  let hints = fixed.hints;
+  let layout = layoutOf(fixed);
   if (!layout) return hints;
   let cost = duplicateCost(layout);
   if (cost.duplicates === 0) return hints;
@@ -147,6 +166,20 @@ function swapFamilies(
     !p.leftPartner && p.individual1 !== p.individual2 && hasParents(p.individual1) && hasParents(p.individual2));
   if (couples.length === 0) return hints;
   const depth = kindepth(input, true);
+
+  // Different couples' swaps, in different rounds, can give the same ranks.
+  // The fixup is deterministic, so each order is fixed and scored once.
+  const tried = new Map<string, { hints: Hints; layout: LayoutResult | null }>();
+  const fixAndLayOut = (trial: Float64Array) => {
+    const key = trial.join(",");
+    let r = tried.get(key);
+    if (!r) {
+      const f = fixup(trial);
+      r = { hints: f.hints, layout: layoutOf(f) };
+      tried.set(key, r);
+    }
+    return r;
+  };
 
   let order = horder;
   let trials = 0;
@@ -161,8 +194,7 @@ function swapFamilies(
       applyChosenSides(trial);
       if (trial.every((v, i) => v === order[i])) continue;
       if (++trials > MAX_SWAP_TRIALS) break;
-      const h = fixup(trial);
-      const l = layoutOf(h);
+      const { hints: h, layout: l } = fixAndLayOut(trial);
       if (!l) continue;
       const c = duplicateCost(l);
       const than = best?.cost ?? cost;
@@ -310,12 +342,12 @@ function toHintMatrix(rows: SpouseHint[]): Int32Array | null {
   return out;
 }
 
-function fixupDuplicates(pedigree: Pedigree, input: LayoutInput, horder: Float64Array, twins: TwinInfo, options: AutohintOptions): Hints {
+function fixupDuplicates(prepared: PreparedLayout, input: LayoutInput, horder: Float64Array, twins: TwinInfo, options: AutohintOptions): Fixed {
   const partners = buildPartnerSet(input);
   let sptemp: SpouseHint[] = [];
 
   const run = (): LayoutResult =>
-    alignPedigree(pedigree, { hints: { order: horder, spouse: toHintMatrix(sptemp) }, align: false });
+    alignPrepared(prepared, { hints: { order: horder, spouse: toHintMatrix(sptemp) }, align: false });
 
   let plist = run();
   const maxlev = plist.n.length;
@@ -372,9 +404,15 @@ function fixupDuplicates(pedigree: Pedigree, input: LayoutInput, horder: Float64
     plist = run();
   }
 
-  if (options.balancePartners) sptemp = balanceSpouseHints(sptemp, plist);
+  // plist is the layout of the hints returned, unless balancing changed them.
+  let layout: LayoutResult | null = plist;
+  if (options.balancePartners) {
+    const balanced = balanceSpouseHints(sptemp, plist);
+    if (balanced.some((row, i) => row !== sptemp[i])) layout = null;
+    sptemp = balanced;
+  }
 
-  return { order: horder, spouse: toHintMatrix(sptemp) };
+  return { hints: { order: horder, spouse: toHintMatrix(sptemp) }, layout };
 }
 
 /**

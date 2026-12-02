@@ -2,6 +2,7 @@ import type { AlignState } from "./types.js";
 import { SEX_MALE, SEX_FEMALE, SPOUSELIST_COLS, SL_HUSBAND, SL_WIFE, SL_ANCHOR_SEX, SL_HINT } from "./types.js";
 import { alignped3 } from "./alignped3.js";
 import { alignped2 } from "./alignped2.js";
+import { maxLevel, float64Rows, int32Rows } from "./rows.js";
 
 /**
  * Extends AlignState with the spouselist (passed by reference through recursion).
@@ -35,7 +36,7 @@ export function alignped1(
   spouselistRows: number,
 ): AlignStateWithSpouseList {
   const n = level.length - 1;
-  const maxlev = Math.max(...Array.from(level).slice(1, n + 1));
+  const maxlev = maxLevel(level);
   const lev = level[x]!;
 
   // ---- Part 1: find this individual's spouses in the spouselist ----
@@ -82,9 +83,9 @@ export function alignped1(
   // ---- Part 2: allocate return matrices (1-based) ----
   const cols = nspouse + 2; // extra slot to avoid off-by-one on resizing
   const nArr = new Int32Array(maxlev + 1);
-  const nid: Float64Array[] = Array.from({ length: maxlev + 1 }, () => new Float64Array(cols));
-  const pos: Float64Array[] = Array.from({ length: maxlev + 1 }, () => new Float64Array(cols));
-  const fam: Int32Array[] = Array.from({ length: maxlev + 1 }, () => new Int32Array(cols));
+  const nid = float64Rows(maxlev + 1, cols);
+  const pos = float64Rows(maxlev + 1, cols);
+  const fam = int32Rows(maxlev + 1, cols);
 
   nArr[lev] = nspouse + 1;
   for (let c = 1; c <= nspouse + 1; c++) pos[lev]![c] = c - 1; // 0, 1, 2, …
