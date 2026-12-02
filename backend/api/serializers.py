@@ -380,12 +380,48 @@ class PedigreeDataField(serializers.Field):
 
 # ── Pedigree model serializer ─────────────────────────────────────────────────
 
+# A saved layout of 513 people is about 30 kB of JSON; this leaves room for
+# far larger pedigrees and keeps a client from storing anything it likes.
+SAVED_LAYOUT_MAX_CHARS = 2_000_000
+SAVED_LAYOUT_KEY_MAX_CHARS = 64
+
+
+class SavedLayoutField(serializers.Field):
+    """The editor's layout of the pedigree (Pedigree.layout), or null.
+
+    Only its envelope is checked here: {version: int, key: str, result:
+    object}. The editor validates the result against the pedigree it opens
+    and ignores it if it does not fit, so a wrong one costs a layout, never
+    a wrong drawing.
+    """
+
+    def to_internal_value(self, data):
+        if data is None:
+            return None
+        if not isinstance(data, dict) or set(data) != {"version", "key", "result"}:
+            raise serializers.ValidationError("Expected null or {version, key, result}.")
+        if not isinstance(data["version"], int) or isinstance(data["version"], bool):
+            raise serializers.ValidationError("version must be an integer.")
+        if not isinstance(data["key"], str) or not 0 < len(data["key"]) <= SAVED_LAYOUT_KEY_MAX_CHARS:
+            raise serializers.ValidationError(f"key must be a string of 1 to {SAVED_LAYOUT_KEY_MAX_CHARS} characters.")
+        if not isinstance(data["result"], dict):
+            raise serializers.ValidationError("result must be an object.")
+        text = json.dumps(data)
+        if len(text) > SAVED_LAYOUT_MAX_CHARS:
+            raise serializers.ValidationError("The saved layout is too large.")
+        return json.loads(text)
+
+    def to_representation(self, value):
+        return value
+
+
 class PedigreeSerializer(serializers.ModelSerializer):
     data = PedigreeDataField()
+    layout = SavedLayoutField(required=False, allow_null=True)
 
     class Meta:
         model = Pedigree
-        fields = ["id", "title", "data", "created", "updated"]
+        fields = ["id", "title", "data", "layout", "created", "updated"]
         read_only_fields = ["id", "created", "updated"]
 
     def create(self, validated_data):

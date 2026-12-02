@@ -446,9 +446,9 @@ window.__vite_plugin_react_preamble_installed__ = true;
  * Answer /api/pedigrees/fixture/ from memory: GET returns the fixture, PATCH
  * (auto-save) merges into it, so the editor runs without Django.
  */
-export async function routeFixture(page, fixture) {
+export async function routeFixture(page, fixture, { layout = null } = {}) {
   const now = new Date().toISOString();
-  const record = { id: FIXTURE_ID, title: fixture.title, data: fixture.pedigree, created: now, updated: now };
+  const record = { id: FIXTURE_ID, title: fixture.title, data: fixture.pedigree, layout, created: now, updated: now };
   await page.route(new RegExp(`/api/pedigrees/${FIXTURE_ID}/?(\\?.*)?$`), async route => {
     const method = route.request().method();
     if (method === "PATCH" || method === "PUT") {

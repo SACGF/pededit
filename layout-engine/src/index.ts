@@ -38,3 +38,4 @@ export { applyPartnerSides, drawnLeftPartner } from "./partnerSides.js";
 export { drawnBesideChoices } from "./alignPedigree.js";
 export { drawnBesideConflict } from "./families.js";
 export { placementParentOf, carrierAbove } from "./assisted.js";
+export { LAYOUT_VERSION } from "./layoutVersion.js";

@@ -15,6 +15,7 @@
  *   __pededit.align().pos      // raw kinship2 LayoutResult
  *   __pededit.kinship().kinship("a", "b")   // kinship coefficient
  *   __pededit.kinship(undefined, { chromosome: "X" }).inbreeding("a")   // X-linked
+ *   __pededit.layoutCacheStats.misses   // layouts computed since the page loaded
  */
 import { usePedigreeStore } from "./store/usePedigreeStore";
 import { useAppStore } from "./store/useAppStore";
@@ -31,6 +32,7 @@ import { alignPedigree, kinshipCoefficients } from "@pedigree-editor/layout-engi
 import { importPed, exportPed } from "./io/ped";
 import { importJson, exportJson } from "./io/json";
 import { EXAMPLES } from "./data/examples";
+import { layoutCacheStats } from "./pedigree/layoutCache";
 import type { KinshipOptions, Pedigree } from "@pedigree-editor/layout-engine";
 
 /** The canvas reads compact mode from localStorage at mount and writes it on toggle. */
@@ -50,6 +52,8 @@ const hooks = {
   EXAMPLES,
   /** Commit the dev server was serving when this page loaded (see vite.config.ts). */
   commit: __PEDEDIT_COMMIT__,
+  /** How often the layout was computed (`misses`) or reused since the page loaded (#189, #257). */
+  layoutCacheStats,
   /** The pedigree currently in the editor. */
   pedigree: (): Pedigree => usePedigreeStore.getState().getPedigree(),
   /**

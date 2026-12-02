@@ -17,6 +17,7 @@ checked by `npm run check` (`scripts/check-doc-paths.mjs`).
 | Backend: `Pedigree` model, CRUD API, anonymous access, social login, delete account | #183 | `backend/api/views.py` | `backend/AGENTS.md` |
 | Editor: canvas, toolbar, hover pill, more menu, Person tab, settings, undo/redo, shortcuts, auto-save | #95, #120 | `frontend/src/pages/CanvasPage.tsx` | `frontend/AGENTS.md`, `frontend/src/pedigree/AGENTS.md` |
 | Pedigree store and its undo rule | #223 | `frontend/src/store/pedigree/` | `frontend/AGENTS.md` |
+| Large pedigrees: layout cache, layout saved with the pedigree | #189, #257 | `frontend/src/pedigree/layoutCache.ts` | `frontend/src/pedigree/AGENTS.md` |
 | Drawing: symbols, lines, text under symbols, one renderer for canvas and exports | #139 | `frontend/src/pedigree/chart/` | `frontend/src/pedigree/AGENTS.md`, `claude/nsgc_nomenclature.md` |
 | NSGC 2022 and 2008 notation setting | | `frontend/src/pedigree/notation.ts` | `claude/nsgc_nomenclature.md` |
 | Gender identity and biological sex | #26 | `frontend/src/pedigree/gender.ts` | `frontend/src/pedigree/AGENTS.md` |

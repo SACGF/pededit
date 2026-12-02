@@ -177,6 +177,55 @@ class PedigreeRoundTripTests(APITestCase):
 
 
 
+class SavedLayoutTests(APITestCase):
+    """Pedigree.layout (#257): the editor's layout, kept beside the data."""
+
+    LAYOUT = {"version": 1, "key": "0123456789abcdef0123456789", "result": {"n": [1], "nid": [[1]], "pos": [[0]], "fam": [[0]], "spouse": [[0]]}}
+
+    def _create(self):
+        resp = self.client.post("/api/pedigrees/", {"title": "t", "data": FULL_PEDIGREE}, format="json")
+        self.assertEqual(resp.status_code, 201, resp.data)
+        return resp.data["id"]
+
+    def test_saved_with_the_data_and_given_back(self):
+        pk = self._create()
+        self.assertIsNone(self.client.get(f"/api/pedigrees/{pk}/").json()["layout"])
+        resp = self.client.patch(f"/api/pedigrees/{pk}/", {"data": FULL_PEDIGREE, "layout": self.LAYOUT}, format="json")
+        self.assertEqual(resp.status_code, 200, resp.data)
+        body = self.client.get(f"/api/pedigrees/{pk}/").json()
+        self.assertEqual(body["layout"], self.LAYOUT)
+        # Not part of the pedigree, so no export of it carries the layout.
+        self.assertNotIn("layout", body["data"])
+        self.assertEqual(Pedigree.objects.get(pk=pk).data, FULL_PEDIGREE)
+
+    def test_a_save_without_it_keeps_it_and_null_clears_it(self):
+        pk = self._create()
+        self.client.patch(f"/api/pedigrees/{pk}/", {"layout": self.LAYOUT}, format="json")
+        self.client.patch(f"/api/pedigrees/{pk}/", {"data": FULL_PEDIGREE}, format="json")
+        self.assertEqual(Pedigree.objects.get(pk=pk).layout, self.LAYOUT)
+        self.assertEqual(self.client.patch(f"/api/pedigrees/{pk}/", {"layout": None}, format="json").status_code, 200)
+        self.assertIsNone(Pedigree.objects.get(pk=pk).layout)
+
+    def test_refuses_what_is_not_a_saved_layout(self):
+        pk = self._create()
+        bad = [
+            [1, 2],
+            {"version": 1, "key": "k"},
+            {**self.LAYOUT, "extra": 1},
+            {**self.LAYOUT, "version": "1"},
+            {**self.LAYOUT, "version": True},
+            {**self.LAYOUT, "key": ""},
+            {**self.LAYOUT, "key": "x" * 65},
+            {**self.LAYOUT, "result": [1]},
+            {**self.LAYOUT, "result": {"pos": [0.5] * 500_000}},
+        ]
+        for layout in bad:
+            with self.subTest(layout=str(layout)[:60]):
+                resp = self.client.patch(f"/api/pedigrees/{pk}/", {"layout": layout}, format="json")
+                self.assertEqual(resp.status_code, 400)
+        self.assertIsNone(Pedigree.objects.get(pk=pk).layout)
+
+
 class SerializerMatchesSchemaTests(APITestCase):
     """The validating serializers must apply the field rules of the JSON
     schema (which a frontend test keeps in step with types.ts, and which the

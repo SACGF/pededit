@@ -254,6 +254,12 @@ demonstrably worse, while keeping the port as the tested baseline:
     every merge. Each set is views into a large shared block (`rows.ts`):
     a typed array of more than a few dozen bytes otherwise gets its own
     buffer outside the heap, which cost more than the work done with it.
+- `LAYOUT_VERSION` (`layoutVersion.ts`) names the engine's output. The editor
+  saves the layout of a large pedigree with it (#257) and ignores a saved
+  layout of another version, so raise it with any change that moves anyone.
+  A change that gives every layout bit for bit as before (the speed work
+  above, checked by laying out every example and test data file before and
+  after) leaves it.
 - The engine keeps nothing between calls. The editor keeps results itself
   (`frontend/src/pedigree/layoutCache.ts`), through `AlignOptions.alignFamily`,
   which `alignPedigreeByFamily` calls in place of `alignPedigree` for each

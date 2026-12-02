@@ -100,11 +100,29 @@ function alignFamily(family: Pedigree, options: AlignOptions): LayoutResult {
  * structure. The result is shared between callers and must not be changed.
  */
 export function cachedLayout(pedigree: Pedigree, options: Pick<AlignOptions, "improve"> = {}): LayoutResult {
-  const input = layoutInput(pedigree);
   const improve = options.improve ?? true;
-  const key = `${improve}|${JSON.stringify(input)}`;
-  return remember(whole, MAX_WHOLE, key, () => alignPedigreeByFamily(input, { improve, alignFamily }),
+  return remember(whole, MAX_WHOLE, layoutKey(pedigree, improve), () => alignPedigreeByFamily(layoutInput(pedigree), { improve, alignFamily }),
     () => { layoutCacheStats.hits++; }, () => { layoutCacheStats.misses++; });
+}
+
+/** What `cachedLayout` keeps a layout under: everything the engine is given. */
+export function layoutKey(pedigree: Pedigree, improve = true): string {
+  return `${improve}|${JSON.stringify(layoutInput(pedigree))}`;
+}
+
+/** The layout kept under `key`, if any, without counting it as used. */
+export function keptLayout(key: string): LayoutResult | undefined {
+  return whole.get(key);
+}
+
+/**
+ * Keep `result` as the layout under `key` (from `layoutKey`), as if it had
+ * been computed: a layout saved with the pedigree (`savedLayout.ts`).
+ */
+export function keepLayout(key: string, result: LayoutResult): void {
+  whole.delete(key);
+  whole.set(key, result);
+  if (whole.size > MAX_WHOLE) whole.delete(whole.keys().next().value!);
 }
 
 /** Forget every kept layout (tests, and timing a layout from cold). */

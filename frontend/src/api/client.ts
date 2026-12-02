@@ -120,6 +120,8 @@ export interface PedigreePayload {
     partnerships: unknown[];
     parentOf: Record<string, string[]>;
   };
+  /** The layout saved with a large pedigree (`pedigree/savedLayout.ts`), or null. */
+  layout?: unknown;
   created: string;
   updated: string;
 }
@@ -152,7 +154,7 @@ export const pedigreeApi = {
   createWithData: (title: string, data: unknown) =>
     apiClient.post<PedigreePayload>("/pedigrees/", { title, data }),
 
-  update: (id: string, patch: { title?: string; data?: unknown }) =>
+  update: (id: string, patch: { title?: string; data?: unknown; layout?: unknown }) =>
     apiClient.patch<PedigreePayload>(`/pedigrees/${id}/`, patch),
 
   delete: (id: string) => apiClient.delete(`/pedigrees/${id}/`),

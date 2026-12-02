@@ -22,6 +22,17 @@ class Pedigree(models.Model):
             "Schema mirrors layout-engine/src/types.ts Pedigree interface."
         ),
     )
+    layout = models.JSONField(
+        null=True,
+        blank=True,
+        default=None,
+        help_text=(
+            "The editor's layout of a large pedigree, kept so opening it does not "
+            "lay it out again: {version, key, result}. Not part of the pedigree "
+            "(no export carries it); the editor ignores it unless version and key "
+            "match the pedigree it opens (frontend/src/pedigree/savedLayout.ts)."
+        ),
+    )
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
 

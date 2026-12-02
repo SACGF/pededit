@@ -30,6 +30,8 @@ const OPEN_TIMEOUT_MS = 180_000;
 /** Runs of each computation timed on its own in the page. */
 const COMPUTE_RUNS = 3;
 const PACKAGE_SOURCE_TIMEOUT_MS = 10_000;
+/** How long the editor is given to auto-save, for --saved-layout. */
+const SAVE_TIMEOUT_MS = 30_000;
 /** CDP profiles and traces count in microseconds. */
 const US_PER_MS = 1000;
 const PROFILE_SAMPLE_INTERVAL_US = 200;
@@ -64,6 +66,10 @@ rate, and prints markdown tables of the median with the lowest and highest run.
   --app URL           Measure the page served here, for a production build
                       (vite build, then vite preview). Fixtures are still read
                       through the dev server at ${DEFAULT_BASE}.
+  --saved-layout      Open each pedigree with the layout the editor saves with
+                      it (#257), as the server gives it back, so opening does
+                      not lay it out: one untimed load first marks someone
+                      affected and back and keeps the layout of that save.
   --out FILE          Also write every number as JSON, rewritten after each
                       row and each profile, so a run that is stopped keeps
                       what it had measured ("complete": false until the end).
@@ -240,7 +246,7 @@ async function openEditor(context, fixture, appBase, rate, beforeGoto = null) {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", e => errors.push(String(e.message).split("\n")[0]));
-  await routeFixture(page, fixture);
+  await routeFixture(page, fixture, { layout: fixture.savedLayout ?? null });
   const blank = new URL("/__pededit_perf_blank__", appBase).toString();
   await page.route(blank, route => route.fulfill({ contentType: "text/html", body: "<!doctype html><title>blank</title>" }));
   // The dev server's hot-reload socket is answered here and never connected: when a throttled page is busy
@@ -255,6 +261,32 @@ async function openEditor(context, fixture, appBase, rate, beforeGoto = null) {
   const load = await page.evaluate(() => window.__perf.load);
   if (!load || load.paint === null) throw new Error(`${fixture.label}: the pedigree was never drawn${errors.length ? ` (${errors[0]})` : ""}`);
   return { page, cdp, load, errors };
+}
+
+/**
+ * The layout the editor saves with the pedigree (#257): opened once, untimed,
+ * someone marked affected and back again, which changes no structure, and
+ * the `layout` of the save that follows. Null when it saves none (a small
+ * pedigree).
+ */
+async function layoutTheEditorSaves(context, fixture, appBase) {
+  const { page } = await openEditor(context, fixture, appBase, 1);
+  try {
+    const who = await nearestPerson(page);
+    if (!who) throw new Error("no person to click on the canvas");
+    await page.mouse.click(who.x, who.y);
+    const saves = [];
+    page.on("request", r => { if (r.method() === "PATCH" && r.url().includes(`/api/pedigrees/${FIXTURE_ID}`)) saves.push(r.postDataJSON()); });
+    await page.keyboard.press("a");
+    await page.keyboard.press("a");
+    const until = Date.now() + SAVE_TIMEOUT_MS;
+    while (!saves.some(b => "layout" in b) && Date.now() < until) await page.waitForTimeout(BETWEEN_ACTIONS_MS);
+    const body = saves.find(b => "layout" in b);
+    if (!body) throw new Error(`${fixture.title}: the editor saved no layout within ${SAVE_TIMEOUT_MS / 1000} s`);
+    return body.layout;
+  } finally {
+    await page.close();
+  }
 }
 
 /** The interactions, in order, each handed to `around(name, fn)` so a profile can wrap it. */
@@ -559,7 +591,7 @@ function profileReport(title, people, results, top) {
 
 await main(async () => {
   const { positional, flags } = parseArgs(process.argv.slice(2), {
-    throttle: "string", reps: "number", profile: "bool", top: "number", app: "string", out: "string",
+    throttle: "string", reps: "number", profile: "bool", top: "number", app: "string", out: "string", "saved-layout": "bool",
   });
   if (flags.help) { console.log(HELP); return 0; }
   if (positional.length) throw new UsageError("usage: perf.mjs takes no URL; give pedigrees with --fixture");
@@ -595,6 +627,7 @@ await main(async () => {
       const f = await loadFixture(spec, context, devBase);
       // Unlocked, so a drag needs no hover pill (which a production build could not be asked about).
       f.pedigree = { ...f.pedigree, canvasSettings: { ...f.pedigree.canvasSettings, nodesMoveable: true } };
+      if (flags["saved-layout"]) f.savedLayout = await layoutTheEditorSaves(context, f, appBase);
       fixtures.push(f);
     }
     for (const fixture of fixtures) {

@@ -6,6 +6,7 @@ import { recordRecentPedigree, renameRecentPedigree, forgetRecentPedigree } from
 import type { ExamplePedigree } from "../data/examples";
 import { DEFAULT_PEDIGREE_NAME } from "../pedigree/labels";
 import { repairShape } from "../io/json/schemaCheck";
+import { layoutToSave, restoreSavedLayout } from "../pedigree/savedLayout";
 
 interface AppState {
   // ── Auth ───────────────────────────────────────────────────────────────────
@@ -95,6 +96,12 @@ let keepaliveFor: Pedigree | null = null;
  * leftPartner or drawnBeside naming someone else is dropped, and old saves
  * get the sibling order fields they lack.
  */
+/** A save's body with the layout to keep with `pedigree`, when there is one to send. */
+function withLayout<T extends object>(body: T, pedigree: Pedigree): T & { layout?: unknown } {
+  const layout = layoutToSave(pedigree);
+  return layout === undefined ? body : { ...body, layout };
+}
+
 function normalise(pedigree: Pedigree): Pedigree {
   repairShape(pedigree, "Pedigree");
   for (const p of pedigree.partnerships ?? []) {
@@ -228,7 +235,10 @@ export const useAppStore = create<AppState>()((set, get) => ({
     const seq = ++openSeq;
     const { data } = await pedigreeApi.get(id);
     if (seq !== openSeq) return;
-    usePedigreeStore.getState().initialize(normalise(data.data as Pedigree));
+    const opened = normalise(data.data as Pedigree);
+    // A large pedigree's layout comes with it, so it is not laid out again.
+    restoreSavedLayout(opened, data.layout);
+    usePedigreeStore.getState().initialize(opened);
     set({ activePedigreeId: id, activeTitle: data.title ?? null, example: null, lastSaveFailed: false });
     recordRecentPedigree(id, data.title ?? DEFAULT_PEDIGREE_NAME);
   },
@@ -285,7 +295,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
     if (!activePedigreeId) return;
     const pedigree = usePedigreeStore.getState().getPedigree();
     try {
-      await pedigreeApi.update(activePedigreeId, { data: pedigree });
+      await pedigreeApi.update(activePedigreeId, withLayout({ data: pedigree }, pedigree));
     } catch (err) {
       set({ lastSaveFailed: true });
       throw err;
@@ -305,7 +315,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
       return "request";
     }
     if (keepaliveFor === pedigree) return "keepalive";
-    const body = JSON.stringify({ data: pedigree });
+    const body = JSON.stringify(withLayout({ data: pedigree }, pedigree));
     if (new TextEncoder().encode(body).length > KEEPALIVE_MAX_BYTES) {
       void get().saveActivePedigree().catch(() => {});
       return "request";

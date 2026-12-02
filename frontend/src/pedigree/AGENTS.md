@@ -1082,6 +1082,22 @@ Tests: `__tests__/scene.test.ts`, `__tests__/tags.test.ts` and
 - The result is shared: never change a `LayoutResult` you were given.
 - What it does not help: an edit that changes structure in one large family
   still runs the whole quadratic program (about 0.5 s at 513 people).
+- **A large pedigree's layout is saved with it (#257, `savedLayout.ts`)**, so
+  opening its link does not lay it out again. Each save of a pedigree of
+  `SAVED_LAYOUT_MIN_PEOPLE` (50) drawn people or more sends `layout`
+  beside `data`: the layout `buildScene` uses (of the drawn pedigree), a
+  hash of its cache key (`keyHash(layoutKey(drawn))`) and the engine's
+  `LAYOUT_VERSION`. Only a layout already in the cache is sent, so a save
+  never lays out; a smaller pedigree sends null, which clears an old one.
+  On opening (`openPedigree` in `useAppStore.ts`), `restoreSavedLayout`
+  puts it in the cache when the version and key match the pedigree and it
+  fits (`fits`: every number finite, every person in a slot); otherwise it
+  is ignored and the pedigree laid out as usual. It is not in the
+  pedigree's data, so no export carries it. The `saved-layout` flow and
+  `perf.mjs --saved-layout` cover it.
+- **Raise `LAYOUT_VERSION` (`layout-engine/src/layoutVersion.ts`) with any
+  engine change that moves anyone**, or a layout saved before the change is
+  drawn for a pedigree the new engine would draw differently.
 - Kinship is kept the same way (`kinshipOf` in `relatedness.ts`, #259):
   under `kinshipKey`, the fields `kinshipCoefficients` reads, so an edit
   that changes no structure reuses the matrices.

@@ -344,6 +344,7 @@ the flow. They run in CI.
 | `tag-library` | signed in: a hatched trait saved to My library from the Conditions and tags dialog is added to another pedigree still hatched and still a trait (#131) |
 | `ped-text` | the side panel's Text tab (#218): the import dialog's "or type or paste PED text" opens a blank pedigree on it, typed rows are drawn on the chart, a half-typed row is underlined and the chart keeps the last good text, a note survives a text edit, a stretch of typing is one undo step, an edit on the chart writes the text again, Export > "PED as text", and Copy |
 | `batch-form` | several people selected (#254): the Person tab is a form with mixed checkboxes and selects, a click applies to everyone as one undo step and a second clears, a sex they cannot all have is greyed out with its reason, conditions, tags, Presymptomatic and Adoption apply to everyone, saved and reloaded |
+| `saved-layout` | a 101-person pedigree: an edit saves its layout beside the data, reopened it is drawn with no layout computed, a change of structure saves the new one, a layout of another structure or engine version or with a person missing is ignored (#257) |
 | `touch-pill` | a tablet-sized touch screen: a tap on a person selects them and opens the hover pill, a tap on the empty canvas closes it, and selecting them again without a tap leaves it shut (#239) |
 
 **Adding a flow.** A file in `flows/`, numbered for order:
@@ -519,6 +520,11 @@ A frame ends after its style, layout and paint on the main thread; raster and
 compositing on other threads are not measured. Each pedigree is drawn fitted
 to the window with every node unlocked (`canvasSettings.nodesMoveable`), so a
 drag needs no hover pill, with the minimap on as it is by default.
+
+`--saved-layout` opens each pedigree with the layout the editor saves with
+it (#257), as the server would give it back, so `open` is the time to draw
+without laying out: one untimed load first marks someone affected and back,
+which changes no structure, and keeps the `layout` of the save that follows.
 
 `--profile` adds, for each pedigree and for open, edit, hover, zoom, drag,
 drop and add son (unthrottled, one run): main thread time by kind of work (script, style,
