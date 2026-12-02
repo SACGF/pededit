@@ -5,4 +5,4 @@
  * this version would draw differently. A change that leaves every layout bit
  * for bit the same (a faster solver giving the same numbers) leaves it.
  */
-export const LAYOUT_VERSION = 1;
+export const LAYOUT_VERSION = 2;

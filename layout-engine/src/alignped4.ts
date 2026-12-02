@@ -1,5 +1,6 @@
 import type { AlignState } from "./types.js";
 import { qpMatrix, solveQP } from "./quadprog.js";
+import { solveRowQP, sparseSym } from "./rowqp.js";
 
 /** kinship2's default `align`: [penalty exponent, spouse weight]. */
 const DEFAULT_ALIGN_PARAMS: [number, number] = [1.5, 2];
@@ -12,7 +13,8 @@ const WIDTH_MARGIN = 0.01;
  * The final optimisation pass: sets up a quadratic program to align children
  * under parents and keep spouses close.
  *
- * Falls back to centring children under their parents if the solve fails.
+ * Solved by `solveRowQP`, falling back on quadprog if it gives up, and on
+ * centring children under their parents if that fails too.
  *
  * widthSlack (#82): slots the drawing may be wider than its widest row. R has
  * no such thing (0): past `width` slots the widest row is packed solid, so
@@ -62,38 +64,18 @@ export function alignped4(
   }
   // nTotal == paramIdx
 
-  // Count penalties
-  let npenal = 0;
-  for (let i = 1; i <= maxlev; i++) {
-    const ni = rval.n[i] ?? 0;
-    const spRow = spouse[i]!;
-    for (let c = 1; c <= ni; c++) {
-      if ((spRow[c] ?? 0) > 0) npenal++;
-    }
-  }
-  for (let i = 2; i <= maxlev; i++) {
-    const ni = rval.n[i] ?? 0;
-    for (let c = 1; c <= ni; c++) {
-      if ((rval.fam[i]?.[c] ?? 0) > 0) npenal++;
-    }
-  }
-
-  // pmat: (npenal+1) × nTotal
-  const pmat: number[][] = Array.from({ length: npenal + 1 }, () => new Array(nTotal + 1).fill(0));
-
-  let indx = 0;
+  // Penalty rows, sparse: each a list of [parameter, coefficient]. Row 0 is
+  // a small leftward pull on the widest row's first slot, which makes the
+  // problem positive definite.
+  const penalties: [number, number][][] = [[]];
 
   // Spouse penalties: keep spouses close
+  const sqrtB = Math.sqrt(alignParams[1]);
   for (let lev = 1; lev <= maxlev; lev++) {
     const ni = rval.n[lev] ?? 0;
     const spRow = spouse[lev]!;
     for (let c = 1; c <= ni; c++) {
-      if ((spRow[c] ?? 0) > 0) {
-        indx++;
-        const sqrtB = Math.sqrt(alignParams[1]);
-        pmat[indx]![myid[lev]![c]!] = sqrtB;
-        pmat[indx]![myid[lev]![c + 1]!] = -sqrtB;
-      }
+      if ((spRow[c] ?? 0) > 0) penalties.push([[myid[lev]![c]!, sqrtB], [myid[lev]![c + 1]!, -sqrtB]]);
     }
   }
 
@@ -117,96 +99,83 @@ export function alignped4(
       const k = who.length;
       const penalty = Math.sqrt(Math.pow(k, -alignParams[0]));
       for (const c of who) {
-        indx++;
-        pmat[indx]![myid[lev]![c]!] = -penalty;
         // Left parent at fam col, right parent at fam col + 1
-        pmat[indx]![myid[lev - 1]![fam]!] = penalty / 2;
-        pmat[indx]![myid[lev - 1]![fam + 1]!] = penalty / 2;
+        penalties.push([[myid[lev]![c]!, -penalty], [myid[lev - 1]![fam]!, penalty / 2], [myid[lev - 1]![fam + 1]!, penalty / 2]]);
       }
     }
   }
 
-  // Small leftward pull on widest row to make the problem positive-definite.
-  // Uses row 0 (always zero-initialised, unused by the penalty loops above which
-  // write rows 1..npenal) so it never overwrites a real penalty term.
   let maxRowLev = 1;
   for (let i = 2; i <= maxlev; i++) {
     if ((rval.n[i] ?? 0) >= (rval.n[maxRowLev] ?? 0)) maxRowLev = i;
   }
-  pmat[0]![myid[maxRowLev]![1]!] = 1e-5;
+  penalties[0]!.push([myid[maxRowLev]![1]!, 1e-5]);
 
-  // Constraint matrix: (n + maxlev) × nTotal
-  // For each level: (ni-1) spacing constraints + 1 lower bound + 1 upper bound
-  const ncon = nTotal + maxlev;
-  const cmat: number[][] = Array.from({ length: ncon + 1 }, () => new Array(nTotal + 1).fill(0));
-  const dvec: number[] = new Array(ncon + 1).fill(1);
-
-  let coff = 0;
-  for (let lev = 1; lev <= maxlev; lev++) {
-    const ni = rval.n[lev] ?? 0;
-    if (ni > 1) {
-      for (let c = 1; c <= ni - 1; c++) {
-        coff++;
-        cmat[coff]![myid[lev]![c]!] = -1;
-        cmat[coff]![myid[lev]![c + 1]!] = 1;
-        // dvec[coff] = 1 (already set)
-      }
+  // D = P^T P + epsilon * I, positive definite. 0-based for solveRowQP.
+  const eps = 1e-8;
+  const Drows: Map<number, number>[] = Array.from({ length: nTotal }, (_, i) => new Map([[i, 0]]));
+  for (const row of penalties) {
+    for (const [i, a] of row) {
+      if (i === 0) continue; // no parameter (never expected: every slot up to n has one)
+      const Di = Drows[i - 1]!;
+      for (const [j, b] of row) if (j !== 0) Di.set(j - 1, (Di.get(j - 1) ?? 0) + a * b);
     }
-    // First element >= 0
-    coff++;
-    cmat[coff]![myid[lev]![1]!] = 1;
-    dvec[coff] = 0;
-    // Last element <= width - 1
-    coff++;
-    cmat[coff]![myid[lev]![ni]!] = -1;
-    dvec[coff] = 1 - width;
   }
+  for (let i = 0; i < nTotal; i++) Drows[i]!.set(i, Drows[i]!.get(i)! + eps);
 
-  // Solve with R's quadprog algorithm (quadprog.ts), which like the R package uses
-  // 1-based arrays: every matrix and vector has index 0 unused, the solution too.
+  // The rows' parameters are consecutive (myid counts row by row): row lev
+  // is 0-based positions rowStart[lev - 1] to rowStart[lev] - 1.
+  const rowStart = new Int32Array(maxlev + 1);
+  for (let lev = 1; lev <= maxlev; lev++) rowStart[lev] = rowStart[lev - 1]! + (rval.n[lev] ?? 0);
+
+  const solution = solveRowQP(rowStart, width, sparseSym(Drows)) ?? solveWithQuadprog(nTotal, Drows, rowStart, width);
+  if (!solution) return centerChildrenFallback(rval);
+
+  const newpos = rval.pos.map(row => new Float64Array(row));
+  for (let i = 1; i <= maxlev; i++) {
+    const ni = rval.n[i] ?? 0;
+    for (let c = 1; c <= ni; c++) {
+      const pid = myid[i]![c]!;
+      if (pid > 0) newpos[i]![c] = solution[pid - 1]!;
+    }
+  }
+  return newpos;
+}
+
+/**
+ * The same problem by R's quadprog (quadprog.ts), for when `solveRowQP`
+ * gives up. 0-based solution, or null when it cannot be solved.
+ */
+function solveWithQuadprog(nTotal: number, Drows: Map<number, number>[], rowStart: Int32Array, width: number): Float64Array | null {
+  // For each row: a spacing constraint per neighbouring pair, then the left
+  // and right bounds. quadprog's constraints are A^T x >= b, 1-based.
+  const maxlev = rowStart.length - 1;
+  const coff = nTotal + maxlev;
+  const ld = nTotal + 1;
+  const D = qpMatrix(nTotal, nTotal);
+  Drows.forEach((row, i) => { for (const [j, v] of row) D[(j + 1) * ld + i + 1] = v; });
+  const Amat = qpMatrix(nTotal, coff);
+  const bvec = new Float64Array(coff + 1);
+  let k = 0;
+  for (let lev = 1; lev <= maxlev; lev++) {
+    const first = rowStart[lev - 1]! + 1, last = rowStart[lev]!;
+    for (let c = first; c < last; c++) {
+      k++;
+      Amat[k * ld + c] = -1;
+      Amat[k * ld + c + 1] = 1;
+      bvec[k] = 1;
+    }
+    k++;
+    Amat[k * ld + first] = 1;
+    k++;
+    Amat[k * ld + last] = -1;
+    bvec[k] = 1 - width;
+  }
   try {
-    // D = pmat^T * pmat + epsilon * I (positive definite).
-    // Build as 1-indexed (length nTotal+1, index 0 unused).
-    const eps = 1e-8;
-    // Each penalty row has a handful of non-zero entries, so D is filled from
-    // those: the same sums in the same order as the full product, without
-    // visiting every pair of variables for every row.
-    const ld = nTotal + 1;
-    const D = qpMatrix(nTotal, nTotal);
-    for (let k = 0; k <= npenal; k++) {
-      const row = pmat[k]!;
-      const nonZero: number[] = [];
-      for (let i = 1; i <= nTotal; i++) if (row[i]) nonZero.push(i);
-      for (const i of nonZero) for (const j of nonZero) D[j * ld + i] = D[j * ld + i]! + row[i]! * row[j]!;
-    }
-    for (let i = 1; i <= nTotal; i++) D[i * ld + i] = D[i * ld + i]! + eps;
-
-    // Amat: nTotal x coff, one column per constraint; quadprog expects Amat^T * x >= bvec.
-    // cmat is 1-indexed [constraint][variable], so column j of Amat is row j of cmat.
-    const Amat = qpMatrix(nTotal, coff);
-    for (let j = 1; j <= coff; j++) {
-      const con = cmat[j]!;
-      for (let i = 1; i <= nTotal; i++) Amat[j * ld + i] = con[i] ?? 0;
-    }
-    // dvec (linear objective term) and bvec (constraint RHS) are also 1-indexed.
-    const dvecQP = new Float64Array(nTotal + 1);
-    const bvec = Float64Array.from(dvec.slice(0, coff + 1)); // dvec is already 1-indexed with values at [1..coff]
-
-    const fit = solveQP(nTotal, coff, D, dvecQP, Amat, bvec);
-
-    // Unpack solution into newpos. fit.solution is 1-indexed: fit.solution[pid] for param pid.
-    const newpos = rval.pos.map(row => new Float64Array(row));
-    for (let i = 1; i <= maxlev; i++) {
-      const ni = rval.n[i] ?? 0;
-      for (let c = 1; c <= ni; c++) {
-        const pid = myid[i]![c]!;
-        if (pid > 0) newpos[i]![c] = fit.solution[pid]!;
-      }
-    }
-    return newpos;
+    const fit = solveQP(nTotal, coff, D, new Float64Array(nTotal + 1), Amat, bvec);
+    return fit.solution.subarray(1);
   } catch {
-    // Solve failed (ill-conditioned problem) — fall back to centering.
-    return centerChildrenFallback(rval);
+    return null;
   }
 }
 

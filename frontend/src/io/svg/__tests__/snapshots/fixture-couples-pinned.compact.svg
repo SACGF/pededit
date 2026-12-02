@@ -27,18 +27,18 @@
       <path d="M 764.5 86 L 770.5 74 M 769.5 86 L 775.5 74" data-ended="true" fill="none" stroke="black" stroke-width="2"/>
       <path d="M 840 78 L 860 78" fill="none" stroke="black" stroke-width="2"/>
       <path d="M 840 82 L 860 82" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 60 158 L 140 158" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 60 162 L 140 162" fill="none" stroke="black" stroke-width="2"/>
+      <path d="M 60 158 L 160 158" fill="none" stroke="black" stroke-width="2"/>
+      <path d="M 60 162 L 160 162" fill="none" stroke="black" stroke-width="2"/>
     </g>
     <g class="sibship-lines">
       <path d="M 430 0 L 430 40 M 0 40 L 750 40 M 0 40 L 0 60 M 140 40 L 140 60 M 340 40 L 280 60 M 340 40 L 400 60 M 580 40 L 540 60 M 580 40 L 620 60 M 750 40 L 680 60 M 750 40 L 820 60" fill="none" stroke="black" stroke-width="2"/>
       <line data-twin-mark="true" stroke="black" stroke-width="2" x1="310" x2="370" y1="50" y2="50"/>
       <text data-twin-mark="true" fill="black" font-family="sans-serif" font-size="11" font-weight="bold" pointer-events="none" style="user-select:none" text-anchor="middle" x="750" y="53.85">?</text>
       <path d="M 40 80 L 40 120 M 40 120 L 40 120 M 40 120 L 40 140" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 160 80 L 160 120 M 160 120 L 160 120 M 160 120 L 160 140" fill="none" stroke="black" stroke-width="2"/>
+      <path d="M 180 80 L 180 120 M 180 120 L 180 120 M 180 120 L 180 140" fill="none" stroke="black" stroke-width="2"/>
       <path d="M 780 80 L 780 120 M 780 120 L 780 120 M 780 120 L 780 140" fill="none" stroke="black" stroke-width="2"/>
       <path d="M 840 80 L 840 120 M 840 120 L 840 120 M 840 120 L 840 140" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 100 160 L 100 202 M -40 202 L 130 202 M -40 202 L -40 260 M 130 202 L 160 240" fill="none" stroke="black" stroke-width="2"/>
+      <path d="M 110 160 L 110 202 M -40 202 L 130 202 M -40 202 L -40 260 M 130 202 L 160 240" fill="none" stroke="black" stroke-width="2"/>
       <path d="M 130 202 L 100 240" fill="none" stroke="black" stroke-dasharray="5 3" stroke-width="2"/>
       <text data-twin-mark="true" fill="black" font-family="sans-serif" font-size="11" font-weight="bold" pointer-events="none" style="user-select:none" text-anchor="middle" x="130" y="224.85">?</text>
     </g>
@@ -196,7 +196,7 @@
           </g>
         </g>
       </g>
-      <g transform="translate(160 160)">
+      <g transform="translate(180 160)">
         <g transform="translate(-20 -20)">
           <g>
             <g>
@@ -275,7 +275,7 @@
           </g>
         </g>
       </g>
-      <g transform="translate(140 140)">
+      <g transform="translate(160 140)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
             <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Bryony</text>
@@ -285,7 +285,7 @@
     </g>
     <g class="consanguinity-labels">
       <text data-consanguinity-label="true" fill="black" font-family="sans-serif" font-size="9" pointer-events="none" style="user-select:none" text-anchor="middle" x="850" y="53">distant…</text>
-      <text data-consanguinity-label="true" fill="black" font-family="sans-serif" font-size="9" pointer-events="none" style="user-select:none" text-anchor="middle" x="100" y="133">first cousins</text>
+      <text data-consanguinity-label="true" fill="black" font-family="sans-serif" font-size="9" pointer-events="none" style="user-select:none" text-anchor="middle" x="110" y="133">first cousins</text>
     </g>
   </g>
   <g class="pedigree-key" data-box="696 300 304 240" data-key-position="bottom-right" transform="translate(656 300)">

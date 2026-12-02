@@ -30,7 +30,8 @@ indexing convention inherited from R, and the three rendering rules.
   interleave, and the editor lays each family out alone anyway
   (`families.ts`). `tests/components.test.ts` pins this.
 - `alignped1.ts` to `alignped4.ts`, `alignPedigree.ts` — the kinship2 placement
-  pipeline. alignped4 runs a quadratic program with `quadprog.ts`.
+  pipeline. alignped4 runs a quadratic program with `rowqp.ts`, falling back
+  on `quadprog.ts`.
 - `families.ts`: `alignPedigreeByFamily`, used in place of `alignPedigree`
   (#64). Its one caller is `frontend/src/pedigree/layoutCache.ts`, through
   which the canvas, the exports and de-identification lay out. R's `align.pedigree`
@@ -134,21 +135,31 @@ indexing convention inherited from R, and the three rendering rules.
   straight line, not a bar a few pixels long. Keep `DEFAULT_CONSTANTS` equal to `frontend/src/pedigree/constants.ts`.
 - `utils.ts` — `buildLayoutInput` (graph to 1-based flat arrays) and
   `buildPedigreeFromFlat`.
-- `quadprog.ts` — the quadratic program solver: R quadprog's Goldfarb-Idnani
-  method, ported from the `quadprog` npm package (MIT, kept in its header)
-  with every operation in the same order, so it returns the package's numbers
-  exactly. Matrices are flat column-major `Float64Array`s, 1-based, so the
-  inner loops read memory in order, and those loops use local variables, not
-  the variables the solver's steps share: V8 reads a closure's variables far
-  more slowly. Each constraint of a layout touches one or two positions, so
-  every product with a column of the constraint matrix runs over that
-  column's non-zero rows only (`anzRow`), and a step of the second product
-  whose factor is zero is skipped: adding a zero product leaves a sum
-  exactly as it was, so the numbers do not change. Together about eight
-  times faster than the package at 513 people; what is left is the dense
-  update of the factorisation as constraints become active (`goto55`, its
-  second product and the Givens rotations). Changing the order of any sum
-  changes the layout in the last bits and can move a tie, so keep it.
+- `rowqp.ts` — the quadratic program solver (#260): a primal active set
+  method. The constraints held as equalities join each row's slots into
+  blocks that move together, so each step is an unconstrained problem with
+  one unknown per free block, factorised sparse (LDL^T, fewest neighbours
+  first; pedigrees are close to trees, so there is little fill). It starts
+  from every row packed to the left and drops every constraint with a
+  negative multiplier at once until a round makes no progress, then one at
+  a time. It finds the same minimum as quadprog but rounds differently:
+  D's 1e-8 regularisation leaves some directions nearly flat, so positions
+  differ in about the fifth decimal place (at most 1.7e-5 slots over the
+  test data), and quadprog's own answer can break a spacing constraint by
+  as much (4e-7 on `couples.json`, 2e-4 on random problems). Where they
+  differ this one's objective is the lower, and it keeps the constraints
+  exactly: a block's slots are whole numbers apart. A position that lands
+  exactly halfway between two snap grid points can round the other way
+  from before. `tests/rowqp.test.ts` checks it against quadprog on random
+  problems of a layout's shape.
+- `quadprog.ts` — R quadprog's Goldfarb-Idnani method, ported from the
+  `quadprog` npm package (MIT, kept in its header) with every operation in
+  the same order, so it returns the package's numbers exactly. alignped4
+  uses it only if `rowqp.ts` gives up (it has not on any test or random
+  problem), which gives kinship2's numbers bit for bit; forcing that path
+  reproduces every layout from before #260. Matrices are flat column-major
+  `Float64Array`s, 1-based, and each product with a constraint column runs
+  over its non-zero rows only (`anzRow`).
 
 ## Width slack (#82)
 
@@ -231,14 +242,14 @@ demonstrably worse, while keeping the port as the tested baseline:
 
 ## Speed (#42, #189)
 
-- `alignped4`'s quadratic program is the cost of a layout: over 90% at 238
-  and 513 people (about 50 ms and 0.45 s in Node), growing about eightfold
-  for twice the people because the solver keeps a dense factorisation
-  (#190). R's compiled quadprog, without the sparse products, is about the
-  same speed. Everything before it
-  (`kindepth`, `autohint`, `alignped1` to `alignped3`) is tens of
-  milliseconds at 513 people. With `improve` on and duplicates left
-  after the fixup, `swapFamilies` adds up to 40 more fixups (see above).
+- `alignped4`'s quadratic program was over 90% of a layout at 238 and 513
+  people with quadprog's dense method (about 50 ms and 0.45 s in Node,
+  growing eightfold for twice the people). With `rowqp.ts` a whole layout
+  of 238 or 513 people takes about 10 or 30 ms in Node.
+  Everything before it (`kindepth`, `autohint`, `alignped1` to `alignped3`)
+  is the rest. With `improve` on and duplicates left after the fixup,
+  `swapFamilies` adds up to 40 more fixups (see above), which is most of
+  Targaryen's time.
 - The duplicate fixup and the family swaps lay one family out about a
   hundred times on Targaryen, so each of those layouts is kept cheap, with
   the same result:
@@ -267,10 +278,9 @@ demonstrably worse, while keeping the port as the tested baseline:
   (`frontend/src/pedigree/layoutCache.ts`), through `AlignOptions.alignFamily`,
   which `alignPedigreeByFamily` calls in place of `alignPedigree` for each
   family.
-- `alignped4` fills `D = P'P` from the non-zero entries of each penalty row
-  (a row has a handful). It is the same sums in the same order as the full
-  product, so positions are bit for bit the same. R does this with one BLAS
-  call and has no such loop to fix.
+- `alignped4` builds `D = P'P` sparse, from the penalty rows' non-zero
+  entries, summed in the same order as the full product, so the quadprog
+  fallback still gives its old numbers bit for bit.
 
 ## Conventions
 

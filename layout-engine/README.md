@@ -55,7 +55,7 @@ prints
 {
   n: [ 2, 3 ],
   nid: [ [ 1, 2 ], [ 3, 4, 5 ] ],
-  pos: [ [ 0.49999996535898433, 1.4999999653589844 ], [ 0, 1, 2 ] ],
+  pos: [ [ 0.4999999653589837, 1.4999999653589837 ], [ 0, 1, 2 ] ],
   fam: [ [ 0, 0 ], [ 1, 1, 1 ] ],
   spouse: [ [ 1, 0 ], [ 0, 0, 0 ] ]
 }
@@ -106,7 +106,7 @@ console.log(JSON.stringify(alignPedigree(pedigree)));
 ```
 
 ```
-{"n":[3,2],"nid":[[2,1,3],[4,5]],"pos":[[0,0.9999999999999997,1.9999999999999998],[0.4999999900000003,1.4999999900000003]],"fam":[[0,0,0],[1,2]],"spouse":[[1,1,0],[0,0]]}
+{"n":[3,2],"nid":[[2,1,3],[4,5]],"pos":[[0,1,2],[0.49999999000000017,1.49999999]],"fam":[[0,0,0],[1,2]],"spouse":[[1,1,0],[0,0]]}
 ```
 
 The man sits between his two partners, and each child hangs from its own
@@ -250,7 +250,7 @@ console.log(drawSvg(cousins));
 The layout it draws from, `JSON.stringify(alignPedigree(cousins))`:
 
 ```
-{"n":[2,4,2,1],"nid":[[1,2],[3,4,6,5],[7,8],[9]],"pos":[[0.9999999575770774,1.999999957577078],[0,0.9999999999999992,1.9999999999999996,3.000000000005874],[0.4999999999999996,2.5000000000029368],[1.4999999625015776]],"fam":[[0,0],[1,0,0,1],[1,3],[1]],"spouse":[[1,0],[1,0,1,0],[2,0],[0]]}
+{"n":[2,4,2,1],"nid":[[1,2],[3,4,6,5],[7,8],[9]],"pos":[[0.9999999575735952,1.9999999575735952],[0,1,2,3],[0.5,2.5],[1.499999962500001]],"fam":[[0,0],[1,0,0,1],[1,3],[1]],"spouse":[[1,0],[1,0,1,0],[2,0],[0]]}
 ```
 
 The third row is the two cousins, `spouse` 2 between them. The example
@@ -438,7 +438,11 @@ the test suite holds it there. The deliberate differences:
 - **People with no relatives are kept.** kinship2 drops them; here they are
   added at the right of their row, after the optimisation.
 - **Positions differ a little.** A centring pass runs after the quadratic
-  program, so `pos` can differ from R where the slots agree.
+  program, so `pos` can differ from R where the slots agree. The program
+  itself is solved by a method that uses its sparse shape, much faster than
+  R's quadprog at a few hundred people. It finds the same minimum, but
+  rounds differently, so positions can differ from R's in about the fifth
+  decimal place (0.5 where R gives 0.50001).
 - **Parents by role, not sex.** Couples are oriented by the father and
   mother role each person holds, so couples of the same sex or of unknown
   sex are drawn once, where R needs one male and one female.

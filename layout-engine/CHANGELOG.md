@@ -25,6 +25,10 @@ First release on npm.
 - `Partnership.drawnBeside`: which partner a couple is drawn beside, so who
   is drawn twice in a family with a loop. `AlignOptions.onChoicesIgnored` is
   called when a family's choices cannot be drawn together and are dropped.
+- The quadratic program that places people is solved by an active set
+  method that uses its sparse shape: about thirteen times faster than R's
+  quadprog method at 513 people. Positions can differ from R's in about
+  the fifth decimal place.
 - `AlignOptions.alignFamily`: called by `alignPedigreeByFamily` for each
   family, so a caller can keep the layouts of families that have not
   changed. The engine itself keeps nothing between calls.
