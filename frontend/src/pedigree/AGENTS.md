@@ -1102,8 +1102,13 @@ Tests: `__tests__/scene.test.ts`, `__tests__/tags.test.ts` and
   On opening (`openPedigree` in `useAppStore.ts`), `restoreSavedLayout`
   puts it in the cache when the version and key match the pedigree and it
   fits (`fits`: every number finite, every person in a slot); otherwise it
-  is ignored and the pedigree laid out as usual. It is not in the
-  pedigree's data, so no export carries it. The `saved-layout` flow and
+  is ignored and the pedigree laid out as usual, and once the canvas has
+  laid it out the editor saves that layout alone (`saveLayoutOfOpened`),
+  unless an edit's save has carried it first. So a pedigree made through
+  the API, saved before layouts were kept or laid out by another engine
+  version is laid out on one opening only. The server does not count a
+  save of the layout alone as an edit. It is not in the pedigree's data,
+  so no export carries it. The `saved-layout` flow and
   `perf.mjs --saved-layout` cover it.
 - **Raise `LAYOUT_VERSION` (`layout-engine/src/layoutVersion.ts`) with any
   engine change that moves anyone**, or a layout saved before the change is

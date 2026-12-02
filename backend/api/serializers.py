@@ -430,6 +430,18 @@ class PedigreeSerializer(serializers.ModelSerializer):
             validated_data["owner"] = request.user
         return super().create(validated_data)
 
+    def update(self, instance, validated_data):
+        # A save of the layout alone is the editor keeping the layout it
+        # computed on opening a pedigree that had none: not an edit. It
+        # writes that column only, so it cannot undo a save of the data
+        # that crossed it, and leaves `updated`, which orders "Your
+        # pedigrees", as it was.
+        if set(validated_data) == {"layout"}:
+            Pedigree.objects.filter(pk=instance.pk).update(layout=validated_data["layout"])
+            instance.layout = validated_data["layout"]
+            return instance
+        return super().update(instance, validated_data)
+
 
 class PedigreeListSerializer(serializers.ModelSerializer):
     """Lightweight serializer for list endpoint — omits data payload."""

@@ -71,7 +71,10 @@ generated into `backend/secret_key.txt` on first run.
   `{version, key, result}` or null. `SavedLayoutField` checks only that
   envelope and a size limit; the editor checks the result against the
   pedigree and ignores one that does not fit. A save without `layout`
-  keeps the stored one. Never put it in `data`: exports read `data`.
+  keeps the stored one. A PATCH of `layout` alone (the editor keeping the
+  layout it computed on opening) writes that column only and leaves
+  `updated` as it was: it is not an edit. Never put it in `data`:
+  exports read `data`.
 - `TagPreset` — a signed-in user's saved condition or tag ("My library"
   in the Conditions and tags dialog). Pedigrees always
   carry their own copy of tags, so presets are a convenience only.

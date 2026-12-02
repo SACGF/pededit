@@ -206,6 +206,20 @@ class SavedLayoutTests(APITestCase):
         self.assertEqual(self.client.patch(f"/api/pedigrees/{pk}/", {"layout": None}, format="json").status_code, 200)
         self.assertIsNone(Pedigree.objects.get(pk=pk).layout)
 
+    def test_a_save_of_the_layout_alone_is_not_an_edit(self):
+        pk = self._create()
+        before = Pedigree.objects.get(pk=pk)
+        resp = self.client.patch(f"/api/pedigrees/{pk}/", {"layout": self.LAYOUT}, format="json")
+        self.assertEqual(resp.status_code, 200, resp.data)
+        self.assertEqual(resp.data["layout"], self.LAYOUT)
+        after = Pedigree.objects.get(pk=pk)
+        self.assertEqual(after.layout, self.LAYOUT)
+        self.assertEqual(after.updated, before.updated)
+        self.assertEqual(after.data, before.data)
+        # A save with the data is an edit.
+        self.client.patch(f"/api/pedigrees/{pk}/", {"data": FULL_PEDIGREE, "layout": self.LAYOUT}, format="json")
+        self.assertGreater(Pedigree.objects.get(pk=pk).updated, before.updated)
+
     def test_refuses_what_is_not_a_saved_layout(self):
         pk = self._create()
         bad = [

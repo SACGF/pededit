@@ -1,17 +1,50 @@
+import { readFileSync } from "node:fs";
+
 // The layout of a large pedigree is saved with it (#257), so reopening its
 // link draws it without running the layout engine. A saved layout that no
 // longer fits (another structure, another engine version, tampered with) is
-// ignored and the pedigree laid out as usual.
+// ignored and the pedigree laid out as usual, and the editor saves the
+// layout it computed.
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const misses = t => t.eval(() => window.__pededit.layoutCacheStats.misses);
+
+/** How long (ms) the editor is given to save the layout it computed on opening. */
+const OPENED_SAVE_TIMEOUT_MS = 10_000;
+
+/** The pedigree as stored once its layout is one `fits` accepts (by default: any layout), or null after the timeout. */
+async function storedWithLayout(t, id, fits = layout => !!layout) {
+  const end = Date.now() + OPENED_SAVE_TIMEOUT_MS;
+  for (;;) {
+    const stored = await t.stored(id);
+    if (fits(stored.layout)) return stored;
+    if (Date.now() > end) return null;
+    await new Promise(r => setTimeout(r, 250));
+  }
+}
 
 export default {
   name: "saved-layout",
-  about: "a 101-person pedigree saves its layout beside the data; reopened, it is drawn with no layout computed; a change of structure saves the new one; a layout of another structure or engine version is ignored",
+  about: "a 101-person pedigree saves its layout beside the data; one made through the API gets it on first opening, without counting as an edit; reopened, it is drawn with no layout computed; a change of structure saves the new one; a layout of another structure or engine version is ignored and replaced",
   async run(t) {
-    const id = await t.openFixture("test-data/pedigrees/size/family-100.json");
+    const data = JSON.parse(readFileSync(t.file("test-data/pedigrees/size/family-100.json"), "utf8")).pedigree;
+    const created = await t.api("/api/pedigrees/", { method: "POST", json: { title: "saved layout", data } });
+    await t.status(created, 201, "a pedigree is made through the API");
+    const made = await created.json();
+    t.created.push(made.id);
+    const id = made.id;
+    t.equal(made.layout, null, "a pedigree made through the API has no layout");
+    await t.open(`/p/${id}`);
     const people = await t.people();
     t.equal((await t.drawn()).length, people, "the pedigree is drawn");
-    t.equal((await t.stored(id)).layout, null, "a pedigree saved through the API has no layout");
+    t.equal(await misses(t), 1, "laid out on opening");
+
+    // Opened, the editor saves the layout it computed, as no edit.
+    const opened = await storedWithLayout(t, id);
+    t.ok(opened && opened.layout.result.n.length > 1, "opening it saves the layout the editor computed");
+    t.equal(opened.updated, made.updated, "which is not an edit: the pedigree's time of change is kept");
+    await t.reload();
+    await t.waitFor(t.person(opened.data.individuals[0].id));
+    t.equal(await misses(t), 0, "the next opening computes no layout");
 
     // An edit that changes no structure: the layout goes with the save.
     const someone = (await t.pedigree()).individuals[40].id;
@@ -40,6 +73,7 @@ export default {
     t.equal((await t.drawn()).length, grown, "and everyone, the son included, is drawn");
 
     // A layout that does not fit is ignored.
+    // Each is replaced by the layout computed on opening.
     for (const [what, layout] of [
       ["of another structure", { ...second, key: first.key }],
       ["of another engine version", { ...second, version: second.version + 1 }],
@@ -50,6 +84,10 @@ export default {
       await t.waitFor(t.person(someone));
       t.equal(await misses(t), 1, `a layout ${what} is ignored and the pedigree laid out`);
       t.equal((await t.drawn()).length, grown, `and drawn whole (${what})`);
+      t.ok(await storedWithLayout(t, id, l => same(l, second)), `and replaced by the layout computed on opening (${what})`);
     }
+    await t.reload();
+    await t.waitFor(t.person(someone));
+    t.equal(await misses(t), 0, "which the next opening uses");
   },
 };

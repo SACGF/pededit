@@ -89,6 +89,38 @@ const KEEPALIVE_MAX_BYTES = 60 * 1024;
 /** The pedigree object a keepalive save is in flight for, so hide and pagehide send it once. */
 let keepaliveFor: Pedigree | null = null;
 
+/** A save's body with the layout to keep with `pedigree`, when there is one to send. */
+function withLayout<T extends object>(body: T, pedigree: Pedigree): T & { layout?: unknown } {
+  const layout = layoutToSave(pedigree);
+  return layout === undefined ? body : { ...body, layout };
+}
+
+/** How long (ms) to wait for the canvas to lay out a pedigree just opened, and how many times. */
+const OPENED_LAYOUT_WAIT_MS = 500;
+const OPENED_LAYOUT_TRIES = 10;
+
+/**
+ * Save the layout the canvas computes for a pedigree opened with none that
+ * fits (one made through the API, saved before layouts were kept, or laid
+ * out by another engine version), so the next open does not lay it out.
+ * The save is of the layout alone, which the server does not count as an
+ * edit. Not once the pedigree is edited: that edit's save carries the
+ * layout. Nothing is sent for a small pedigree, or while a view filter
+ * draws another one (`layoutToSave`).
+ */
+function saveLayoutOfOpened(id: string, seq: number, opened: Pedigree) {
+  let tries = 0;
+  const attempt = () => {
+    const { pedigree, isDirty } = usePedigreeStore.getState();
+    if (seq !== openSeq || pedigree !== opened || isDirty) return;
+    const layout = layoutToSave(pedigree);
+    if (layout === undefined && ++tries < OPENED_LAYOUT_TRIES) setTimeout(attempt, OPENED_LAYOUT_WAIT_MS);
+    // Only time is lost if it fails: the pedigree is laid out on opening, as now.
+    if (layout) pedigreeApi.update(id, { layout }).catch(() => {});
+  };
+  setTimeout(attempt, OPENED_LAYOUT_WAIT_MS);
+}
+
 /**
  * Read a stored pedigree leniently, in place. A stored pedigree never passes
  * the JSON importer, which would refuse what this repairs: a value of the
@@ -96,12 +128,6 @@ let keepaliveFor: Pedigree | null = null;
  * leftPartner or drawnBeside naming someone else is dropped, and old saves
  * get the sibling order fields they lack.
  */
-/** A save's body with the layout to keep with `pedigree`, when there is one to send. */
-function withLayout<T extends object>(body: T, pedigree: Pedigree): T & { layout?: unknown } {
-  const layout = layoutToSave(pedigree);
-  return layout === undefined ? body : { ...body, layout };
-}
-
 function normalise(pedigree: Pedigree): Pedigree {
   repairShape(pedigree, "Pedigree");
   for (const p of pedigree.partnerships ?? []) {
@@ -237,8 +263,9 @@ export const useAppStore = create<AppState>()((set, get) => ({
     if (seq !== openSeq) return;
     const opened = normalise(data.data as Pedigree);
     // A large pedigree's layout comes with it, so it is not laid out again.
-    restoreSavedLayout(opened, data.layout);
+    const restored = restoreSavedLayout(opened, data.layout);
     usePedigreeStore.getState().initialize(opened);
+    if (!restored) saveLayoutOfOpened(id, seq, opened);
     set({ activePedigreeId: id, activeTitle: data.title ?? null, example: null, lastSaveFailed: false });
     recordRecentPedigree(id, data.title ?? DEFAULT_PEDIGREE_NAME);
   },
