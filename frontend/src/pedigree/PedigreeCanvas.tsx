@@ -26,7 +26,7 @@ import "@xyflow/react/dist/style.css";
 import { useDismissableLayerSurface } from "@radix-ui/react-dismissable-layer";
 import { usePedigreeStore, DEFAULT_SNAP_GRID_SIZE, usePedigreeFields } from "../store/usePedigreeStore";
 import { buildScene } from "./scene";
-import { sceneToFlowReusing, type FlowData } from "./sceneToFlow";
+import { nodesToHold, sceneToFlowReusing, type FlowData } from "./sceneToFlow";
 import { ProbandMarkerDef } from "./chart/symbols";
 import { PedigreeSymbolNode } from "./nodes/PedigreeSymbolNode";
 import { CollapsedBranchNode } from "./nodes/CollapsedBranchNode";
@@ -427,12 +427,9 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
   const [rfNodes, setRfNodes] = useState<Node<RFNodeData>[]>(computedNodes);
   useEffect(() => {
     const sel = new Set(selectedIds);
-    // A node with no flag is not selected, and is passed on as it is so an
-    // unchanged node stays the same object (see `sceneToFlowReusing`).
-    setRfNodes(computedNodes.map(n => {
-      const selected = boxRef.current ? inBox(n.id) : sel.has(n.data.individual.id);
-      return !!n.selected === selected ? n : { ...n, selected };
-    }));
+    // Unchanged nodes keep the objects React Flow holds (`nodesToHold`).
+    setRfNodes(prev => nodesToHold(prev, computedNodes, n =>
+      boxRef.current ? inBox(n.id) : sel.has(n.data.individual.id)));
   }, [computedNodes, selectedIds]);
 
   const onNodesChange = useCallback(

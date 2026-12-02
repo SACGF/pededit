@@ -96,3 +96,30 @@ export function sceneToFlowReusing(scene: Scene, prev: FlowData | undefined): Fl
     assistedEdges: reuseUnchanged(prev.assistedEdges, next.assistedEdges),
   };
 }
+
+/**
+ * The nodes to hand React Flow after a new scene (`computed`), given the
+ * nodes it holds now (`held`) and who is to be selected. An unchanged node
+ * must reach it as the object it already holds, or it is drawn and measured
+ * again, and the measuring copies it once more. That is React Flow's own
+ * copy (`applyNodeChanges` adds `measured`), kept while every field the
+ * scene set is the same object and its `selected` is right; otherwise the
+ * scene's node, passed on as it is when its `selected` is right.
+ */
+export function nodesToHold<N extends Node>(held: readonly N[], computed: readonly N[], isSelected: (node: N) => boolean): N[] {
+  const byId = new Map(held.map(n => [n.id, n]));
+  return computed.map(n => {
+    const selected = isSelected(n);
+    const old = byId.get(n.id);
+    if (old && !!old.selected === selected && sameSceneFields(old, n)) return old;
+    return !!n.selected === selected ? n : { ...n, selected };
+  });
+}
+
+/** Whether `held` has every field of `node` but `selected` as the same object; fields React Flow added are not compared. */
+function sameSceneFields(held: Node, node: Node): boolean {
+  for (const key of Object.keys(node) as (keyof Node)[]) {
+    if (key !== "selected" && held[key] !== node[key]) return false;
+  }
+  return true;
+}

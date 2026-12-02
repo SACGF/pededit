@@ -20,6 +20,12 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   code imports it. The export's size comes from `scene.bounds`; the canvas
   fits the view to the same box (with the title), so labels under the
   bottom row and arcs over the top one are in view.
+  **An unchanged node or edge must reach React Flow as the same object**,
+  or it is drawn again (#259). `sceneToFlowReusing` keeps the last
+  scene's objects where equal, and `nodesToHold` keeps React Flow's own
+  copies: once it measures a node it holds a copy with `measured`, and
+  handing it the scene's object instead makes it draw and measure every
+  node again, which then copies them all once more.
 - `chart/` (#147): the drawing as React components that take scene data
   and positions as props and return SVG: `symbols.tsx` (the symbol and
   its marks, the text under it), `PersonSymbol` (everything at one person,

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildScene } from "../scene";
-import { sceneToFlow, sceneToFlowReusing, sameData } from "../sceneToFlow";
+import { nodesToHold, sceneToFlow, sceneToFlowReusing, sameData } from "../sceneToFlow";
 import { exampleBySlug } from "../../data/examples";
 import type { Pedigree } from "@pedigree-editor/layout-engine";
 
@@ -38,5 +38,35 @@ describe("sameData", () => {
     expect(sameData([1, 2], { 0: 1, 1: 2 })).toBe(false);
     expect(sameData(NaN, NaN)).toBe(true);
     expect(sameData(null, {})).toBe(false);
+  });
+});
+
+describe("nodesToHold (#259)", () => {
+  const { nodes } = sceneToFlow(buildScene(targaryen));
+  // What React Flow holds once it has measured every node: copies.
+  const measured = nodes.map(n => ({ ...n, measured: { width: 40, height: 40 } }));
+  const none = () => false;
+
+  it("keeps React Flow's measured copies when nothing changed", () => {
+    const next = nodesToHold(measured, nodes, none);
+    next.forEach((n, i) => expect(n).toBe(measured[i]));
+  });
+
+  it("passes on the scene's node when a field the scene sets changed", () => {
+    const moved = nodes.map((n, i) => (i === 3 ? { ...n, position: { x: 0, y: 0 } } : n));
+    const next = nodesToHold(measured, moved, none);
+    expect(next[3]).toBe(moved[3]);
+    next.forEach((n, i) => i !== 3 && expect(n).toBe(measured[i]));
+  });
+
+  it("follows the selection, and keeps the copy once it has it", () => {
+    const who = nodes[5]!.id;
+    const pick = (n: { id: string }) => n.id === who;
+    const next = nodesToHold(measured, nodes, pick);
+    expect(next[5]!.selected).toBe(true);
+    expect(next.filter((n, i) => n !== measured[i])).toEqual([next[5]]);
+    const held = next.map((n, i) => (i === 5 ? { ...n, measured: { width: 40, height: 40 } } : n));
+    expect(nodesToHold(held, nodes, pick)[5]).toBe(held[5]);
+    expect(nodesToHold(held, nodes, none)[5]!.selected).toBeFalsy();
   });
 });
