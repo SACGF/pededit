@@ -744,6 +744,18 @@ function buildDuplicateEdges(
     }),
   ];
 
+  // Routing is most of the scene's cost on a family with loops, and depends
+  // only on what is passed to it here, which an edit that moves no one and
+  // changes no text (marking someone affected) leaves as it was.
+  const key = JSON.stringify([bulge, half, spacing.slotWidth, obstacles, lines,
+    [...byPerson].map(([pid, copies]) => [pid, copies.map(c => [c.id, c.position.x, c.position.y])])]);
+  const known = routedArcs.get(key);
+  if (known) {
+    routedArcs.delete(key);
+    routedArcs.set(key, known);
+    return known.map(e => ({ ...e, data: { ...e.data } }));
+  }
+
   const edges: SceneLine<DuplicateArcData>[] = [];
   const routedOnRow = new Map<number, number[]>();
   for (const [pid, copies] of byPerson) {
@@ -758,8 +770,14 @@ function buildDuplicateEdges(
       edges.push({ id: `duplicate-${pid}-${i}`, source: a.id, target: b.id, data });
     }
   }
+  routedArcs.set(key, edges.map(e => ({ ...e, data: { ...e.data } })));
+  if (routedArcs.size > MAX_ROUTED_ARCS) routedArcs.delete(routedArcs.keys().next().value!);
   return edges;
 }
+
+/** The arcs of the last few scenes, by everything their routes were chosen from, most recently used last. */
+const MAX_ROUTED_ARCS = 4;
+const routedArcs = new Map<string, SceneLine<DuplicateArcData>[]>();
 
 /**
  * The text under every drawn symbol, as the export writes it, and the copy

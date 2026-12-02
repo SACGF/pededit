@@ -270,8 +270,11 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   `symbolSideDx`) are the layout engine's (`layout-engine/src/hopLine.ts`),
   which `couplePath.ts` calls with this directory's constants, so the
   engine's `pedigreeToGeometry` describes the same route (#206).
-- `edges/SibshipEdge.tsx` — looks up live node positions with `useNodes` so
-  the sibship bar follows dragged nodes, and draws `chart/SibshipLines`. The segments come from
+- `edges/SibshipEdge.tsx` — looks up live node positions with `useLiveNodes`
+  (`edges/liveNodes.ts`, as the couple and assisted edges do) so the
+  sibship bar follows dragged nodes, and draws `chart/SibshipLines`. Each
+  edge subscribes to its own nodes only: `useNodes` re-rendered every line
+  of the pedigree whenever any node changed (#259). The segments come from
   `sibshipPath.ts`: the bar sits
   halfway to the highest child and every child gets its own drop, so a child
   pinned off its siblings' row is still reached. Bars of different couples
@@ -1078,7 +1081,10 @@ Tests: `__tests__/scene.test.ts`, `__tests__/tags.test.ts` and
   others. A few structures are kept, for undo and redo.
 - The result is shared: never change a `LayoutResult` you were given.
 - What it does not help: an edit that changes structure in one large family
-  still runs the whole quadratic program (about 4 s at 513 people).
+  still runs the whole quadratic program (about 0.5 s at 513 people).
+- Kinship is kept the same way (`kinshipOf` in `relatedness.ts`, #259):
+  under `kinshipKey`, the fields `kinshipCoefficients` reads, so an edit
+  that changes no structure reuses the matrices.
 
 ## Render lint
 

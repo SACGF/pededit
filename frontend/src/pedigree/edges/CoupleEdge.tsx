@@ -1,8 +1,8 @@
-import { useNodes } from "@xyflow/react";
 import type { Edge, EdgeProps } from "@xyflow/react";
 import type { CoupleEdgeData } from "../sceneToFlow";
 import { coupleLineGeometry } from "../lineGeometry";
 import { CoupleLine, CoupleText } from "../chart/CoupleLine";
+import { useLiveNodes } from "./liveNodes";
 
 export type CoupleEdgeType = Edge<CoupleEdgeData, "coupleEdge">;
 export type ConsanguineousEdgeType = Edge<CoupleEdgeData, "consanguineousEdge">;
@@ -16,9 +16,9 @@ const COUPLE_HIT_WIDTH = 12;
  * 2px line can be right-clicked (#95).
  */
 function CoupleLineEdge({ source, target, data, double }: { source: string; target: string; data?: CoupleEdgeData; double: boolean }) {
-  const nodes = useNodes();
-  const left = nodes.find(n => n.id === source)?.position;
-  const right = nodes.find(n => n.id === target)?.position;
+  const nodeOf = useLiveNodes([source, target]);
+  const left = nodeOf(source)?.position;
+  const right = nodeOf(target)?.position;
   if (!left || !right || !data) return null;
   return (
     <g data-partnership-id={data.partnershipId}>

@@ -11,25 +11,63 @@ import { ordinal } from "../utils/text";
  * `kinshipCoefficients`.
  */
 
-const cache = new WeakMap<Pedigree, KinshipCoefficients>();
-const xCache = new WeakMap<Pedigree, KinshipCoefficients>();
+/**
+ * What kinship is computed from, as a string: each person's id, sex and
+ * adoption, each couple's partners and twin sets, and who their children
+ * are. Two pedigrees with the same key have the same coefficients, since
+ * `kinshipCoefficients` reads nothing else (`relatedness.test.ts` checks
+ * every field it does read changes the key).
+ */
+export function kinshipKey(pedigree: Pedigree): string {
+  return JSON.stringify([
+    pedigree.individuals.map(i => [i.id, i.sex, i.adopted === "in"]),
+    pedigree.partnerships.map(p => [p.id, p.individual1, p.individual2, p.twins ?? null]),
+    pedigree.parentOf,
+  ]);
+}
+
+/** Structures kept, most recently used last: undo and redo move between two. */
+const MAX_KEPT = 4;
+const byObject = new WeakMap<Pedigree, { auto?: KinshipCoefficients; x?: KinshipCoefficients }>();
+const byKey = new Map<string, { auto?: KinshipCoefficients; x?: KinshipCoefficients }>();
+
+/** How often the coefficients were reused or computed, for tests. */
+export const kinshipCacheStats = { hits: 0, misses: 0 };
+
+function kept(pedigree: Pedigree): { auto?: KinshipCoefficients; x?: KinshipCoefficients } {
+  let entry = byObject.get(pedigree);
+  if (entry) return entry;
+  const key = kinshipKey(pedigree);
+  entry = byKey.get(key);
+  if (entry) byKey.delete(key);
+  else {
+    entry = {};
+    if (byKey.size >= MAX_KEPT) byKey.delete(byKey.keys().next().value!);
+  }
+  byKey.set(key, entry);
+  byObject.set(pedigree, entry);
+  return entry;
+}
 
 /**
- * The pedigree's kinship coefficients, computed once per pedigree object.
- * Every edit makes a new object (immer), so a cached matrix is never stale,
- * and the canvas, legend and edit panel share one computation per edit.
+ * The pedigree's kinship coefficients, computed once per structure. Every
+ * edit makes a new pedigree object (immer), and most edits (marking someone
+ * affected, a name, a drop) leave the structure as it was, so the matrices
+ * are kept under `kinshipKey` and the canvas, legend and edit panel share
+ * them until the structure changes.
  */
 export function kinshipOf(pedigree: Pedigree): KinshipCoefficients {
-  let coefficients = cache.get(pedigree);
-  if (!coefficients) { coefficients = kinshipCoefficients(pedigree); cache.set(pedigree, coefficients); }
-  return coefficients;
+  const entry = kept(pedigree);
+  if (entry.auto) kinshipCacheStats.hits++;
+  else { kinshipCacheStats.misses++; entry.auto = kinshipCoefficients(pedigree); }
+  return entry.auto;
 }
 
 /** The X-linked coefficients, cached like `kinshipOf`. */
 export function kinshipXOf(pedigree: Pedigree): KinshipCoefficients {
-  let coefficients = xCache.get(pedigree);
-  if (!coefficients) { coefficients = kinshipCoefficients(pedigree, { chromosome: "X" }); xCache.set(pedigree, coefficients); }
-  return coefficients;
+  const entry = kept(pedigree);
+  entry.x ??= kinshipCoefficients(pedigree, { chromosome: "X" });
+  return entry.x;
 }
 
 /** Below this a float difference is rounding, not a different coefficient. */

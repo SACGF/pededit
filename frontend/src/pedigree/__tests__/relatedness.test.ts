@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { formatCoefficient, degreeOfRelationship, relatednessOf } from "../relatedness";
+import { formatCoefficient, degreeOfRelationship, relatednessOf, kinshipOf, kinshipXOf, kinshipKey, kinshipCacheStats } from "../relatedness";
+import { kinshipCoefficients } from "@pedigree-editor/layout-engine";
 import type { Pedigree } from "@pedigree-editor/layout-engine";
 
 describe("formatCoefficient (#32)", () => {
@@ -105,5 +106,75 @@ describe("relatednessOf (#32)", () => {
 
   it("someone not in the pedigree has nothing", () => {
     expect(relatednessOf(pedigree(), "nobody")).toEqual({ inbreeding: 0, inbreedingX: 0, couples: [] });
+  });
+});
+
+describe("kinshipOf is kept per structure (#259)", () => {
+  // Two siblings, and the son of one of them.
+  const base = (): Pedigree => ({
+    individuals: [
+      { id: "f", sex: "male", affected: false, deceased: false, carrier: false, sibOrder: 0 },
+      { id: "m", sex: "female", affected: false, deceased: false, carrier: false, sibOrder: 1 },
+      { id: "a", sex: "male", affected: false, deceased: false, carrier: false, sibOrder: 2 },
+      { id: "b", sex: "female", affected: false, deceased: false, carrier: false, sibOrder: 3 },
+      { id: "w", sex: "female", affected: false, deceased: false, carrier: false, sibOrder: 4 },
+      { id: "c", sex: "male", affected: false, deceased: false, carrier: false, sibOrder: 5 },
+    ],
+    partnerships: [
+      { id: "p1", individual1: "f", individual2: "m" },
+      { id: "p2", individual1: "a", individual2: "w" },
+    ],
+    parentOf: { p1: ["a", "b"], p2: ["c"] },
+    siblingOrder: { mode: "insertion", affectedFirst: false },
+  });
+
+  it("reuses the coefficients after an edit that changes no structure", () => {
+    const p = base();
+    const before = kinshipOf(p);
+    const edited: Pedigree = {
+      ...p,
+      individuals: p.individuals.map(i => i.id === "c" ? { ...i, affected: true, name: "Carl", notes: "x" } : i),
+      pinnedPositions: { c: { x: 10, y: 20 } },
+    };
+    const hits = kinshipCacheStats.hits;
+    expect(kinshipOf(edited)).toBe(before);
+    expect(kinshipCacheStats.hits).toBe(hits + 1);
+    expect(kinshipXOf(edited)).toBe(kinshipXOf(p));
+  });
+
+  it("computes them again when the structure changes, with the new values", () => {
+    const p = base();
+    expect(kinshipOf(p).kinship("b", "c")).toBe(1 / 8);
+    // b has a daughter d by a man from outside the family.
+    const withChild: Pedigree = {
+      ...p,
+      individuals: [...p.individuals,
+        { id: "h", sex: "male", affected: false, deceased: false, carrier: false, sibOrder: 6 },
+        { id: "d", sex: "female", affected: false, deceased: false, carrier: false, sibOrder: 7 }],
+      partnerships: [...p.partnerships, { id: "p3", individual1: "h", individual2: "b" }],
+      parentOf: { ...p.parentOf, p3: ["d"] },
+    };
+    expect(kinshipOf(withChild)).not.toBe(kinshipOf(p));
+    expect(kinshipOf(withChild).kinship("c", "d")).toBe(1 / 16);
+    for (const [a, b] of [["a", "b"], ["c", "d"], ["f", "d"], ["a", "a"]] as const) {
+      expect(kinshipOf(withChild).kinship(a, b)).toBe(kinshipCoefficients(withChild).kinship(a, b));
+      expect(kinshipXOf(withChild).kinship(a, b)).toBe(kinshipCoefficients(withChild, { chromosome: "X" }).kinship(a, b));
+    }
+  });
+
+  it("has a key that changes with every field kinship reads", () => {
+    const p = base();
+    const key = kinshipKey(p);
+    const person = (id: string, change: object): Pedigree =>
+      ({ ...p, individuals: p.individuals.map(i => i.id === id ? { ...i, ...change } : i) });
+    expect(kinshipKey(person("c", { sex: "female" }))).not.toBe(key);
+    expect(kinshipKey(person("c", { adopted: "in" }))).not.toBe(key);
+    expect(kinshipKey({ ...p, partnerships: p.partnerships.map(q => q.id === "p1" ? { ...q, twins: [{ members: ["a", "b"], zygosity: "monozygotic" }] } : q) })).not.toBe(key);
+    expect(kinshipKey({ ...p, partnerships: p.partnerships.map(q => q.id === "p2" ? { ...q, individual2: "b" } : q) })).not.toBe(key);
+    expect(kinshipKey({ ...p, parentOf: { p1: ["a"], p2: ["c", "b"] } })).not.toBe(key);
+    expect(kinshipKey({ ...p, individuals: [...p.individuals].reverse() })).not.toBe(key);
+    // and not with what it does not read
+    expect(kinshipKey(person("c", { affected: true, name: "Carl", dob: "2000-01-01", deceased: true }))).toBe(key);
+    expect(kinshipKey(person("c", { adopted: "out" }))).toBe(key);
   });
 });

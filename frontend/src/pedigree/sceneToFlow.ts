@@ -48,3 +48,51 @@ export function sceneToFlow(scene: Scene): FlowData {
     assistedEdges: scene.assisted.map(e => ({ ...e, type: "assistedEdge" })),
   };
 }
+
+/** Equal as data: the same primitives, arrays and plain objects all the way down. */
+export function sameData(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  if (Array.isArray(a)) {
+    if (!Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (!sameData(a[i], b[i])) return false;
+    return true;
+  }
+  if (Array.isArray(b)) return false;
+  const ka = Object.keys(a), kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  for (const k of ka) {
+    if (!Object.prototype.hasOwnProperty.call(b, k)) return false;
+    if (!sameData((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k])) return false;
+  }
+  return true;
+}
+
+/**
+ * `next`, with each node or edge that is equal as data to the one of the same
+ * id in `prev` replaced by that earlier object. Every edit builds the scene
+ * again, but most edits change one person: React Flow and the node and edge
+ * components skip what is the same object, so only what changed is drawn
+ * again.
+ */
+export function reuseUnchanged<T extends { id: string }>(prev: readonly T[] | undefined, next: T[]): T[] {
+  if (!prev || prev.length === 0) return next;
+  const byId = new Map(prev.map(item => [item.id, item]));
+  return next.map(item => {
+    const old = byId.get(item.id);
+    return old && sameData(old, item) ? old : item;
+  });
+}
+
+/** `sceneToFlow(scene)`, keeping the objects of `prev` that did not change (`reuseUnchanged`). */
+export function sceneToFlowReusing(scene: Scene, prev: FlowData | undefined): FlowData {
+  const next = sceneToFlow(scene);
+  if (!prev) return next;
+  return {
+    nodes: reuseUnchanged(prev.nodes, next.nodes),
+    coupleEdges: reuseUnchanged(prev.coupleEdges, next.coupleEdges),
+    sibshipEdges: reuseUnchanged(prev.sibshipEdges, next.sibshipEdges),
+    duplicateEdges: reuseUnchanged(prev.duplicateEdges, next.duplicateEdges),
+    assistedEdges: reuseUnchanged(prev.assistedEdges, next.assistedEdges),
+  };
+}

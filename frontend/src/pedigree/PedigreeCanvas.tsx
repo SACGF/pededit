@@ -26,7 +26,7 @@ import "@xyflow/react/dist/style.css";
 import { useDismissableLayerSurface } from "@radix-ui/react-dismissable-layer";
 import { usePedigreeStore, DEFAULT_SNAP_GRID_SIZE, usePedigreeFields } from "../store/usePedigreeStore";
 import { buildScene } from "./scene";
-import { sceneToFlow } from "./sceneToFlow";
+import { sceneToFlowReusing, type FlowData } from "./sceneToFlow";
 import { ProbandMarkerDef } from "./chart/symbols";
 import { PedigreeSymbolNode } from "./nodes/PedigreeSymbolNode";
 import { CollapsedBranchNode } from "./nodes/CollapsedBranchNode";
@@ -401,7 +401,12 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
   useEffect(() => endMouseGesturesOverDisabled(), []);
 
   const scene = useMemo(() => buildScene(pedigree, { compact }), [pedigree, compact]);
-  const { nodes: computedNodes, coupleEdges, sibshipEdges, duplicateEdges, assistedEdges } = useMemo(() => sceneToFlow(scene), [scene]);
+  // An edit makes a new scene, but nodes and edges equal to the last ones
+  // keep their objects, so only what changed is drawn again.
+  const lastFlow = useRef<FlowData | undefined>(undefined);
+  const flow = useMemo(() => sceneToFlowReusing(scene, lastFlow.current), [scene]);
+  lastFlow.current = flow;
+  const { nodes: computedNodes, coupleEdges, sibshipEdges, duplicateEdges, assistedEdges } = flow;
 
   // Rubber band in progress (Shift+drag): the React Flow node ids inside
   // it so far (`BandNodes`), or null. While set, they drive the highlight;
@@ -422,9 +427,11 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
   const [rfNodes, setRfNodes] = useState<Node<RFNodeData>[]>(computedNodes);
   useEffect(() => {
     const sel = new Set(selectedIds);
+    // A node with no flag is not selected, and is passed on as it is so an
+    // unchanged node stays the same object (see `sceneToFlowReusing`).
     setRfNodes(computedNodes.map(n => {
       const selected = boxRef.current ? inBox(n.id) : sel.has(n.data.individual.id);
-      return n.selected === selected ? n : { ...n, selected };
+      return !!n.selected === selected ? n : { ...n, selected };
     }));
   }, [computedNodes, selectedIds]);
 
@@ -445,7 +452,7 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
     setRfNodes(prev => {
       const next = prev.map(n => {
         const selected = inBox(n.id);
-        return n.selected === selected ? n : { ...n, selected };
+        return !!n.selected === selected ? n : { ...n, selected };
       });
       return next.some((n, i) => n !== prev[i]) ? next : prev;
     });
