@@ -152,10 +152,31 @@ function qpgen2(dmat: Float64Array, dvec: Float64Array, ld: number, n: number, s
   const iwsv = iwrm + (r * (r + 1)) / 2;
   const iwnbv = iwsv + q;
 
+  // The rows where each constraint's column of A is not zero: column i
+  // holds rows anzRow[anzStart[i]] to anzRow[anzStart[i + 1] - 1], in
+  // order. A layout's constraints each have one or two. Products with a
+  // column are summed over these rows only, in the same order, so they give
+  // the same numbers: adding a zero product leaves a sum as it was. Only
+  // the signs of columns change later, never which rows are zero.
+  const anzStart = new Int32Array(q + 2);
+  let nnz = 0;
+  for (let i = 1; i <= q; i++) {
+    const ci = i * ld;
+    for (let j = 1; j <= n; j++) if (amat[ci + j] !== 0) nnz++;
+  }
+  const anzRow = new Int32Array(nnz);
+  nnz = 0;
+  for (let i = 1; i <= q; i++) {
+    anzStart[i] = nnz;
+    const ci = i * ld;
+    for (let j = 1; j <= n; j++) if (amat[ci + j] !== 0) anzRow[nnz++] = j;
+  }
+  anzStart[q + 1] = nnz;
+
   for (let i = 1; i <= q; i++) {
     const ci = i * ld;
     sum = 0;
-    for (let j = 1; j <= n; j++) sum += amat[ci + j]! * amat[ci + j]!;
+    for (let k = anzStart[i]!; k < anzStart[i + 1]!; k++) { const j = anzRow[k]!; sum += amat[ci + j]! * amat[ci + j]!; }
     work[iwnbv + i] = Math.sqrt(sum);
   }
 
@@ -164,9 +185,9 @@ function qpgen2(dmat: Float64Array, dvec: Float64Array, ld: number, n: number, s
     l = iwsv;
     for (let i = 1; i <= q; i++) {
       l += 1;
-      const ci = i * ld, N = n, Am = amat, S = sol;
+      const ci = i * ld, Am = amat, S = sol, Rw = anzRow, end = anzStart[i + 1]!;
       let acc = -bvec[i]!;
-      for (let j = 1; j <= N; j++) acc += Am[ci + j]! * S[j]!;
+      for (let k = anzStart[i]!; k < end; k++) { const j = Rw[k]!; acc += Am[ci + j]! * S[j]!; }
       if (Math.abs(acc) < VSMALL) acc = 0;
       sum = acc;
       if (i > meq) {
@@ -201,17 +222,20 @@ function qpgen2(dmat: Float64Array, dvec: Float64Array, ld: number, n: number, s
     const cn = nvl * ld;
     {
       // The two products below are most of the solver's time: locals, not the closure's variables.
-      const N = n, LD = ld, Dm = dmat, Am = amat, W = work, Z = iwzv;
+      const N = n, LD = ld, Dm = dmat, Am = amat, W = work, Z = iwzv, Rw = anzRow;
+      const k0 = anzStart[nvl]!, k1 = anzStart[nvl + 1]!;
       for (let i = 1; i <= N; i++) {
         const ci = i * LD;
         let acc = 0;
-        for (let j = 1; j <= N; j++) acc += Dm[ci + j]! * Am[cn + j]!;
+        for (let k = k0; k < k1; k++) { const j = Rw[k]!; acc += Dm[ci + j]! * Am[cn + j]!; }
         W[i] = acc;
       }
       for (let i = 1; i <= N; i++) W[Z + i] = 0;
       for (let j = nact + 1; j <= N; j++) {
         const cj = j * LD;
         const wj = W[j]!;
+        // A zero adds nothing to any sum (they start at +0, so never hold -0).
+        if (wj === 0) continue;
         for (let i = 1; i <= N; i++) W[Z + i] = W[Z + i]! + Dm[cj + i]! * wj;
       }
     }
@@ -219,13 +243,17 @@ function qpgen2(dmat: Float64Array, dvec: Float64Array, ld: number, n: number, s
 
     t1inf = true;
     for (let i = nact; i >= 1; i--) {
-      sum = work[i]!;
-      l = iwrm + (i * (i + 3)) / 2;
-      l1 = l - i;
-      for (let j = i + 1; j <= nact; j++) {
-        sum -= work[l]! * work[iwrv + j]!;
-        l += j;
+      // Locals again: this solve with R is the next largest cost.
+      const W = work, RV = iwrv, NACT = nact;
+      let acc = W[i]!;
+      let at = iwrm + (i * (i + 3)) / 2;
+      l1 = at - i;
+      for (let j = i + 1; j <= NACT; j++) {
+        acc -= W[at]! * W[RV + j]!;
+        at += j;
       }
+      l = at;
+      sum = acc;
       sum /= work[l1]!;
       work[iwrv + i] = sum;
       if (iact[i]! <= meq) continue;
@@ -260,7 +288,7 @@ function qpgen2(dmat: Float64Array, dvec: Float64Array, ld: number, n: number, s
     }
     {
       let acc = 0;
-      for (let i = 1; i <= n; i++) acc += work[iwzv + i]! * amat[cn + i]!;
+      for (let k = anzStart[nvl]!; k < anzStart[nvl + 1]!; k++) { const i = anzRow[k]!; acc += work[iwzv + i]! * amat[cn + i]!; }
       sum = acc;
     }
     tt = -work[iwsv + nvl]! / sum;
@@ -322,7 +350,7 @@ function qpgen2(dmat: Float64Array, dvec: Float64Array, ld: number, n: number, s
       }
     } else {
       sum = -bvec[nvl]!;
-      for (let j = 1; j <= n; j++) sum += sol[j]! * amat[cn + j]!;
+      for (let k = anzStart[nvl]!; k < anzStart[nvl + 1]!; k++) { const j = anzRow[k]!; sum += sol[j]! * amat[cn + j]!; }
       if (nvl > meq) {
         work[iwsv + nvl] = sum;
       } else {

@@ -140,9 +140,15 @@ indexing convention inherited from R, and the three rendering rules.
   exactly. Matrices are flat column-major `Float64Array`s, 1-based, so the
   inner loops read memory in order, and those loops use local variables, not
   the variables the solver's steps share: V8 reads a closure's variables far
-  more slowly. Together about four times faster than the package at 513
-  people. Changing the order of any sum changes the layout in the last bits
-  and can move a tie, so keep it.
+  more slowly. Each constraint of a layout touches one or two positions, so
+  every product with a column of the constraint matrix runs over that
+  column's non-zero rows only (`anzRow`), and a step of the second product
+  whose factor is zero is skipped: adding a zero product leaves a sum
+  exactly as it was, so the numbers do not change. Together about eight
+  times faster than the package at 513 people; what is left is the dense
+  update of the factorisation as constraints become active (`goto55`, its
+  second product and the Givens rotations). Changing the order of any sum
+  changes the layout in the last bits and can move a tie, so keep it.
 
 ## Width slack (#82)
 
@@ -226,9 +232,10 @@ demonstrably worse, while keeping the port as the tested baseline:
 ## Speed (#42, #189)
 
 - `alignped4`'s quadratic program is the cost of a layout: over 90% at 238
-  and 513 people (about 0.1 s and 1 s in Node), growing about tenfold for
-  twice the people because the solver is dense (#190). R's compiled
-  quadprog is about twice as fast again. Everything before it
+  and 513 people (about 50 ms and 0.45 s in Node), growing about eightfold
+  for twice the people because the solver keeps a dense factorisation
+  (#190). R's compiled quadprog, without the sparse products, is about the
+  same speed. Everything before it
   (`kindepth`, `autohint`, `alignped1` to `alignped3`) is tens of
   milliseconds at 513 people. With `improve` on and duplicates left
   after the fixup, `swapFamilies` adds up to 40 more fixups (see above).
