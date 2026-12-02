@@ -1,5 +1,5 @@
 import type { AlignState } from "./types.js";
-import { solveQP } from "quadprog";
+import { qpMatrix, solveQP } from "./quadprog.js";
 
 /** kinship2's default `align`: [penalty exponent, spouse weight]. */
 const DEFAULT_ALIGN_PARAMS: [number, number] = [1.5, 2];
@@ -12,8 +12,7 @@ const WIDTH_MARGIN = 0.01;
  * The final optimisation pass: sets up a quadratic program to align children
  * under parents and keep spouses close.
  *
- * Falls back to the raw positions from alignped1-3 if quadprog is unavailable
- * or the solve fails.
+ * Falls back to centring children under their parents if the solve fails.
  *
  * widthSlack (#82): slots the drawing may be wider than its widest row. R has
  * no such thing (0): past `width` slots the widest row is packed solid, so
@@ -163,10 +162,8 @@ export function alignped4(
     dvec[coff] = 1 - width;
   }
 
-  // Try to solve using quadprog.
-  // NOTE: the quadprog npm package (like the R package it wraps) uses 1-based arrays.
-  // All matrices and vectors must be (size+1)-length with index 0 unused.
-  // The solution is also 1-based: fit.solution[pid] for 1-based param index pid.
+  // Solve with R's quadprog algorithm (quadprog.ts), which like the R package uses
+  // 1-based arrays: every matrix and vector has index 0 unused, the solution too.
   try {
     // D = pmat^T * pmat + epsilon * I (positive definite).
     // Build as 1-indexed (length nTotal+1, index 0 unused).
@@ -174,28 +171,28 @@ export function alignped4(
     // Each penalty row has a handful of non-zero entries, so D is filled from
     // those: the same sums in the same order as the full product, without
     // visiting every pair of variables for every row.
-    const D: number[][] = Array.from({ length: nTotal + 1 }, () => new Array<number>(nTotal + 1).fill(0));
+    const ld = nTotal + 1;
+    const D = qpMatrix(nTotal, nTotal);
     for (let k = 0; k <= npenal; k++) {
       const row = pmat[k]!;
       const nonZero: number[] = [];
       for (let i = 1; i <= nTotal; i++) if (row[i]) nonZero.push(i);
-      for (const i of nonZero) for (const j of nonZero) D[i]![j]! += row[i]! * row[j]!;
+      for (const i of nonZero) for (const j of nonZero) D[j * ld + i] = D[j * ld + i]! + row[i]! * row[j]!;
     }
-    for (let i = 1; i <= nTotal; i++) D[i]![i]! += eps;
+    for (let i = 1; i <= nTotal; i++) D[i * ld + i] = D[i * ld + i]! + eps;
 
-    // Amat: (nTotal+1) × (coff+1), 1-indexed. quadprog expects Amat^T * x >= bvec.
-    // cmat is already 1-indexed [constraint][variable], so Amat[var][con] = cmat[con][var].
-    const Amat: number[][] = Array.from({ length: nTotal + 1 }, (_, i) =>
-      Array.from({ length: coff + 1 }, (__, j) => {
-        if (i === 0 || j === 0) return 0;
-        return cmat[j]![i] ?? 0;
-      })
-    );
+    // Amat: nTotal x coff, one column per constraint; quadprog expects Amat^T * x >= bvec.
+    // cmat is 1-indexed [constraint][variable], so column j of Amat is row j of cmat.
+    const Amat = qpMatrix(nTotal, coff);
+    for (let j = 1; j <= coff; j++) {
+      const con = cmat[j]!;
+      for (let i = 1; i <= nTotal; i++) Amat[j * ld + i] = con[i] ?? 0;
+    }
     // dvec (linear objective term) and bvec (constraint RHS) are also 1-indexed.
-    const dvecQP = new Array(nTotal + 1).fill(0);
-    const bvec = dvec.slice(0, coff + 1); // dvec is already 1-indexed with values at [1..coff]
+    const dvecQP = new Float64Array(nTotal + 1);
+    const bvec = Float64Array.from(dvec.slice(0, coff + 1)); // dvec is already 1-indexed with values at [1..coff]
 
-    const fit = solveQP(D, dvecQP, Amat, bvec);
+    const fit = solveQP(nTotal, coff, D, dvecQP, Amat, bvec);
 
     // Unpack solution into newpos. fit.solution is 1-indexed: fit.solution[pid] for param pid.
     const newpos = rval.pos.map(row => new Float64Array(row));
@@ -214,7 +211,7 @@ export function alignped4(
 }
 
 /**
- * Simple centering fallback used when quadprog is unavailable.
+ * Simple centering fallback, used when the quadratic program cannot be solved.
  *
  * For each generation, shifts each family's children so their midpoint aligns
  * with the midpoint of their parent couple. Processes families left-to-right

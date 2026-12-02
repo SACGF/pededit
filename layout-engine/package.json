@@ -54,8 +54,5 @@
   "devDependencies": {
     "typescript": "^5.4",
     "vitest": "^4.1.12"
-  },
-  "dependencies": {
-    "quadprog": "^1.6"
   }
 }

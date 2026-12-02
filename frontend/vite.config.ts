@@ -203,9 +203,6 @@ export default defineConfig({
   // builds run in deploy.sh, so build time is deploy time.
   define: { __PEDEDIT_BUILD_DATE__: JSON.stringify(BUILD_DATE) },
   resolve: { alias: aliases },
-  optimizeDeps: {
-    include: ["quadprog"],
-  },
   server: {
     port: 5173,
     proxy: {

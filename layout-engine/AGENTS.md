@@ -30,10 +30,7 @@ indexing convention inherited from R, and the three rendering rules.
   interleave, and the editor lays each family out alone anyway
   (`families.ts`). `tests/components.test.ts` pins this.
 - `alignped1.ts` to `alignped4.ts`, `alignPedigree.ts` — the kinship2 placement
-  pipeline. alignped4 runs a quadratic program via the `quadprog` npm package.
-  The frontend's Vite needs `optimizeDeps.include: ["quadprog"]` for that
-  package to load, because it reads the engine from source (a CommonJS
-  dependency of linked source is not pre-bundled otherwise).
+  pipeline. alignped4 runs a quadratic program with `quadprog.ts`.
 - `families.ts`: `alignPedigreeByFamily`, used in place of `alignPedigree`
   (#64). Its one caller is `frontend/src/pedigree/layoutCache.ts`, through
   which the canvas, the exports and de-identification lay out. R's `align.pedigree`
@@ -137,7 +134,15 @@ indexing convention inherited from R, and the three rendering rules.
   straight line, not a bar a few pixels long. Keep `DEFAULT_CONSTANTS` equal to `frontend/src/pedigree/constants.ts`.
 - `utils.ts` — `buildLayoutInput` (graph to 1-based flat arrays) and
   `buildPedigreeFromFlat`.
-- `quadprog.d.ts` — hand-written typings for the untyped quadprog package.
+- `quadprog.ts` — the quadratic program solver: R quadprog's Goldfarb-Idnani
+  method, ported from the `quadprog` npm package (MIT, kept in its header)
+  with every operation in the same order, so it returns the package's numbers
+  exactly. Matrices are flat column-major `Float64Array`s, 1-based, so the
+  inner loops read memory in order, and those loops use local variables, not
+  the variables the solver's steps share: V8 reads a closure's variables far
+  more slowly. Together about four times faster than the package at 513
+  people. Changing the order of any sum changes the layout in the last bits
+  and can move a tie, so keep it.
 
 ## Width slack (#82)
 
@@ -219,9 +224,10 @@ demonstrably worse, while keeping the port as the tested baseline:
 
 ## Speed (#42, #189)
 
-- `alignped4`'s quadratic program is the cost of a layout: 99% at 238 and
-  513 people (0.45 s and 4.8 s in Node), growing about tenfold for twice the
-  people because `quadprog` is a dense solver. Everything before it
+- `alignped4`'s quadratic program is the cost of a layout: over 90% at 238
+  and 513 people (about 0.1 s and 1 s in Node), growing about tenfold for
+  twice the people because the solver is dense (#190). R's compiled
+  quadprog is about twice as fast again. Everything before it
   (`kindepth`, `autohint`, `alignped1` to `alignped3`) is tens of
   milliseconds at 513 people. With `improve` on and duplicates left
   after the fixup, `swapFamilies` adds up to 40 more fixups (see above).

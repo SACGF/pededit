@@ -23,10 +23,9 @@ npm install @pedigree-editor/layout-engine
 ```
 
 ES modules with TypeScript declarations, for browsers and Node 20 or later.
-One runtime dependency, [quadprog](https://www.npmjs.com/package/quadprog).
-There is no CommonJS build: `require()` of an ES module works in Node 20.19
+No runtime dependencies. There is no CommonJS build: `require()` of an ES module works in Node 20.19
 and later. Bundled for a browser with Vite it is about 35 kB minified, 13 kB
-gzipped, quadprog included.
+gzipped.
 
 ## A minimal example
 
