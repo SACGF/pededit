@@ -250,10 +250,13 @@ demonstrably worse, while keeping the port as the tested baseline:
     hints it returns unless `balanceSpouseHints` changed them, so a trial is
     scored without laying it out again; and `swapFamilies` fixes each
     distinct order once, since different swaps can give the same ranks.
-  - alignped1 and alignped3 make a fresh set of rows for every person and
-    every merge. Each set is views into a large shared block (`rows.ts`):
-    a typed array of more than a few dozen bytes otherwise gets its own
-    buffer outside the heap, which cost more than the work done with it.
+  - alignped1 and alignped3 make a fresh state for every person and every
+    merge. Each of its arrays is one block of all its rows (`FlatState` in
+    `rows.ts`, row i at `i * stride`), cut from a large shared arena, as
+    are the `n` arrays and the shrinking spouse list: a view per row, or a
+    typed array of its own (which gets a buffer outside the heap), cost
+    more than the work done with it. `rowsOf` gives the finished tree as
+    rows once, for `alignped4` and the rest of `alignPrepared`.
 - `LAYOUT_VERSION` (`layoutVersion.ts`) names the engine's output. The editor
   saves the layout of a large pedigree with it (#257) and ignores a saved
   layout of another version, so raise it with any change that moves anyone.

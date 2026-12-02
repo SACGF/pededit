@@ -5,6 +5,7 @@ import { autohint } from "./autohint.js";
 import { alignped1 } from "./alignped1.js";
 import { alignped3 } from "./alignped3.js";
 import { alignped4 } from "./alignped4.js";
+import { rowsOf } from "./rows.js";
 import { placementParentOf, carrierAbove } from "./assisted.js";
 import { applyPartnerSides } from "./partnerSides.js";
 import { buildPartnerSet, isPartnerPair, resolveCouple } from "./couples.js";
@@ -101,7 +102,7 @@ export function alignPrepared(prepared: PreparedLayout, options: AlignOptions = 
   // 5. Find founder ordering and run alignped1 for each founder, merging with alignped3
   const { founders } = findFounders(input, spouselist, spouselistRows, hints);
 
-  let rval = alignped1(
+  let tree = alignped1(
     founders[0]!,
     input.findex,
     input.mindex,
@@ -113,16 +114,17 @@ export function alignPrepared(prepared: PreparedLayout, options: AlignOptions = 
   );
 
   if (founders.length > 1) {
-    let sl = rval.spouselist;
-    let slRows = rval.spouselistRows;
+    let sl = tree.spouselist;
+    let slRows = tree.spouselistRows;
     for (let i = 1; i < founders.length; i++) {
-      const rval2 = alignped1(founders[i]!, input.findex, input.mindex, level, hints.order, packed, sl, slRows);
-      sl = rval2.spouselist;
-      slRows = rval2.spouselistRows;
-      const merged = alignped3(rval, rval2, packed);
-      rval = { ...merged, spouselist: sl, spouselistRows: slRows };
+      const tree2 = alignped1(founders[i]!, input.findex, input.mindex, level, hints.order, packed, sl, slRows);
+      sl = tree2.spouselist;
+      slRows = tree2.spouselistRows;
+      const merged = alignped3(tree, tree2, packed);
+      tree = { ...merged, spouselist: sl, spouselistRows: slRows };
     }
   }
+  const rval = rowsOf(tree);
 
   // 6. Separate nid (integer) from spouse marker (fractional .5 → 1)
   const maxlev = rval.n.length - 1;

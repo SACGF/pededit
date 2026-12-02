@@ -1,16 +1,16 @@
-import type { AlignState } from "./types.js";
 import { SEX_MALE, SEX_FEMALE, SPOUSELIST_COLS, SL_HUSBAND, SL_WIFE, SL_ANCHOR_SEX, SL_HINT } from "./types.js";
 import { alignped3 } from "./alignped3.js";
 import { alignped2 } from "./alignped2.js";
-import { maxLevel, float64Rows, int32Rows } from "./rows.js";
+import { maxLevel, flatState, int32Block } from "./rows.js";
+import type { FlatState } from "./rows.js";
 
 /**
- * Extends AlignState with the spouselist (passed by reference through recursion).
+ * Extends FlatState with the spouselist (passed by reference through recursion).
  * The spouselist is a flat row-major Int32Array with 4 columns per row:
  *   [husbandIdx, wifeIdx, anchorSex(1|2|0), hintSex(1|2|0)]
  * Processed marriages are removed by rebuilding the array without them.
  */
-export interface AlignStateWithSpouseList extends AlignState {
+export interface AlignStateWithSpouseList extends FlatState {
   spouselist: Int32Array;
   spouselistRows: number;
 }
@@ -82,17 +82,17 @@ export function alignped1(
 
   // ---- Part 2: allocate return matrices (1-based) ----
   const cols = nspouse + 2; // extra slot to avoid off-by-one on resizing
-  const nArr = new Int32Array(maxlev + 1);
-  const nid = float64Rows(maxlev + 1, cols);
-  const pos = float64Rows(maxlev + 1, cols);
-  const fam = int32Rows(maxlev + 1, cols);
+  const state = flatState(maxlev + 1, cols);
+  const { n: nArr, nid, pos, fam } = state;
+  const S = state.stride;
+  const r = lev * S;
 
   nArr[lev] = nspouse + 1;
-  for (let c = 1; c <= nspouse + 1; c++) pos[lev]![c] = c - 1; // 0, 1, 2, …
+  for (let c = 1; c <= nspouse + 1; c++) pos[r + c] = c - 1; // 0, 1, 2, …
 
   if (nspouse === 0) {
-    nid[lev]![1] = x;
-    return { n: nArr, nid, pos, fam, spouselist, spouselistRows };
+    nid[r + 1] = x;
+    return { ...state, spouselist, spouselistRows };
   }
 
   // ---- Part 3: split spouses into left and right ----
@@ -125,10 +125,10 @@ export function alignped1(
 
   // Layout order: [lspouse..., x, rspouse...]
   const allOrdered = [...lspouseArr, x, ...rspouseArr];
-  for (let c = 1; c <= allOrdered.length; c++) nid[lev]![c] = allOrdered[c - 1]!;
+  for (let c = 1; c <= allOrdered.length; c++) nid[r + c] = allOrdered[c - 1]!;
   // Mark slots 1..nspouse with +0.5 (each is the LEFT of a couple pair)
   // The last slot (nspouse+1) is never left-marked
-  for (let c = 1; c <= nspouse; c++) nid[lev]![c] = nid[lev]![c]! + 0.5;
+  for (let c = 1; c <= nspouse; c++) nid[r + c] = nid[r + c]! + 0.5;
 
   // Remove processed rows from spouselist
   const { newSpouselist, newRows } = removeRows(spouselist, spouselistRows, sprowSet);
@@ -160,12 +160,13 @@ export function alignped1(
     // R: family index is i (1-based loop), here i+1 (since i is 0-based)
     const famIndex = i + 1;
     const nextLev = lev + 1;
+    const r1 = nextLev * rval1.stride;
     if (nextLev <= maxlev) {
       const nextN = rval1.n[nextLev] ?? 0;
       for (let c = 1; c <= nextN; c++) {
-        const ind = Math.floor(rval1.nid[nextLev]![c]!);
+        const ind = Math.floor(rval1.nid[r1 + c]!);
         if (children.includes(ind)) {
-          rval1.fam[nextLev]![c] = famIndex;
+          rval1.fam[r1 + c] = famIndex;
         }
       }
     }
@@ -175,19 +176,20 @@ export function alignped1(
       const nextN = rval1.n[nextLev] ?? 0;
       const indx: number[] = [];
       for (let c = 1; c <= nextN; c++) {
-        if (children.includes(Math.floor(rval1.nid[nextLev]![c]!))) indx.push(c);
+        if (children.includes(Math.floor(rval1.nid[r1 + c]!))) indx.push(c);
       }
       if (indx.length > 0) {
-        const kidmean = indx.reduce((s, c) => s + rval1.pos[nextLev]![c]!, 0) / indx.length;
+        const kidmean = indx.reduce((s, c) => s + rval1.pos[r1 + c]!, 0) / indx.length;
         // Parent couple occupies slots i+1 and i+2 (1-based) in the current level
-        const parmean = (pos[lev]![i + 1]! + pos[lev]![i + 2]!) / 2;
+        const parmean = (pos[r + i + 1]! + pos[r + i + 2]!) / 2;
         if (kidmean > parmean) {
-          for (let c = i + 1; c <= nspouse + 1; c++) pos[lev]![c] = pos[lev]![c]! + (kidmean - parmean);
+          for (let c = i + 1; c <= nspouse + 1; c++) pos[r + c] = pos[r + c]! + (kidmean - parmean);
         } else {
           const shift = parmean - kidmean;
           for (let j = nextLev; j <= maxlev; j++) {
             const jn = rval1.n[j] ?? 0;
-            for (let c = 1; c <= jn; c++) rval1.pos[j]![c] = rval1.pos[j]![c]! + shift;
+            const rj = j * rval1.stride;
+            for (let c = 1; c <= jn; c++) rval1.pos[rj + c] = rval1.pos[rj + c]! + shift;
           }
         }
       }
@@ -204,19 +206,20 @@ export function alignped1(
 
   // ---- Part 5: splice children subtree with current level ----
   if (nokids) {
-    return { n: nArr, nid, pos, fam, spouselist, spouselistRows };
+    return { ...state, spouselist, spouselistRows };
   }
 
   const rv = rval!;
-  // Number of columns in rv (1-based: actual cols = length - 1)
-  const rvCols = (rv.nid[lev + 1]?.length ?? 1) - 1;
+  // Number of columns in rv (1-based: actual cols = cols - 1)
+  const rvCols = (lev + 1 < rv.n.length ? rv.cols : 1) - 1;
 
   if (rvCols >= nspouse + 1) {
     // rval has enough columns: write current level into it
     rv.n[lev] = nArr[lev]!;
+    const rr = lev * rv.stride;
     for (let c = 1; c <= nspouse + 1; c++) {
-      rv.nid[lev]![c] = nid[lev]![c]!;
-      rv.pos[lev]![c] = pos[lev]![c]!;
+      rv.nid[rr + c] = nid[r + c]!;
+      rv.pos[rr + c] = pos[r + c]!;
       // fam[lev] stays 0 (x has no parent pointer at this level)
     }
   } else {
@@ -225,13 +228,14 @@ export function alignped1(
     for (let j = lev + 1; j <= maxlev; j++) {
       nArr[j] = rv.n[j]!;
       const jn = rv.n[j] ?? 0;
+      const rj = j * rv.stride, oj = j * S;
       for (let c = 1; c <= jn && c <= rvN; c++) {
-        nid[j]![c] = rv.nid[j]![c]!;
-        pos[j]![c] = rv.pos[j]![c]!;
-        fam[j]![c] = rv.fam[j]![c]!;
+        nid[oj + c] = rv.nid[rj + c]!;
+        pos[oj + c] = rv.pos[rj + c]!;
+        fam[oj + c] = rv.fam[rj + c]!;
       }
     }
-    return { n: nArr, nid, pos, fam, spouselist, spouselistRows };
+    return { ...state, spouselist, spouselistRows };
   }
 
   rv.spouselist = spouselist;
@@ -249,7 +253,7 @@ function removeRows(
   for (let r = 0; r < rows; r++) {
     if (!toRemove.has(r)) kept.push(r);
   }
-  const newSpouselist = new Int32Array(kept.length * SPOUSELIST_COLS);
+  const newSpouselist = int32Block(kept.length * SPOUSELIST_COLS);
   kept.forEach((r, i) => {
     newSpouselist.set(spouselist.subarray(r * SPOUSELIST_COLS, (r + 1) * SPOUSELIST_COLS), i * SPOUSELIST_COLS);
   });

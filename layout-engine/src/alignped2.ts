@@ -40,8 +40,8 @@ export function alignped2(
       // in rval at this level, skip merging (avoid duplicate)
       let alreadyPresent = false;
       if (rval2.n[mylev] === 1) {
-        const row = rval.nid[mylev] ?? [];
-        for (let c = 0; c < row.length && !alreadyPresent; c++) alreadyPresent = Math.floor(row[c]!) === sorted[i];
+        const at = mylev * rval.stride, cols = mylev < rval.n.length ? rval.cols : 0;
+        for (let c = 0; c < cols && !alreadyPresent; c++) alreadyPresent = Math.floor(rval.nid[at + c]!) === sorted[i];
       }
 
       if (!alreadyPresent) {

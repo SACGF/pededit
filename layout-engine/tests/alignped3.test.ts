@@ -1,6 +1,22 @@
 import { describe, it, expect } from "vitest";
-import { alignped3 } from "../src/alignped3.js";
+import { alignped3 as alignFlat } from "../src/alignped3.js";
+import { rowsOf } from "../src/rows.js";
+import type { FlatState } from "../src/rows.js";
 import type { AlignState } from "../src/types.js";
+
+/** A state given as rows (all of one length), stored flat as alignped3 takes it. */
+function flat({ n, nid, pos, fam }: AlignState): FlatState {
+  const cols = nid[0]!.length;
+  const join = <A extends Float64Array | Int32Array>(rows: A[], make: (size: number) => A): A => {
+    const out = make(rows.length * cols);
+    rows.forEach((row, i) => out.set(row, i * cols));
+    return out;
+  };
+  return { n, nid: join(nid, k => new Float64Array(k)), pos: join(pos, k => new Float64Array(k)), fam: join(fam, k => new Int32Array(k)), stride: cols, cols };
+}
+
+/** alignped3 on states given and returned as rows. */
+const alignped3 = (x1: AlignState, x2: AlignState, packed: boolean): AlignState => rowsOf(alignFlat(flat(x1), flat(x2), packed));
 
 /** Build a single-node AlignState at the given level (1-based). */
 function makeSingleNode(id: number, lev: number, maxlev: number): AlignState {
