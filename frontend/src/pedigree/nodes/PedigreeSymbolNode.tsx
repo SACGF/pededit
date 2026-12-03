@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { Handle, Position, useNodeId } from "@xyflow/react";
 import type { NodeProps, Node } from "@xyflow/react";
 import type { RFNodeData } from "../sceneToFlow";
@@ -41,7 +41,17 @@ function shortDevId(id: string): string {
 
 export type PedigreeSymbolNodeType = Node<RFNodeData, "pedigreeSymbol">;
 
-export function PedigreeSymbolNode({ data, selected }: NodeProps<PedigreeSymbolNodeType>) {
+/**
+ * Drawn again only when its data or its selection changes. React Flow
+ * renders a node component again whenever the node moves, and a change of
+ * structure moves most people without changing what they draw: the canvas
+ * keeps their `data` object (`sceneToFlowReusing`), so they are skipped. Store
+ * values it reads come through its own selectors, which still redraw it.
+ */
+export const PedigreeSymbolNode = memo(PedigreeSymbol,
+  (a: NodeProps<PedigreeSymbolNodeType>, b: NodeProps<PedigreeSymbolNodeType>) => a.data === b.data && a.selected === b.selected);
+
+function PedigreeSymbol({ data, selected }: NodeProps<PedigreeSymbolNodeType>) {
   // What to draw is decided once, in the layout: the glyph. This
   // component draws it and adds what only the editor shows (selection, the
   // pin dot, the problem marker, the dev id, the hover pill).

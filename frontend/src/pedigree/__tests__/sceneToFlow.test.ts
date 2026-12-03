@@ -28,6 +28,24 @@ describe("sceneToFlowReusing (#259)", () => {
     expect(changed.every(n => n.data.individual.id === who)).toBe(true);
     expect(after.coupleEdges.every((e, i) => e === before.coupleEdges[i])).toBe(true);
   });
+
+  it("after a change of structure, people who only moved keep their data object", () => {
+    const before = sceneToFlow(buildScene(targaryen));
+    const parent = targaryen.individuals.find(i => targaryen.partnerships.some(p => p.individual1 === i.id || p.individual2 === i.id))!;
+    const partnership = targaryen.partnerships.find(p => p.individual1 === parent.id || p.individual2 === parent.id)!;
+    const edited: Pedigree = {
+      ...targaryen,
+      individuals: [...targaryen.individuals, { id: "new-son", sex: "male" } as Pedigree["individuals"][number]],
+      parentOf: { ...targaryen.parentOf, [partnership.id]: [...(targaryen.parentOf[partnership.id] ?? []), "new-son"] },
+    };
+    const fresh = sceneToFlow(buildScene(edited));
+    const after = sceneToFlowReusing(buildScene(edited), before);
+    expect(sameData(after, fresh)).toBe(true);
+    const old = new Map(before.nodes.map(n => [n.id, n]));
+    const moved = after.nodes.filter(n => { const o = old.get(n.id); return o && sameData(o.data, n.data) && !sameData(o.position, n.position); });
+    expect(moved.length).toBeGreaterThan(10);
+    for (const n of moved) expect(n.data).toBe(old.get(n.id)!.data);
+  });
 });
 
 describe("sameData", () => {
@@ -53,9 +71,17 @@ describe("nodesToHold (#259)", () => {
   });
 
   it("passes on the scene's node when a field the scene sets changed", () => {
+    const changed = nodes.map((n, i) => (i === 3 ? { ...n, data: { ...n.data } } : n));
+    const next = nodesToHold(measured, changed, none);
+    expect(next[3]).toBe(changed[3]);
+    next.forEach((n, i) => i !== 3 && expect(n).toBe(measured[i]));
+  });
+
+  it("moves React Flow's measured copy of a node that only moved, so it is not measured again", () => {
     const moved = nodes.map((n, i) => (i === 3 ? { ...n, position: { x: 0, y: 0 } } : n));
     const next = nodesToHold(measured, moved, none);
-    expect(next[3]).toBe(moved[3]);
+    expect(next[3]).toEqual({ ...measured[3], position: { x: 0, y: 0 }, selected: false });
+    expect(next[3]!.data).toBe(measured[3]!.data);
     next.forEach((n, i) => i !== 3 && expect(n).toBe(measured[i]));
   });
 
@@ -64,6 +90,8 @@ describe("nodesToHold (#259)", () => {
     const pick = (n: { id: string }) => n.id === who;
     const next = nodesToHold(measured, nodes, pick);
     expect(next[5]!.selected).toBe(true);
+    // React Flow's copy, so the selected person is not measured again.
+    expect(next[5]!.measured).toEqual({ width: 40, height: 40 });
     expect(next.filter((n, i) => n !== measured[i])).toEqual([next[5]]);
     const held = next.map((n, i) => (i === 5 ? { ...n, measured: { width: 40, height: 40 } } : n));
     expect(nodesToHold(held, nodes, pick)[5]).toBe(held[5]);

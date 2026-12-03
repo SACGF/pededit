@@ -84,12 +84,21 @@ export function reuseUnchanged<T extends { id: string }>(prev: readonly T[] | un
   });
 }
 
-/** `sceneToFlow(scene)`, keeping the objects of `prev` that did not change (`reuseUnchanged`). */
+/**
+ * `sceneToFlow(scene)`, keeping the objects of `prev` that did not change
+ * (`reuseUnchanged`). A node that only moved keeps its `data` object, so the
+ * symbol it draws is not drawn again (`PedigreeSymbolNode` is memoised on it).
+ */
 export function sceneToFlowReusing(scene: Scene, prev: FlowData | undefined): FlowData {
   const next = sceneToFlow(scene);
   if (!prev) return next;
+  const prevNodes = new Map(prev.nodes.map(n => [n.id, n]));
+  const nodes = reuseUnchanged(prev.nodes, next.nodes).map(n => {
+    const old = prevNodes.get(n.id);
+    return old && old !== n && old.data !== n.data && sameData(old.data, n.data) ? { ...n, data: old.data } : n;
+  });
   return {
-    nodes: reuseUnchanged(prev.nodes, next.nodes),
+    nodes,
     coupleEdges: reuseUnchanged(prev.coupleEdges, next.coupleEdges),
     sibshipEdges: reuseUnchanged(prev.sibshipEdges, next.sibshipEdges),
     duplicateEdges: reuseUnchanged(prev.duplicateEdges, next.duplicateEdges),
@@ -103,23 +112,29 @@ export function sceneToFlowReusing(scene: Scene, prev: FlowData | undefined): Fl
  * must reach it as the object it already holds, or it is drawn and measured
  * again, and the measuring copies it once more. That is React Flow's own
  * copy (`applyNodeChanges` adds `measured`), kept while every field the
- * scene set is the same object and its `selected` is right; otherwise the
- * scene's node, passed on as it is when its `selected` is right.
+ * scene set but its position is the same object, given the scene's
+ * position and the selection; otherwise the scene's node, with the
+ * selection.
  */
 export function nodesToHold<N extends Node>(held: readonly N[], computed: readonly N[], isSelected: (node: N) => boolean): N[] {
   const byId = new Map(held.map(n => [n.id, n]));
   return computed.map(n => {
     const selected = isSelected(n);
     const old = byId.get(n.id);
-    if (old && !!old.selected === selected && sameSceneFields(old, n)) return old;
+    if (old && sameSceneFields(old, n)) {
+      if (!!old.selected === selected && old.position === n.position) return old;
+      // Moved or (un)selected, but the same size: its measurements still
+      // hold, so React Flow keeps them rather than measuring it again.
+      return { ...old, position: n.position, selected };
+    }
     return !!n.selected === selected ? n : { ...n, selected };
   });
 }
 
-/** Whether `held` has every field of `node` but `selected` as the same object; fields React Flow added are not compared. */
+/** Whether `held` has every field of `node` but `selected` and `position` as the same object; fields React Flow added are not compared. */
 function sameSceneFields(held: Node, node: Node): boolean {
   for (const key of Object.keys(node) as (keyof Node)[]) {
-    if (key !== "selected" && held[key] !== node[key]) return false;
+    if (key !== "selected" && key !== "position" && held[key] !== node[key]) return false;
   }
   return true;
 }
