@@ -51,6 +51,18 @@ stub so the app still builds without Google login.
 `VITE_ROLLBAR_ENVIRONMENT` (`deploy.sh` sets them from the site config). Empty, the default, means error
 reporting is off, and the dev server never reports.
 
+## The main script
+
+Everything imported statically from `main.tsx` is parsed on every page
+load, before the chart is drawn. A library only one action needs is
+imported inside that action with `import()`: PDF export loads jspdf and
+svg2pdf.js (about 480 kB minified with their compression libraries) in
+`io/svg/pdfExporter.ts`. To see what the main chunk holds, build with
+`--sourcemap` and sum the mapped bytes per source file. The other routes
+(sign-in, guides, changelog, your data) stay in the main chunk: together
+about 45 kB, and the prerendered guide pages would show blank while a
+lazy chunk loaded.
+
 ## Error reporting (`src/errorReporting/`, #49)
 
 - Reports go to Rollbar. `index.ts` is the only part in the main bundle:

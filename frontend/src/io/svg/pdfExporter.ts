@@ -1,5 +1,8 @@
-import jsPDF from "jspdf";
-import "svg2pdf.js"; // jsPDF plugin for SVG rendering
+/**
+ * jspdf and svg2pdf.js are imported when a PDF is exported, not with the
+ * app: with their compression libraries they would be a quarter of the
+ * script every page load parses.
+ */
 
 /** Page margin, in points. */
 const PAGE_MARGIN_PT = 30;
@@ -12,6 +15,11 @@ export async function exportPdf(svgString: string, _title: string): Promise<Blob
   const match = svgString.match(/width="(\d+\.?\d*)"[^>]*height="(\d+\.?\d*)"/);
   const svgWidth  = match ? parseFloat(match[1]!) : FALLBACK_WIDTH;
   const svgHeight = match ? parseFloat(match[2]!) : FALLBACK_HEIGHT;
+
+  const [{ default: jsPDF }] = await Promise.all([
+    import("jspdf"),
+    import("svg2pdf.js"), // jsPDF plugin for SVG rendering: adds pdf.svg()
+  ]);
 
   // Fit to A4, landscape if wider than tall
   const landscape = svgWidth > svgHeight;
