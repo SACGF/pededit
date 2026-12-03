@@ -141,7 +141,13 @@ export function arcCollisions(pts: [number, number][], others: ArcObstacle[], ha
   // Both kinds of arc end at a symbol top; across rows the lower end is the lower copy's.
   const tops = pts.length ? Math.max(pts[0]![1], pts[pts.length - 1]![1]) : Infinity;
   const symbols = new Set<string>(), labels = new Set<string>();
+  const [left, top, right, bottom] = boxOf(pts, BOX_SLACK);
+  const outside = (l: number, t: number, r: number, b: number) => r < left || l > right || b < top || t > bottom;
   for (const o of others) {
+    // The symbol's box and its text's together: an arc away from both passes through neither.
+    const tx = o.text;
+    if (outside(Math.min(o.x - half, tx ? tx.x - tx.halfWidth : Infinity), Math.min(o.y - half, tx?.top ?? Infinity),
+      Math.max(o.x + half, tx ? tx.x + tx.halfWidth : -Infinity), Math.max(o.y + half, tx?.bottom ?? -Infinity))) continue;
     if (through(o.x - half + SYMBOL_BOX_INSET, o.y - half + SYMBOL_BOX_INSET, o.x + half - SYMBOL_BOX_INSET, o.y + half - SYMBOL_BOX_INSET)) symbols.add(o.id);
     if (o.text && o.text.top < tops && o.text.bottom > tops - ARC_RUN_MIN) continue;
     if (o.text && through(o.text.x - o.text.halfWidth, o.text.top, o.text.x + o.text.halfWidth, o.text.bottom)) labels.add(o.id);
@@ -154,19 +160,49 @@ const ALONG_LINE_DISTANCE = 4, ALONG_LINE_MAX_SINE = 0.3;
 /** The route is sampled about this often (px) for that. */
 const ALONG_LINE_SAMPLE = 2;
 
-/** How many px of the line through `pts` run along a drawn line (`ALONG_LINE_DISTANCE`). Crossing one counts nothing. */
+/** Room (px) left round a bounding box for rounding, so that skipping what lies outside it never changes an answer. */
+const BOX_SLACK = 1;
+
+/** The bounding box of `pts`, grown by `by`, as [left, top, right, bottom]. */
+function boxOf(pts: [number, number][], by: number): [number, number, number, number] {
+  let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+  for (const [x, y] of pts) { l = Math.min(l, x); t = Math.min(t, y); r = Math.max(r, x); b = Math.max(b, y); }
+  return [l - by, t - by, r + by, b + by];
+}
+
+const lineMeetsBox = ([x1, y1, x2, y2]: ArcLine, [l, t, r, b]: [number, number, number, number]) =>
+  Math.max(x1, x2) >= l && Math.min(x1, x2) <= r && Math.max(y1, y2) >= t && Math.min(y1, y2) <= b;
+
+/**
+ * How many px of the line through `pts` run along a drawn line (`ALONG_LINE_DISTANCE`). Crossing one counts nothing.
+ * Each piece of the line is tested only against the drawn lines that come
+ * within that distance of its bounding box and run in about its direction,
+ * which is all a sample on it could be along.
+ */
 function lengthAlongLines(pts: [number, number][], lines: ArcLine[]): number {
+  const reach = ALONG_LINE_DISTANCE + BOX_SLACK;
+  const routeBox = boxOf(pts, reach);
+  const near = lines.filter(line => lineMeetsBox(line, routeBox));
   let on = 0;
+  const parallel: ArcLine[] = [];
   for (let i = 1; i < pts.length; i++) {
     const [ax, ay] = pts[i - 1]!, [bx, by] = pts[i]!;
     const len = Math.hypot(bx - ax, by - ay);
     if (len === 0) continue;
+    const pieceBox = boxOf([[ax, ay], [bx, by]], reach);
+    parallel.length = 0;
+    for (const line of near) {
+      const [x1, y1, x2, y2] = line;
+      const dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy;
+      if (len2 === 0 || Math.abs((bx - ax) * dy - (by - ay) * dx) > ALONG_LINE_MAX_SINE * len * Math.sqrt(len2)) continue;
+      if (lineMeetsBox(line, pieceBox)) parallel.push(line);
+    }
+    if (parallel.length === 0) continue;
     const n = Math.max(1, Math.ceil(len / ALONG_LINE_SAMPLE));
     for (let k = 0; k < n; k++) {
       const x = ax + ((bx - ax) * (k + 0.5)) / n, y = ay + ((by - ay) * (k + 0.5)) / n;
-      const along = lines.some(([x1, y1, x2, y2]) => {
+      const along = parallel.some(([x1, y1, x2, y2]) => {
         const dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy;
-        if (len2 === 0 || Math.abs((bx - ax) * dy - (by - ay) * dx) > ALONG_LINE_MAX_SINE * len * Math.sqrt(len2)) return false;
         const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / len2));
         return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy)) <= ALONG_LINE_DISTANCE;
       });
