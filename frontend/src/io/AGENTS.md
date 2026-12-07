@@ -120,7 +120,9 @@ Export writes a whole `Family` message; import reads a `Family` or a bare
   required, so with no proband marked the first person is written there
   (and comes back marked; the warning says so). Each person's phenopacket
   has `subject` (`dateOfBirth`, `timeAtLastEncounter`, `vitalStatus`
-  DECEASED with `timeOfDeath`, `sex`, `gender`), `phenotypicFeatures` (the
+  DECEASED with `timeOfDeath`, `sex`, `gender`); a pregnancy's or loss's
+  gestational age is its `timeAtLastEncounter` (a `gestationalAge`), in
+  place of an age, which is then named in the warning, `phenotypicFeatures` (the
   HPO terms, labelled with their code, since PedEdit has no labels) and a
   disease for every condition of the pedigree: affected with it (with its
   onset), or `excluded: true`. `metaData` (created, createdBy "PedEdit",
@@ -128,11 +130,15 @@ Export writes a whole `Family` message; import reads a `Family` or a bare
   written on the Family and on each phenopacket, where v2 requires it.
 - Ages and dates (`time.ts`): an age, onset or partial date of death is
   written only in a form that reads back as the same text ("45y" P45Y,
-  "6mo", "3 wk" (a gestational age for a pregnancy or loss), "10d", "40s"
+  "6mo", "3 wk", "10d", "40s"
   an age range, "childhood" and other HPO onset words, a year or month of
   death an interval); anything else is named in the warning. "d. 72y" on
   someone deceased with no date of death is their `timeOfDeath`. Ages from
-  other tools are read in any of these forms, and other durations too.
+  other tools are read in any of these forms, and other durations too. The
+  gestational age field is written as weeks and days ("20 wk", "20 wk 3d");
+  any `gestationalAge` read, at the last encounter or at death, goes back
+  into that field. Pregnancy and loss status itself has no field, so an
+  imported gestational age is kept but not drawn until a status is set.
 - Terms (`terms.ts`): a condition has no code in PedEdit, so it is written
   as `PEDEDIT:<tag id>` with its label; a disease from another tool becomes
   a condition whose tag id is the term id ("MONDO:0016419"), written back

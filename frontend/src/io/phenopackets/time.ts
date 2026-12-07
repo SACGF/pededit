@@ -5,7 +5,8 @@
  * (`losses.ts`) rather than changed quietly:
  *
  * - "45y", "6mo", "3 wk", "10d": `age.iso8601duration` (P45Y, P6M, P3W, P10D);
- *   "3 wk" of a pregnancy or loss is a `gestationalAge`;
+ * - a pregnancy's or loss's gestational age, "20 wk" or "20 wk 3d": a
+ *   `gestationalAge` (`gestationalElement`);
  * - "40s": an `ageRange` from P40Y to P49Y;
  * - onset words ("childhood", "adult", ...): the HPO onset term (`ONSET_TERMS`);
  * - a date of death "2007" or "2007-03": an `interval` over that year or month.
@@ -36,24 +37,41 @@ const UNIT_TEXT: Record<string, (n: string) => string> = { Y: n => `${n}y`, M: n
 
 const duration = (iso: string): TimeElement => ({ age: { iso8601duration: iso } });
 
-/**
- * The TimeElement for an age written in PedEdit, or undefined when it has no
- * form that reads back as the same text. `gestational` is for a pregnancy or
- * loss, whose weeks are a gestational age.
- */
-export function ageElement(value: string, gestational = false): TimeElement | undefined {
-  const te = toElement(value, gestational);
+/** The TimeElement for an age written in PedEdit, or undefined when it has no form that reads back as the same text. */
+export function ageElement(value: string): TimeElement | undefined {
+  const te = toElement(value);
   return te && elementText(te) === value ? te : undefined;
+}
+
+/**
+ * A pregnancy's or loss's gestational age ("20 wk", "20 wk 3d") as a
+ * `gestationalAge` TimeElement, or undefined when it is not one of those
+ * forms ("< 10 wk").
+ */
+export function gestationalElement(value: string): TimeElement | undefined {
+  const m = value.match(/^(\d+) wk(?: ([1-6])d)?$/);
+  return m ? { gestationalAge: { weeks: Number(m[1]), ...(m[2] && { days: Number(m[2]) }) } } : undefined;
+}
+
+/** The weeks and days of a `gestationalAge` TimeElement as text ("20 wk 3d"), or undefined when it is not one. */
+export function gestationalText(te: unknown): string | undefined {
+  if (!isObject(te)) return undefined;
+  const gestational = field(te, "gestationalAge");
+  if (!isObject(gestational)) return undefined;
+  const weeks = text(field(gestational, "weeks"));
+  const days = text(field(gestational, "days"));
+  if (!weeks) return undefined;
+  return days && days !== "0" ? `${weeks} wk ${days}d` : `${weeks} wk`;
 }
 
 /** A decade of age ("40s") as an ageRange: from its first year to this many years later (40 to 49). */
 const DECADE_LAST_YEAR = 9;
 
-function toElement(value: string, gestational: boolean): TimeElement | undefined {
+function toElement(value: string): TimeElement | undefined {
   let m: RegExpMatchArray | null;
   if ((m = value.match(/^(\d+)y$/))) return duration(`P${m[1]}Y`);
   if ((m = value.match(/^(\d+)mo$/))) return duration(`P${m[1]}M`);
-  if ((m = value.match(/^(\d+) wk$/))) return gestational ? { gestationalAge: { weeks: Number(m[1]) } } : duration(`P${m[1]}W`);
+  if ((m = value.match(/^(\d+) wk$/))) return duration(`P${m[1]}W`);
   if ((m = value.match(/^(\d+)d$/))) return duration(`P${m[1]}D`);
   if ((m = value.match(/^(\d*)0s$/))) {
     const start = Number(`${m[1]}0`);
@@ -85,13 +103,7 @@ export function elementText(te: unknown): string | undefined {
     const a = durationText(start), b = durationText(end);
     return a && b ? `${a} to ${b}` : a ?? b;
   }
-  const gestational = field(te, "gestationalAge");
-  if (isObject(gestational)) {
-    const weeks = text(field(gestational, "weeks"));
-    const days = text(field(gestational, "days"));
-    if (!weeks) return undefined;
-    return days && days !== "0" ? `${weeks} wk ${days}d` : `${weeks} wk`;
-  }
+  if (isObject(field(te, "gestationalAge"))) return gestationalText(te);
   const term = field(te, "ontologyClass");
   if (isObject(term)) {
     const id = text(field(term, "id"));

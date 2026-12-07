@@ -5,6 +5,7 @@ import { dirname, join } from "path";
 import { isAffected, type Pedigree } from "@pedigree-editor/layout-engine";
 import { importPhenopackets, exportPhenopackets, isPhenopacketsJson, PhenopacketsIssueCode, type PhenopacketsPerson } from "../index.js";
 import { exportJson } from "../../json/index.js";
+import { exportLosses, lossLines } from "../../losses.js";
 import { ValidationIssueCode } from "../../ped/index.js";
 import { isPhantomId } from "../../ped/converter.js";
 import { M, F, U, couple, build } from "../../../fixtures/features";
@@ -225,6 +226,50 @@ describe("Phenopackets export", () => {
     // PedEdit's own terms have no page; the prefix can never resolve.
     const local = out.metaData.resources.find((r: { namespacePrefix: string }) => r.namespacePrefix === "PEDEDIT");
     expect(new URL(local.iriPrefix).hostname).toMatch(/\.invalid$/);
+  });
+
+  it("writes a pregnancy's or loss's gestational age as a gestationalAge, and reads it back", () => {
+    const p = build(
+      [
+        U("a", { name: "Pip", lifeStatus: "pregnancy", gestationalAge: "20 wk 3d" }),
+        F("b", { name: "Sb", lifeStatus: "stillbirth", gestationalAge: "32 wk", age: "5y" }),
+        U("c", { name: "Loss", lifeStatus: "miscarriage", gestationalAge: "< 10 wk" }),
+        // Left from an earlier status: not drawn, so not written.
+        M("d", { name: "Born", gestationalAge: "38 wk", age: "2y" }),
+      ],
+      [], {},
+    );
+    const out = exported(p);
+    const subject = (name: string) => [out.proband, ...out.relatives].find((r: { id: string }) => r.id === name).subject;
+    expect(subject("Pip").timeAtLastEncounter).toEqual({ gestationalAge: { weeks: 20, days: 3 } });
+    // The gestational age holds the place of the age at the last encounter.
+    expect(subject("Sb").timeAtLastEncounter).toEqual({ gestationalAge: { weeks: 32 } });
+    expect(subject("Loss").timeAtLastEncounter).toBeUndefined();
+    expect(subject("Born").timeAtLastEncounter).toEqual({ age: { iso8601duration: "P2Y" } });
+
+    const back = only(exportPhenopackets(p));
+    const named = (name: string) => back.individuals.find(i => i.name === name)!;
+    expect(named("Pip").gestationalAge).toBe("20 wk 3d");
+    expect(named("Sb")).toMatchObject({ gestationalAge: "32 wk" });
+    expect(named("Sb").age).toBeUndefined();
+    expect(named("Loss").gestationalAge).toBeUndefined();
+    expect(named("Born")).toMatchObject({ age: "2y" });
+    expect(named("Born").gestationalAge).toBeUndefined();
+
+    const lines = lossLines(exportLosses(p, "phenopackets")).join("\n");
+    expect(lines).toContain('gestational age "< 10 wk"');
+    expect(lines).toContain('gestational age "38 wk"');
+    expect(lines).toContain('age "5y"');
+    expect(lines).not.toContain('"20 wk 3d"');
+    expect(lines).not.toContain('"32 wk"');
+  });
+
+  it("reads another tool's gestational age at death as the gestational age", () => {
+    const file = JSON.stringify({
+      id: "F", proband: { id: "x", subject: { id: "x", vitalStatus: { status: "DECEASED", timeOfDeath: { gestationalAge: { weeks: 24 } } } } },
+      pedigree: { persons: [{ familyId: "F", individualId: "x", sex: "MALE" }] },
+    });
+    expect(only(file).individuals[0]).toMatchObject({ deceased: true, gestationalAge: "24 wk" });
   });
 
   it("writes biological sex, not gender identity", () => {

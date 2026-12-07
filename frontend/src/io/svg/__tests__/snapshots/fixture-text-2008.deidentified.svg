@@ -316,6 +316,9 @@
           <g data-name-label="true" pointer-events="none">
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="46">III-1</text>
           </g>
+          <g data-detail-label="true" pointer-events="none">
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="59">36 wk</text>
+          </g>
         </g>
       </g>
       <g transform="translate(220 220)">

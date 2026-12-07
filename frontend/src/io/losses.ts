@@ -28,7 +28,7 @@ import { consanguinityTest } from "../pedigree/consanguinity";
 import { kinshipOf } from "../pedigree/relatedness";
 import { CURRENT_NOTATION } from "../pedigree/notation";
 import { GENDER_IDENTITY_OPTIONS } from "../pedigree/gender";
-import { ageElements, familyProband, onsetElement } from "./phenopackets/index.js";
+import { ageElements, familyProband, gestationalAgeElement, onsetElement } from "./phenopackets/index.js";
 import { deathElement, timestamp } from "./phenopackets/time.js";
 import { conditionTagsFor, conditionTerm } from "./phenopackets/terms.js";
 
@@ -130,7 +130,10 @@ const INDIVIDUAL_RULES: Record<keyof Individual, FieldRule<Individual>> = {
   notes: lost(ind => ind.notes && "notes"),
   hpoTerms: { ped: lost(ind => !!ind.hpoTerms?.length && "HPO terms"), phenopackets: "kept" },
   lifeStatus: lost(ind => ind.lifeStatus && `${lower(lifeStatusLabel(ind.lifeStatus))}: comes back as an ordinary child`),
-  gestationalAge: lost(ind => ind.gestationalAge && `gestational age "${ind.gestationalAge}"`),
+  gestationalAge: {
+    ped: lost(ind => ind.gestationalAge && `gestational age "${ind.gestationalAge}"`),
+    phenopackets: lost(ind => ind.gestationalAge && !gestationalAgeElement(ind) && `gestational age "${ind.gestationalAge}"`),
+  },
   lmp: lost(ind => ind.lmp && `LMP ${ind.lmp}`),
   fetalSexBy: lost(ind => ind.fetalSexBy && `fetal sex found by ${ind.fetalSexBy}`),
   karyotype: lost(ind => ind.karyotype && `karyotype ${ind.karyotype}`),

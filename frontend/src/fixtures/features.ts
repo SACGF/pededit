@@ -128,7 +128,7 @@ const text = build(
       ],
     }),
     M("k2", { name: "Xavier", dob: "1988", affected: true, onset: "birth", evaluations: [{ detail: "MRI pending" }] }),
-    F("k3", { name: "Yolanda", age: "3 wk", lifeStatus: "stillbirth" }),
+    F("k3", { name: "Yolanda", gestationalAge: "36 wk", lifeStatus: "stillbirth" }),
     M("k4", { name: "Zebedee", dob: "1995-02-14", adopted: "in" }),
   ],
   [couple("p0", "gf", "gm"), couple("p1", "f", "m")],

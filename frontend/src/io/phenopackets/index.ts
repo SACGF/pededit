@@ -17,7 +17,7 @@ import { consanguinityTest } from "../../pedigree/consanguinity";
 import { DEFAULT_FAMILY_ID } from "../ped/parser.js";
 import type { ImportResult, PedRow, IssueSeverity, ValidationIssue } from "../ped/types.js";
 import { field, isObject, list, text, type Obj } from "./read.js";
-import { ageElement, dateOf, deathDate, deathElement, elementText, timestamp, type TimeElement } from "./time.js";
+import { ageElement, dateOf, deathDate, deathElement, elementText, gestationalElement, gestationalText, timestamp, type TimeElement } from "./time.js";
 import { conditionTagId, conditionTagsFor, conditionTerm, GENDER_TERMS, genderOf, resourcesFor, type OntologyClass } from "./terms.js";
 
 export enum PhenopacketsIssueCode {
@@ -234,8 +234,10 @@ function readFamily(family: Obj, pedigrees: Pedigree[], issues: PhenopacketsIssu
         const death = field(vital, "timeOfDeath");
         if (death !== undefined) {
           const date = deathDate(death);
-          const age = date ? undefined : elementText(death);
+          const gestational = date ? undefined : gestationalText(death);
+          const age = date || gestational ? undefined : elementText(death);
           if (date) ind.dod = date;
+          else if (gestational) ind.gestationalAge = gestational;
           else if (age) ind.age = `d. ${age}`;
           else unread.add("vitalStatus.timeOfDeath");
         }
@@ -243,8 +245,10 @@ function readFamily(family: Obj, pedigrees: Pedigree[], issues: PhenopacketsIssu
     }
     const last = field(subject, "timeAtLastEncounter");
     if (last !== undefined) {
-      const age = elementText(last);
-      if (!age) unread.add("subject.timeAtLastEncounter");
+      const gestational = gestationalText(last);
+      const age = gestational ? undefined : elementText(last);
+      if (gestational) ind.gestationalAge ??= gestational;
+      else if (!age) unread.add("subject.timeAtLastEncounter");
       else if (!ind.age) ind.age = age;
     }
     const gender = term(field(subject, "gender"));
@@ -330,19 +334,29 @@ export function familyProband(pedigree: Pedigree): Individual | undefined {
 }
 
 /**
+ * The gestational age of a pregnancy or loss, written as the
+ * `timeAtLastEncounter`, when it has a form that reads back the same. A
+ * value left on someone who is no longer a pregnancy or loss is not drawn,
+ * so it is not written.
+ */
+export function gestationalAgeElement(ind: Individual): TimeElement | undefined {
+  return ind.lifeStatus && ind.gestationalAge ? gestationalElement(ind.gestationalAge) : undefined;
+}
+
+/**
  * An age as written: with "d. " for someone deceased with no date of death,
- * as their age at death; otherwise as the age at the last encounter. Empty
- * when it cannot be written so that it reads back the same.
+ * as their age at death; otherwise as the age at the last encounter, unless
+ * the gestational age holds that place. Empty when it cannot be written so
+ * that it reads back the same.
  */
 export function ageElements(ind: Individual): { atDeath?: TimeElement; atLastEncounter?: TimeElement } {
   if (!ind.age) return {};
-  const gestational = !!ind.lifeStatus;
   const atDeath = ind.age.match(/^d\. (.+)$/);
   if (atDeath) {
-    const te = ind.deceased && !ind.dod ? ageElement(atDeath[1]!, gestational) : undefined;
+    const te = ind.deceased && !ind.dod ? ageElement(atDeath[1]!) : undefined;
     return te ? { atDeath: te } : {};
   }
-  const te = ageElement(ind.age, gestational);
+  const te = gestationalAgeElement(ind) ? undefined : ageElement(ind.age);
   return te ? { atLastEncounter: te } : {};
 }
 
@@ -394,18 +408,19 @@ export function exportPhenopackets(pedigree: Pedigree, options: PhenopacketsExpo
   const packet = (ind: Individual): Obj => {
     const pid = id.get(ind.id)!;
     const ages = ageElements(ind);
+    const lastEncounter = gestationalAgeElement(ind) ?? ages.atLastEncounter;
     const dob = ind.dob ? timestamp(ind.dob) : undefined;
     const death = ind.dod ? deathElement(ind.dod) ?? ages.atDeath : ages.atDeath;
     const gender = ind.genderIdentity ? GENDER_TERMS[ind.genderIdentity] : undefined;
     const subject: Obj = {
       id: pid,
       ...(dob && { dateOfBirth: dob }),
-      ...(ages.atLastEncounter && { timeAtLastEncounter: ages.atLastEncounter }),
+      ...(lastEncounter && { timeAtLastEncounter: lastEncounter }),
       ...((ind.deceased || ind.dod) && { vitalStatus: { status: "DECEASED", ...(death && { timeOfDeath: death }) } }),
       sex: ind.sex === "male" ? "MALE" : ind.sex === "female" ? "FEMALE" : "UNKNOWN_SEX",
       ...(gender && { gender: cls(gender) }),
     };
-    for (const te of [ages.atLastEncounter, death]) {
+    for (const te of [lastEncounter, death]) {
       const c = te && isObject(te.ontologyClass) ? te.ontologyClass as unknown as OntologyClass : undefined;
       if (c) used.push(c.id);
     }

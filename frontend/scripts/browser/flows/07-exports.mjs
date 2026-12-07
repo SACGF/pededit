@@ -106,7 +106,7 @@ export default {
     const ppLosses = await t.text('[data-testid="export-losses"]');
     for (const what of [/notes/, /an evaluation|evaluations/, /stillbirth/, /tags \(Genotype\)/, /date of birth "1934"/, /chart title/])
       t.match(ppLosses, what, `Phenopackets: the warning names ${what.source}`);
-    t.notMatch(ppLosses, /deceased|proband|gender identity|HPO/, "Phenopackets: the warning does not name what the file keeps");
+    t.notMatch(ppLosses, /deceased|proband|gender identity|HPO|gestational age/, "Phenopackets: the warning does not name what the file keeps");
     const ppFile = await t.download('[role="dialog"] button:has-text("Export anyway")');
     t.match(ppFile, /\.phenopackets\.json$/, "Phenopackets: the file is .phenopackets.json");
     const pp = JSON.parse(readFileSync(ppFile, "utf8"));
@@ -118,6 +118,8 @@ export default {
     t.ok(pp.pedigree.persons.some(p => p.paternalId !== "0"), "Phenopackets: parents written");
     t.equal(pp.proband.subject.id, "Wilhelmina", "Phenopackets: the proband is the Family's proband");
     t.equal(pp.metaData.createdBy, "PedEdit", "Phenopackets: metaData says who made it");
+    const yolanda = pp.relatives.find(r => r.id === "Yolanda");
+    t.equal(yolanda?.subject.timeAtLastEncounter, { gestationalAge: { weeks: 36 } }, "Phenopackets: the stillbirth's gestational age is a gestationalAge");
 
     // Read back, the file keeps the conditions, the deceased with their age, and the proband.
     await t.open("/");
@@ -134,6 +136,7 @@ export default {
     t.equal([named("Bartholomew Featherstonehaugh-Wetherby").dod, named("Bartholomew Featherstonehaugh-Wetherby").dob], ["2009-11-17", "1931-04-02"], "Phenopackets round trip: dates of birth and death");
     t.equal(named("Ottoline").age, "92y", "Phenopackets round trip: the age");
     t.equal(named("Umber").genderIdentity, "nonbinary", "Phenopackets round trip: gender identity");
+    t.equal(named("Yolanda").gestationalAge, "36 wk", "Phenopackets round trip: the gestational age");
     t.equal(await t.eval(() => window.__pededit.check().map(f => f.code)), [], "Phenopackets round trip: the drawing passes the render lint");
 
     // #225: a couple's childless reason is free text, dropped unless asked for.

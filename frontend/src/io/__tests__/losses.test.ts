@@ -30,7 +30,7 @@ const full: Pedigree = build(
     M(H2, { name: "Hugo", reproductiveRole: "donor" }),
     F(C1, { name: "Cleo" }),
     F(C2, { name: "Cara", proband: true, genderIdentity: "nonbinary", hpoTerms: ["HP:0000006"], tags: ["oc"], tagOnset: { oc: "childhood" }, age: "34y", dob: "1990-02-03" }),
-    U(C3, { name: "Baby", lifeStatus: "pregnancy", age: "20 wk", gestationalAge: "20 wk", lmp: "2026-07-01", fetalSexBy: "ultrasound", karyotype: "47,XY,+21" }),
+    U(C3, { name: "Baby", lifeStatus: "pregnancy", gestationalAge: "20 wk 3d", lmp: "2026-07-01", fetalSexBy: "ultrasound", karyotype: "47,XY,+21" }),
     M(K1, { name: "Kai", proband: true, carriedBy: SUR, socialParents: [S1] }),
     F(SUR, { name: "Sue", reproductiveRole: "surrogate" }),
     M(PAT, { name: "Pat", placeholder: true }),
@@ -229,7 +229,7 @@ describe("Phenopackets carries more than PED", () => {
     expect(named("Ada")).toMatchObject({ deceased: true, age: "d. 72y", tags: ["bc"], tagOnset: { bc: "45y" } });
     expect(named("Ben")).toMatchObject({ genderIdentity: "woman", age: "40s" });
     expect(named("Cara")).toMatchObject({ proband: true, genderIdentity: "nonbinary", tags: ["oc"], tagOnset: { oc: "childhood" }, age: "34y", dob: "1990-02-03" });
-    expect(named("Baby").age).toBe("20 wk");
+    expect(named("Baby").gestationalAge).toBe("20 wk 3d");
     expect(back.tags?.map(t => [t.id, t.label, t.style])).toEqual([["bc", "Breast cancer", "quadrant"], ["oc", "Ovarian cancer", "quadrant"]]);
   });
 
