@@ -219,7 +219,7 @@ lazy chunk loaded.
   pedigree elements; type is a small, plain sans-serif.
 - Small screens (#169): viewing is the bar on a phone (display, pan, zoom,
   tap to select), editing is a nice to have. Below Tailwind's `lg` (1024px,
-  so a phone on its side counts) `CanvasPage` hides the left sidebar behind
+  so a phone on its side counts, with the panel beside the chart, below) `CanvasPage` hides the left sidebar behind
   the toolbar's menu button (it opens over the canvas), turns the side panel
   into a sheet under the canvas with its tabs as a 48px bar along the bottom
   of the screen (`EditPanel`'s `size` / `onSizeChange`: "closed" is the bar
@@ -246,7 +246,16 @@ lazy chunk loaded.
   is easier on a computer (localStorage
   `smallScreenNoticeDismissed`). It is all `lg:` / `max-lg:` classes plus
   `hooks/useSmallScreen.ts` for what CSS cannot do, and nothing changes from
-  `lg` up: check desktop screenshots are identical after touching it. The
+  `lg` up: check desktop screenshots are identical after touching it.
+  A phone on its side and short (#255: below `lg`, landscape, at most 500px
+  tall; `hooks/useSmallScreen.ts` `useSidePanel` and the `side:` variant in
+  `index.css`, the same media query) has the side panel beside the chart
+  instead of under it: a 320px column with the tabs across its top, or shut,
+  a 48px rail of the tab icons down the right edge. It has no half or full
+  size and no handle, and a text field does not make it tall; half and
+  full both draw it open, so turning the phone keeps the panel, its tab and
+  the selection. `side:` rules come after `max-lg:` ones in the CSS, so a
+  `side:` class overrides a `max-lg:` one. The
   canvas has `touch-action: none` and takes every touch for the chart; a
   pinch anywhere else zooms the page, so small text can be magnified (#193).
   A page zoomed until the canvas fills the screen could not be zoomed back

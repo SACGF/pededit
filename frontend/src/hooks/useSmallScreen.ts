@@ -9,20 +9,37 @@ import { useEffect, useState } from "react";
  */
 const SMALL_SCREEN = "(max-width: 1023px)";
 
+/**
+ * A small screen on its side and short, a phone held sideways: the side
+ * panel is a column beside the chart, open or shut to a rail, since there is
+ * width to spare and no height (#255). A tablet held upright is not short, so
+ * it keeps the sheet. The `side:` variant in `index.css` is the same query.
+ */
+const SIDE_PANEL = "(max-width: 1023px) and (orientation: landscape) and (max-height: 500px)";
+
 /** The answer now, for an event handler that does not need to redraw when it changes. */
 export function isSmallScreen(): boolean {
   return typeof window !== "undefined" && !!window.matchMedia?.(SMALL_SCREEN).matches;
 }
 
-export function useSmallScreen(): boolean {
-  const [small, setSmall] = useState(isSmallScreen);
+function useMediaQuery(media: string): boolean {
+  const [matches, setMatches] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.(media).matches);
   useEffect(() => {
-    const query = window.matchMedia?.(SMALL_SCREEN);
+    const query = window.matchMedia?.(media);
     if (!query) return;
-    const onChange = () => setSmall(query.matches);
+    const onChange = () => setMatches(query.matches);
     onChange();
     query.addEventListener("change", onChange);
     return () => query.removeEventListener("change", onChange);
-  }, []);
-  return small;
+  }, [media]);
+  return matches;
+}
+
+export function useSmallScreen(): boolean {
+  return useMediaQuery(SMALL_SCREEN);
+}
+
+/** A phone on its side (`SIDE_PANEL`): the side panel beside the chart. */
+export function useSidePanel(): boolean {
+  return useMediaQuery(SIDE_PANEL);
 }

@@ -3,7 +3,9 @@
 // viewport, phone pixel ratio and user agent) and check what a phone must be
 // able to do with a pedigree link (#169): no sideways page scroll, the chart
 // fitted and not covered, one-finger pan, pinch zoom, tap to select, the
-// Person tab and its buttons, More options from the sheet.
+// Person tab and its buttons, More options from the sheet. A phone on its
+// side has the panel beside the chart instead of a sheet (#255), and gets
+// those checks in place of the sheet's.
 //
 // This is chromium pretending: it has no Safari, no real fingers, no on-screen
 // keyboard and no browser bars. A clean report means "nothing is broken that
@@ -69,6 +71,8 @@ const FRAME = 16;
 // Gestures, CSS pixels.
 /** A finger's contact radius, as the touch events report it. */
 const TOUCH_RADIUS = 8;
+/** A phone on its side: the shut panel's rail is this wide, the open one at least MIN_SIDE_PANEL_WIDTH. */
+const RAIL_WIDTH = 48, MIN_SIDE_PANEL_WIDTH = 300;
 /** How far the sheet's handle is swiped, and the least the sheet must grow for a swipe up. */
 const HANDLE_SWIPE = 80, MIN_SHEET_GROWTH = 40;
 /** A one-finger drag of the canvas, and how far from it the canvas may end up. */
@@ -264,11 +268,21 @@ async function tapOn(page, selector, ms = TAP_SETTLE) {
 }
 
 /**
- * Tap the sheet's close button, when `onlyIfPersonShown` only while the
- * person's fields are on the screen.
+ * What shuts the open panel: the sheet's close button, or on a phone on its
+ * side (no sheet, no button) the open tab.
+ */
+const SHUT_PANEL = '[data-testid="panel-toggle"], [role="tab"][aria-selected="true"]';
+
+/** A phone on its side: the side panel beside the chart (`side:` in index.css). */
+const SIDE_PANEL_MEDIA = "(max-width: 1023px) and (orientation: landscape) and (max-height: 500px)";
+const isSide = page => page.evaluate(q => matchMedia(q).matches, SIDE_PANEL_MEDIA);
+
+/**
+ * Shut the panel, when `onlyIfPersonShown` only while the person's fields
+ * are on the screen.
  */
 async function shutSheet(page, { onlyIfPersonShown = false } = {}) {
-  const toggle = await tappable(page, '[data-testid="panel-toggle"]');
+  const toggle = await tappable(page, SHUT_PANEL);
   if (!toggle.problem && (!onlyIfPersonShown || await onScreen(page, '[data-testid="panel-person"]'))) await page.touchscreen.tap(toggle.x, toggle.y);
   await page.waitForTimeout(TAP_SETTLE);
 }
@@ -298,7 +312,7 @@ async function checkEditor(context, base, spec, flags, shotBase) {
   const fixture = await loadFixture(spec, context, base);
   const run = await openPage(context, { url: resolveTarget("/p/fixture", { allowRemote: flags["allow-remote"] }), fixture, flags });
   const { page } = run;
-  const s = { r, page, cdp: await context.newCDPSession(page), shotBase };
+  const s = { r, page, cdp: await context.newCDPSession(page), shotBase, side: await isSide(page) };
   await page.screenshot({ path: `${shotBase}.png` });
 
   const { m, inside } = await checkDisplay(s);
@@ -307,7 +321,8 @@ async function checkEditor(context, base, spec, flags, shotBase) {
   const selected = await checkTapSelects(s, person, personSel);
   const paneClosed = await checkPersonTab(s, selected);
   await checkTabBar(s, paneClosed);
-  await checkSheetHandle(s, person, personSel);
+  if (s.side) await checkSidePanel(s, personSel);
+  else await checkSheetHandle(s, person, personSel);
   await checkSheetActions(s, personSel, selected);
   await checkPersonKeptInView(s, inside);
   await checkToolbar(s);
@@ -357,7 +372,7 @@ async function checkPersonTab({ r, page, shotBase }, selected) {
   if (opened) await page.screenshot({ path: `${shotBase}.person.png` });
   r.check(opened, "tapping a person opens the Person tab", selected ? "the person's fields are not on the screen" : "nobody was selected");
 
-  let at = opened ? await tapOn(page, '[data-testid="panel-toggle"]') : { problem: "it did not open" };
+  let at = opened ? await tapOn(page, SHUT_PANEL) : { problem: "it did not open" };
   const closed = !at.problem && await panelShut(page);
   r.check(closed, "the Person tab closes and gives the screen back to the chart", at.problem ? `its close button is ${at.problem}` : "the panel is still on the screen");
 
@@ -390,10 +405,16 @@ async function checkPersonTab({ r, page, shotBase }, selected) {
  * opens with nobody selected, the open tab shuts the sheet, and Person with
  * nobody selected says what to do.
  */
-async function checkTabBar({ r, page, shotBase }, paneClosed) {
-  const barSizes = await page.locator('[role="tab"]').evaluateAll(all => all.map(b => { const q = b.getBoundingClientRect(); return { name: b.textContent.trim(), h: Math.round(q.height), bottom: Math.round(window.innerHeight - q.bottom) }; }));
-  r.check(barSizes.length === 2 && barSizes.every(b => b.h >= MIN_TAP_HEIGHT && b.bottom <= ROUNDING), `Person and Pedigree are a bar along the bottom of the screen, at least ${MIN_TAP_HEIGHT} px tall`,
-    barSizes.map(b => `${b.name}: ${b.h} px tall, ${b.bottom} px above the bottom`).join("; ") || "there are no tabs");
+async function checkTabBar({ r, page, shotBase, side }, paneClosed) {
+  const barSizes = await page.locator('[role="tab"]').evaluateAll(all => all.map(b => { const q = b.getBoundingClientRect(); return { name: b.getAttribute("aria-label") ?? b.textContent.trim(), w: Math.round(q.width), h: Math.round(q.height), bottom: Math.round(window.innerHeight - q.bottom), right: Math.round(window.innerWidth - q.right) }; }));
+  if (side) {
+    // Shut, the tabs are a rail of icons down the right edge.
+    r.check(barSizes.length === 2 && barSizes.every(b => b.h >= MIN_TAP_HEIGHT && b.w >= MIN_TAP_WIDTH && b.right <= ROUNDING && b.w <= RAIL_WIDTH + ROUNDING), `on its side, Person and Pedigree are a rail down the right edge, each at least ${MIN_TAP_WIDTH}x${MIN_TAP_HEIGHT} px`,
+      barSizes.map(b => `${b.name}: ${b.w}x${b.h} px, ${b.right} px from the right`).join("; ") || "there are no tabs");
+  } else {
+    r.check(barSizes.length === 2 && barSizes.every(b => b.h >= MIN_TAP_HEIGHT && b.bottom <= ROUNDING), `Person and Pedigree are a bar along the bottom of the screen, at least ${MIN_TAP_HEIGHT} px tall`,
+      barSizes.map(b => `${b.name}: ${b.h} px tall, ${b.bottom} px above the bottom`).join("; ") || "there are no tabs");
+  }
 
   let at = paneClosed ? await tapOn(page, '[data-testid="panel-tab-pedigree"]') : { problem: "the panel did not close" };
   let pedigreeOpen = false, pedigreeShut = false;
@@ -413,9 +434,58 @@ async function checkTabBar({ r, page, shotBase }, paneClosed) {
   let nobody = false;
   if (!at.problem) {
     nobody = await onScreen(page, '[data-testid="panel-nobody"]');
-    await tapAndSettle(page, at);
+    // The open tab, found again: on its side the tabs move when the panel opens.
+    await tapOn(page, SHUT_PANEL);
   }
   r.check(nobody, "the Person tab with nobody selected says to tap a person", at.problem ? `its tab is ${at.problem}` : "the hint is not on the screen");
+}
+
+/**
+ * A phone on its side: the open panel is a column beside the chart, the
+ * chart keeps its height, there is no handle, shutting the panel gives the
+ * chart the width back, and turning the phone upright and back keeps the
+ * panel open on the same tab with the same person.
+ */
+async function checkSidePanel({ r, page, shotBase }, personSel) {
+  const box = sel => page.locator(sel).first().boundingBox().catch(() => null);
+  const shutCanvas = await box(".react-flow");
+  const at = personSel ? await tapOn(page, personSel, GESTURE_GAP) : { problem: "nobody is drawn" };
+  const panel = at.problem ? null : await box('[data-testid="panel-scroll"]');
+  const openCanvas = at.problem ? null : await box(".react-flow");
+  const vp = page.viewportSize();
+  const beside = panel && openCanvas && panel.x >= openCanvas.x + openCanvas.width - ROUNDING
+    && Math.abs(panel.x + panel.width - vp.width) <= ROUNDING && panel.width >= MIN_SIDE_PANEL_WIDTH;
+  r.check(beside, `on its side, the open panel is a column at least ${MIN_SIDE_PANEL_WIDTH} px wide beside the chart`,
+    at.problem ?? (panel && openCanvas ? `the panel is ${Math.round(panel.width)} px wide at x ${Math.round(panel.x)}, the canvas ends at ${Math.round(openCanvas.x + openCanvas.width)}` : "the panel is not on the screen"));
+  r.check(shutCanvas && openCanvas && openCanvas.height >= shutCanvas.height - ROUNDING, "and the chart keeps its full height",
+    shutCanvas && openCanvas ? `the canvas is ${Math.round(openCanvas.height)} px tall open, ${Math.round(shutCanvas.height)} px shut` : "the canvas was not measured");
+  r.check(shutCanvas && openCanvas && shutCanvas.width > openCanvas.width + MIN_SIDE_PANEL_WIDTH / 2, "shut, the panel gives the chart its width back",
+    shutCanvas && openCanvas ? `the canvas is ${Math.round(shutCanvas.width)} px wide shut, ${Math.round(openCanvas.width)} px open` : "the canvas was not measured");
+  r.check(!at.problem && !(await onScreen(page, '[data-testid="panel-handle"]')), "there is no sheet handle", at.problem ?? "the handle is on the screen");
+  if (panel) await page.screenshot({ path: `${shotBase}.side.png` });
+
+  // Turn the phone upright and back with the panel open.
+  let turned = null;
+  if (panel) {
+    const state = () => page.evaluate(() => ({
+      tab: document.querySelector('[role="tab"][aria-selected="true"]')?.getAttribute("data-testid") ?? null,
+      selected: window.__pededit.usePedigreeStore.getState().selectedIds.join(","),
+    }));
+    const before = await state();
+    await page.setViewportSize({ width: vp.height, height: vp.width });
+    await page.waitForTimeout(REDRAW_SETTLE);
+    const upright = { ...(await state()), open: await onScreen(page, '[data-testid="panel-person"]', PANEL_SHOWN) };
+    await page.setViewportSize(vp);
+    await page.waitForTimeout(REDRAW_SETTLE);
+    const back = { ...(await state()), open: await onScreen(page, '[data-testid="panel-person"]', PANEL_SHOWN) };
+    turned = { before, upright, back };
+  }
+  const same = t => t && t.open && t.tab === turned.before.tab && t.selected === turned.before.selected;
+  r.check(turned && same(turned.upright) && same(turned.back), "turning the phone upright and back keeps the panel open, its tab and the selection",
+    turned ? `before ${JSON.stringify(turned.before)}, upright ${JSON.stringify(turned.upright)}, back ${JSON.stringify(turned.back)}` : "the panel did not open");
+  await shutSheet(page);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(GESTURE_GAP);
 }
 
 /**

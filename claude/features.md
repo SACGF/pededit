@@ -61,7 +61,7 @@ checked by `npm run check` (`scripts/check-doc-paths.mjs`).
 | Hide descendants and group symbols | #94, #1 | `frontend/src/pedigree/collapse.ts` | `frontend/src/pedigree/AGENTS.md` |
 | View filters | #4 | `frontend/src/pedigree/viewFilters.ts` | `frontend/src/pedigree/AGENTS.md` |
 | U-shape view | #220 | `frontend/src/pedigree/UShapeView.tsx` | `frontend/src/pedigree/AGENTS.md` |
-| Small screens | #169 | `frontend/src/pages/CanvasPage.tsx` | `frontend/AGENTS.md` |
+| Small screens, a phone on its side | #169, #255 | `frontend/src/pages/CanvasPage.tsx` | `frontend/AGENTS.md` |
 
 ## Import and export
 

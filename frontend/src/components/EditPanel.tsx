@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "re
 import { ChevronDown, Network, User, Users } from "lucide-react";
 import { PedTextTab } from "./panel/PedTextTab";
 import { usePedigreeFields } from "../store/usePedigreeStore";
-import { useSmallScreen } from "../hooks/useSmallScreen";
+import { useSidePanel, useSmallScreen } from "../hooks/useSmallScreen";
 import { SelectionPanel } from "./SelectionPanel";
 import { PersonActions } from "./PersonActions";
 import { PersonForm } from "./panel/PersonForm";
@@ -52,12 +52,21 @@ type PanelTab = "person" | "pedigree" | "text";
  * never moves, and the content is a sheet above it with a handle. A tab
  * opens the sheet at half the screen and the tab of the open sheet shuts it.
  * Person can be tapped with nobody selected and says to tap someone.
+ *
+ * A phone on its side (`useSidePanel`, the `side:` classes): the panel is a
+ * column beside the chart with the tabs across its top, as from `lg` up.
+ * It has no sizes and no handle, only open or shut; shut, the tabs are a
+ * rail of icons down the right edge. Half and full both mean open, so
+ * turning the phone keeps the panel, its tab and the selection.
  */
 export function EditPanel({ onManageTags, size = "half", onSizeChange }: EditPanelProps) {
   const { pedigree, selectedId, selectedIds, uShapeView, textTabWanted, wantTextTab } =
     usePedigreeFields("pedigree", "selectedId", "selectedIds", "uShapeView", "textTabWanted", "wantTextTab");
   const small = useSmallScreen();
+  const side = useSidePanel();
   const open = !small || size !== "closed";
+  // A phone on its side with the panel shut: the tabs are a rail of icons.
+  const rail = side && !open;
   const anyone = selectedIds.length > 0;
   const [tab, setTab] = useState<PanelTab>(anyone ? "person" : "pedigree");
   // Each new selection (every click, band or pick makes a new list) shows
@@ -84,19 +93,20 @@ export function EditPanel({ onManageTags, size = "half", onSizeChange }: EditPan
   // Typing brings up the keyboard over the lower half of a phone's screen,
   // so a text field gets the tall sheet.
   const growForTyping = (e: FocusEvent<HTMLDivElement>) => {
-    if (small && size === "half" && e.target.matches("textarea, input:not([type=checkbox]):not([type=radio])")) onSizeChange?.("full");
+    if (small && !side && size === "half" && e.target.matches("textarea, input:not([type=checkbox]):not([type=radio])")) onSizeChange?.("full");
   };
 
   return (
     <div className="flex h-full flex-col">
-      <div role="tablist" aria-label="Side panel" className={`flex shrink-0 text-xs border-b max-lg:order-last max-lg:border-b-0 max-lg:text-sm ${open ? "max-lg:border-t" : ""}`}>
-        <PanelTabButton tab="person" active={open && shown === "person"} onSelect={selectTab} disabled={!anyone && !small}
+      <div role="tablist" aria-label="Side panel" aria-orientation={rail ? "vertical" : "horizontal"}
+        className={`flex shrink-0 text-xs border-b max-lg:order-last max-lg:border-b-0 max-lg:text-sm ${open ? "max-lg:border-t" : ""} side:order-first side:border-t-0 ${rail ? "flex-col" : "side:border-b"}`}>
+        <PanelTabButton tab="person" active={open && shown === "person"} onSelect={selectTab} disabled={!anyone && !small} rail={rail}
           title={anyone ? undefined : "Select someone on the chart to edit them"} icon={multiple ? <Users size={16} /> : <User size={16} />}>{multiple ? `People (${selectedIds.length})` : "Person"}</PanelTabButton>
-        <PanelTabButton tab="pedigree" active={open && shown === "pedigree"} onSelect={selectTab} icon={<Network size={16} />}>Pedigree</PanelTabButton>
+        <PanelTabButton tab="pedigree" active={open && shown === "pedigree"} onSelect={selectTab} rail={rail} icon={<Network size={16} />}>Pedigree</PanelTabButton>
         {!small && <PanelTabButton tab="text" active={shown === "text"} onSelect={selectTab} icon={null}
           title="The pedigree as PED text: type or paste rows and the chart follows">Text</PanelTabButton>}
       </div>
-      {small && onSizeChange && size !== "closed" && <SheetHandle size={size} onSizeChange={onSizeChange} />}
+      {small && !side && onSizeChange && size !== "closed" && <SheetHandle size={size} onSizeChange={onSizeChange} />}
       {shown === "text" ? <div className="min-h-0 flex-1"><PedTextTab /></div> :
       <div className={`flex-1 overflow-y-auto [scrollbar-gutter:stable] ${open ? "" : "max-lg:hidden"}`} data-testid="panel-scroll" onFocus={growForTyping}>
         <div className="p-4 space-y-4" role="tabpanel" data-testid={onPerson ? "panel-person" : "panel-pedigree"}>
@@ -119,22 +129,26 @@ export function EditPanel({ onManageTags, size = "half", onSizeChange }: EditPan
   );
 }
 
-function PanelTabButton({ tab, active, onSelect, disabled, title, icon, children }: {
-  tab: PanelTab; active: boolean; onSelect: (tab: PanelTab) => void; disabled?: boolean; title?: string; icon: ReactNode; children: ReactNode;
+function PanelTabButton({ tab, active, onSelect, disabled, title, icon, rail, children }: {
+  tab: PanelTab; active: boolean; onSelect: (tab: PanelTab) => void; disabled?: boolean; title?: string; icon: ReactNode;
+  /** The shut panel of a phone on its side: the icon alone, named for screen readers and by its title. */
+  rail?: boolean;
+  children: ReactNode;
 }) {
   return (
     <button
       type="button"
       role="tab"
       aria-selected={active}
+      aria-label={rail && typeof children === "string" ? children : undefined}
       disabled={disabled}
-      title={title}
+      title={title ?? (rail && typeof children === "string" ? children : undefined)}
       data-testid={`panel-tab-${tab}`}
       onClick={() => onSelect(tab)}
-      className={`flex-1 py-2 -mb-px border-b max-lg:mb-0 max-lg:-mt-px max-lg:h-12 max-lg:border-b-0 max-lg:border-t-2 max-lg:flex max-lg:items-center max-lg:justify-center max-lg:gap-2 ${active ? "border-black text-black max-lg:font-medium" : "border-transparent text-gray-500 hover:text-black"} disabled:text-gray-300 disabled:hover:text-gray-300 disabled:cursor-not-allowed`}
+      className={`${rail ? "flex-none w-12" : "flex-1"} py-2 -mb-px border-b max-lg:mb-0 max-lg:-mt-px max-lg:h-12 max-lg:border-b-0 max-lg:border-t-2 max-lg:flex max-lg:items-center max-lg:justify-center max-lg:gap-2 side:mt-0 side:border-t-0 ${rail ? "" : "side:-mb-px side:border-b-2"} ${active ? "border-black text-black max-lg:font-medium" : "border-transparent text-gray-500 hover:text-black"} disabled:text-gray-300 disabled:hover:text-gray-300 disabled:cursor-not-allowed`}
     >
       <span className="lg:hidden" aria-hidden>{icon}</span>
-      {children}
+      {!rail && children}
     </button>
   );
 }

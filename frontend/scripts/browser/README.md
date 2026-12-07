@@ -434,7 +434,10 @@ the viewport meta tag, no sideways page scroll, the canvas keeps at least half
 the screen, everyone is in view on open; a tap selects a person and shows no
 hover pill; the Person and Pedigree tabs are a bar along the bottom that
 opens and shuts the sheet, whose handle swipes it taller, back to half and
-shut; the Person tab starts with the pill's buttons, big enough for a finger,
+shut (on its side, #255, instead: the tabs are a rail down the right edge,
+the open panel is a column beside the chart that keeps its height, shutting
+it gives the width back, there is no handle, and turning the phone upright
+and back keeps the panel, its tab and the selection); the Person tab starts with the pill's buttons, big enough for a finger,
 and More options; the selected person stays in view; the toolbar fits and
 its Export menu lists every export; the menu button opens the sidebar and
 its help is worded for touch (#182); a one-finger drag pans and a pinch

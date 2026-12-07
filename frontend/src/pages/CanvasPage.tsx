@@ -136,8 +136,8 @@ export default function CanvasPage() {
           </div>
         )}
 
-        <div className="flex flex-col lg:flex-row flex-1 min-h-0 overflow-hidden">
-          <div className={`min-h-0 min-w-0 relative ${panelSize === "full" ? "max-lg:h-[min(7rem,20dvh)] max-lg:flex-none lg:flex-1" : "flex-1"}`}>
+        <div className="flex flex-col lg:flex-row side:flex-row flex-1 min-h-0 overflow-hidden">
+          <div className={`min-h-0 min-w-0 relative ${panelSize === "full" ? "max-lg:h-[min(7rem,20dvh)] max-lg:flex-none lg:flex-1 side:h-auto side:flex-1" : "flex-1"}`}>
             {/* The minimap would cover a third of a phone's canvas. */}
             {uShapeView
               ? <UShapeView onPersonTap={openPanel} onPaneTap={closePanel} />
@@ -160,8 +160,10 @@ export default function CanvasPage() {
             )}
           </div>
 
-          {/* The Text tab's rows need the width. */}
-          <div className={`lg:w-60 lg:has-[[data-testid=panel-text]]:w-96 lg:border-l max-lg:border-t bg-white shrink-0 overflow-hidden ${panelSize === "half" ? "max-lg:h-[50dvh]" : panelSize === "full" ? "max-lg:flex-1 max-lg:min-h-0" : ""}`}>
+          {/* The Text tab's rows need the width. A phone on its side has the
+              panel beside the chart, 320px open (the fields are larger on
+              touch) or a 48px rail of its tabs shut. */}
+          <div className={`lg:w-60 lg:has-[[data-testid=panel-text]]:w-96 lg:border-l max-lg:border-t side:border-t-0 side:border-l bg-white shrink-0 overflow-hidden ${panelSize === "half" ? "max-lg:h-[50dvh]" : panelSize === "full" ? "max-lg:flex-1 max-lg:min-h-0" : ""} side:h-auto side:flex-none ${panelSize === "closed" ? "side:w-12" : "side:w-80"}`}>
             <EditPanel onManageTags={() => setTagsOpen(true)} size={panelSize} onSizeChange={setPanelSize} />
           </div>
         </div>

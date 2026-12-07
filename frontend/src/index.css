@@ -2,6 +2,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* A phone on its side: the small-screen layout with the side panel beside the
+   chart, not under it (#255). Keep in step with SIDE_PANEL in
+   hooks/useSmallScreen.ts. Its rules come after max-lg's, so they win. */
+@custom-variant side (@media (max-width: 1023px) and (orientation: landscape) and (max-height: 500px));
+
 @theme {
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
