@@ -9,7 +9,7 @@ async function openDetails(t) {
 
 export default {
   name: "nsgc-details",
-  about: "Person tab: a pregnancy's gestational age, LMP and how its sex was found, anyone's karyotype and a twin set's proven zygosity are drawn, saved and there after a reload (#112)",
+  about: "Person tab: a pregnancy's gestational age, LMP and how its sex was found, anyone's karyotype, a twin set's proven zygosity and adoption by a relative are drawn, saved and there after a reload (#112)",
   async run(t) {
     const id = await t.openFixture("test-data/pedigrees/structure/cousin-couple.json");
 
@@ -32,6 +32,14 @@ export default {
     await openDetails(t);
     await t.select(`${PERSON} select[aria-label="Zygosity"]`, "dizygotic");
     await t.click(`${PERSON} input[aria-label="Zygosity proven"]`);
+    // k1 adopted by a relative: adopted out, his aunt s2 as a social parent.
+    await t.click(t.person("k1"));
+    await openDetails(t);
+    await t.select(`${PERSON} select[aria-label="Adoption"]`, "out");
+    await t.click(`${PERSON} button:has-text("Carried by, social parents")`);
+    await t.select(`${PERSON} select[aria-label="Add social parent"]`, "s2");
+    const adoption = i => ({ adopted: i.adopted, socialParents: i.socialParents });
+    const wantAdoption = { adopted: "out", socialParents: ["s2"] };
     const twins = p => p.partnerships.find(x => x.id === "p0")?.twins;
     const wantTwins = [{ members: ["s1", "s2"], zygosity: "dizygotic", proven: true }];
 
@@ -46,6 +54,8 @@ export default {
     await check(undefined, "the store has what was set on the Person tab");
     t.equal(twins(await t.pedigree()), wantTwins, "s1 and s2 are twins with proven zygosity");
     t.equal(await t.count("[data-twin-proven]"), 1, "an asterisk is drawn by their fork");
+    t.equal(adoption(await t.individual("k1")), wantAdoption, "k1 is adopted out, with his aunt as a social parent");
+    t.equal(await t.count('[data-assisted="social"]'), 1, "a dashed line is drawn from the aunt who adopted him");
     const drawn = await t.text(t.person("z"));
     t.match(drawn, /20 wk/, "the gestational age is drawn under the symbol");
     t.match(drawn, /female by US/, "and how its sex was found");
@@ -60,6 +70,8 @@ export default {
     t.equal(twins(await t.pedigree()), wantTwins, "the twins are still proven after a reload");
     t.equal(twins(stored), wantTwins, "and on the server");
     t.equal(await t.count("[data-twin-proven]"), 1, "and the asterisk is drawn again");
+    t.equal(adoption(await t.individual("k1", stored)), wantAdoption, "the adoption by a relative is on the server");
+    t.equal(await t.count('[data-assisted="social"]'), 1, "and its dashed line is drawn again");
     t.match(await t.text(t.person("z")), /20 wk[^]*female by US[^]*47,XY,\+21/, "and drawn again");
   },
 };

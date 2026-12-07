@@ -20,6 +20,7 @@ import { importJson, exportJson } from "../../io/json";
 import { usePedigreeStore } from "../../store/usePedigreeStore";
 import { batchSexProblem } from "../batch";
 import { EXAMPLES } from "../../data/examples";
+import { F, M, build, couple } from "../../fixtures/features";
 
 const base = { siblingOrder: { mode: "insertion" as const, affectedFirst: false } };
 
@@ -342,5 +343,32 @@ describe("assisted reproduction: files (#45)", () => {
     const c1 = lines.find(l => l.includes('"ar_c1"'))!.split(",");
     expect(c1[cols.indexOf("social_parent_ids")]).toBe('"ar_h1"');
     expect(c1[cols.indexOf("father_id")]).toBe('"ar_d1"');
+  });
+});
+
+describe("adoption by a relative (#112)", () => {
+  /** gf = gm with sons s1 and s2; s1 = w1 have k, adopted out to s2 (k's uncle) and his wife w2. */
+  const family = (): Pedigree => build(
+    [M("gf"), F("gm"), M("s1"), F("w1"), M("s2"), F("w2"), M("k", { adopted: "out", socialParents: ["s2", "w2"] })],
+    [couple("p0", "gf", "gm"), couple("p1", "s1", "w1"), couple("p2", "s2", "w2")],
+    { p0: ["s1", "s2"], p1: ["k"] },
+  );
+
+  it("is drawn as NSGC does: brackets, under the biological parents, a dashed line from each relative who adopted", () => {
+    const p = family();
+    expect(assistedLinks(p)).toEqual([
+      { from: "s2", child: "k", kind: "social" },
+      { from: "w2", child: "k", kind: "social" },
+    ]);
+    expect(placementParentOf(p)["p1"]).toEqual(["k"]);
+    expect(lintScene(p, buildScene(p))).toEqual([]);
+    expect(lintExport(p)).toEqual([]);
+  });
+
+  it("the relatives who adopted are not genetic parents: kinship follows the biological ones", () => {
+    const k = kinshipCoefficients(family());
+    expect(k.kinship("s1", "k")).toBe(1 / 4);
+    expect(k.kinship("s2", "k")).toBe(1 / 8);
+    expect(k.kinship("w2", "k")).toBe(0);
   });
 });

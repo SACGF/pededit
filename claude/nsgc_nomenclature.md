@@ -279,7 +279,12 @@ recommendations stand except as below. No new symbols.
 - Twins: with no "?" and no bar, a twin set is dizygotic. Triplets drawn
   the same way.
 - Adoption by a relative: brackets, solid lines from the biological parents,
-  a dashed line from the relative who adopted.
+  a dashed line from the relative who adopted. Follows with the existing
+  fields (#112): "Adopted out" (`adopted: "out"`) keeps the child under the
+  biological parents with brackets and solid lines, and the relatives who
+  adopted are its `socialParents`, each drawn with a dashed line to the
+  child (`assistedLinks`, kind "social"). An adoptive couple gets a dashed
+  line from each partner, not one from their couple line.
 - Pregnancy with a known fetal sex: square or circle with "P" inside, and
   how the sex was found ("female by US", or a karyotype). Follows: a
   pregnancy is drawn with its sex symbol, and `Individual.fetalSexBy`
@@ -354,9 +359,9 @@ The 2008 gaps found in November 2026 (#1, #8, #20, #97, #99, #100, #101,
 #102, #45 and #98) are done, as are same-sex couples (#105). Still open:
 
 1. Remaining assisted reproduction cases from Fig. 3 (#108).
-2. Fields NSGC uses that PedEdit lacks: adoption by a relative, "n"
-   groups (#112). Gestational age, LMP, karyotype and proven zygosity
-   are done.
+2. Fields NSGC uses that PedEdit lacks: "n" groups (#112). Gestational
+   age, LMP, how a fetal sex was found, karyotype and proven zygosity are
+   done; adoption by a relative is drawn with the existing fields.
 3. 2022: carriers as a divided fill rather than a dot (#115) and results
    without "E" (#114) are done. The other 2022 questions are answered above (#110).
 4. What de-identified export should drop, given the masking guidance (#111).

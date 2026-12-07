@@ -232,7 +232,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
             <Hint>Brackets round the symbol, dashed line to the adoptive parents.</Hint>
           )}
           {individual.adopted === "out" && (
-            <Hint>Brackets round the symbol, solid line to the biological parents.</Hint>
+            <Hint>Brackets round the symbol, solid line to the biological parents. Adopted by a relative: add them as social parents (Carried by, social parents...) for a dashed line from them.</Hint>
           )}
         </Field>
 
