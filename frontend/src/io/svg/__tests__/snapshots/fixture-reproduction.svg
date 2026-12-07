@@ -409,9 +409,10 @@
       <g transform="translate(60 100)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-detail-label="true" pointer-events="none">
-            <rect fill="white" height="26" width="62" x="-31" y="22"/>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">LMP:</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">2026-07-01</text>
+            <rect fill="white" height="39" width="73.6" x="-36.8" y="22"/>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">female by US</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">LMP:</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">2026-07-01</text>
           </g>
         </g>
       </g>
@@ -425,16 +426,21 @@
       <g transform="translate(220 100)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-detail-label="true" pointer-events="none">
-            <rect fill="white" height="26" width="56.2" x="-28.1" y="22"/>
+            <rect fill="white" height="52" width="56.2" x="-28.1" y="22"/>
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">18 wk</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">47,XY,+18</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">male by</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">karyotype</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="71">47,XY,+18</text>
           </g>
         </g>
       </g>
       <g transform="translate(300 100)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-detail-label="true" pointer-events="none">
+            <rect fill="white" height="39" width="56.2" x="-28.1" y="36"/>
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="46">32 wk</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="59">female by</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="72">cfDNA</text>
           </g>
         </g>
       </g>

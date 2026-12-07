@@ -125,3 +125,46 @@ describe("karyotype under the symbol (#112)", () => {
     expect("karyotype" in person(store().pedigree, "son")).toBe(false);
   });
 });
+
+describe("how the sex of a pregnancy was found (#112)", () => {
+  const withMethod = (id: string, fields: Partial<Pedigree["individuals"][number]>): Pedigree => {
+    const p = family();
+    return { ...p, individuals: p.individuals.map(i => (i.id === id ? { ...i, ...fields } : i)) };
+  };
+
+  it("is written with the sex after the gestational age, as NSGC 2022 does (\"female by US\")", () => {
+    expect(lines(withMethod("p", { fetalSexBy: "ultrasound" }), "p")).toEqual(["20 wk", "female by US", "LMP:", "2026-07-01"]);
+    expect(lines(withMethod("sb", { fetalSexBy: "karyotype", karyotype: "46,XY" }), "sb")).toEqual(["28 wk", "male by", "karyotype", "46,XY"]);
+    expect(lines(withMethod("p", { fetalSexBy: "cfdna" }), "p")).toEqual(["20 wk", "female by", "cfDNA", "LMP:", "2026-07-01"]);
+  });
+
+  it("is not drawn without a known sex, or for someone born", () => {
+    expect(lines(withMethod("m", { fetalSexBy: "ultrasound" }), "m")).toEqual(["< 10 wk"]);
+    expect(lines(withMethod("son", { fetalSexBy: "ultrasound" }), "son")).toEqual([]);
+  });
+
+  it("is kept in a de-identified copy, survives JSON and is drawn in the export", () => {
+    const p = withMethod("p", { fetalSexBy: "ultrasound" });
+    expect(person(deidentify(p), "p").fetalSexBy).toBe("ultrasound");
+    expect(person(importJson(exportJson(p)).pedigree!, "p").fetalSexBy).toBe("ultrasound");
+    expect(parseExportSvg(exportSvg(p, { key: false })).texts.map(t => t.text)).toContain("female by US");
+  });
+
+  describe("store", () => {
+    const store = () => usePedigreeStore.getState();
+    const find = (id: string) => person(store().pedigree, id);
+    beforeEach(() => store().initialize(family()));
+
+    it("setFetalSexBy sets it in one undo step and clears it with no key left; a birth clears it", () => {
+      expectOneUndoStep(() => store().setFetalSexBy("p", "cfdna"));
+      expect(find("p").fetalSexBy).toBe("cfdna");
+      store().setFetalSexBy("p", undefined);
+      expect("fetalSexBy" in find("p")).toBe(false);
+      store().setFetalSexBy("p", "ultrasound");
+      store().setLifeStatus("p", "miscarriage");
+      expect(find("p").fetalSexBy).toBe("ultrasound");
+      store().setLifeStatus("p", undefined);
+      expect("fetalSexBy" in find("p")).toBe(false);
+    });
+  });
+});

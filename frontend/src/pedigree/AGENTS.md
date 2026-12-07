@@ -986,7 +986,8 @@ renderer:
 
 0. a pregnancy's or loss's own lines (#112, `pregnancyTexts` in
    `lifeStatus.ts`): the gestational age ("20 wk", under the "SB" caption
-   for a stillbirth), then "LMP: date" for a pregnancy, each up to two
+   for a stillbirth), the sex and how it was found ("female by US",
+   `fetalSexBy`, only for a known sex), then "LMP: date" for a pregnancy, each up to two
    lines (the date fills a slot, so "LMP:" wraps above it). They are its
    age line for `detailsBacked`. Drawn only while `lifeStatus` is set; the
    store clears them with the status, and the LMP when the status is no

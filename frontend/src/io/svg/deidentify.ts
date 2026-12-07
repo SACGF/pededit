@@ -67,6 +67,8 @@ const INDIVIDUAL_FIELDS: Record<keyof Individual, FieldRule> = {
   gestationalAge: "keep",
   // A date, as the DOB is.
   lmp: "drop",
+  // A clinical fact like the gestational age, drawn with the sex.
+  fetalSexBy: "keep",
   // A test result, often what the figure is about; free text, so a choice.
   karyotype: "karyotypes",
   adopted: "keep",

@@ -281,9 +281,12 @@ recommendations stand except as below. No new symbols.
 - Adoption by a relative: brackets, solid lines from the biological parents,
   a dashed line from the relative who adopted.
 - Pregnancy with a known fetal sex: square or circle with "P" inside, and
-  how the sex was found ("female by US", or a karyotype). Gestational age
-  under every pregnancy, miscarriage and termination: follows (#112), as
-  for 2008 above.
+  how the sex was found ("female by US", or a karyotype). Follows: a
+  pregnancy is drawn with its sex symbol, and `Individual.fetalSexBy`
+  (ultrasound, cfDNA or karyotype, #112) writes "female by US", "male by
+  cfDNA" or "female by karyotype" after the gestational age, under any
+  pregnancy or loss of known sex. Gestational age under every pregnancy,
+  miscarriage and termination: follows (#112), as for 2008 above.
 - Ancestry: of both sets of grandparents, when clinically relevant.
 - Assisted reproduction (Fig. 5): symbols unchanged; the gestational
   carrier's line is solid even when she is not the genetic mother (as in

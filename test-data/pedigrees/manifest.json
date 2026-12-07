@@ -269,7 +269,7 @@
     {
       "file": "drawn/reproduction.json",
       "group": "drawn",
-      "purpose": "Pregnancies, losses and assisted reproduction: every pregnancy and loss symbol, gestational age, LMP and karyotype under them, a placeholder partner, donors, a surrogate, carried-by and social parent lines, a same-sex couple",
+      "purpose": "Pregnancies, losses and assisted reproduction: every pregnancy and loss symbol, gestational age, sex found by US, cfDNA or karyotype, LMP and karyotype under them, a placeholder partner, donors, a surrogate, carried-by and social parent lines, a same-sex couple",
       "import": [],
       "valid": true,
       "server": "accepted",

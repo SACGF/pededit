@@ -179,12 +179,12 @@ describe("exportCsv", () => {
     expect(rows[1]!.tags).toBe("");
   });
 
-  it("gestational_age, lmp and karyotype columns carry what was recorded (#112)", () => {
+  it("gestational_age, lmp, karyotype and fetal_sex_by columns carry what was recorded (#112)", () => {
     const ped = makePedigree({
-      individuals: [{ id: "i1", sex: "female", affected: false, sibOrder: 0, lifeStatus: "pregnancy", gestationalAge: "20 wk", lmp: "2026-07-01", karyotype: "47,XY,+21" }],
+      individuals: [{ id: "i1", sex: "female", affected: false, sibOrder: 0, lifeStatus: "pregnancy", gestationalAge: "20 wk", lmp: "2026-07-01", karyotype: "47,XY,+21", fetalSexBy: "ultrasound" }],
     });
     const rows = parseRows(exportCsv(ped));
-    expect(rows[0]).toMatchObject({ gestational_age: "20 wk", lmp: "2026-07-01", karyotype: "47,XY,+21" });
+    expect(rows[0]).toMatchObject({ gestational_age: "20 wk", lmp: "2026-07-01", karyotype: "47,XY,+21", fetal_sex_by: "ultrasound" });
   });
 
   it("life_status column carries the pregnancy / loss status, empty when born", () => {

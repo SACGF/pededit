@@ -22,6 +22,8 @@ export type LifeStatus = "pregnancy" | "miscarriage" | "termination" | "stillbir
  * child placed for adoption (solid line to the biological parents).
  */
 export type Adoption = "in" | "out";
+/** How the sex of a pregnancy or loss was found: ultrasound, cell-free DNA or a karyotype. */
+export type FetalSexMethod = "ultrasound" | "cfdna" | "karyotype";
 
 /**
  * Assisted reproduction (NSGC 2008 Fig. 3): the letter drawn inside the
@@ -100,6 +102,12 @@ export interface Individual {
    * `lifeStatus` is "pregnancy"; the editor clears it when the status changes.
    */
   lmp?: string;
+  /**
+   * How the sex of a pregnancy or loss was found, written with the sex under
+   * the symbol ("female by US", NSGC 2022). Drawn only while `lifeStatus` is
+   * set and `sex` is male or female; the editor clears it with the status.
+   */
+  fetalSexBy?: FetalSexMethod;
   adopted?: Adoption;    // brackets round the symbol; "in" also dashes the line from the parents
   /**
    * Karyotype when known, ISCN text such as "47,XY,+21", written under the

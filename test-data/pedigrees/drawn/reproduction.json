@@ -30,7 +30,8 @@
         "affected": true,
         "sibOrder": 1,
         "lifeStatus": "pregnancy",
-        "lmp": "2026-07-01"
+        "lmp": "2026-07-01",
+        "fetalSexBy": "ultrasound"
       },
       {
         "id": "l3",
@@ -47,6 +48,7 @@
         "sibOrder": 3,
         "lifeStatus": "termination",
         "gestationalAge": "18 wk",
+        "fetalSexBy": "karyotype",
         "karyotype": "47,XY,+18"
       },
       {
@@ -55,7 +57,8 @@
         "affected": false,
         "sibOrder": 4,
         "lifeStatus": "stillbirth",
-        "gestationalAge": "32 wk"
+        "gestationalAge": "32 wk",
+        "fetalSexBy": "cfdna"
       },
       {
         "id": "l6",

@@ -76,6 +76,7 @@ const COLUMNS: { header: string; value: (ind: Individual, c: RowContext) => stri
   { header: "gestational_age", value: ind => ind.gestationalAge ?? "" },
   { header: "lmp", value: ind => ind.lmp ?? "" },
   { header: "karyotype", value: ind => ind.karyotype ?? "" },
+  { header: "fetal_sex_by", value: ind => ind.fetalSexBy ?? "" },
   { header: "zygosity_proven", value: (ind, c) => (c.twins.get(ind.id)?.twinProven ? "yes" : "") },
 ];
 

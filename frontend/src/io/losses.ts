@@ -132,6 +132,7 @@ const INDIVIDUAL_RULES: Record<keyof Individual, FieldRule<Individual>> = {
   lifeStatus: lost(ind => ind.lifeStatus && `${lower(lifeStatusLabel(ind.lifeStatus))}: comes back as an ordinary child`),
   gestationalAge: lost(ind => ind.gestationalAge && `gestational age "${ind.gestationalAge}"`),
   lmp: lost(ind => ind.lmp && `LMP ${ind.lmp}`),
+  fetalSexBy: lost(ind => ind.fetalSexBy && `fetal sex found by ${ind.fetalSexBy}`),
   karyotype: lost(ind => ind.karyotype && `karyotype ${ind.karyotype}`),
   adopted: lost(ind => ind.adopted && lower(adoptionLabel(ind.adopted))),
   reproductiveRole: lost(ind => ind.reproductiveRole && (ind.reproductiveRole === "donor" ? "donor (D)" : "surrogate (S)")),

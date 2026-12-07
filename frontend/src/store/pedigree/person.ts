@@ -78,12 +78,14 @@ export function personSlice(tools: EditTools): PersonSlice {
       }
       editIndividual(id, ind => {
         setOptional(ind, "lifeStatus", status);
-        if (!status) delete ind.gestationalAge;
+        if (!status) { delete ind.gestationalAge; delete ind.fetalSexBy; }
         if (status !== "pregnancy") delete ind.lmp;
       });
     },
 
     setGestationalAge: (id, value) => editIndividual(id, ind => { setOptional(ind, "gestationalAge", value.trim() !== "" && value); }),
+
+    setFetalSexBy: (id, method) => editIndividual(id, ind => { setOptional(ind, "fetalSexBy", method); }),
 
     setLmp: (id, value) => editIndividual(id, ind => { setOptional(ind, "lmp", value.trim() !== "" && value); }),
 

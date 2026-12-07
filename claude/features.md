@@ -35,6 +35,7 @@ checked by `npm run check` (`scripts/check-doc-paths.mjs`).
 | Consanguinity text above the double line, ended relationships | #97, #98, #109 | `frontend/src/pedigree/consanguinityLabel.ts` | `frontend/src/pedigree/AGENTS.md` |
 | Chart title, approximate age, long names | #20, #68 | `frontend/src/pedigree/labels.ts` | `frontend/src/pedigree/AGENTS.md` |
 | Gestational age and LMP under a pregnancy or loss | #112 | `frontend/src/pedigree/lifeStatus.ts` (`pregnancyTexts`) | `frontend/src/pedigree/AGENTS.md` |
+| How a fetal sex was found ("female by US") | #112 | `frontend/src/pedigree/lifeStatus.ts` (`pregnancyTexts`, `FETAL_SEX_METHOD_OPTIONS`) | `frontend/src/pedigree/AGENTS.md` |
 | Proven zygosity asterisk on a twin fork | #112 | `frontend/src/pedigree/sibshipPath.ts` (`twinForkMarks`) | `frontend/src/pedigree/AGENTS.md` |
 | Karyotype under the symbol | #112 | `frontend/src/pedigree/labels.ts` (`karyotypeLines`) | `frontend/src/pedigree/AGENTS.md` |
 | Age of onset | #93 | `frontend/src/pedigree/onset.ts` | `frontend/src/pedigree/AGENTS.md` |

@@ -149,7 +149,8 @@ export function linesWidth(lines: string[], charWidth = LABEL_CHAR_WIDTH): numbe
  * instructions: age or year of birth or death, then evaluation, then the
  * pedigree number), each cut to the label width:
  *
- *   0. `pregnancy`: a pregnancy's or loss's gestational age ("20 wk") and,
+ *   0. `pregnancy`: a pregnancy's or loss's gestational age ("20 wk"), the sex
+ *      and how it was found ("female by US") and,
  *      for a pregnancy, "LMP: 2026-07-01" (`pregnancyTexts`, up to two
  *      lines each, as the date alone fills a slot): the age of
  *      someone not yet born, so first, as NSGC draws it;

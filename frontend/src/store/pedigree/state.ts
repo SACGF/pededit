@@ -6,7 +6,7 @@
  */
 import type { StoreApi } from "zustand";
 import type {
-  Individual, Partnership, Pedigree, Sex, LifeStatus, Adoption, ReproductiveRole, Evaluation,
+  Individual, Partnership, Pedigree, Sex, LifeStatus, Adoption, FetalSexMethod, ReproductiveRole, Evaluation,
   ChildlessStatus, Zygosity, SiblingOrderSettings, CanvasSettings, Tag, ClinicalDetails, ViewFilters,
 } from "@pedigree-editor/layout-engine";
 import type { ProblemFix } from "../../pedigree/validation";
@@ -281,6 +281,8 @@ export interface PersonSlice {
   setGestationalAge: (id: string, value: string) => void;
   /** Date of the last menstrual period of a pregnancy; blank removes it. */
   setLmp: (id: string, value: string) => void;
+  /** How the sex of a pregnancy or loss was found ("female by US"); undefined clears it. */
+  setFetalSexBy: (id: string, method: FetalSexMethod | undefined) => void;
   /** Karyotype, written under the symbol; blank removes it. */
   setKaryotype: (id: string, value: string) => void;
   /** Replace the person's evaluations; an empty list removes the field. */

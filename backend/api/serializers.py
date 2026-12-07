@@ -84,6 +84,7 @@ class IndividualSerializer(serializers.Serializer):
     lifeStatus = _opt(serializers.ChoiceField, choices=LIFE_STATUS_CHOICES)
     gestationalAge = _opt_text()
     lmp = _opt_text()
+    fetalSexBy = _opt(serializers.ChoiceField, choices=["ultrasound", "cfdna", "karyotype"])
     karyotype = _opt_text()
     adopted = _opt(serializers.ChoiceField, choices=["in", "out"])
     reproductiveRole = _opt(serializers.ChoiceField, choices=["donor", "surrogate"])

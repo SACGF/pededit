@@ -1,4 +1,4 @@
-import type { Individual, LifeStatus, Pedigree } from "@pedigree-editor/layout-engine";
+import type { FetalSexMethod, Individual, LifeStatus, Pedigree } from "@pedigree-editor/layout-engine";
 import { couplesOf } from "./graph";
 
 /**
@@ -39,17 +39,27 @@ export function lifeStatusCaption(status: LifeStatus | undefined): string | unde
   return undefined;
 }
 
+/** How the sex of a pregnancy was found: the Person tab's choices and the word drawn after "by". */
+export const FETAL_SEX_METHOD_OPTIONS: { value: FetalSexMethod; label: string; short: string }[] = [
+  { value: "ultrasound", label: "Ultrasound (US)", short: "US" },
+  { value: "cfdna",      label: "Cell-free DNA (cfDNA)", short: "cfDNA" },
+  { value: "karyotype",  label: "Karyotype", short: "karyotype" },
+];
+
 /**
  * The pregnancy's own text under the symbol, NSGC 2008 Fig. 1: the
  * gestational age ("20 wk"; under "SB" for a stillbirth) of any pregnancy
- * or loss, and "LMP: date" for a pregnancy. Nothing for someone born, and a
+ * or loss, the sex and how it was found ("female by US", 2022) when that is
+ * recorded, and "LMP: date" for a pregnancy. Nothing for someone born, and a
  * stale value left on a person whose status changed is not drawn.
  */
-export function pregnancyTexts(ind: Pick<Individual, "lifeStatus" | "gestationalAge" | "lmp">): string[] {
+export function pregnancyTexts(ind: Pick<Individual, "lifeStatus" | "gestationalAge" | "lmp" | "sex" | "fetalSexBy">): string[] {
   if (!ind.lifeStatus) return [];
   const out: string[] = [];
   const ga = ind.gestationalAge?.trim();
   if (ga) out.push(ga);
+  const by = FETAL_SEX_METHOD_OPTIONS.find(o => o.value === ind.fetalSexBy)?.short;
+  if (by && (ind.sex === "male" || ind.sex === "female")) out.push(`${ind.sex} by ${by}`);
   const lmp = ind.lifeStatus === "pregnancy" ? ind.lmp?.trim() : undefined;
   if (lmp) out.push(`LMP: ${lmp}`);
   return out;

@@ -1,10 +1,10 @@
 import { useState } from "react";
-import type { Individual, Pedigree, LifeStatus, Adoption, GenderIdentity } from "@pedigree-editor/layout-engine";
+import type { Individual, Pedigree, LifeStatus, Adoption, FetalSexMethod, GenderIdentity } from "@pedigree-editor/layout-engine";
 import { usePedigreeFields } from "@/store/usePedigreeStore";
 import { Input } from "@/components/ui/input";
 import { ConditionsAndTags } from "@/components/ConditionsAndTags";
 import { fieldProblems } from "@/components/problemList";
-import { LIFE_STATUS_LOCKED_TITLE, LIFE_STATUS_OPTIONS, lifeStatusLocked } from "@/pedigree/lifeStatus";
+import { FETAL_SEX_METHOD_OPTIONS, LIFE_STATUS_LOCKED_TITLE, LIFE_STATUS_OPTIONS, lifeStatusLocked } from "@/pedigree/lifeStatus";
 import { probandTitle } from "@/pedigree/proband";
 import { ADOPTION_OPTIONS } from "@/pedigree/adoption";
 import { GENDER_IDENTITY_OPTIONS, assignedAtBirthText, drawsGender } from "@/pedigree/gender";
@@ -273,7 +273,8 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
  * LMP for a pregnancy. Shown only while the person is one.
  */
 function PregnancyFields({ individual }: { individual: Individual }) {
-  const { setGestationalAge, setLmp } = usePedigreeFields("setGestationalAge", "setLmp");
+  const { setGestationalAge, setLmp, setFetalSexBy } = usePedigreeFields("setGestationalAge", "setLmp", "setFetalSexBy");
+  const sexKnown = individual.sex === "male" || individual.sex === "female";
   return (
     <>
       <Field inline label="Gestational age">
@@ -296,6 +297,18 @@ function PregnancyFields({ individual }: { individual: Individual }) {
             className="h-7 text-xs"
             placeholder="YYYY-MM-DD"
           />
+        </Field>
+      )}
+      {sexKnown && (
+        <Field inline label="Sex found by">
+          <OptionSelect<FetalSexMethod>
+            label="Sex found by"
+            none="Not recorded"
+            value={individual.fetalSexBy}
+            options={FETAL_SEX_METHOD_OPTIONS}
+            onChange={v => setFetalSexBy(individual.id, v)}
+          />
+          {individual.fetalSexBy && <Hint>Written under the symbol: {individual.sex} by {FETAL_SEX_METHOD_OPTIONS.find(o => o.value === individual.fetalSexBy)!.short}.</Hint>}
         </Field>
       )}
     </>

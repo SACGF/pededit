@@ -226,10 +226,10 @@ const reproduction = build(
     // A couple's pregnancies and losses, every life status.
     M("h0"), F("w0"),
     U("l1", { lifeStatus: "pregnancy", gestationalAge: "20 wk" }),
-    F("l2", { lifeStatus: "pregnancy", affected: true, lmp: "2026-07-01" }),
+    F("l2", { lifeStatus: "pregnancy", affected: true, lmp: "2026-07-01", fetalSexBy: "ultrasound" }),
     U("l3", { lifeStatus: "miscarriage", gestationalAge: "< 10 wk" }),
-    M("l4", { lifeStatus: "termination", affected: true, gestationalAge: "18 wk", karyotype: "47,XY,+18" }),
-    F("l5", { lifeStatus: "stillbirth", gestationalAge: "32 wk" }),
+    M("l4", { lifeStatus: "termination", affected: true, gestationalAge: "18 wk", fetalSexBy: "karyotype", karyotype: "47,XY,+18" }),
+    F("l5", { lifeStatus: "stillbirth", gestationalAge: "32 wk", fetalSexBy: "cfdna" }),
     U("l6", { lifeStatus: "ectopic" }),
     M("l7", { lifeStatus: "miscarriage", carrier: true }),
     // A single known parent: the editor's placeholder partner.
@@ -386,7 +386,7 @@ const BASE: FeatureFixture[] = [
   },
   {
     slug: "reproduction", label: "Pregnancies, losses and assisted reproduction",
-    covers: "every pregnancy and loss symbol, gestational age, LMP and karyotype under them, a placeholder partner, donors, a surrogate, carried-by and social parent lines, a same-sex couple",
+    covers: "every pregnancy and loss symbol, gestational age, sex found by US, cfDNA or karyotype, LMP and karyotype under them, a placeholder partner, donors, a surrogate, carried-by and social parent lines, a same-sex couple",
     data: reproduction,
   },
   {
