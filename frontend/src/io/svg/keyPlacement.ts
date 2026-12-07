@@ -217,14 +217,22 @@ export function keyPositionOf(svg: string): KeyPosition | undefined {
   return /data-key-position="([a-z-]+)"/.exec(svg)?.[1] as KeyPosition | undefined;
 }
 
+/** The key's box in figure units (x, y, width, height), read from the file; undefined when it has none. */
+export function keyBoxOf(svg: string): { x: number; y: number; width: number; height: number } | undefined {
+  const box = /<g class="pedigree-key"[^>]*data-box="([^"]*)"/.exec(svg)?.[1];
+  if (!box) return undefined;
+  const [x, y, width, height] = box.split(" ").map(Number) as [number, number, number, number];
+  return { x, y, width, height };
+}
+
 /**
  * The key of a figure against everything else it draws: a finding when the
  * key overlaps something or reaches outside the figure.
  */
 export function keyPlacementProblems(svg: string): string[] {
-  const box = /<g class="pedigree-key"[^>]*data-box="([^"]*)"/.exec(svg)?.[1];
+  const box = keyBoxOf(svg);
   if (!box) return [];
-  const [x, y, w, h] = box.split(" ").map(Number) as [number, number, number, number];
+  const { x, y, width: w, height: h } = box;
   const size = /<svg[^>]*width="([\d.]+)"[^>]*height="([\d.]+)"/.exec(svg);
   const out: string[] = [];
   if (size && (x < 0 || y < 0 || x + w > Number(size[1]) + FIGURE_EDGE_TOLERANCE || y + h > Number(size[2]) + FIGURE_EDGE_TOLERANCE)) out.push("the key reaches outside the figure");

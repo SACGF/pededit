@@ -73,7 +73,7 @@ checked by `npm run check` (`scripts/check-doc-paths.mjs`).
 | What a PED or Phenopackets export leaves out, the warning | #23 | `frontend/src/io/losses.ts` | `frontend/src/io/AGENTS.md` |
 | JSON import and export | | `frontend/src/io/json/` | `frontend/src/io/AGENTS.md` |
 | SVG, PNG and PDF export, the key | #18, #139 | `frontend/src/io/svg/svgExporter.tsx` | `frontend/src/io/AGENTS.md` |
-| The key's corner in exports | #241 | `frontend/src/io/svg/keyPlacement.ts` | `frontend/src/io/AGENTS.md` |
+| The key's corner in exports, the export dialog's thumbnail | #241, #249 | `frontend/src/io/svg/keyPlacement.ts` | `frontend/src/io/AGENTS.md` |
 | U-shape export | #213 | `frontend/src/io/svg/uShapeExporter.ts` | `claude/export_u_plan.md`, `frontend/src/io/AGENTS.md` |
 | De-identified export | #111, #225 | `frontend/src/io/svg/deidentify.ts` | `frontend/src/io/AGENTS.md` |
 | Export only the selected people | #215 | `frontend/src/pedigree/selectionSubset.ts` | `frontend/src/io/AGENTS.md` |

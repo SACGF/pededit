@@ -227,9 +227,14 @@ in `io/__tests__/` (parser, validator, converter, exporter, roundtrip).
   The key's group says its corner (`data-key-position`, which the export
   dialog reads to show it) and its box (`data-box`, for
   `keyPlacementProblems`, run by `lintExport` and `lintUShape` as
-  `key-collides`). The standing choice is Settings, "Key position in
+  `key-collides`, and for the dialog's outline round the key). The dialog
+  draws the file it will download as a thumbnail
+  (`components/ExportThumbnail.tsx`, an `<img>` of a data URL so the
+  figure's ids cannot clash with the page's), beside the options from
+  `lg` up and above them on a phone; each corner of the picture is a button
+  for the key. It redraws 150 ms after the last change. The standing choice is Settings, "Key position in
   exports" (`utils/keyPositionSetting.ts`, localStorage, per browser, Auto
-  by default); the dialog's corner picker overrides it for one export.
+  by default); a click on a corner of the dialog's thumbnail overrides it for one export.
 - One renderer (#139): `svgExporter.tsx` and the U-shape draw people,
   lines and text with the canvas's components (`pedigree/chart/`),
   rendered to markup with `renderToStaticMarkup` inside an `<svg>` root

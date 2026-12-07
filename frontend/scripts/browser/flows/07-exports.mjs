@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 export default {
   name: "exports",
-  about: "Every export downloads a non-empty file of the right type; the SVG passes the export lint; de-identified has no names, ids or childless reason; the key goes in the corner the dialog shows, a click or Settings picks another",
+  about: "Every export downloads a non-empty file of the right type; the SVG passes the export lint; de-identified has no names, ids or childless reason; the key goes in the corner the dialog shows, a click on the thumbnail or Settings picks another, and the thumbnail redraws with it",
   async run(t) {
     await t.openFixture("fixture:text");
     const dialogDownload = async options => {
@@ -159,6 +159,21 @@ export default {
     await t.click('button[title="Export as SVG, PNG or PDF"]');
     await t.click(`[data-key-corner="${other}"]`);
     t.equal(await pressed(), other, "a click picks another corner");
+    // #249: the dialog draws the figure it will download, key and all, and
+    // redraws it after a change (it waits a moment after the last one).
+    const thumbnailKey = async () => {
+      for (let tries = 0; tries < 20; tries++) {
+        const at = await t.eval(async () => {
+          const img = document.querySelector('[data-testid="export-thumbnail"] img');
+          if (!img?.complete || !img.naturalWidth) return null;
+          return /data-key-position="([a-z-]+)"/.exec(await (await fetch(img.src)).text())?.[1] ?? null;
+        });
+        if (at === other) return at;
+        await new Promise(resolve => setTimeout(resolve, 150));
+      }
+      return null;
+    };
+    t.equal(await thumbnailKey(), other, "the thumbnail shows the figure with its key in the corner picked");
     const otherSvg = readFileSync(await t.download('[role="dialog"] button:has-text("Download")'), "utf8");
     if (await t.visible('[role="dialog"]')) await t.click('[role="dialog"] button:has-text("Cancel")');
     t.equal(keyAt(otherSvg), other, "the file has the key there");

@@ -9,7 +9,9 @@ import {
 import type { DeidentifyKeep } from "../io/svg/index";
 import type { Pedigree } from "@pedigree-editor/layout-engine";
 import { chartTitle, showsNotes } from "../pedigree/labels";
-import { KEY_POSITIONS, keyPositionOf } from "../io/svg/keyPlacement";
+import { keyPositionOf } from "../io/svg/keyPlacement";
+import { ExportThumbnail } from "./ExportThumbnail";
+import { useSmallScreen } from "../hooks/useSmallScreen";
 import type { KeyPosition } from "../io/svg/types";
 import type { KeyPositionSetting } from "../utils/keyPositionSetting";
 import { clinicalDetailLines, type ClinicalDetailField } from "../pedigree/clinicalDetails";
@@ -117,6 +119,8 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
   }, [open, useU, pedigree, deident, ageBuckets, keep, keepClinical, title, uPartners, compact, keyCorner]);
   // The corner the key is in: the one picked, or the best one, read from the figure.
   const shownCorner = svgString ? keyPositionOf(svgString) : undefined;
+  // Beside the options on a computer, so the picture adds no height; above them, small, on a phone.
+  const thumbnailHeight = useSmallScreen() ? 96 : 380;
 
   // Notes can be hidden by the pedigree setting, so say so when there are some.
   const hasNotes = useMemo(() => open && pedigree.individuals.some(i => !!i.notes?.trim()), [open, pedigree]);
@@ -165,207 +169,208 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm" aria-describedby={undefined}>
+      <DialogContent className="max-w-sm lg:max-w-2xl" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>Export pedigree</DialogTitle>
         </DialogHeader>
 
-        {/* min-w-0: a long clinical detail is cut, not widening the dialog's grid column. */}
-        <div className="space-y-4 min-w-0">
-          {/* Format */}
-          <div className="space-y-1.5">
-            <div className="text-xs font-medium text-gray-700">Format</div>
-            <div className="flex gap-4">
-              {(["svg", "png", "pdf"] as const).map(f => (
-                <label key={f} className="flex items-center gap-1.5 text-xs cursor-pointer">
-                  <input
-                    type="radio"
-                    name="format"
-                    value={f}
-                    checked={format === f}
-                    onChange={() => setFormat(f)}
-                  />
-                  {f.toUpperCase()}
-                </label>
-              ))}
+        <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[1fr_20rem] lg:gap-6 lg:items-start min-w-0">
+          {/* The figure as it will download; its corners place the key (#241, #249). */}
+          {svgString && (
+            <div className="space-y-1.5 min-w-0">
+              <ExportThumbnail svg={svgString} corner={shownCorner} onPick={setKeyCorner} maxHeight={thumbnailHeight} />
+              {shownCorner && (
+                <p className="text-xs text-muted-foreground" data-testid="key-corner-hint">
+                  {keyCorner ? "Key position picked for this export." : "The key is in the corner with most room."} Click a corner of the picture to move it.
+                </p>
+              )}
             </div>
-          </div>
+          )}
 
-          {/* PNG resolution, only when PNG selected */}
-          {format === "png" && (
+          {/* min-w-0: a long clinical detail is cut, not widening the dialog's grid column. */}
+          <div className="space-y-4 min-w-0">
+            {/* Format */}
             <div className="space-y-1.5">
-              <div className="text-xs font-medium text-gray-700">Resolution</div>
+              <div className="text-xs font-medium text-gray-700">Format</div>
               <div className="flex gap-4">
-                {PNG_DPI_CHOICES.map(d => (
-                  <label key={d} className="flex items-center gap-1.5 text-xs cursor-pointer">
+                {(["svg", "png", "pdf"] as const).map(f => (
+                  <label key={f} className="flex items-center gap-1.5 text-xs cursor-pointer">
                     <input
                       type="radio"
-                      name="pngDpi"
-                      value={d}
-                      checked={pngDpi === d}
-                      onChange={() => setPngDpi(d)}
+                      name="format"
+                      value={f}
+                      checked={format === f}
+                      onChange={() => setFormat(f)}
                     />
-                    {d} dpi{d === CSS_PX_PER_INCH && " (screen)"}
+                    {f.toUpperCase()}
                   </label>
                 ))}
               </div>
-              {svgSize && pngSize && (
-                <p className="text-xs text-muted-foreground" data-testid="png-size">
-                  {pngSize.width} × {pngSize.height} px, printed {cm(svgSize.width)} × {cm(svgSize.height)} cm
-                  {pngSize.capped &&
-                    `. Too large for a browser at ${pngDpi} dpi, so it will be saved at ${pngSize.dpi} dpi at the same printed size. Use SVG or PDF for full resolution.`}
-                </p>
-              )}
             </div>
-          )}
 
-          {hasNotes && !showsNotes(pedigree) && (
-            <p className="text-xs text-muted-foreground" data-testid="export-notes-hint">
-              Notes are not drawn; turn on Show notes on the chart in Settings.
-            </p>
-          )}
-
-          {/* De-identification */}
-          <div className="space-y-1.5">
-            <label className="flex items-center gap-2 text-xs cursor-pointer">
-              <input
-                type="checkbox"
-                checked={deident}
-                onChange={e => setDeident(e.target.checked)}
-              />
-              <span className="font-medium">De-identify (replace names with I-1, II-2 … notation)</span>
-            </label>
-
-            {deident && (
-              <label className="flex items-center gap-2 text-xs cursor-pointer ml-5">
-                <input
-                  type="checkbox"
-                  checked={ageBuckets}
-                  onChange={e => setAgeBuckets(e.target.checked)}
-                />
-                <span>Include age range (infant / child / 30s …)</span>
-              </label>
-            )}
-            {freeText?.evaluationDetail && (
-              <>
-                {keepBox("evaluationDetail", "Include evaluation details (BRCA1 c.5266dupC …)")}
-                {!keep.evaluationDetail && keepBox("evaluationMarks", "Keep the result (+ / - / u) without the detail", "ml-10")}
-              </>
-            )}
-            {freeText?.onset && keepBox("onset", "Include age of onset")}
-            {freeText?.consanguinityLabels && keepBox("consanguinityLabels", "Include the relationship text above double lines")}
-            {freeText?.textTags && keepBox("textTags", "Include text tags (genotypes …)")}
-            {freeText?.childlessReason && keepBox("childlessReason", "Include the reason under no-children marks")}
-            {freeText?.notes && showsNotes(pedigree) && (
-              <>
-                {keepBox("notes", "Include notes")}
-                {keep.notes && (
-                  <p className="text-[10px] text-gray-500 ml-10" data-testid="export-notes-warning">
-                    Notes are free text: check them for names and dates before sharing.
+            {/* PNG resolution, only when PNG selected */}
+            {format === "png" && (
+              <div className="space-y-1.5">
+                <div className="text-xs font-medium text-gray-700">Resolution</div>
+                <div className="flex gap-4">
+                  {PNG_DPI_CHOICES.map(d => (
+                    <label key={d} className="flex items-center gap-1.5 text-xs cursor-pointer">
+                      <input
+                        type="radio"
+                        name="pngDpi"
+                        value={d}
+                        checked={pngDpi === d}
+                        onChange={() => setPngDpi(d)}
+                      />
+                      {d} dpi{d === CSS_PX_PER_INCH && " (screen)"}
+                    </label>
+                  ))}
+                </div>
+                {svgSize && pngSize && (
+                  <p className="text-xs text-muted-foreground" data-testid="png-size">
+                    {pngSize.width} × {pngSize.height} px, printed {cm(svgSize.width)} × {cm(svgSize.height)} cm
+                    {pngSize.capped &&
+                      `. Too large for a browser at ${pngDpi} dpi, so it will be saved at ${pngSize.dpi} dpi at the same printed size. Use SVG or PDF for full resolution.`}
                   </p>
                 )}
-              </>
+              </div>
             )}
-            {deident && clinicalDetailLines(pedigree).map(({ field, label, value }) => (
-              <label key={field} className="flex items-center gap-2 text-xs cursor-pointer ml-5 min-w-0">
-                <input
-                  type="checkbox"
-                  data-testid={`deidentify-keep-clinical-${field}`}
-                  checked={keepClinical.includes(field)}
-                  onChange={e => setClinicalKept(field, e.target.checked)}
-                />
-                {/* The value too, so whoever exports sees what they would share. */}
-                <span className="truncate min-w-0">Include {label}: <span className="text-gray-500">{value}</span></span>
-              </label>
-            ))}
-          </div>
 
-          {/* Part of the chart: the people selected on the canvas */}
-          {subsetOffered && subset && (
-            <div className="space-y-1.5">
-              <label className={`flex items-center gap-2 text-xs ${subset.joined ? "cursor-pointer" : "text-muted-foreground"}`}>
-                <input
-                  type="checkbox"
-                  data-testid="export-only-selected"
-                  checked={useSubset}
-                  disabled={!subset.joined}
-                  onChange={e => setOnlySelected(e.target.checked)}
-                />
-                <span className="font-medium">{selectionLabel(subset)}</span>
-              </label>
-              {!subset.joined && (
-                <p className="text-xs text-muted-foreground ml-5">
-                  The selected people are in separate families with nobody to join them into one chart.
-                </p>
-              )}
-            </div>
-          )}
+            {hasNotes && !showsNotes(pedigree) && (
+              <p className="text-xs text-muted-foreground" data-testid="export-notes-hint">
+                Notes are not drawn; turn on Show notes on the chart in Settings.
+              </p>
+            )}
 
-          {/* Compact spacing (standard layout only; the U shape has its own geometry) */}
-          {!useU && (
+            {/* De-identification */}
             <div className="space-y-1.5">
               <label className="flex items-center gap-2 text-xs cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={compact}
-                  onChange={e => setCompact(e.target.checked)}
+                  checked={deident}
+                  onChange={e => setDeident(e.target.checked)}
                 />
-                <span className="font-medium">Compact layout (tighter spacing between generations)</span>
+                <span className="font-medium">De-identify (replace names with I-1, II-2 … notation)</span>
               </label>
-            </div>
-          )}
 
-          {/* U-shape layout */}
-          <div className="space-y-1.5">
-            <label className={`flex items-center gap-2 text-xs ${uAvailable ? "cursor-pointer" : "text-muted-foreground"}`}>
-              <input
-                type="checkbox"
-                checked={useU}
-                disabled={!uAvailable}
-                onChange={e => setUShape(e.target.checked)}
-              />
-              <span className="font-medium">Render in U shape (for very wide pedigrees)</span>
-            </label>
-
-            {!uAvailable && (
-              <p className="text-xs text-muted-foreground ml-5">
-                Needs a couple with descendants. This pedigree has none to bend around a U.
-              </p>
-            )}
-
-            {useU && (
-              <>
+              {deident && (
                 <label className="flex items-center gap-2 text-xs cursor-pointer ml-5">
                   <input
                     type="checkbox"
-                    checked={uPartners}
-                    onChange={e => setUPartners(e.target.checked)}
+                    checked={ageBuckets}
+                    onChange={e => setAgeBuckets(e.target.checked)}
                   />
-                  <span>Include married-in partners</span>
+                  <span>Include age range (infant / child / 30s …)</span>
                 </label>
-                <p className="text-xs text-muted-foreground ml-5">
-                  Draws one founding couple and their descendants
-                  {uPartners ? ", each with their partners." : " by blood only."}
-                  {omittedCount > 0 &&
-                    ` ${omittedCount} of ${uFigure!.total} people ${omittedCount === 1 ? "is" : "are"} outside that line` +
-                    `${uFigure!.notDrawn > 0 ? " or not drawn on the chart" : ""} and will be left out.`}
-                </p>
-              </>
-            )}
-          </div>
-
-          {/* The key's corner (#241), when the figure has a key */}
-          {shownCorner && (
-            <div className="flex items-center gap-3">
-              <KeyCornerPicker value={shownCorner} onChange={setKeyCorner} />
-              <div className="text-xs">
-                <div className="font-medium">Key position</div>
-                <p className="text-muted-foreground" data-testid="key-corner-hint">
-                  {keyCorner ? "Picked for this export." : "The corner with most room."} The key uses the chart's empty space there.
-                </p>
-              </div>
+              )}
+              {freeText?.evaluationDetail && (
+                <>
+                  {keepBox("evaluationDetail", "Include evaluation details (BRCA1 c.5266dupC …)")}
+                  {!keep.evaluationDetail && keepBox("evaluationMarks", "Keep the result (+ / - / u) without the detail", "ml-10")}
+                </>
+              )}
+              {freeText?.onset && keepBox("onset", "Include age of onset")}
+              {freeText?.consanguinityLabels && keepBox("consanguinityLabels", "Include the relationship text above double lines")}
+              {freeText?.textTags && keepBox("textTags", "Include text tags (genotypes …)")}
+              {freeText?.childlessReason && keepBox("childlessReason", "Include the reason under no-children marks")}
+              {freeText?.notes && showsNotes(pedigree) && (
+                <>
+                  {keepBox("notes", "Include notes")}
+                  {keep.notes && (
+                    <p className="text-[10px] text-gray-500 ml-10" data-testid="export-notes-warning">
+                      Notes are free text: check them for names and dates before sharing.
+                    </p>
+                  )}
+                </>
+              )}
+              {deident && clinicalDetailLines(pedigree).map(({ field, label, value }) => (
+                <label key={field} className="flex items-center gap-2 text-xs cursor-pointer ml-5 min-w-0">
+                  <input
+                    type="checkbox"
+                    data-testid={`deidentify-keep-clinical-${field}`}
+                    checked={keepClinical.includes(field)}
+                    onChange={e => setClinicalKept(field, e.target.checked)}
+                  />
+                  {/* The value too, so whoever exports sees what they would share. */}
+                  <span className="truncate min-w-0">Include {label}: <span className="text-gray-500">{value}</span></span>
+                </label>
+              ))}
             </div>
-          )}
+
+            {/* Part of the chart: the people selected on the canvas */}
+            {subsetOffered && subset && (
+              <div className="space-y-1.5">
+                <label className={`flex items-center gap-2 text-xs ${subset.joined ? "cursor-pointer" : "text-muted-foreground"}`}>
+                  <input
+                    type="checkbox"
+                    data-testid="export-only-selected"
+                    checked={useSubset}
+                    disabled={!subset.joined}
+                    onChange={e => setOnlySelected(e.target.checked)}
+                  />
+                  <span className="font-medium">{selectionLabel(subset)}</span>
+                </label>
+                {!subset.joined && (
+                  <p className="text-xs text-muted-foreground ml-5">
+                    The selected people are in separate families with nobody to join them into one chart.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Compact spacing (standard layout only; the U shape has its own geometry) */}
+            {!useU && (
+              <div className="space-y-1.5">
+                <label className="flex items-center gap-2 text-xs cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={compact}
+                    onChange={e => setCompact(e.target.checked)}
+                  />
+                  <span className="font-medium">Compact layout (tighter spacing between generations)</span>
+                </label>
+              </div>
+            )}
+
+            {/* U-shape layout */}
+            <div className="space-y-1.5">
+              <label className={`flex items-center gap-2 text-xs ${uAvailable ? "cursor-pointer" : "text-muted-foreground"}`}>
+                <input
+                  type="checkbox"
+                  checked={useU}
+                  disabled={!uAvailable}
+                  onChange={e => setUShape(e.target.checked)}
+                />
+                <span className="font-medium">Render in U shape (for very wide pedigrees)</span>
+              </label>
+
+              {!uAvailable && (
+                <p className="text-xs text-muted-foreground ml-5">
+                  Needs a couple with descendants. This pedigree has none to bend around a U.
+                </p>
+              )}
+
+              {useU && (
+                <>
+                  <label className="flex items-center gap-2 text-xs cursor-pointer ml-5">
+                    <input
+                      type="checkbox"
+                      checked={uPartners}
+                      onChange={e => setUPartners(e.target.checked)}
+                    />
+                    <span>Include married-in partners</span>
+                  </label>
+                  <p className="text-xs text-muted-foreground ml-5">
+                    Draws one founding couple and their descendants
+                    {uPartners ? ", each with their partners." : " by blood only."}
+                    {omittedCount > 0 &&
+                      ` ${omittedCount} of ${uFigure!.total} people ${omittedCount === 1 ? "is" : "are"} outside that line` +
+                      `${uFigure!.notDrawn > 0 ? " or not drawn on the chart" : ""} and will be left out.`}
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
         </div>
 
         {error && <p className="text-xs text-red-700" role="alert">Export failed: {error}</p>}
@@ -378,30 +383,5 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-const CORNER_LABELS: Record<KeyPosition, string> = {
-  "top-left": "Top left", "top-right": "Top right", "bottom-left": "Bottom left", "bottom-right": "Bottom right",
-};
-
-/** A small square standing for the figure, with a button in each corner; the key's corner is pressed. */
-function KeyCornerPicker({ value, onChange }: { value: KeyPosition; onChange: (v: KeyPosition) => void }) {
-  return (
-    <div role="radiogroup" aria-label="Key position" className="relative w-14 h-10 border border-gray-400 shrink-0" data-testid="key-corner-picker">
-      {KEY_POSITIONS.map(p => (
-        <button
-          key={p}
-          type="button"
-          role="radio"
-          aria-checked={value === p}
-          aria-label={CORNER_LABELS[p]}
-          title={CORNER_LABELS[p]}
-          data-key-corner={p}
-          onClick={() => onChange(p)}
-          className={`absolute w-4 h-3 border ${value === p ? "bg-black border-black" : "bg-white border-gray-400 hover:border-black"} ${p.startsWith("top") ? "top-0.5" : "bottom-0.5"} ${p.endsWith("left") ? "left-0.5" : "right-0.5"}`}
-        />
-      ))}
-    </div>
   );
 }
