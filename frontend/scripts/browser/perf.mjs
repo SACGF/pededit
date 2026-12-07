@@ -78,8 +78,9 @@ Each row is also written to stderr as a markdown table row as soon as its
 runs are done, with every column of the first table.
 
 What is timed, each from the input event until the page is quiet again (the
-end of the last frame that took longer than 25 ms, or of the first frame when
-none did), with the time to the first frame alone in a second table:
+end of the last frame that took longer than 25 ms or drew a change to the
+page's elements, or of the first frame when none did), with the time to the
+first frame alone in a second table:
   open     the pedigree's data arriving, to the first frame with every symbol
   select   a click on a person near the middle of the canvas
   edit     the A key (toggle affected), which redraws everyone but reuses
@@ -105,12 +106,13 @@ ${COMMON_HELP}`;
  * time, when the next frame had been drawn ("paint": requestAnimationFrame
  * plus a message, which runs after that frame's style, layout and paint) and
  * when the page went quiet ("settled": the end of the last frame that took
- * longer than LONG ms). Raster and compositing run on other threads and are
- * not in either number.
+ * longer than LONG ms or drew a change to the page's elements, so a second
+ * draw in the frame after the first is counted however short it is). Raster
+ * and compositing run on other threads and are not in either number.
  */
 function installPerf({ expected, fixtureUrl }) {
   // LONG: a frame slower than this (ms) is the page still working. QUIET: frames in a row
-  // without one before the page counts as settled. MAX: give up (ms). STILL: frames a watched
+  // with neither one of those nor a change to the page before it counts as settled. MAX: give up (ms). STILL: frames a watched
   // node must stay put before its drag counts as drawn.
   const LONG = 25, QUIET = 6, MAX = 300_000, STILL = 12;
   try { performance.setResourceTimingBufferSize(5000); } catch { /* not there */ }
@@ -119,14 +121,20 @@ function installPerf({ expected, fixtureUrl }) {
     ch.port1.onmessage = () => cb(performance.now());
     ch.port2.postMessage(0);
   });
+  // Every change to the page's elements, counted: a frame that follows one drew something new.
+  let changes = 0;
+  new MutationObserver(list => { changes += list.length; }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
   const follow = (t0, ready) => new Promise(resolve => {
-    let last = t0, first = null, settled = null, calm = 0, longFrames = 0;
+    let last = t0, first = null, settled = null, calm = 0, longFrames = 0, seen = changes;
     const step = now => {
       const gap = now - last;
       last = now;
+      const drew = changes !== seen;
+      seen = changes;
+      if (gap > LONG) longFrames++;
       if (first === null) {
         if (!ready || ready()) first = settled = now;
-      } else if (gap > LONG) { settled = now; calm = 0; longFrames++; } else calm++;
+      } else if (gap > LONG || drew) { settled = now; calm = 0; } else calm++;
       if (calm >= QUIET || now - t0 > MAX) {
         resolve({ paint: first === null ? null : first - t0, settled: settled === null ? null : settled - t0, longFrames, timedOut: calm < QUIET });
       } else afterPaint(step);

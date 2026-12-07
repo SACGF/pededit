@@ -506,10 +506,18 @@ What the columns are:
   hover pill: a change of structure, so the family is laid out again, #190):
   from the input event,
   before the app's handlers, until the page is quiet again, which is the end
-  of the last frame that took longer than 25 ms, or of the first frame when
-  none did. So nothing reads below about 10 ms, and work of under 25 ms that
-  starts after the first frame is not seen. A second table gives the time
-  to the first frame alone.
+  of the last frame that took longer than 25 ms or drew a change to the
+  page's elements (a `MutationObserver` on the document counts them), or of
+  the first frame when none did. So a second draw in the frame after the
+  first is counted however short it is: the canvas once committed new
+  lines and then, a frame later, the people (#274), and a time that ended
+  at the first frame hid that. Six frames with neither end the wait, so a
+  change that comes later (the hover pill closing after 150 ms) is not
+  counted. Nothing reads below about 10 ms. A draw that lands in the frame
+  after the event's reads a frame more (`hover` is about 4 ms or about
+  32 ms for the same work), so compare the work in `--profile` before
+  calling such a step a slowdown. A second table gives the time to the
+  first frame alone.
 - `drag update`: the person is dragged through 60 mouse moves, sent as fast
   as the page takes them, and the frames that draw them somewhere new are
   counted: the time per redraw. 17 ms is the full 60 frames a second; 100 ms is 10. (Counting

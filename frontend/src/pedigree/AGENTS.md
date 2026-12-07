@@ -45,8 +45,7 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   the render, not in an effect. An effect commits the canvas once with
   the new edges and the old nodes and then again with the new nodes: at
   513 people Add son then drew the lines one frame before the people,
-  about 45 ms more work. `perf.mjs` does not show this: its time ends at
-  the first frame, and a second draw in the next frame is not counted.
+  about 45 ms more work.
 - `chart/` (#147): the drawing as React components that take scene data
   and positions as props and return SVG: `symbols.tsx` (the symbol and
   its marks, the text under it), `PersonSymbol` (everything at one person,
