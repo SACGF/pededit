@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Pedigree } from "@pedigree-editor/layout-engine";
 import { EXAMPLES } from "../../../data/examples";
@@ -8,6 +8,7 @@ import { DATASET_TODAY } from "../../../fixtures/dataset";
 import { exportSvg } from "../svgExporter";
 import { exportUShapeSvg } from "../uShapeExporter";
 import { canonicalSvg } from "./canonicalSvg";
+import { importPed } from "../../ped";
 
 /*
  * SVG snapshots (#69). The render and export lints check structure (who is
@@ -48,6 +49,19 @@ const CASES: Case[] = [
   ...FEATURE_FIXTURES.map(f => ({ name: `fixture-${f.slug}`, title: f.label, data: f.data, fixture: true })),
 ];
 
+/**
+ * The test data files the layout issues name for half siblings (#44) and
+ * cross-generation couples (#43), drawn from PED as imported: the standard
+ * export only, since the examples cover compact and the U-shape.
+ */
+const PED_CASES = [
+  "edge_cases/half_siblings", "edge_cases/multiple_partnerships", "consanguineous/half_sibling_mating",
+  "consanguineous/uncle_niece", "classic/grandparent_grandchild_partner",
+].map(f => ({
+  name: `ped-${fileSlug(f.split("/")[1]!)}`,
+  data: importPed(readFileSync(join(__dirname, "../../../../../test-data/ped", `${f}.ped`), "utf8")).pedigrees[0]!.pedigree,
+}));
+
 async function check(file: string, svg: string) {
   await expect(canonicalSvg(normalise(svg))).toMatchFileSnapshot(join(SNAPSHOTS, file));
 }
@@ -69,6 +83,12 @@ describe("SVG export snapshots", () => {
     });
   }
 
+  for (const c of PED_CASES) {
+    it(`${c.name}: standard`, async () => {
+      await check(`${c.name}.svg`, exportSvg(c.data));
+    });
+  }
+
   it("is the same on a second run", () => {
     for (const c of CASES) {
       expect(exportSvg(c.data, { title: c.title }), c.name).toBe(exportSvg(c.data, { title: c.title }));
@@ -77,13 +97,14 @@ describe("SVG export snapshots", () => {
   });
 
   it("gives every case its own file name", () => {
-    expect(new Set(CASES.map(c => c.name)).size).toBe(CASES.length);
+    const all = [...CASES, ...PED_CASES].map(c => c.name);
+    expect(new Set(all).size).toBe(all.length);
   });
 
   it("has no snapshot file left over from a removed example or fixture", () => {
-    const names = new Set(CASES.flatMap(c => [
+    const names = new Set([...CASES.flatMap(c => [
       `${c.name}.svg`, `${c.name}.compact.svg`, `${c.name}.ushape.svg`, ...(c.fixture ? [`${c.name}.deidentified.svg`] : []),
-    ]));
+    ]), ...PED_CASES.map(c => `${c.name}.svg`)]);
     const files = existsSync(SNAPSHOTS) ? readdirSync(SNAPSHOTS) : [];
     expect(files.filter(f => !names.has(f))).toEqual([]);
   });
