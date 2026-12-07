@@ -9,14 +9,16 @@ import { Legend } from "@/components/Legend";
 import { chartTitle } from "@/pedigree/labels";
 import { CLINICAL_DETAIL_OPTIONS, clinicalDetailLines } from "@/pedigree/clinicalDetails";
 import { Field, Hint } from "./fields";
+import { WhereKeptSection } from "./WhereKeptSection";
 
-/** The Pedigree tab: the name, the chart title, the clinical details and the figure legend. */
+/** The Pedigree tab: the name, the chart title, the clinical details, where it is kept and the figure legend. */
 export function PedigreeTab({ pedigree, onManageTags }: { pedigree: Pedigree; onManageTags?: () => void }) {
   return (
     <>
       <NameField />
       <ChartTitleField />
       <ClinicalDetailsSection />
+      <WhereKeptSection />
       <div className="border-t pt-3">
         <Legend pedigree={pedigree} onManageTags={onManageTags} />
       </div>

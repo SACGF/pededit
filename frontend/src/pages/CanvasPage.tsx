@@ -38,11 +38,11 @@ const SMALL_SCREEN_NOTICE_KEY = "smallScreenNoticeDismissed";
  * so React keeps it mounted across that change and the undo history stays.
  */
 export default function CanvasPage() {
-  const { id, slug } = useParams<{ id: string; slug: string }>();
+  const { id, slug, localId } = useParams<{ id: string; slug: string; localId: string }>();
   const navigate = useNavigate();
-  const { activePedigreeId, example: openExampleInfo, createPedigree, createPedigreeFromData } = useAppStore();
+  const { activePedigreeId, example: openExampleInfo, device, createPedigree, createPedigreeFromData } = useAppStore();
   const example = slug === undefined ? undefined : exampleBySlug(slug);
-  const editorOpen = activePedigreeId !== null || openExampleInfo !== null;
+  const editorOpen = activePedigreeId !== null || openExampleInfo !== null || device !== null;
   const { pedigree, notice, setNotice, undo, uShapeView, wantTextTab } = usePedigreeFields("pedigree", "notice", "setNotice", "undo", "uShapeView", "wantTextTab");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [showMinimap, setShowMinimap] = useState(() => {
@@ -79,7 +79,7 @@ export default function CanvasPage() {
     return () => clearTimeout(timer);
   }, [notice, setNotice]);
 
-  const { notFound } = useEditorSession({ id, slug, example });
+  const { notFound } = useEditorSession({ id, slug, example, localId });
   const activeTitle = useAppStore(s => s.activeTitle) ?? undefined;
 
   if (slug !== undefined && !example) return <Navigate to="/" replace />;
@@ -87,7 +87,9 @@ export default function CanvasPage() {
   if (notFound) {
     return (
       <div className="flex h-screen items-center justify-center flex-col gap-3">
-        <p className="text-sm text-gray-500">Pedigree not found.</p>
+        <p className="text-sm text-gray-500">
+          {localId ? "No pedigree with this link is kept in this browser. A pedigree kept on a device opens only in the browser it was made in, and is gone once that browser's site data is cleared." : "Pedigree not found."}
+        </p>
         <Button variant="outline" size="sm" onClick={() => navigate("/")}>
           Go to home
         </Button>

@@ -7,6 +7,8 @@ import ChangelogPage from "./pages/ChangelogPage";
 import { GoogleAuthProvider } from "./components/GoogleAuthProvider";
 import GuidePage, { GuidesIndexPage } from "./pages/GuidePage";
 import YourDataPage, { YOUR_DATA_PATH } from "./pages/YourDataPage";
+import SharedPedigreePage from "./pages/SharedPedigreePage";
+import { SHARED_PATH } from "./io/share/encode";
 
 export default function App() {
   return (
@@ -22,6 +24,10 @@ export default function App() {
       <Route path="/p/:id" element={<CanvasPage />} />
       {/* The same element as /p/:id, so saving an example's copy does not remount the editor. */}
       <Route path="/example/:slug" element={<CanvasPage />} />
+      {/* Kept on this device only (#256); the same element, so moving it online or here keeps the editor. */}
+      <Route path="/local/:localId" element={<CanvasPage />} />
+      {/* A read-only pedigree carried in the link's fragment (#40). */}
+      <Route path={SHARED_PATH} element={<SharedPedigreePage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

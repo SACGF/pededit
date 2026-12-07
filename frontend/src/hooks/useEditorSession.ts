@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAppStore } from "../store/useAppStore";
+import { DeviceNotFound, useAppStore } from "../store/useAppStore";
 import { usePedigreeStore, usePedigreeFields } from "../store/usePedigreeStore";
 import { forgetRecentPedigree } from "../utils/recentPedigrees";
 import { requestErrorMessage } from "../api/errors";
@@ -13,24 +13,24 @@ const COPY_RETRY_DELAY_MS = 10_000;
 
 /**
  * What `CanvasPage` does to open, save and close the pedigree its URL
- * names: the example of `/example/<slug>` or the saved pedigree of
- * `/p/<id>`, auto-save, saving at once when the tab is hidden or closed,
+ * names: the example of `/example/<slug>`, the saved pedigree of
+ * `/p/<id>` or the one kept on this device at `/local/<id>`, auto-save, saving at once when the tab is hidden or closed,
  * emptying the editor on leaving, the pedigree list when signed in, and the
  * page title. True when the server has no pedigree with that id (or could
- * not be reached).
+ * not be reached), or this device none with that local id.
  */
-export function useEditorSession({ id, slug, example }: { id?: string; slug?: string; example?: ExamplePedigree }): { notFound: boolean } {
+export function useEditorSession({ id, slug, example, localId }: { id?: string; slug?: string; example?: ExamplePedigree; localId?: string }): { notFound: boolean } {
   const navigate = useNavigate();
   const {
-    isAuthenticated, activePedigreeId, example: openExampleInfo,
-    loadPedigrees, openPedigree, openExample, saveActivePedigree, closePedigree,
+    isAuthenticated, activePedigreeId, example: openExampleInfo, device,
+    loadPedigrees, openPedigree, openExample, openDevicePedigree, saveActivePedigree, closePedigree,
   } = useAppStore();
   const { isDirty, pedigree, setNotice } = usePedigreeFields("isDirty", "pedigree", "setNotice");
   // Failed creates of an example's copy so far, which spaces out the retries.
   const [copyRetries, setCopyRetries] = useState(0);
   // The id the server had no pedigree for; a different URL is not "not found".
   const [notFoundId, setNotFoundId] = useState<string | null>(null);
-  const notFound = id !== undefined && notFoundId === id;
+  const notFound = (id !== undefined && notFoundId === id) || (localId !== undefined && notFoundId === localId);
 
   // Draw the example named by the URL; nothing is saved until it is edited.
   useEffect(() => {
@@ -56,6 +56,17 @@ export function useEditorSession({ id, slug, example }: { id?: string; slug?: st
     });
   }, [id, openPedigree]);
 
+  // A pedigree kept on this device. Already in the editor: just moved here
+  // from the server ("Keep on this device only").
+  useEffect(() => {
+    if (!localId) return;
+    if (useAppStore.getState().device?.id === localId) return;
+    openDevicePedigree(localId).then(() => setNotFoundId(null), (err: unknown) => {
+      if (err instanceof DeviceNotFound) setNotFoundId(localId);
+      else setNotice({ kind: "error", text: "This browser would not open its storage, so the pedigree kept here cannot be shown. A private window cannot open pedigrees kept in an ordinary one." });
+    });
+  }, [localId, openDevicePedigree, setNotice]);
+
   // Leaving the editor (back to the landing page) empties it, so the next
   // pedigree opened does not flash the last one first.
   useEffect(() => () => closePedigree(), [closePedigree]);
@@ -72,7 +83,7 @@ export function useEditorSession({ id, slug, example }: { id?: string; slug?: st
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       if (!usePedigreeStore.getState().isDirty) return;
       const sent = useAppStore.getState().flushActivePedigree();
-      if (sent === "keepalive" && !useAppStore.getState().lastSaveFailed) return;
+      if ((sent === "keepalive" || sent === "stored") && !useAppStore.getState().lastSaveFailed) return;
       e.preventDefault();
       e.returnValue = "";
     };
@@ -91,6 +102,14 @@ export function useEditorSession({ id, slug, example }: { id?: string; slug?: st
   // visitor's own from then on; a failed create keeps the edits and retries.
   useEffect(() => {
     if (!isDirty) return;
+    if (device) {
+      const timer = setTimeout(() => {
+        saveActivePedigree().catch(() => {
+          setNotice({ kind: "error", text: "Not saved: this browser refused to store the pedigree, perhaps because its storage is full. Export it as a JSON file to keep your changes." });
+        });
+      }, AUTOSAVE_DELAY_MS);
+      return () => clearTimeout(timer);
+    }
     if (!activePedigreeId) {
       if (!openExampleInfo) return;
       const timer = setTimeout(() => {
@@ -106,7 +125,7 @@ export function useEditorSession({ id, slug, example }: { id?: string; slug?: st
     }
     const timer = setTimeout(() => { saveActivePedigree().catch(() => {}); }, AUTOSAVE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [pedigree, isDirty, activePedigreeId, openExampleInfo, copyRetries, saveActivePedigree, setNotice]);
+  }, [pedigree, isDirty, activePedigreeId, openExampleInfo, device, copyRetries, saveActivePedigree, setNotice]);
 
   // Load pedigree list for authenticated users
   useEffect(() => {

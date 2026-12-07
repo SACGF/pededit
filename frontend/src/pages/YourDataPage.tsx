@@ -26,6 +26,9 @@ export const YOUR_DATA_DESCRIPTION = "What PedEdit stores, where the server is, 
  * - de-identified export: `io/svg/deidentify.ts`;
  * - browser storage: `utils/recentPedigrees.ts`, the tokens in
  *   `store/useAppStore.ts`, `showMinimap` and `compactLayout` in `CanvasPage`;
+ * - pedigrees kept on this device (#256): `store/devicePedigrees.ts`
+ *   (IndexedDB, the localStorage journal, sessionStorage for a tab), and
+ *   read-only links: `io/share/encode.ts` (the pedigree after `#`);
  * - other sites: `components/GoogleAuthProvider.tsx` wraps the sign-in page
  *   only (`App.tsx`), so Google's script loads there and nowhere else, when
  *   a Google client ID is built in; error reports go to Rollbar when the
@@ -77,7 +80,33 @@ function YourData() {
       text: (
         <>
           Each pedigree is saved on the server at {host} as you edit it, with everything typed into it: names,
-          dates and notes. Imported files and edited examples are saved too.
+          dates and notes. Imported files and edited examples are saved too, unless you choose{" "}
+          <span className={name}>Keep on this device only</span>.
+        </>
+      ),
+    },
+    {
+      term: "On this device only",
+      text: (
+        <>
+          Chosen when you create or import a pedigree, or later on its Pedigree tab: the pedigree is stored in
+          this browser (its IndexedDB and local storage) and never sent to the server. It opens only in this
+          browser, at a link that works nowhere else, and is listed on the home page. Browsers can delete it:
+          clearing site data does, a private window forgets it when closed, and Safari deletes it after 7 days
+          without a visit, so export it to a file to keep a backup. With{" "}
+          <span className={name}>Don&apos;t keep after this tab closes</span> it is stored for that tab only, for a
+          shared computer. Deleting it from Pedigree settings removes it from the browser.
+        </>
+      ),
+    },
+    {
+      term: "Read-only links",
+      text: (
+        <>
+          <span className={name}>Copy read-only link</span>, on the Pedigree tab, puts the whole pedigree in the
+          link, after a <span className={name}>#</span>, which browsers never send to a server: opening it sends{" "}
+          {host} nothing of the pedigree. The link is the pedigree, so it stays wherever it is pasted (browser
+          history, chat, email); share it as you would the chart.
         </>
       ),
     },
@@ -129,8 +158,9 @@ function YourData() {
       text: (
         <>
           <span className={name}>Recent on this device</span> (links and titles of the last {RECENT_PEDIGREES_LIMIT} pedigrees opened
-          here), two display settings and, while signed in, your sign-in tokens. Anyone using this browser can
-          see that list; signing out removes your account&apos;s pedigrees from it.
+          here), two display settings, pedigrees kept on this device only and, while signed in, your sign-in
+          tokens. Anyone using this browser can see that list and open those pedigrees; signing out removes your
+          account&apos;s pedigrees from the list.
         </>
       ),
     },
@@ -148,7 +178,8 @@ function YourData() {
       term: "What is not done",
       text: (
         <>
-          No analytics, advertising or tracking. Pedigrees go only to {host}; exports are made in your browser.
+          No analytics, advertising or tracking. Pedigrees go only to {host}, and pedigrees kept on this device
+          nowhere; exports are made in your browser.
           Requests pass through Cloudflare for protection from attacks, which stores no pedigrees.{" "}
           {GOOGLE_CLIENT_ID
             ? "The only script from another site is Google's sign-in, on the Sign in page, and no pedigree is sent to it."

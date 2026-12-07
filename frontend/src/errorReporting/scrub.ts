@@ -68,6 +68,8 @@ const ROUTES: [RegExp, string][] = [
   [/^\/guides\/[^/]+\/?$/, "/guides/[slug]"],
   [/^\/example\/[^/]+\/?$/, "/example/[slug]"],
   [/^\/p\/[^/]+\/?$/, `/p/${ID_PLACEHOLDER}`],
+  [/^\/local\/[^/]+\/?$/, `/local/${ID_PLACEHOLDER}`],
+  [/^\/shared\/?$/, "/shared"],
 ];
 
 /** The route pattern for a path: `/p/[id]`, never the pedigree's link. */

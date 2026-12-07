@@ -58,7 +58,7 @@ interface ToolbarProps {
 export function Toolbar({ onSettingsClick, onExportSvgClick, onMenuClick }: ToolbarProps) {
   const { addIndividual, undo, redo, past, future, pedigree, resetLayout, uShapeView, setNotice, wantTextTab } = usePedigreeFields("addIndividual", "undo", "redo", "past", "future", "pedigree", "resetLayout", "uShapeView", "setNotice", "wantTextTab");
   // An example drawn before its first edit (#151) is in the editor too.
-  const hasPedigree = useAppStore(s => s.activePedigreeId !== null || s.example !== null);
+  const hasPedigree = useAppStore(s => s.activePedigreeId !== null || s.example !== null || s.device !== null);
   const hasPins = Object.keys(pedigree.pinnedPositions ?? {}).length > 0;
   const activeTitle = useAppStore(s => s.activeTitle) ?? undefined;
   const small = useSmallScreen();

@@ -80,6 +80,8 @@ describe("routes and script URLs", () => {
     expect(routeOf("/p/anything-at-all/")).toBe("/p/[id]");
     expect(routeOf("/")).toBe("/");
     expect(routeOf("/example/targaryen")).toBe("/example/[slug]");
+    expect(routeOf(`/local/${UUID}`)).toBe("/local/[id]");
+    expect(routeOf("/shared")).toBe("/shared");
     expect(routeOf(`/example/${NAME}`)).toBe("/example/[slug]");
     expect(routeOf("/guides/consanguinity")).toBe("/guides/[slug]");
     expect(routeOf("/auth/github/callback")).toBe("/auth/github/callback");

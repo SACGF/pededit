@@ -4,6 +4,8 @@
 
 No account is needed. Creating a pedigree while signed out saves it on the server at its own link, https://pededit.com/p/<id>, and that link is the only key: anyone who has it can open and change the pedigree, so it should be bookmarked and shared with care. Signing in with Google or GitHub is optional and only adds a list of your pedigrees and a saved library of conditions and tags.
 
+A pedigree can instead be kept on the user's own device only ("Keep on this device only" on the home page): stored in that browser and never sent to the server. A read-only link, https://pededit.com/shared#data=<...>, carries a whole pedigree after the `#`, which browsers never send to a server: the PedEdit JSON envelope (format below, without `exportedAt`), gzipped and base64url-encoded without padding. Opening it shows the chart and offers to keep a copy.
+
 What it does:
 
 - Draws NSGC symbols (Bennett et al. 2008 and the 2022 revision): affected and carrier status for several conditions in one chart, deceased, pregnancies and losses, adoption, twins, consanguinity, donors and surrogates, proband and consultand, gender identity.

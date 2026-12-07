@@ -87,6 +87,8 @@ checked by `npm run check` (`scripts/check-doc-paths.mjs`).
 | Guides (symbols, how to draw, consanguinity, practice families) | #202 | `frontend/src/guides/` | `frontend/AGENTS.md` |
 | Prerendered pages, `llms.txt`, published JSON docs | #25, #200 | `frontend/src/prerender.tsx` | `frontend/AGENTS.md` |
 | Your data page | #203 | `frontend/src/pages/YourDataPage.tsx` | `frontend/AGENTS.md`, `backend/AGENTS.md` |
+| Pedigrees kept on this device only, moving them online and back | #256 | `frontend/src/store/devicePedigrees.ts`, `frontend/src/components/panel/WhereKeptSection.tsx` | `frontend/AGENTS.md` |
+| Read-only links with the pedigree in the URL fragment | #40 | `frontend/src/io/share/encode.ts`, `frontend/src/pages/SharedPedigreePage.tsx` | `frontend/AGENTS.md` |
 | Error reporting (Rollbar, allowlisted) | #49 | `frontend/src/errorReporting/scrub.ts`, `backend/peded/error_reporting.py` | `frontend/AGENTS.md`, `backend/AGENTS.md` |
 | Deploy, backups, rate limits, releases and rollback | #47, #48 | `deploy/` | `deploy/AGENTS.md`, `INSTALL.md` |
 

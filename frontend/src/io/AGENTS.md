@@ -182,6 +182,18 @@ Test corpus: `test-data/ped/` (simple, edge_cases, malformed, consanguineous,
 large). `large/kinship2_sample.ped` is the kinship2 reference family. Tests are
 in `io/__tests__/` (parser, validator, converter, exporter, roundtrip).
 
+## share/ — read-only links (#40)
+
+- `encode.ts`: a pedigree in a link, `/shared#data=<base64url>`, the
+  JSON export's envelope (`format`, `version`, `title`, `pedigree`, no
+  `exportedAt`) gzipped with `CompressionStream` and written base64url
+  without padding. It is the one definition of the format: the server's
+  `?data=` render endpoint (#38) and anything else that reads a link use
+  the same. Decoding goes through `importJson`, so a link is checked as a
+  file is; a bad link is "missing", "corrupt" (cut short, as chat apps do
+  to long links) or "invalid", each with its own message on the page.
+  About 0.4 KB for a family of five and 4.4 KB for House Targaryen (96).
+
 ## svg/ — figure export
 
 - `svgExporter.tsx` draws everything from the scene (`buildScene`, #143,

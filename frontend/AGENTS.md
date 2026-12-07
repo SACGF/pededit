@@ -123,6 +123,30 @@ lazy chunk loaded.
   per browser and never sent to the server. Signing in (Google or GitHub)
   only adds the "Your pedigrees" list and "My library" of conditions and
   tags.
+- **On this device only** (#256, `store/devicePedigrees.ts`): a pedigree
+  made with "Keep on this device only" (landing page, for Create blank,
+  type PED and Import) is stored in the browser and opened at
+  `/local/<id>`; no request carries it. `useAppStore.device` is set and
+  `activePedigreeId` is null, so every save path branches on it:
+  `saveActivePedigree` writes IndexedDB, `flushActivePedigree` writes a
+  synchronous localStorage journal (returns "stored"), rename and delete go
+  to the device store. "Don't keep after this tab closes" keeps it in
+  sessionStorage instead. The landing page lists every one under "On this
+  device only" (not Recent on this device, which drops old entries: the
+  list is the only way back). The Pedigree tab's "Where it is kept"
+  (`panel/WhereKeptSection.tsx`) moves a pedigree online
+  (`moveActiveOnline`: create on the server, then delete here) or here
+  (`moveActiveToDevice`: store here, then delete the server copy; a failed
+  delete leaves both and says so), and copies a read-only link. Both moves
+  keep the editor mounted (same element for `/p/:id` and `/local/:localId`)
+  and set the new id before navigating, so nothing is fetched again. The
+  `on-device` flow checks that no request to `/api/pedigrees/` is made.
+  On-device pedigrees are not in "Your pedigrees" when signed in.
+- **Read-only links** (#40, `io/share/encode.ts`, `pages/SharedPedigreePage.tsx`):
+  `/shared#data=...`, the pedigree as the JSON export's envelope, gzipped,
+  base64url, after `#` so the server never receives it; read back through
+  `importJson`. The page draws the export figure and offers "Keep a copy
+  on this device", "Save a copy online" and "Download JSON".
 - `Individual.sex` is biological sex and drives every genetic calculation;
   an optional `genderIdentity` can change only the symbol drawn (#26,
   `pedigree/gender.ts`, see `claude/nsgc_nomenclature.md`, "Where we differ on purpose").

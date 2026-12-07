@@ -7,6 +7,8 @@ import type { ExamplePedigree } from "../data/examples";
 import { DEFAULT_PEDIGREE_NAME } from "../pedigree/labels";
 import { repairShape } from "../io/json/schemaCheck";
 import { layoutToSave, restoreSavedLayout } from "../pedigree/savedLayout";
+import { askToPersist, deviceStore } from "./devicePedigrees";
+import { withCurrentNotation } from "../pedigree/notation";
 
 interface AppState {
   // ── Auth ───────────────────────────────────────────────────────────────────
@@ -26,6 +28,12 @@ interface AppState {
    * pedigree, which sets `activePedigreeId` and clears this.
    */
   example: { slug: string; label: string } | null;
+  /**
+   * The open pedigree is kept on this device only (#256, `/local/<id>`):
+   * saved to the browser, never to the server. `activePedigreeId` is null.
+   * `tabOnly`: kept in this tab only, gone when it closes.
+   */
+  device: { id: string; tabOnly: boolean } | null;
 
   // ── Actions ────────────────────────────────────────────────────────────────
   googleLogin: (credential: string) => Promise<void>;
@@ -48,6 +56,19 @@ interface AppState {
    * the last one.
    */
   closePedigree: () => void;
+  /** Open a pedigree kept on this device; rejects with `DeviceNotFound` when this browser has none with that id. */
+  openDevicePedigree: (id: string) => Promise<void>;
+  /** Keep a new pedigree on this device only, blank or with `data`; the id for `/local/<id>`. */
+  createDevicePedigree: (title: string, data?: Pedigree, options?: { tabOnly?: boolean }) => Promise<string>;
+  deleteDevicePedigree: (id: string) => Promise<void>;
+  /** The open on-device pedigree saved online and removed from this device; the new `/p/<id>`. */
+  moveActiveOnline: () => Promise<string>;
+  /**
+   * The open online pedigree kept on this device instead, then deleted from
+   * the server; the new `/local/<id>`. If the delete fails the device copy
+   * stays open and the error is thrown, so the caller can say both exist.
+   */
+  moveActiveToDevice: (options?: { tabOnly?: boolean }) => Promise<string>;
   createPedigree: (title: string) => Promise<string>;
   createPedigreeFromData: (title: string, data: Pedigree) => Promise<string>;
   deletePedigree: (id: string) => Promise<void>;
@@ -60,7 +81,7 @@ interface AppState {
    * these edits), "request" for an ordinary save that a close may cut off,
    * "none" when nothing needed saving.
    */
-  flushActivePedigree: () => "keepalive" | "request" | "none";
+  flushActivePedigree: () => "keepalive" | "request" | "stored" | "none";
   /** The last save attempt failed (offline, server error). Cleared by a save that works. */
   lastSaveFailed: boolean;
   renamePedigree: (id: string, title: string) => Promise<void>;
@@ -178,6 +199,11 @@ async function createExampleCopy() {
   markSaved(pedigree);
 }
 
+/** No pedigree with this id is kept on this device. */
+export class DeviceNotFound extends Error {
+  constructor() { super("This pedigree is not on this device"); }
+}
+
 /** After a save of `saved`: clean only when nothing was edited while it ran. */
 function markSaved(saved: Pedigree) {
   if (usePedigreeStore.getState().pedigree === saved) usePedigreeStore.setState({ isDirty: false });
@@ -191,6 +217,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   activePedigreeId: null,
   activeTitle: null,
   example: null,
+  device: null,
   lastSaveFailed: false,
 
   googleLogin: async (credential) => {
@@ -210,8 +237,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   logout: async () => {
-    const { activePedigreeId, example } = get();
-    if ((activePedigreeId || example) && usePedigreeStore.getState().isDirty) {
+    const { activePedigreeId, example, device } = get();
+    if ((activePedigreeId || example || device) && usePedigreeStore.getState().isDirty) {
       await get().saveActivePedigree();
     }
     // The account's pedigrees leave "Recent on this device": their links no
@@ -222,7 +249,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
     usePedigreeStore.getState().reset();
-    set({ user: null, isAuthenticated: false, pedigrees: [], activePedigreeId: null, activeTitle: null, example: null });
+    set({ user: null, isAuthenticated: false, pedigrees: [], activePedigreeId: null, activeTitle: null, example: null, device: null });
   },
 
   deleteAccount: async () => {
@@ -233,7 +260,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
     usePedigreeStore.getState().reset();
-    set({ user: null, isAuthenticated: false, pedigrees: [], activePedigreeId: null, activeTitle: null, example: null });
+    set({ user: null, isAuthenticated: false, pedigrees: [], activePedigreeId: null, activeTitle: null, example: null, device: null });
   },
 
   fetchMe: async () => {
@@ -254,8 +281,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   openPedigree: async (id) => {
-    const { activePedigreeId, example } = get();
-    if ((example || (activePedigreeId && activePedigreeId !== id)) && usePedigreeStore.getState().isDirty) {
+    const { activePedigreeId, example, device } = get();
+    if ((example || device || (activePedigreeId && activePedigreeId !== id)) && usePedigreeStore.getState().isDirty) {
       await get().saveActivePedigree();
     }
     const seq = ++openSeq;
@@ -266,14 +293,70 @@ export const useAppStore = create<AppState>()((set, get) => ({
     const restored = restoreSavedLayout(opened, data.layout);
     usePedigreeStore.getState().initialize(opened);
     if (!restored) saveLayoutOfOpened(id, seq, opened);
-    set({ activePedigreeId: id, activeTitle: data.title ?? null, example: null, lastSaveFailed: false });
+    set({ activePedigreeId: id, activeTitle: data.title ?? null, example: null, device: null, lastSaveFailed: false });
     recordRecentPedigree(id, data.title ?? DEFAULT_PEDIGREE_NAME);
+  },
+
+  openDevicePedigree: async (id) => {
+    const { activePedigreeId, example, device } = get();
+    if ((example || activePedigreeId || (device && device.id !== id)) && usePedigreeStore.getState().isDirty) {
+      await get().saveActivePedigree();
+    }
+    const seq = ++openSeq;
+    const record = await deviceStore().get(id);
+    if (seq !== openSeq) return;
+    if (!record) throw new DeviceNotFound();
+    const opened = normalise(structuredClone(record.data));
+    restoreSavedLayout(opened, record.layout);
+    usePedigreeStore.getState().initialize(opened);
+    set({ activePedigreeId: null, activeTitle: record.title, example: null, device: { id, tabOnly: !!record.tabOnly }, lastSaveFailed: false });
+  },
+
+  createDevicePedigree: async (title, data, options = {}) => {
+    const pedigree = data ?? withCurrentNotation<Pedigree>({ individuals: [], partnerships: [], parentOf: {}, siblingOrder: { mode: "insertion", affectedFirst: false } });
+    if (!options.tabOnly) askToPersist();
+    return (await deviceStore().create(title, pedigree, { tabOnly: options.tabOnly })).id;
+  },
+
+  deleteDevicePedigree: async (id) => {
+    await deviceStore().delete(id);
+    if (get().device?.id === id) set({ device: null, activeTitle: null });
+  },
+
+  moveActiveOnline: async () => {
+    const { device, activeTitle } = get();
+    if (!device) throw new Error("No pedigree on this device is open");
+    const pedigree = usePedigreeStore.getState().getPedigree();
+    const { data: created } = await pedigreeApi.createWithData(activeTitle ?? DEFAULT_PEDIGREE_NAME, pedigree);
+    // A large pedigree's layout, so the server copy opens without laying it out; only time is lost if it fails.
+    const layout = layoutToSave(pedigree);
+    if (layout) await pedigreeApi.update(created.id, { layout }).catch(() => {});
+    await deviceStore().delete(device.id);
+    recordRecentPedigree(created.id, created.title);
+    if (get().isAuthenticated) set(s => ({ pedigrees: [created, ...s.pedigrees] }));
+    set({ device: null, activePedigreeId: created.id, activeTitle: created.title });
+    markSaved(pedigree);
+    return created.id;
+  },
+
+  moveActiveToDevice: async (options = {}) => {
+    const { activePedigreeId, activeTitle } = get();
+    if (!activePedigreeId) throw new Error("No online pedigree is open");
+    const pedigree = usePedigreeStore.getState().getPedigree();
+    if (!options.tabOnly) askToPersist();
+    const made = await deviceStore().create(activeTitle ?? DEFAULT_PEDIGREE_NAME, pedigree, { tabOnly: options.tabOnly, layout: layoutToSave(pedigree) });
+    set({ activePedigreeId: null, device: { id: made.id, tabOnly: !!options.tabOnly } });
+    markSaved(pedigree);
+    await pedigreeApi.delete(activePedigreeId);
+    forgetRecentPedigree(activePedigreeId);
+    set(s => ({ pedigrees: s.pedigrees.filter(p => p.id !== activePedigreeId) }));
+    return made.id;
   },
 
   openExample: (ex) => {
     openSeq++;
     usePedigreeStore.getState().initialize(normalise(structuredClone(ex.data)));
-    set({ activePedigreeId: null, activeTitle: ex.label, example: { slug: ex.slug, label: ex.label }, lastSaveFailed: false });
+    set({ activePedigreeId: null, activeTitle: ex.label, example: { slug: ex.slug, label: ex.label }, device: null, lastSaveFailed: false });
   },
 
   closePedigree: () => {
@@ -283,7 +366,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
     get().flushActivePedigree();
     openSeq++;
     usePedigreeStore.getState().reset();
-    set({ activePedigreeId: null, activeTitle: null, example: null });
+    set({ activePedigreeId: null, activeTitle: null, example: null, device: null });
   },
 
   createPedigree: async (title) => {
@@ -313,7 +396,18 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   saveActivePedigree: async () => {
-    const { activePedigreeId, example } = get();
+    const { activePedigreeId, example, device, activeTitle } = get();
+    if (device) {
+      const pedigree = usePedigreeStore.getState().getPedigree();
+      try {
+        await deviceStore().save(device.id, { data: pedigree, title: activeTitle ?? DEFAULT_PEDIGREE_NAME, layout: layoutToSave(pedigree) });
+      } catch (err) {
+        set({ lastSaveFailed: true });
+        throw err;
+      }
+      markSaved(pedigree);
+      return;
+    }
     if (!activePedigreeId && example) {
       copyRequest ??= createExampleCopy().finally(() => { copyRequest = null; });
       await copyRequest;
@@ -331,9 +425,16 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   flushActivePedigree: () => {
-    const { activePedigreeId, example } = get();
+    const { activePedigreeId, example, device, activeTitle } = get();
     const { isDirty, pedigree } = usePedigreeStore.getState();
     if (!isDirty) return "none";
+    if (device) {
+      // Synchronous, so it is stored before the tab goes (`DeviceStore.flush`).
+      const stored = deviceStore().flush(device.id, { data: pedigree, title: activeTitle ?? DEFAULT_PEDIGREE_NAME, layout: layoutToSave(pedigree) });
+      if (stored) markSaved(pedigree);
+      else set({ lastSaveFailed: true });
+      return stored ? "stored" : "none";
+    }
     if (!activePedigreeId) {
       if (!example) return "none";
       // The copy's id is only known from the answer, so this cannot be a
@@ -372,8 +473,13 @@ export const useAppStore = create<AppState>()((set, get) => ({
 
   renameActivePedigree: async (title) => {
     const name = title.trim();
-    const { activePedigreeId, example, activeTitle } = get();
+    const { activePedigreeId, example, activeTitle, device } = get();
     if (!name || name === activeTitle) return;
+    if (device) {
+      await deviceStore().save(device.id, { title: name });
+      set({ activeTitle: name });
+      return;
+    }
     if (activePedigreeId) return get().renamePedigree(activePedigreeId, name);
     if (!example) return;
     set({ example: { ...example, label: name }, activeTitle: name });

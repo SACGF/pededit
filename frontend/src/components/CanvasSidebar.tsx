@@ -40,7 +40,7 @@ const REPO_URL = "https://github.com/SACGF/pededit";
 export function CanvasSidebar({ open, onImportClick }: { open: boolean; onImportClick: () => void }) {
   const navigate = useNavigate();
   const {
-    isAuthenticated, pedigrees, activePedigreeId, example: openExampleInfo,
+    isAuthenticated, pedigrees, activePedigreeId, example: openExampleInfo, device,
     createPedigree, logout, saveActivePedigree, renamePedigree,
   } = useAppStore();
   const { isDirty, setNotice, uShapeView } = usePedigreeFields("isDirty", "setNotice", "uShapeView");
@@ -93,6 +93,15 @@ export function CanvasSidebar({ open, onImportClick }: { open: boolean; onImport
       </div>
 
       <div className="p-3 flex-1 overflow-y-auto">
+        {/* Kept on this device (#256): where it is, and that a backup is up to the user. */}
+        {device && (
+          <p className="mb-3 text-[10px] text-gray-600 leading-relaxed" data-testid="device-notice">
+            {device.tabOnly
+              ? "This pedigree is kept in this tab only and was never sent to the server. Closing the tab deletes it: export it to keep it."
+              : "This pedigree is kept in this browser only and was never sent to the server. Browsers can delete site data, so export it to a JSON file now and then to keep a backup."}
+            {" "}Where it is kept can be changed on the Pedigree tab.
+          </p>
+        )}
         {isAuthenticated ? (
           <>
             <Button size="sm" className="w-full mb-1 h-7 text-xs" onClick={handleNew}>
@@ -142,7 +151,7 @@ export function CanvasSidebar({ open, onImportClick }: { open: boolean; onImport
         ) : (
           <div className="text-[10px] text-gray-400 leading-relaxed">
             <p className="mb-2">
-              {openExampleInfo
+              {device ? <>The home page lists it under "On this device only" in this browser.</> : openExampleInfo
                 ? "This example is not saved. Change anything and it is saved as your own copy, at a new URL that you can bookmark or share."
                 : <>This pedigree is saved at this URL and nowhere else. Bookmark it or copy the link to come back to it.
                   The home page also lists it under "Recent on this device" in this browser.</>}

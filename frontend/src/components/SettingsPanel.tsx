@@ -44,11 +44,18 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
   const { pedigree, updateSiblingOrderSettings, updateCanvasSettings, uShapeView } = usePedigreeFields("pedigree", "updateSiblingOrderSettings", "updateCanvasSettings", "uShapeView");
   const { mode, affectedFirst } = pedigree.siblingOrder;
   const canvasSettings = pedigree.canvasSettings ?? { nodesMoveable: false, snapToGrid: false, snapGridSize: DEFAULT_SNAP_GRID_SIZE };
-  const { activePedigreeId, pedigrees, deletePedigree } = useAppStore();
+  const { activePedigreeId, pedigrees, deletePedigree, device, deleteDevicePedigree } = useAppStore();
   const navigate = useNavigate();
   const [deleteExpanded, setDeleteExpanded] = useState(false);
 
   async function handleDeletePedigree() {
+    if (device) {
+      await deleteDevicePedigree(device.id);
+      setDeleteExpanded(false);
+      onClose();
+      navigate("/");
+      return;
+    }
     if (!activePedigreeId) return;
     const remaining = pedigrees.filter(p => p.id !== activePedigreeId);
     await deletePedigree(activePedigreeId);
@@ -266,7 +273,7 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
               onChange={on => updateSiblingOrderSettings({ affectedFirst: on })}
             />
           </div>
-          {activePedigreeId && (
+          {(activePedigreeId || device) && (
             <div className="border-t pt-4">
               <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
                 Danger zone

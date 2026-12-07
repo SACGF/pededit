@@ -14,9 +14,16 @@ import { requestErrorMessage } from "../api/errors";
 import { YOUR_DATA_PATH } from "./YourDataPage";
 import type { PedigreeMeta } from "../api/client";
 import { DEFAULT_PEDIGREE_NAME } from "../pedigree/labels";
+import { deviceStore, type DevicePedigreeMeta } from "../store/devicePedigrees";
 
 export default function LandingPage() {
-  const { isAuthenticated, user, fetchMe, createPedigree, createPedigreeFromData, logout, pedigrees, loadPedigrees } = useAppStore();
+  const { isAuthenticated, user, fetchMe, createPedigree, createPedigreeFromData, createDevicePedigree, logout, pedigrees, loadPedigrees } = useAppStore();
+  // Where a new or imported pedigree is kept (#256): on the server by
+  // default, or in this browser only, and then perhaps only for this tab.
+  const [onDevice, setOnDevice] = useState(false);
+  const [tabOnly, setTabOnly] = useState(false);
+  const deviceOptions = { tabOnly };
+  const deviceFailed = "This browser refused to store the pedigree. A private window or blocked site data can do this; untick \"Keep on this device only\" to save it online.";
   const navigate = useNavigate();
   const [importOpen, setImportOpen] = useState(false);
   const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
@@ -52,10 +59,10 @@ export default function LandingPage() {
     setLoading("blank");
     setCreateError(null);
     try {
-      const id = await createPedigree(DEFAULT_PEDIGREE_NAME);
-      navigate(`/p/${id}`);
+      if (onDevice) navigate(`/local/${await createDevicePedigree(DEFAULT_PEDIGREE_NAME, undefined, deviceOptions)}`);
+      else navigate(`/p/${await createPedigree(DEFAULT_PEDIGREE_NAME)}`);
     } catch (err) {
-      setCreateError(requestErrorMessage(err, "Could not create the pedigree. Check your connection and try again."));
+      setCreateError(onDevice ? deviceFailed : requestErrorMessage(err, "Could not create the pedigree. Check your connection and try again."));
     } finally {
       setLoading(null);
     }
@@ -66,11 +73,13 @@ export default function LandingPage() {
     setLoading("import");
     setCreateError(null);
     try {
-      const id = await createPedigree(DEFAULT_PEDIGREE_NAME);
+      const path = onDevice
+        ? `/local/${await createDevicePedigree(DEFAULT_PEDIGREE_NAME, undefined, deviceOptions)}`
+        : `/p/${await createPedigree(DEFAULT_PEDIGREE_NAME)}`;
       usePedigreeStore.getState().wantTextTab(true);
-      navigate(`/p/${id}`);
+      navigate(path);
     } catch (err) {
-      setCreateError(requestErrorMessage(err, "Could not create the pedigree. Check your connection and try again."));
+      setCreateError(onDevice ? deviceFailed : requestErrorMessage(err, "Could not create the pedigree. Check your connection and try again."));
     } finally {
       setLoading(null);
     }
@@ -80,18 +89,20 @@ export default function LandingPage() {
     if (!pending.length) return;
     setLoading("import");
     setCreateError(null);
-    let lastId: string | null = null;
+    let lastPath: string | null = null;
     try {
       for (const { title, pedigree } of pending) {
-        lastId = await createPedigreeFromData(title, pedigree);
+        lastPath = onDevice
+          ? `/local/${await createDevicePedigree(title, pedigree, deviceOptions)}`
+          : `/p/${await createPedigreeFromData(title, pedigree)}`;
       }
     } catch (err) {
-      setCreateError(requestErrorMessage(err, "Could not save the imported pedigree. Check your connection and try again."));
-      lastId = null;
+      setCreateError(onDevice ? deviceFailed : requestErrorMessage(err, "Could not save the imported pedigree. Check your connection and try again."));
+      lastPath = null;
     } finally {
       setLoading(null);
     }
-    if (lastId) navigate(`/p/${lastId}`);
+    if (lastPath) navigate(lastPath);
   };
 
   return (
@@ -179,15 +190,37 @@ export default function LandingPage() {
           {createError && (
             <p role="alert" data-testid="create-error" className="-mt-8 mb-10 text-sm text-red-600 max-w-xl">{createError}</p>
           )}
+          {/* Where the next pedigree is kept (#256) */}
+          <div className="-mt-8 mb-10 space-y-1 text-sm" data-testid="keep-on-device">
+            <label className="flex items-center gap-2 cursor-pointer w-fit">
+              <input type="checkbox" checked={onDevice} onChange={e => setOnDevice(e.target.checked)} data-testid="keep-on-device-box" />
+              <span>Keep on this device only</span>
+            </label>
+            {onDevice && (
+              <>
+                <label className="flex items-center gap-2 cursor-pointer w-fit ml-6">
+                  <input type="checkbox" checked={tabOnly} onChange={e => setTabOnly(e.target.checked)} data-testid="tab-only-box" />
+                  <span>Don't keep after this tab closes</span>
+                </label>
+                <p className="ml-6 text-xs text-gray-500 max-w-xl">
+                  {tabOnly
+                    ? "The pedigree is stored in this tab only and never sent to the server. Closing the tab deletes it: export it first to keep it. For a shared or public computer."
+                    : "The pedigree is stored in this browser only and never sent to the server. It opens only here, and browsers can delete site data (Safari after 7 days without a visit), so export it to a file now and then to keep a backup."}
+                </p>
+              </>
+            )}
+          </div>
           {/* Pointer to /your-data */}
           <p className="-mt-7 mb-10 text-xs text-gray-400">
-            Pedigrees are saved on this server.{" "}
+            {onDevice ? "This pedigree will stay in this browser." : "Pedigrees are saved on this server."}{" "}
             <Link to={YOUR_DATA_PATH} className="underline underline-offset-2 hover:text-gray-600">
               What is stored and who can read it
             </Link>
           </p>
 
           {listsReady && <MyPedigrees pedigrees={owned} />}
+
+          <OnThisDeviceOnly disabled={loading !== null} />
 
           {/* Recent on this device: per browser, no account needed */}
           {/* Keyed on sign-in so Delete account's forgotten pedigrees leave the list. */}
@@ -273,6 +306,69 @@ export default function LandingPage() {
         onImport={handleImport}
         onStartText={handleStartText}
       />
+    </div>
+  );
+}
+
+/**
+ * Every pedigree kept in this browser (#256), however old: unlike Recent on
+ * this device it is the only way back to one, since its link opens nowhere
+ * else. A pedigree kept for one tab is listed in that tab only.
+ */
+function OnThisDeviceOnly({ disabled }: { disabled: boolean }) {
+  const navigate = useNavigate();
+  const [kept, setKept] = useState<DevicePedigreeMeta[] | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const refresh = () => { deviceStore().list().then(setKept, () => setKept([])); };
+  useEffect(refresh, []);
+  if (!kept?.length) return null;
+  const remove = async (id: string) => {
+    await deviceStore().delete(id);
+    setConfirming(null);
+    refresh();
+  };
+  return (
+    <div className="mb-10" data-testid="on-this-device-only">
+      <p className="text-sm text-gray-400 uppercase tracking-wider mb-1">
+        On this device only
+      </p>
+      <p className="text-xs text-gray-400 mb-3">
+        Kept in this browser and never sent to the server. Export them to a file to keep a backup: browsers can delete site data.
+      </p>
+      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1">
+        {kept.map(p => (
+          <li key={p.id} className="flex items-stretch gap-1">
+            {confirming === p.id ? (
+              <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded border text-xs">
+                <span className="flex-1">Delete {p.title || DEFAULT_PEDIGREE_NAME} from this device? It cannot be undone.</span>
+                <button className="text-red-600 underline" onClick={() => remove(p.id)}>Delete</button>
+                <button className="underline" onClick={() => setConfirming(null)}>Cancel</button>
+              </div>
+            ) : (
+              <>
+                <button
+                  className="flex-1 min-w-0 text-left px-3 py-2 rounded border hover:bg-gray-50 transition-colors disabled:opacity-50"
+                  onClick={() => navigate(`/local/${p.id}`)}
+                  disabled={disabled}
+                >
+                  <span className="block text-sm font-medium truncate">{p.title || DEFAULT_PEDIGREE_NAME}</span>
+                  <span className="block text-xs text-gray-400">
+                    {p.tabOnly ? "This tab only, changed " : "Changed "}{new Date(p.updated).toLocaleDateString()}
+                  </span>
+                </button>
+                <button
+                  className="px-2 text-sm text-gray-400 hover:text-black rounded border hover:bg-gray-50 transition-colors"
+                  onClick={() => setConfirming(p.id)}
+                  aria-label={`Delete ${p.title || DEFAULT_PEDIGREE_NAME} from this device`}
+                  title="Delete from this device"
+                >
+                  ×
+                </button>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
