@@ -225,11 +225,11 @@ const reproduction = build(
   [
     // A couple's pregnancies and losses, every life status.
     M("h0"), F("w0"),
-    U("l1", { lifeStatus: "pregnancy", age: "20 wk" }),
-    F("l2", { lifeStatus: "pregnancy", affected: true }),
-    U("l3", { lifeStatus: "miscarriage", age: "8 wk" }),
+    U("l1", { lifeStatus: "pregnancy", gestationalAge: "20 wk" }),
+    F("l2", { lifeStatus: "pregnancy", affected: true, lmp: "2026-07-01" }),
+    U("l3", { lifeStatus: "miscarriage", gestationalAge: "< 10 wk" }),
     M("l4", { lifeStatus: "termination", affected: true }),
-    F("l5", { lifeStatus: "stillbirth", age: "32 wk" }),
+    F("l5", { lifeStatus: "stillbirth", gestationalAge: "32 wk" }),
     U("l6", { lifeStatus: "ectopic" }),
     M("l7", { lifeStatus: "miscarriage", carrier: true }),
     // A single known parent: the editor's placeholder partner.

@@ -34,6 +34,7 @@ checked by `npm run check` (`scripts/check-doc-paths.mjs`).
 | Relatedness: kinship, inbreeding, named relationships, coefficients on the chart | #32, #85, #86, #87, #90, #134 | `layout-engine/src/kinship.ts`, `frontend/src/pedigree/relationship.ts` | `layout-engine/AGENTS.md`, `frontend/src/pedigree/AGENTS.md` |
 | Consanguinity text above the double line, ended relationships | #97, #98, #109 | `frontend/src/pedigree/consanguinityLabel.ts` | `frontend/src/pedigree/AGENTS.md` |
 | Chart title, approximate age, long names | #20, #68 | `frontend/src/pedigree/labels.ts` | `frontend/src/pedigree/AGENTS.md` |
+| Gestational age and LMP under a pregnancy or loss | #112 | `frontend/src/pedigree/lifeStatus.ts` (`pregnancyTexts`) | `frontend/src/pedigree/AGENTS.md` |
 | Age of onset | #93 | `frontend/src/pedigree/onset.ts` | `frontend/src/pedigree/AGENTS.md` |
 | Notes on the chart | #219 | `frontend/src/pedigree/labels.ts` (`noteLines`), `frontend/src/pedigree/scene.ts` (`rowYs`) | `frontend/src/pedigree/AGENTS.md` |
 | Pedigree numbers (I-1, II-3) | #8 | `frontend/src/pedigree/numbering.ts` | `frontend/src/pedigree/AGENTS.md` |

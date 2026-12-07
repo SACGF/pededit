@@ -152,11 +152,11 @@ describe("coefficients on the figure (#86)", () => {
     expect(bare.join(" ")).not.toContain("first cousins");
   });
 
-  it("the CSV always has F as a decimal in its last column", () => {
+  it("the CSV always has F as a decimal in its own column", () => {
     const [header, ...rows] = exportCsv(cousins()).split("\n");
-    expect(header!.split(",").at(-1)).toBe("inbreeding_coefficient");
-    const last = (id: string) => JSON.parse(`[${rows.find(r => r.includes(`"${id}"`))}]`).at(-1);
-    expect(last("z")).toBe("0.0625");
-    expect(last("k1")).toBe("0");
+    const col = header!.split(",").indexOf("inbreeding_coefficient");
+    const f = (id: string) => JSON.parse(`[${rows.find(r => r.includes(`"${id}"`))}]`)[col];
+    expect(f("z")).toBe("0.0625");
+    expect(f("k1")).toBe("0");
   });
 });

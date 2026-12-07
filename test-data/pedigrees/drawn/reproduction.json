@@ -22,14 +22,15 @@
         "affected": false,
         "sibOrder": 0,
         "lifeStatus": "pregnancy",
-        "age": "20 wk"
+        "gestationalAge": "20 wk"
       },
       {
         "id": "l2",
         "sex": "female",
         "affected": true,
         "sibOrder": 1,
-        "lifeStatus": "pregnancy"
+        "lifeStatus": "pregnancy",
+        "lmp": "2026-07-01"
       },
       {
         "id": "l3",
@@ -37,7 +38,7 @@
         "affected": false,
         "sibOrder": 2,
         "lifeStatus": "miscarriage",
-        "age": "8 wk"
+        "gestationalAge": "< 10 wk"
       },
       {
         "id": "l4",
@@ -52,7 +53,7 @@
         "affected": false,
         "sibOrder": 4,
         "lifeStatus": "stillbirth",
-        "age": "32 wk"
+        "gestationalAge": "32 wk"
       },
       {
         "id": "l6",

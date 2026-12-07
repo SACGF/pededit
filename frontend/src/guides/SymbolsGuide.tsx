@@ -95,10 +95,10 @@ const conditions: Entry[] = [
 ];
 
 const pregnancies: Entry[] = [
-  { name: "Pregnancy", note: "P inside the symbol, with the gestational age below. Square or circle when the sex is known.", figure: one([U("a", { lifeStatus: "pregnancy", age: "20 wk" })]) },
-  { name: "Miscarriage", note: "A small triangle (spontaneous abortion), gestational age below.", figure: one([U("a", { lifeStatus: "miscarriage", age: "9 wk" })]) },
+  { name: "Pregnancy", note: "P inside the symbol, with the gestational age below. Square or circle when the sex is known.", figure: one([U("a", { lifeStatus: "pregnancy", gestationalAge: "20 wk" })]) },
+  { name: "Miscarriage", note: "A small triangle (spontaneous abortion), gestational age below.", figure: one([U("a", { lifeStatus: "miscarriage", gestationalAge: "9 wk" })]) },
   { name: "Termination", note: "A small triangle with a slash, labelled TOP.", figure: one([U("a", { lifeStatus: "termination" })]) },
-  { name: "Stillbirth", note: "The symbol with the deceased slash and SB, with the gestational age.", figure: one([F("a", { lifeStatus: "stillbirth", age: "32 wk" })]) },
+  { name: "Stillbirth", note: "The symbol with the deceased slash and SB, with the gestational age.", figure: one([F("a", { lifeStatus: "stillbirth", gestationalAge: "32 wk" })]) },
   { name: "Ectopic pregnancy", note: "A small triangle labelled ECT.", figure: one([U("a", { lifeStatus: "ectopic" })]) },
 ];
 

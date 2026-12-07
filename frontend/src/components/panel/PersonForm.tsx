@@ -213,6 +213,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
             className={`${SELECT} disabled:opacity-50`}
           />
         </Field>
+        {individual.lifeStatus && <PregnancyFields individual={individual} />}
 
         <Field inline label="Adoption">
           <OptionSelect<Adoption> label="Adoption" value={individual.adopted} options={ADOPTION_OPTIONS} onChange={v => setAdopted(individual.id, v)} />
@@ -253,6 +254,40 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
       <RelatednessSection individual={individual} />
       <PartnersForm individual={individual} />
     </div>
+  );
+}
+
+/**
+ * What NSGC writes under a pregnancy or loss: the gestational age, and the
+ * LMP for a pregnancy. Shown only while the person is one.
+ */
+function PregnancyFields({ individual }: { individual: Individual }) {
+  const { setGestationalAge, setLmp } = usePedigreeFields("setGestationalAge", "setLmp");
+  return (
+    <>
+      <Field inline label="Gestational age">
+        <Input
+          value={individual.gestationalAge ?? ""}
+          aria-label="Gestational age"
+          title="Written under the symbol (NSGC), e.g. 20 wk"
+          onChange={e => setGestationalAge(individual.id, e.target.value)}
+          className="h-7 text-xs"
+          placeholder="e.g. 20 wk"
+        />
+      </Field>
+      {individual.lifeStatus === "pregnancy" && (
+        <Field inline label="LMP">
+          <Input
+            value={individual.lmp ?? ""}
+            aria-label="Last menstrual period"
+            title="Date of the last menstrual period, written under the symbol as LMP: date (NSGC)"
+            onChange={e => setLmp(individual.id, e.target.value)}
+            className="h-7 text-xs"
+            placeholder="YYYY-MM-DD"
+          />
+        </Field>
+      )}
+    </>
   );
 }
 

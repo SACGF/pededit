@@ -509,6 +509,9 @@
           <g data-name-label="true" pointer-events="none">
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">II-1</text>
           </g>
+          <g data-detail-label="true" pointer-events="none">
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">20 wk</text>
+          </g>
         </g>
       </g>
       <g transform="translate(60 100)">
@@ -523,6 +526,9 @@
           <g data-name-label="true" pointer-events="none">
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">II-3</text>
           </g>
+          <g data-detail-label="true" pointer-events="none">
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">&lt; 10 wk</text>
+          </g>
         </g>
       </g>
       <g transform="translate(220 100)">
@@ -536,6 +542,9 @@
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="46">II-5</text>
+          </g>
+          <g data-detail-label="true" pointer-events="none">
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="59">32 wk</text>
           </g>
         </g>
       </g>

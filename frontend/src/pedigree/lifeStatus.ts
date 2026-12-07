@@ -39,6 +39,22 @@ export function lifeStatusCaption(status: LifeStatus | undefined): string | unde
   return undefined;
 }
 
+/**
+ * The pregnancy's own text under the symbol, NSGC 2008 Fig. 1: the
+ * gestational age ("20 wk"; under "SB" for a stillbirth) of any pregnancy
+ * or loss, and "LMP: date" for a pregnancy. Nothing for someone born, and a
+ * stale value left on a person whose status changed is not drawn.
+ */
+export function pregnancyTexts(ind: Pick<Individual, "lifeStatus" | "gestationalAge" | "lmp">): string[] {
+  if (!ind.lifeStatus) return [];
+  const out: string[] = [];
+  const ga = ind.gestationalAge?.trim();
+  if (ga) out.push(ga);
+  const lmp = ind.lifeStatus === "pregnancy" ? ind.lmp?.trim() : undefined;
+  if (lmp) out.push(`LMP: ${lmp}`);
+  return out;
+}
+
 /** Font size (px) of the caption under the symbol. */
 export const CAPTION_FONT_SIZE = 9;
 

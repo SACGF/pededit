@@ -72,6 +72,9 @@ const COLUMNS: { header: string; value: (ind: Individual, c: RowContext) => stri
   { header: "carrier_of", value: (ind, c) => carrierConditions(ind, c.pedigree).map(t => t.label).join(";") },
   // Inbreeding coefficient F from the pedigree, as a decimal; 0 when the parents are unrelated or not recorded.
   { header: "inbreeding_coefficient", value: (ind, c) => String(Number(c.coefficients.inbreeding(ind.id).toPrecision(COEFFICIENT_SIGNIFICANT_DIGITS))) },
+  // A pregnancy's or loss's gestational age and a pregnancy's LMP, as recorded.
+  { header: "gestational_age", value: ind => ind.gestationalAge ?? "" },
+  { header: "lmp", value: ind => ind.lmp ?? "" },
 ];
 
 export function exportCsv(pedigree: Pedigree, familyId = "FAM001"): string {

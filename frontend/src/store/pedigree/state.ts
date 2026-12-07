@@ -271,8 +271,16 @@ export interface PersonSlice {
   setDeceased: (id: string, deceased: boolean) => void;
   /** Date of death, "YYYY", "YYYY-MM" or "YYYY-MM-DD"; a non-empty one also ticks deceased, empty removes it. */
   setDateOfDeath: (id: string, dod: string | undefined) => void;
-  /** Pregnancy / loss status. Refused (no-op) when the individual has a partner or children. */
+  /**
+   * Pregnancy / loss status. Refused (no-op) when the individual has a
+   * partner or children. Clearing it clears the gestational age, and any
+   * status but a pregnancy clears the LMP.
+   */
   setLifeStatus: (id: string, status: LifeStatus | undefined) => void;
+  /** Gestational age of a pregnancy or loss, free text; blank removes it. */
+  setGestationalAge: (id: string, value: string) => void;
+  /** Date of the last menstrual period of a pregnancy; blank removes it. */
+  setLmp: (id: string, value: string) => void;
   /** Replace the person's evaluations; an empty list removes the field. */
   setEvaluations: (id: string, evaluations: Evaluation[]) => void;
   setProband: (id: string) => void;

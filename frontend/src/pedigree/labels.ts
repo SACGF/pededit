@@ -22,6 +22,7 @@ import { assignedAtBirthText } from "./gender";
 import { inbreedingLabel } from "./relatedness";
 import { DECEASED_OVERHANG } from "./constants";
 import { ageAtDeath, parsePartialDate } from "./dateRanges";
+import { pregnancyTexts } from "./lifeStatus";
 
 export const LABEL_FONT_SIZE = 10;
 /** Rough sans-serif advance (px) per character at LABEL_FONT_SIZE. */
@@ -148,6 +149,10 @@ export function linesWidth(lines: string[], charWidth = LABEL_CHAR_WIDTH): numbe
  * instructions: age or year of birth or death, then evaluation, then the
  * pedigree number), each cut to the label width:
  *
+ *   0. `pregnancy`: a pregnancy's or loss's gestational age ("20 wk") and,
+ *      for a pregnancy, "LMP: 2026-07-01" (`pregnancyTexts`, up to two
+ *      lines each, as the date alone fills a slot): the age of
+ *      someone not yet born, so first, as NSGC draws it;
  *   1. `age`: the free-text age when set, otherwise birth and death
  *      (`ageLines`: "b. 1978", "d. 72y", or "b. 1935" over "d. 2007"), as
  *      the standard prefers a year or age to a full date;
@@ -175,7 +180,7 @@ export function linesWidth(lines: string[], charWidth = LABEL_CHAR_WIDTH): numbe
  * SVG exporters and the lints through the glyph's `detailLines`.
  */
 export interface DetailSection {
-  key: "age" | "onset" | "gender" | "evaluation" | "tags" | "inbreeding" | "notes" | "number";
+  key: "pregnancy" | "age" | "onset" | "gender" | "evaluation" | "tags" | "inbreeding" | "notes" | "number";
   lines: string[];
   /** Lines drawn in more than one colour, one entry per line: the text tags. */
   runs?: TextRun[][];
@@ -191,6 +196,7 @@ export function detailSections(ind: Individual, maxWidth: number, pedigree: Pedi
   const number: DetailSection = { key: "number", lines: wrapLabel(numbers?.get(ind.id), maxWidth, 1) };
   if (branchOf(pedigree, ind.id)) return [number];
   return [
+    { key: "pregnancy", lines: pregnancyTexts(ind).flatMap(l => wrapLabel(l, maxWidth)) },
     { key: "age", lines: ageLines(ind).flatMap(l => wrapLabel(l, maxWidth, 1)) },
     { key: "onset", lines: onsetLines(ind, pedigree, maxWidth) },
     { key: "gender", lines: wrapLabel(assignedAtBirthText(ind, pedigree), maxWidth, 1) },
@@ -248,13 +254,15 @@ export function tagSection(ind: Individual, pedigree: Pedigree, maxWidth: number
 
 /**
  * True when the detail block runs past one age line (a birth and a death
- * line count as two). A two-line name plus one age line clears the sibship bar of the person's children; anything
+ * line count as two; a pregnancy's gestational age is its age line). A two-line name plus one age line clears the sibship bar of the person's children; anything
  * more can reach it, so the block then gets a white backing (a `<rect>`
  * behind the text) and the bar shows a gap under the text instead of
  * running through it.
  */
 export function detailsBacked(sections: DetailSection[]): boolean {
-  return sections.some(s => s.lines.length > (s.key === "age" ? 1 : 0));
+  const ageLike = (s: DetailSection) => s.key === "age" || s.key === "pregnancy";
+  const ageLineCount = sections.filter(ageLike).reduce((n, s) => n + s.lines.length, 0);
+  return ageLineCount > 1 || sections.some(s => !ageLike(s) && s.lines.length > 0);
 }
 
 /**

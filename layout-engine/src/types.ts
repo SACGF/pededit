@@ -88,6 +88,18 @@ export interface Individual {
   notes?: string;        // free text clinical notes
   hpoTerms?: string[];   // HPO term codes, e.g. ["HP:0001250"] — UI in Phase 7
   lifeStatus?: LifeStatus; // pregnancy / miscarriage / termination / stillbirth / ectopic; absent = born
+  /**
+   * Gestational age of a pregnancy or pregnancy loss, free text such as
+   * "20 wk" or "< 10 wk", written under the symbol (NSGC). Drawn only while
+   * `lifeStatus` is set; the editor clears it with the status.
+   */
+  gestationalAge?: string;
+  /**
+   * Date of the last menstrual period of a pregnancy, "YYYY-MM-DD", written
+   * under the symbol as "LMP: 2026-07-01" (NSGC). Drawn only while
+   * `lifeStatus` is "pregnancy"; the editor clears it when the status changes.
+   */
+  lmp?: string;
   adopted?: Adoption;    // brackets round the symbol; "in" also dashes the line from the parents
   /** Gamete donor "D" or surrogate "S" inside the symbol. */
   reproductiveRole?: ReproductiveRole;

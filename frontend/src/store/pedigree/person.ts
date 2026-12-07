@@ -76,8 +76,16 @@ export function personSlice(tools: EditTools): PersonSlice {
         console.warn("Cannot mark an individual with a partner or children as a pregnancy or pregnancy loss");
         return;
       }
-      editIndividual(id, ind => { setOptional(ind, "lifeStatus", status); });
+      editIndividual(id, ind => {
+        setOptional(ind, "lifeStatus", status);
+        if (!status) delete ind.gestationalAge;
+        if (status !== "pregnancy") delete ind.lmp;
+      });
     },
+
+    setGestationalAge: (id, value) => editIndividual(id, ind => { setOptional(ind, "gestationalAge", value.trim() !== "" && value); }),
+
+    setLmp: (id, value) => editIndividual(id, ind => { setOptional(ind, "lmp", value.trim() !== "" && value); }),
 
     setEvaluations: (id, evaluations) => editIndividual(id, ind => {
       setOptional(ind, "evaluations", evaluations.length > 0 && evaluations.map(e => ({ ...e })));

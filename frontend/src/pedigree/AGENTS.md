@@ -981,6 +981,13 @@ then evaluation, then pedigree number; `claude/nsgc_nomenclature.md`).
 text under the symbol there as its own entry of the list, not by appending to a
 renderer:
 
+0. a pregnancy's or loss's own lines (#112, `pregnancyTexts` in
+   `lifeStatus.ts`): the gestational age ("20 wk", under the "SB" caption
+   for a stillbirth), then "LMP: date" for a pregnancy, each up to two
+   lines (the date fills a slot, so "LMP:" wraps above it). They are its
+   age line for `detailsBacked`. Drawn only while `lifeStatus` is set; the
+   store clears them with the status, and the LMP when the status is no
+   longer a pregnancy;
 1. age (`ageText`): the free-text `Individual.age` when set, otherwise the
    year of birth, "b. 1978" (#20). NSGC prefers a year or an age to a full
    date for privacy, so the full DOB is never drawn; it stays in the data,

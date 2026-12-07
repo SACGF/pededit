@@ -130,6 +130,8 @@ const INDIVIDUAL_RULES: Record<keyof Individual, FieldRule<Individual>> = {
   notes: lost(ind => ind.notes && "notes"),
   hpoTerms: { ped: lost(ind => !!ind.hpoTerms?.length && "HPO terms"), phenopackets: "kept" },
   lifeStatus: lost(ind => ind.lifeStatus && `${lower(lifeStatusLabel(ind.lifeStatus))}: comes back as an ordinary child`),
+  gestationalAge: lost(ind => ind.gestationalAge && `gestational age "${ind.gestationalAge}"`),
+  lmp: lost(ind => ind.lmp && `LMP ${ind.lmp}`),
   adopted: lost(ind => ind.adopted && lower(adoptionLabel(ind.adopted))),
   reproductiveRole: lost(ind => ind.reproductiveRole && (ind.reproductiveRole === "donor" ? "donor (D)" : "surrogate (S)")),
   carriedBy: lost((ind, c) => ind.carriedBy && `carried by ${c.nameOf(ind.carriedBy)}`),

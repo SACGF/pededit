@@ -179,6 +179,14 @@ describe("exportCsv", () => {
     expect(rows[1]!.tags).toBe("");
   });
 
+  it("gestational_age and lmp columns carry what was recorded (#112)", () => {
+    const ped = makePedigree({
+      individuals: [{ id: "i1", sex: "female", affected: false, sibOrder: 0, lifeStatus: "pregnancy", gestationalAge: "20 wk", lmp: "2026-07-01" }],
+    });
+    const rows = parseRows(exportCsv(ped));
+    expect(rows[0]).toMatchObject({ gestational_age: "20 wk", lmp: "2026-07-01" });
+  });
+
   it("life_status column carries the pregnancy / loss status, empty when born", () => {
     const ped = makePedigree({
       individuals: [

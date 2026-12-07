@@ -63,6 +63,10 @@ const INDIVIDUAL_FIELDS: Record<keyof Individual, FieldRule> = {
   // HPO codes, not free text.
   hpoTerms: "keep",
   lifeStatus: "keep",
+  // How far a pregnancy had gone dates nobody; NSGC writes it on every one.
+  gestationalAge: "keep",
+  // A date, as the DOB is.
+  lmp: "drop",
   adopted: "keep",
   reproductiveRole: "keep",
   carriedBy: "keep",

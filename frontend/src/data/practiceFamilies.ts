@@ -108,7 +108,7 @@ export const PRACTICE_FAMILIES: PracticeFamily[] = [
         F("leila", { name: "Leila", age: "29y", carrierTags: ["cf"] }),
         F("sister", { age: "6y" }),
         M("omar", { name: "Omar", age: "3y", proband: true, tags: ["cf"] }),
-        U("preg", { lifeStatus: "pregnancy", age: "16 wk" }),
+        U("preg", { lifeStatus: "pregnancy", gestationalAge: "16 wk" }),
       ],
       [
         couple("gg", "ggf", "ggm"),
@@ -191,9 +191,9 @@ export const PRACTICE_FAMILIES: PracticeFamily[] = [
           F("ex"),
           M("tom", { name: "Tom", age: "36y", familyHistoryUnknown: true }),
           M("son", { age: "10y" }),
-          U("loss", { lifeStatus: "miscarriage", age: "9 wk" }),
+          U("loss", { lifeStatus: "miscarriage", gestationalAge: "9 wk" }),
           F("daughter", { age: "3y" }),
-          U("preg", { lifeStatus: "pregnancy", age: "12 wk" }),
+          U("preg", { lifeStatus: "pregnancy", gestationalAge: "12 wk" }),
         ],
         [
           couple("gp", "gf", "gm"),

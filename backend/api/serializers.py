@@ -82,6 +82,8 @@ class IndividualSerializer(serializers.Serializer):
     notes = _opt_text()
     hpoTerms = _opt_texts()
     lifeStatus = _opt(serializers.ChoiceField, choices=LIFE_STATUS_CHOICES)
+    gestationalAge = _opt_text()
+    lmp = _opt_text()
     adopted = _opt(serializers.ChoiceField, choices=["in", "out"])
     reproductiveRole = _opt(serializers.ChoiceField, choices=["donor", "surrogate"])
     carriedBy = _opt_text()
