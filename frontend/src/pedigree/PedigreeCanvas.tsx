@@ -47,7 +47,6 @@ import { endMouseGesturesOverDisabled } from "../utils/mouseupOverDisabled";
 import { PickingBanner } from "./PickingBanner";
 import { FilterBanner } from "./FilterBanner";
 import { isAffected } from "./conditions";
-import type { Pedigree } from "@pedigree-editor/layout-engine";
 import { ChartTitleNode, chartTitleNode } from "./nodes/ChartTitleNode";
 import { chartTitle } from "./labels";
 import { useAppStore } from "../store/useAppStore";
@@ -169,22 +168,27 @@ const minimapNodeClassName = (n: Node) => {
   const glyph = (n.data as Partial<RFNodeData>).glyph;
   return glyph ? MINIMAP_SHAPE[glyph.shape] ?? "minimap-diamond" : "";
 };
+/**
+ * Filled when affected. It reads the store's pedigree when called, so it is
+ * one function for good: the MiniMap asks again for a person whenever their
+ * node changes, and whatever changes whether someone is affected changes
+ * their glyph, and so their node.
+ */
+const minimapNodeColor = (n: Node) => {
+  const ind = (n.data as Partial<RFNodeData>).individual;
+  return ind && isAffected(ind, usePedigreeStore.getState().pedigree) ? "black" : "white";
+};
 const MINIMAP_STYLE = { border: "1px solid #d1d5db", margin: 0 };
 
 /**
  * Memoised, and every function it hands React Flow's MiniMap keeps its
- * identity while the pedigree is the same: the MiniMap draws each person
- * again whenever one of them is a new function, and the canvas renders on
- * every step of a drag.
+ * identity: the MiniMap draws each person again whenever one of them is a
+ * new function, and the canvas renders on every step of a drag.
  */
-const PedigreeMinimap = memo(function PedigreeMinimap({ pedigree }: { pedigree: Pedigree }) {
+const PedigreeMinimap = memo(function PedigreeMinimap() {
   const { getZoom, setCenter } = useReactFlow();
   // A drag on the minimap pans, and the browser still sends a click at the end: only a press that did not move centres.
   const down = useRef<{ x: number; y: number } | null>(null);
-  const nodeColor = useCallback((n: Node) => {
-    const ind = (n.data as Partial<RFNodeData>).individual;
-    return ind && isAffected(ind, pedigree) ? "black" : "white";
-  }, [pedigree]);
   const handleClick = useCallback((e: React.MouseEvent, position: { x: number; y: number }) => {
     const from = down.current;
     if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) > MINIMAP_CLICK_SLOP) return;
@@ -197,7 +201,7 @@ const PedigreeMinimap = memo(function PedigreeMinimap({ pedigree }: { pedigree: 
         pannable
         nodeComponent={MinimapNode}
         nodeClassName={minimapNodeClassName}
-        nodeColor={nodeColor}
+        nodeColor={minimapNodeColor}
         nodeStrokeColor="black"
         nodeStrokeWidth={MINIMAP_SYMBOL_STROKE}
         bgColor="white"
@@ -446,12 +450,18 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
   // node's `selected` mirrors the store's selection (every copy of a
   // selected person), which is what makes React Flow drag them together.
   const [rfNodes, setRfNodes] = useState<Node<RFNodeData>[]>(computedNodes);
-  useEffect(() => {
+  // Synced while rendering, not in an effect: React then renders this
+  // component again at once with the new nodes, before anything is drawn,
+  // where an effect would draw the canvas once with the old nodes and then
+  // a second time.
+  const [synced, setSynced] = useState<{ nodes: typeof computedNodes; selectedIds: typeof selectedIds } | null>(null);
+  if (!synced || synced.nodes !== computedNodes || synced.selectedIds !== selectedIds) {
+    setSynced({ nodes: computedNodes, selectedIds });
     const sel = new Set(selectedIds);
     // Unchanged nodes keep the objects React Flow holds (`nodesToHold`).
     setRfNodes(prev => nodesToHold(prev, computedNodes, n =>
       boxRef.current ? inBox(n.id) : sel.has(n.data.individual.id)));
-  }, [computedNodes, selectedIds]);
+  }
 
   const onNodesChange = useCallback(
     (changes: NodeChange<Node<RFNodeData>>[]) => {
@@ -680,7 +690,7 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
           <FitButton box={fitBox} />
         </Controls>
         {showMinimap && (
-          <PedigreeMinimap pedigree={pedigree} />
+          <PedigreeMinimap />
         )}
       </ReactFlow>
       <CanvasContextMenu target={contextMenu} onClose={() => setContextMenu(null)} />

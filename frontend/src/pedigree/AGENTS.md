@@ -40,6 +40,13 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   `useLiveNodes`, never `useNodes`, which renders it again on any change
   to any node (the minimap's lines are the one exception: they are every
   node's).
+  **The nodes React Flow holds (`rfNodes`) are synced to the scene and
+  the selection while `PedigreeCanvas` renders**, by setting state during
+  the render, not in an effect. An effect commits the canvas once with
+  the new edges and the old nodes and then again with the new nodes: at
+  513 people Add son then drew the lines one frame before the people,
+  about 45 ms more work. `perf.mjs` does not show this: its time ends at
+  the first frame, and a second draw in the next frame is not counted.
 - `chart/` (#147): the drawing as React components that take scene data
   and positions as props and return SVG: `symbols.tsx` (the symbol and
   its marks, the text under it), `PersonSymbol` (everything at one person,
