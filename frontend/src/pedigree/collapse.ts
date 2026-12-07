@@ -1,4 +1,4 @@
-import { isAffected, type Individual, type Pedigree } from "@pedigree-editor/layout-engine";
+import { isAffected, type GroupSize, type Individual, type Pedigree } from "@pedigree-editor/layout-engine";
 import { isCarrier } from "./conditions";
 import { groupAssignedAtBirth, groupSymbolSex } from "./gender";
 import { CENTRED_BASELINE_DROP } from "./constants";
@@ -79,8 +79,13 @@ export interface CollapsedBranch {
   roots: string[];
   /** The drawn partnership the symbol hangs from. */
   partnershipId: string;
-  /** The couple's children the symbol groups: the number inside it. */
+  /** The couple's children the symbol groups. */
   children: string[];
+  /**
+   * The number drawn inside: the grouped children, a group symbol among
+   * them counted as its `groupSize`, or "n" when one of those is "n".
+   */
+  count: GroupSize;
   /**
    * Everyone hidden under this partnership: the grouped children, the
    * descendants of all its children (drawn affected ones included) and the
@@ -94,7 +99,7 @@ export interface CollapsedBranch {
    * ("AMAB/AFAB", `groupAssignedAtBirth`), when they are drawn by gender.
    */
   assignedAtBirth?: string;
-  /** Sex breakdown of the grouped children. */
+  /** Sex breakdown of the grouped children, a group symbol counted as its size. */
   male: number;
   female: number;
   unknownSex: number;
@@ -255,12 +260,13 @@ function addPlaceholders(
       roots,
       partnershipId: p.id,
       children: grouped.map(i => i.id),
+      count: groupedCount(grouped),
       hidden: set,
       affected: people.filter(i => isAffected(i, full)).length,
       ...(assignedAtBirth ? { assignedAtBirth } : {}),
-      male: grouped.filter(i => i.sex === "male").length,
-      female: grouped.filter(i => i.sex === "female").length,
-      unknownSex: grouped.filter(i => i.sex === "unknown").length,
+      male: peopleIn(grouped.filter(i => i.sex === "male")),
+      female: peopleIn(grouped.filter(i => i.sex === "female")),
+      unknownSex: peopleIn(grouped.filter(i => i.sex === "unknown")),
     });
     added.push({ id, ...groupSymbolSex(grouped), affected: false, sibOrder: first.sibOrder, ...(first.dob ? { dob: first.dob } : {}) });
     // In the first grouped child's place among the drawn siblings.
@@ -271,6 +277,16 @@ function addPlaceholders(
   }
   drawn.individuals = [...drawn.individuals, ...added];
   return out;
+}
+
+/** How many people `people` are, a group symbol counted as its number ("n" counted as one). */
+function peopleIn(people: readonly Individual[]): number {
+  return people.reduce((n, i) => n + (typeof i.groupSize === "number" ? i.groupSize : 1), 0);
+}
+
+/** The number inside a group symbol for `grouped`: how many people, or "n" when a group among them has no number. */
+function groupedCount(grouped: readonly Individual[]): GroupSize {
+  return grouped.some(i => i.groupSize === "n") ? "n" : peopleIn(grouped);
 }
 
 /**
@@ -389,22 +405,22 @@ const BRANCH_COUNT_SCALE = 0.34, BRANCH_COUNT_SCALE_LONG = 0.26;
 const BRANCH_COUNT_LONG_DIGITS = 3;
 
 /** Font size of the count inside a group symbol of `symbolSize`: smaller for three digits and more. */
-export function branchCountFontSize(count: number, symbolSize: number): number {
+export function branchCountFontSize(count: GroupSize, symbolSize: number): number {
   const digits = String(count).length;
   return Math.round(symbolSize * (digits >= BRANCH_COUNT_LONG_DIGITS ? BRANCH_COUNT_SCALE_LONG : BRANCH_COUNT_SCALE));
 }
 
 /** Hover text for a group symbol on the canvas: the grouped children, then everyone hidden under the couple. */
 export function branchTooltip(branch: CollapsedBranch): string {
-  const k = branch.children.length;
+  const k = branch.count;
   const n = branch.hidden.size;
   const parts = [
     branch.male && `${branch.male} male`,
     branch.female && `${branch.female} female`,
     branch.unknownSex && `${branch.unknownSex} unknown sex`,
   ].filter(Boolean).join(", ");
-  const head = `${k} unaffected ${k === 1 ? "child" : "children"} (${parts})`;
-  const all = n > k
+  const head = k === "n" ? "Unaffected children, number not known" : `${k} unaffected ${k === 1 ? "child" : "children"} (${parts})`;
+  const all = n > branch.children.length
     ? `. ${n} people not shown in all${branch.affected > 0 ? `, ${branch.affected} of them affected` : ""}`
     : "";
   const how = branch.roots.length > 0 ? "Click to show." : "Turn the filter off to show them.";
@@ -416,7 +432,7 @@ export function branchTooltip(branch: CollapsedBranch): string {
  * so the digits sit in the middle. A baseline offset rather than
  * dominant-baseline, which some rasterisers ignore.
  */
-export function branchCountBaseline(count: number, symbolSize: number): number {
+export function branchCountBaseline(count: GroupSize, symbolSize: number): number {
   const drop = branchCountFontSize(count, symbolSize) * CENTRED_BASELINE_DROP;
   return Math.round(drop * 10) / 10; // to a tenth of a px
 }

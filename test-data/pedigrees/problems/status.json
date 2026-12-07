@@ -1,7 +1,7 @@
 {
   "format": "pededit-pedigree",
   "version": 1,
-  "title": "Statuses that contradict each other, with two conditions defined",
+  "title": "Statuses that contradict each other, with two conditions defined, and an affected group symbol",
   "pedigree": {
     "individuals": [
       {
@@ -100,6 +100,13 @@
             "documented": true
           }
         ]
+      },
+      {
+        "id": "grp",
+        "sex": "female",
+        "affected": true,
+        "sibOrder": 10,
+        "groupSize": 3
       }
     ],
     "partnerships": [
@@ -120,7 +127,8 @@
         "t",
         "u",
         "v",
-        "w"
+        "w",
+        "grp"
       ]
     },
     "siblingOrder": {

@@ -398,6 +398,20 @@ describe("affected children of a collapsed couple (#1, NSGC Fig. 1)", () => {
     });
   });
 
+  it("counts a group symbol among the grouped children as its number, or n (#277)", () => {
+    const family = (size: 3 | "n") => build(
+      [M("p1", { descendantsHidden: true }), F("p2"), M("a"), M("b", { groupSize: size })],
+      [couple("pp", "p1", "p2")],
+      { pp: ["a", "b"] },
+    );
+    const branch = (p: Pedigree) => collapseInfo(p).placeholders.get(branchPlaceholderId("pp"))!;
+    expect(branch(family(3))).toMatchObject({ count: 4, male: 4 });
+    expect(branchTooltip(branch(family(3)))).toMatch(/^4 unaffected children \(4 male\)/);
+    expect(branch(family("n")).count).toBe("n");
+    expect(branchTooltip(branch(family("n")))).toMatch(/^Unaffected children, number not known\./);
+    expect(exportSvg(family("n"))).toMatch(/data-branch-count="n"[^>]*font-style="italic"|font-style="italic"[^>]*data-branch-count="n"/);
+  });
+
   it("draws no group symbol when every child is drawn as themselves", () => {
     const p = sibship();
     p.parentOf.pp = ["c", "d"];

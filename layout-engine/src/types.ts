@@ -14,6 +14,9 @@ export type GenderIdentity = "man" | "woman" | "nonbinary";
  * a born individual, living or deceased. Layout treats these as ordinary sibs;
  * only the symbol changes.
  */
+/** How many siblings a group symbol stands for: a number of 2 or more, or "n" when not known. */
+export type GroupSize = number | "n";
+
 export type LifeStatus = "pregnancy" | "miscarriage" | "termination" | "stillbirth" | "ectopic";
 
 /**
@@ -120,6 +123,12 @@ export interface Individual {
    * only: genetics reads `sex`.
    */
   vsc?: boolean;
+  /**
+   * This person stands for several siblings (NSGC "multiple individuals"):
+   * their number, 2 or more, drawn inside the symbol, or "n" when the number
+   * is not known. Kinship, layout and PED treat the group as one person.
+   */
+  groupSize?: GroupSize;
   /** Gamete donor "D" or surrogate "S" inside the symbol. */
   reproductiveRole?: ReproductiveRole;
   /**

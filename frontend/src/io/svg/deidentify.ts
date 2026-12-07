@@ -73,6 +73,7 @@ const INDIVIDUAL_FIELDS: Record<keyof Individual, FieldRule> = {
   karyotype: "karyotypes",
   // Drawn with the gender identity, which is kept.
   vsc: "keep",
+  groupSize: "keep",
   adopted: "keep",
   reproductiveRole: "keep",
   carriedBy: "keep",

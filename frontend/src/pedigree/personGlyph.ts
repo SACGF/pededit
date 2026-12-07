@@ -12,7 +12,7 @@
  * A new mark, letter or line of text for a person is a field here first,
  * then drawn by each renderer. Framework-free.
  */
-import type { Adoption, Individual, LifeStatus, Pedigree, Sex } from "@pedigree-editor/layout-engine";
+import type { Adoption, GroupSize, Individual, LifeStatus, Pedigree, Sex } from "@pedigree-editor/layout-engine";
 import { symbolSex } from "./gender";
 import { symbolPaint, annotationRow, type AnnotationItem, type SymbolPaint } from "./tags";
 import { arrowKind, type ArrowKind } from "./proband";
@@ -65,8 +65,8 @@ export interface PersonGlyph {
   labelsBacked?: boolean;
   /** 1, 2, ... beside each copy of someone drawn more than once. */
   copy?: number;
-  /** The number inside a collapsed-branch group symbol. */
-  groupCount?: number;
+  /** The number inside a group symbol, "n" when not known: a collapsed branch's, or a person's `groupSize`. */
+  groupCount?: GroupSize;
 }
 
 export interface PersonGlyphOptions {
@@ -115,6 +115,6 @@ export function personGlyph(individual: Individual, pedigree: Pedigree, options:
     detailRuns: detailRuns(details),
     detailsBacked: detailsBacked(details),
     ...(options.copy !== undefined ? { copy: options.copy } : {}),
-    ...(branch ? { groupCount: branch.children.length } : {}),
+    ...(branch ? { groupCount: branch.count } : individual.groupSize !== undefined ? { groupCount: individual.groupSize } : {}),
   };
 }

@@ -169,6 +169,8 @@ class PedigreeRoundTripTests(APITestCase):
                                       "reproductiveRole": "father"}]},
             {**base, "individuals": [{"id": "a", "sex": "male", "affected": False,
                                       "socialParents": "b"}]},
+            *({**base, "individuals": [{"id": "a", "sex": "male", "affected": False, "groupSize": size}]}
+              for size in (1, 2.5, "N", "3", True)),
             [],
         ]
         for data in bad_cases:
@@ -297,6 +299,8 @@ class SerializerMatchesSchemaTests(APITestCase):
                 elif isinstance(field, f.FloatField):
                     self.assertEqual(node["type"], "number")
                     self.assertEqual(field.min_value, node.get("minimum"))
+                elif isinstance(field, s.GroupSizeField):
+                    self.assertEqual(node["oneOf"], [{"type": "integer", "minimum": 2}, {"const": "n"}])
                 elif isinstance(field, f.CharField):
                     self.assertEqual(node["type"], "string")
                     self.assertEqual(field.allow_blank, not node.get("minLength"))

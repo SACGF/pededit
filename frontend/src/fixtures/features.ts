@@ -304,6 +304,8 @@ const family = (rest: Partial<Pedigree> = {}): Pedigree => build(
     // A cousin on the mother's side with a child of her own.
     F("c8"), M("c8h"), U("g1"),
     M("c9", { affected: true }),
+    // Group symbols: the proband's brothers, number not known, and four more of the mother's brother's children.
+    M("b4", { groupSize: "n" }), F("c10", { groupSize: 4 }),
   ],
   [
     couple("pg", "pgf", "pgm"),
@@ -317,10 +319,10 @@ const family = (rest: Partial<Pedigree> = {}): Pedigree => build(
   {
     pg: ["pa1", "pa2", "fa"],
     mg: ["mo", "ma1"],
-    par: ["pro", "b1", "b2", "b3"],
+    par: ["pro", "b1", "b2", "b3", "b4"],
     a1: ["c1", "c2", "c3"],
     a2: ["c4", "c5", "c6", "c7"],
-    a3: ["c8", "c9"],
+    a3: ["c8", "c9", "c10"],
     a4: ["g1"],
   },
   { tags: familyTags, ...rest },
@@ -395,7 +397,7 @@ const BASE: FeatureFixture[] = [
   },
   {
     slug: "collapsed", label: "Hidden descendants",
-    covers: "collapsed branches: group symbols by sex and mixed, one of non-binary people with AMAB/AFAB under it, affected and carrier children drawn beside them",
+    covers: "collapsed branches: group symbols by sex and mixed, one of non-binary people with AMAB/AFAB under it, one counting a group symbol as its number, affected and carrier children drawn beside them; a group symbol of n brothers",
     data: collapsed,
   },
   {

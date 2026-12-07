@@ -338,5 +338,9 @@ describe("JSON import: rejected inputs", () => {
     expect(messages(p => { p.individuals[0].deceased = 1; })).toContain("pedigree.individuals[0].deceased must be a boolean when present");
     expect(messages(p => { delete p.individuals[0].affected; })).toContain("pedigree.individuals[0].affected is required");
     expect(messages(p => { p.individuals[0].hpoTerms = [3]; })).toContain("pedigree.individuals[0].hpoTerms[0] must be a string");
+    for (const size of [1, 2.5, "N", "3", true]) {
+      expect(messages(p => { p.individuals[0].groupSize = size; })).toContain('pedigree.individuals[0].groupSize must be an integer of at least 2 or "n" when present');
+    }
+    for (const size of [2, 12, "n"]) expect(messages(p => { p.individuals[0].groupSize = size; })).toEqual([]);
   });
 });

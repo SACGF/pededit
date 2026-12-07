@@ -6,7 +6,7 @@
  */
 import type { StoreApi } from "zustand";
 import type {
-  Individual, Partnership, Pedigree, Sex, LifeStatus, Adoption, FetalSexMethod, ReproductiveRole, Evaluation,
+  Individual, Partnership, Pedigree, Sex, LifeStatus, Adoption, FetalSexMethod, GroupSize, ReproductiveRole, Evaluation,
   ChildlessStatus, Zygosity, SiblingOrderSettings, CanvasSettings, Tag, ClinicalDetails, ViewFilters,
 } from "@pedigree-editor/layout-engine";
 import type { ProblemFix } from "../../pedigree/validation";
@@ -287,6 +287,8 @@ export interface PersonSlice {
   setKaryotype: (id: string, value: string) => void;
   /** Variation in sex characteristics, "VSC" under the symbol. */
   setVsc: (id: string, on: boolean) => void;
+  /** Make the person a group symbol for this many siblings, or "n"; undefined makes them one person again. */
+  setGroupSize: (id: string, size: GroupSize | undefined) => void;
   /** Replace the person's evaluations; an empty list removes the field. */
   setEvaluations: (id: string, evaluations: Evaluation[]) => void;
   setProband: (id: string) => void;

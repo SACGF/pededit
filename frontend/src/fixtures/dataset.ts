@@ -233,9 +233,10 @@ const problemStatus = build(
     M("u", { onset: "40s", tagOnset: { c2: "50s" } }),
     F("v", { evaluations: [{}] }),
     M("w", { evaluations: [{ detail: "report seen", documented: true }] }),
+    F("grp", { groupSize: 3, affected: true }),
   ],
   [couple("p0", "f", "m")],
-  { p0: ["p", "q", "r", "r2", "s", "s2", "t", "u", "v", "w"] },
+  { p0: ["p", "q", "r", "r2", "s", "s2", "t", "u", "v", "w", "grp"] },
   { tags: twoConditions },
 );
 
@@ -247,9 +248,10 @@ const problemReproduction = build(
     M("surr", { reproductiveRole: "surrogate" }),
     F("donor", { reproductiveRole: "donor" }),
     U("alone"),
+    M("grp", { groupSize: "n" }), F("grpw"),
   ],
-  [couple("p0", "f", "m"), couple("p1", "pp", "preg")],
-  { p0: ["preg", "carrierman", "child1", "surr", "donor"] },
+  [couple("p0", "f", "m"), couple("p1", "pp", "preg"), couple("p2", "grp", "grpw")],
+  { p0: ["preg", "carrierman", "child1", "surr", "donor", "grp"] },
 );
 
 const PROBLEMS: DatasetCase[] = [
@@ -258,12 +260,12 @@ const PROBLEMS: DatasetCase[] = [
       "mother-too-old", "born-after-mother-died", "born-long-after-father-died", "date-in-future", "living-over-110", "age-disagrees",
       "twins-born-apart", "siblings-out-of-order"],
   }),
-  valid("problems", "status", "Statuses that contradict each other, with two conditions defined", problemStatus, {
+  valid("problems", "status", "Statuses that contradict each other, with two conditions defined, and an affected group symbol", problemStatus, {
     rules: ["proband-unaffected", "consultand-deceased", "condition-not-recorded", "affected-and-carrier", "presymptomatic-affected",
-      "onset-unaffected", "evaluation-empty", "evaluation-documented-no-result"],
+      "onset-unaffected", "evaluation-empty", "evaluation-documented-no-result", "group-affected"],
   }),
-  valid("problems", "reproduction", "A pregnancy with a partner, a man who carried a child, roles linked to nobody, someone unconnected", problemReproduction, {
-    rules: ["pregnancy-with-family", "carried-by-male", "surrogate-male", "role-not-linked", "not-connected"],
+  valid("problems", "reproduction", "A pregnancy with a partner, a man who carried a child, roles linked to nobody, someone unconnected, a group symbol with a partner", problemReproduction, {
+    rules: ["pregnancy-with-family", "carried-by-male", "surrogate-male", "role-not-linked", "not-connected", "group-with-family"],
   }),
   {
     file: "problems/missing-references.json", group: "problems",

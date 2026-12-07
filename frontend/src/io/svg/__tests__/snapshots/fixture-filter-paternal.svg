@@ -1,29 +1,29 @@
-<svg height="452" viewBox="0 0 952 452" width="952" xmlns="http://www.w3.org/2000/svg">
+<svg height="476" viewBox="0 0 1032 476" width="1032" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="proband-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
       <path d="M 0 0 L 6 3 L 0 6 Z" fill="black"/>
     </marker>
   </defs>
-  <rect fill="white" height="452" width="952"/>
-  <g transform="translate(0 21)">
+  <rect fill="white" height="476" width="1032"/>
+  <g transform="translate(0 45)">
     <g class="chart-title">
-      <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="476" y="56">Filter: father&#x27;s side</text>
+      <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="516" y="56">Filter: father&#x27;s side</text>
     </g>
     <g transform="translate(92 100)">
       <g class="couple-lines">
-        <path d="M 336.95 0 L 376.95 0" fill="none" stroke="black" stroke-width="2"/>
-        <path d="M 119.24 120 L 159.24 120" fill="none" stroke="black" stroke-width="2"/>
-        <path d="M 350.27 120 L 390.27 120" fill="none" stroke="black" stroke-width="2"/>
-        <path d="M 581.33 120 L 621.33 120" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 346.84 0 L 386.84 0" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 121.71 120 L 161.71 120" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 353.02 120 L 393.02 120" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 605.78 120 L 645.78 120" fill="none" stroke="black" stroke-width="2"/>
       </g>
       <g class="sibship-lines">
-        <path d="M 356.95 0 L 356.95 60 M 179.24 60 L 561.33 60 M 179.24 60 L 179.24 100 M 330.27 60 L 330.27 100 M 561.33 60 L 561.33 100" fill="none" stroke="black" stroke-width="2"/>
-        <path d="M 139.24 120 L 139.24 180 M 0 180 L 160 180 M 0 180 L 0 220 M 80 180 L 80 220 M 160 180 L 160 220" fill="none" stroke="black" stroke-width="2"/>
-        <path d="M 370.27 120 L 370.27 180 M 240 180 L 480 180 M 240 180 L 240 220 M 320 180 L 320 220 M 400 180 L 400 220 M 480 180 L 480 220" fill="none" stroke="black" stroke-width="2"/>
-        <path d="M 601.33 120 L 601.33 180 M 560 180 L 800 180 M 560 180 L 560 220 M 640 180 L 640 220 M 720 180 L 720 220 M 800 180 L 800 220" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 366.84 0 L 366.84 60 M 181.71 60 L 585.78 60 M 181.71 60 L 181.71 100 M 333.02 60 L 333.02 100 M 585.78 60 L 585.78 100" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 141.71 120 L 141.71 180 M 0 180 L 160 180 M 0 180 L 0 220 M 80 180 L 80 220 M 160 180 L 160 220" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 373.02 120 L 373.02 180 M 240 180 L 480 180 M 240 180 L 240 220 M 320 180 L 320 220 M 400 180 L 400 220 M 480 180 L 480 220" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 625.78 120 L 625.78 180 M 560 180 L 880 180 M 560 180 L 560 220 M 640 180 L 640 220 M 720 180 L 720 220 M 800 180 L 800 220 M 880 180 L 880 220" fill="none" stroke="black" stroke-width="2"/>
       </g>
       <g class="symbols">
-        <g transform="translate(316.95 0)">
+        <g transform="translate(326.84 0)">
           <g transform="translate(-20 -20)">
             <g>
               <g>
@@ -44,7 +44,7 @@
             <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
           </g>
         </g>
-        <g transform="translate(396.95 0)">
+        <g transform="translate(406.84 0)">
           <g transform="translate(-20 -20)">
             <g>
               <g>
@@ -53,7 +53,7 @@
             </g>
           </g>
         </g>
-        <g transform="translate(99.24 120)">
+        <g transform="translate(101.71 120)">
           <g transform="translate(-20 -20)">
             <g>
               <g>
@@ -62,7 +62,7 @@
             </g>
           </g>
         </g>
-        <g transform="translate(179.24 120)">
+        <g transform="translate(181.71 120)">
           <g transform="translate(-20 -20)">
             <g>
               <g>
@@ -71,7 +71,7 @@
             </g>
           </g>
         </g>
-        <g transform="translate(330.27 120)">
+        <g transform="translate(333.02 120)">
           <g transform="translate(-20 -20)">
             <g>
               <g>
@@ -91,7 +91,7 @@
             </g>
           </g>
         </g>
-        <g transform="translate(410.27 120)">
+        <g transform="translate(413.02 120)">
           <g transform="translate(-20 -20)">
             <g>
               <g>
@@ -100,7 +100,7 @@
             </g>
           </g>
         </g>
-        <g transform="translate(561.33 120)">
+        <g transform="translate(585.78 120)">
           <g transform="translate(-20 -20)">
             <g>
               <g>
@@ -120,7 +120,7 @@
             </g>
           </g>
         </g>
-        <g transform="translate(641.33 120)">
+        <g transform="translate(665.78 120)">
           <g transform="translate(-20 -20)">
             <g>
               <g>
@@ -296,6 +296,16 @@
             </g>
           </g>
         </g>
+        <g transform="translate(880 240)">
+          <g transform="translate(-20 -20)">
+            <g>
+              <g>
+                <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+              </g>
+            </g>
+            <text data-branch-count="n" fill="black" font-family="sans-serif" font-size="14" font-style="italic" style="user-select:none" text-anchor="middle" x="20" y="25">n</text>
+          </g>
+        </g>
       </g>
       <g class="labels">
         <g transform="translate(540 220)">
@@ -308,7 +318,7 @@
       </g>
     </g>
   </g>
-  <g class="pedigree-key" data-box="40 40 250 120" data-key-position="top-left" transform="translate(0 40)">
+  <g class="pedigree-key" data-box="40 40 316 144" data-key-position="top-left" transform="translate(0 40)">
     <g transform="translate(56 12) scale(0.667) translate(-18 -18)">
       <svg height="36" viewBox="-6 -6 36 36" width="36">
         <rect fill="white" height="22" stroke="black" stroke-width="2" width="22" x="1" y="1"/>
@@ -332,7 +342,14 @@
       </svg>
     </g>
     <text fill="black" font-family="sans-serif" font-size="10" x="80" y="40">Proband (index case)</text>
-    <g transform="translate(56 60) scale(1) translate(-14 -14)">
+    <g transform="translate(56 60) scale(0.667) translate(-14 -14)">
+      <svg height="28" viewBox="-2 -2 28 28" width="28">
+        <polygon fill="white" points="12,1 23,12 12,23 1,12" stroke="black" stroke-width="2"/>
+        <text font-family="sans-serif" font-size="11" font-style="italic" text-anchor="middle" x="12" y="16">n</text>
+      </svg>
+    </g>
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="64">Several siblings (number inside, n: not known)</text>
+    <g transform="translate(56 84) scale(1) translate(-14 -14)">
       <svg height="28" viewBox="0 0 28 28" width="28">
         <clipPath id="legend-clip-hcm">
           <rect height="16" width="16" x="6" y="6"/>
@@ -346,8 +363,8 @@
         <rect fill="none" height="16" stroke="black" stroke-width="1.5" width="16" x="6" y="6"/>
       </svg>
     </g>
-    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="64">Hypertrophic cardiomyopathy</text>
-    <g transform="translate(56 84) scale(1) translate(-14 -14)">
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="88">Hypertrophic cardiomyopathy</text>
+    <g transform="translate(56 108) scale(1) translate(-14 -14)">
       <svg height="28" viewBox="0 0 28 28" width="28">
         <clipPath id="legend-clip-hcm-carrier">
           <rect height="16" width="16" x="6" y="6"/>
@@ -365,8 +382,8 @@
         <rect fill="none" height="16" stroke="black" stroke-width="1.5" width="16" x="6" y="6"/>
       </svg>
     </g>
-    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="88">Hypertrophic cardiomyopathy carrier</text>
-    <g transform="translate(56 108) scale(1) translate(-14 -14)">
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="112">Hypertrophic cardiomyopathy carrier</text>
+    <g transform="translate(56 132) scale(1) translate(-14 -14)">
       <svg height="28" viewBox="0 0 28 28" width="28">
         <clipPath id="legend-clip-dm">
           <rect height="16" width="16" x="6" y="6"/>
@@ -380,6 +397,6 @@
         <rect fill="none" height="16" stroke="black" stroke-width="1.5" width="16" x="6" y="6"/>
       </svg>
     </g>
-    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="112">Type 2 diabetes</text>
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="136">Type 2 diabetes</text>
   </g>
 </svg>

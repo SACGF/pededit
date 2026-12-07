@@ -376,6 +376,7 @@ export function KeySwatch({ row }: { row: SwatchRow }): React.ReactNode {
     case "lifeStatus": return <LifeStatusSvg sex={row.shape} lifeStatus={row.status} />;
     case "adopted": return <AdoptedSvg sex={row.shape} adopted={row.adopted} />;
     case "role": return <RoleSvg sex={row.shape} role={row.role} />;
+    case "group":
     case "collapsedBranch": return <CollapsedBranchSvg />;
     case "couple": return <CoupleSvg />;
     case "consanguineous": return <ConsanguineousSvg />;

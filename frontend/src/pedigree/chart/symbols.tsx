@@ -1,5 +1,5 @@
 import { cloneElement } from "react";
-import type { Individual } from "@pedigree-editor/layout-engine";
+import type { GroupSize, Individual } from "@pedigree-editor/layout-engine";
 import {
   sectorPath, AFFECTED_CORE_SCALE, AFFECTED_CORE_RIM,
   ANNOTATION_Y, ANNOTATION_DOT_RADIUS,
@@ -558,12 +558,13 @@ export function CopyNumber({ size, index }: { size: number; index: number }) {
 }
 
 /** The number inside a collapsed-branch group symbol. Placement in `collapse.ts`. */
-export function BranchCount({ size, count }: { size: number; count: number }) {
+export function BranchCount({ size, count }: { size: number; count: GroupSize }) {
   return (
     <text
       data-branch-count={count}
       x={size / 2} y={size / 2 + branchCountBaseline(count, size)}
       textAnchor="middle" fontFamily="sans-serif" fontSize={branchCountFontSize(count, size)} fill="black"
+      {...(count === "n" ? { fontStyle: "italic" } : {})}
       style={{ userSelect: "none" }}
     >
       {count}

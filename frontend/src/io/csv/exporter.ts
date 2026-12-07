@@ -77,6 +77,8 @@ const COLUMNS: { header: string; value: (ind: Individual, c: RowContext) => stri
   { header: "lmp", value: ind => ind.lmp ?? "" },
   { header: "karyotype", value: ind => ind.karyotype ?? "" },
   { header: "vsc", value: ind => (ind.vsc ? "yes" : "") },
+  // A group symbol's number of siblings, or "n".
+  { header: "group_size", value: ind => (ind.groupSize === undefined ? "" : String(ind.groupSize)) },
   { header: "fetal_sex_by", value: ind => ind.fetalSexBy ?? "" },
   { header: "zygosity_proven", value: (ind, c) => (c.twins.get(ind.id)?.twinProven ? "yes" : "") },
 ];

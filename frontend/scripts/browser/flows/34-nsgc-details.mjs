@@ -9,7 +9,7 @@ async function openDetails(t) {
 
 export default {
   name: "nsgc-details",
-  about: "Person tab: a pregnancy's gestational age, LMP and how its sex was found, anyone's karyotype and VSC, a twin set's proven zygosity and adoption by a relative are drawn, saved and there after a reload (#112)",
+  about: "Person tab: a pregnancy's gestational age, LMP and how its sex was found, anyone's karyotype and VSC, a group symbol's number or n, a twin set's proven zygosity and adoption by a relative are drawn, saved and there after a reload (#112)",
   async run(t) {
     const id = await t.openFixture("test-data/pedigrees/structure/cousin-couple.json");
 
@@ -76,5 +76,30 @@ export default {
     t.equal(await t.count('[data-assisted="social"]'), 1, "and its dashed line is drawn again");
     t.match(await t.text(t.person("z")), /20 wk[^]*female by US[^]*47,XY,\+21/, "and drawn again");
     t.match(await t.text(t.person("k2")), /VSC/, "VSC is drawn again");
+
+    // A group symbol (#277): k1 stands for several brothers. Typed on the Person tab; "1" is not a group.
+    await t.click(t.person("k1"));
+    await openDetails(t);
+    const size = `${PERSON} input[aria-label="Group size"]`;
+    await t.fill(size, "1");
+    t.equal((await t.individual("k1")).groupSize, undefined, "a group of 1 is not saved");
+    t.match(await t.text(PERSON), /A number of 2 or more, or n/, "and the field says what it takes");
+    await t.fill(size, "n");
+    t.equal((await t.individual("k1")).groupSize, "n", "n: a group whose number is not known");
+    t.equal(await t.count(`${t.person("k1")} [data-branch-count="n"]`), 1, "n is drawn inside the symbol");
+    // k1 has a partner and a child, which a group cannot have.
+    t.equal(await t.count('[data-problem-message^="group-with-family"]'), 1, "a group with a partner is flagged on the Person tab");
+    await t.fill(size, "4");
+    await t.press("Tab");
+    t.equal((await t.individual("k1")).groupSize, 4, "a number replaces it");
+    t.equal(await t.count(`${t.person("k1")} [data-branch-count="4"]`), 1, "and is drawn inside the symbol");
+    await t.reload();
+    t.equal((await t.individual("k1", (await t.stored(id)).data)).groupSize, 4, "the group is what the server holds");
+    t.equal(await t.count(`${t.person("k1")} [data-branch-count="4"]`), 1, "and drawn again after a reload");
+    await t.click(t.person("k1"));
+    await openDetails(t);
+    await t.fill(size, "");
+    t.equal((await t.individual("k1")).groupSize, undefined, "cleared, k1 is one person again");
+    t.equal(await t.count(`${t.person("k1")} [data-branch-count]`), 0, "with no number inside");
   },
 };

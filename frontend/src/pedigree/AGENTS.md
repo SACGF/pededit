@@ -836,7 +836,7 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   symbol (the branch is then shown again from the menu). Being an ordinary
   child, kinship2 lays it out and every renderer draws it and its descent
   line with no special geometry; `collapseInfo(...).placeholders` /
-  `branchOf` say what it stands for (`children` is the number drawn inside,
+  `branchOf` say what it stands for (`children` the grouped children and `count` the number drawn inside,
   `hidden` everyone hidden under the couple for the tooltip, the collapsed
   partner or partners whose flag it clears). Each renderer adds only the
   count inside (`BranchCount`, turned with the symbol in the U-shape like the counts in the FAME figure, `claude/export_u_plan.md`). On the canvas it is its own node type
@@ -854,6 +854,18 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   The store's `mutate` reveals a branch when an edit would add or move
   someone into it (`rootsHidingNew`), so "add child" to a collapsed person
   never makes the child vanish; only `setDescendantsHidden` hides people.
+- Group symbols the user makes (#277, NSGC "multiple individuals"):
+  `Individual.groupSize`, a number of 2 or more or "n", set on the Person
+  tab's "Group" field. The person is drawn as anyone is, with the number
+  (or an italic "n") inside from `glyph.groupCount`, the same field and
+  `BranchCount` a collapsed branch uses, and the key's "Several siblings"
+  row. Layout, kinship, numbering and PED take the group as one person.
+  When a collapsed branch or a filter groups it with its siblings, the
+  branch counts it as its number (`CollapsedBranch.count`,
+  `groupedCount`), "n" when any grouped child is "n", and the tooltip and
+  sex counts follow. Problems `group-affected` and `group-with-family`
+  flag a group that is affected or has a partner, which NSGC does not
+  group.
 - `viewFilters.ts` — view filters (#4), saved in `Pedigree.filters`. A
   filter only decides who is drawn (`filterHidden`); `collapseInfo` adds
   those people to its hidden set, so they go exactly like a collapsed

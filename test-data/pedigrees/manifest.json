@@ -281,11 +281,11 @@
     {
       "file": "drawn/collapsed.json",
       "group": "drawn",
-      "purpose": "Hidden descendants: collapsed branches: group symbols by sex and mixed, one of non-binary people with AMAB/AFAB under it, affected and carrier children drawn beside them",
+      "purpose": "Hidden descendants: collapsed branches: group symbols by sex and mixed, one of non-binary people with AMAB/AFAB under it, one counting a group symbol as its number, affected and carrier children drawn beside them; a group symbol of n brothers",
       "import": [],
       "valid": true,
       "server": "accepted",
-      "people": 27,
+      "people": 29,
       "problems": [
         "condition-not-recorded:c9"
       ],
@@ -299,7 +299,7 @@
       "import": [],
       "valid": true,
       "server": "accepted",
-      "people": 27,
+      "people": 29,
       "problems": [
         "condition-not-recorded:c9"
       ],
@@ -313,7 +313,7 @@
       "import": [],
       "valid": true,
       "server": "accepted",
-      "people": 27,
+      "people": 29,
       "problems": [
         "condition-not-recorded:c9"
       ],
@@ -327,7 +327,7 @@
       "import": [],
       "valid": true,
       "server": "accepted",
-      "people": 27,
+      "people": 29,
       "problems": [
         "condition-not-recorded:c9"
       ],
@@ -533,7 +533,7 @@
       "import": [],
       "valid": true,
       "server": "accepted",
-      "people": 27,
+      "people": 29,
       "problems": [
         "condition-not-recorded:c9"
       ],
@@ -632,14 +632,15 @@
     {
       "file": "problems/status.json",
       "group": "problems",
-      "purpose": "Statuses that contradict each other, with two conditions defined",
+      "purpose": "Statuses that contradict each other, with two conditions defined, and an affected group symbol",
       "import": [],
       "valid": true,
       "server": "accepted",
-      "people": 12,
+      "people": 13,
       "problems": [
         "affected-and-carrier:s",
         "affected-and-carrier:s2",
+        "condition-not-recorded:grp",
         "condition-not-recorded:r",
         "condition-not-recorded:r2",
         "condition-not-recorded:s2",
@@ -648,6 +649,7 @@
         "consultand-deceased:q",
         "evaluation-documented-no-result:w",
         "evaluation-empty:v",
+        "group-affected:grp",
         "onset-unaffected:u",
         "onset-unaffected:u:1",
         "presymptomatic-affected:t",
@@ -659,13 +661,14 @@
     {
       "file": "problems/reproduction.json",
       "group": "problems",
-      "purpose": "A pregnancy with a partner, a man who carried a child, roles linked to nobody, someone unconnected",
+      "purpose": "A pregnancy with a partner, a man who carried a child, roles linked to nobody, someone unconnected, a group symbol with a partner",
       "import": [],
       "valid": true,
       "server": "accepted",
-      "people": 9,
+      "people": 11,
       "problems": [
         "carried-by-male:child1",
+        "group-with-family:grp",
         "not-connected:alone",
         "pregnancy-with-family:preg",
         "role-not-linked:donor",

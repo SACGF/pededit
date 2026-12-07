@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Individual, Pedigree, LifeStatus, Adoption, FetalSexMethod, GenderIdentity } from "@pedigree-editor/layout-engine";
+import type { Individual, Pedigree, LifeStatus, Adoption, FetalSexMethod, GenderIdentity, GroupSize } from "@pedigree-editor/layout-engine";
 import { usePedigreeFields } from "@/store/usePedigreeStore";
 import { Input } from "@/components/ui/input";
 import { ConditionsAndTags } from "@/components/ConditionsAndTags";
@@ -199,7 +199,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
             className="flex items-center gap-1 text-left text-xs text-gray-500 hover:text-black"
           >
             <ChevronRight size={12} className="shrink-0" />
-            Pregnancy, karyotype, adoption, gender identity, VSC, donor, twin
+            Pregnancy, karyotype, group, adoption, gender identity, VSC, donor, twin
           </button>
         ) : (<>
         <Field inline label="Pregnancy / loss" {...problemsOn("lifeStatus")}>
@@ -224,6 +224,10 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
             className="h-7 text-xs"
             placeholder="e.g. 47,XY,+21"
           />
+        </Field>
+
+        <Field inline label="Group" {...problemsOn("groupSize")}>
+          <GroupSizeInput key={individual.id} individual={individual} />
         </Field>
 
         <Field inline label="Adoption">
@@ -323,9 +327,51 @@ function PregnancyFields({ individual }: { individual: Individual }) {
   );
 }
 
+/** What is typed in the Group field as a group size: blank is none, "n" not known; undefined when it is neither nor a number of 2 or more. */
+function parseGroupSize(text: string): GroupSize | null | undefined {
+  const t = text.trim().toLowerCase();
+  if (t === "") return null;
+  if (t === "n") return "n";
+  return /^\d+$/.test(t) && Number(t) >= 2 ? Number(t) : undefined;
+}
+
+/**
+ * A group symbol (NSGC "multiple individuals"): the number of siblings this
+ * person stands for, or "n". What is typed is kept while it is not yet a
+ * size ("1" on the way to "12"), and saved once it is one.
+ */
+function GroupSizeInput({ individual }: { individual: Individual }) {
+  const { setGroupSize } = usePedigreeFields("setGroupSize");
+  const stored = individual.groupSize === undefined ? "" : String(individual.groupSize);
+  const [text, setText] = useState(stored);
+  const [was, setWas] = useState(stored);
+  if (was !== stored) { setWas(stored); setText(stored); }
+  const invalid = parseGroupSize(text) === undefined;
+  return (
+    <>
+      <Input
+        value={text}
+        aria-label="Group size"
+        title="This symbol stands for several siblings: their number inside it, or n when not known (NSGC)"
+        onChange={e => {
+          setText(e.target.value);
+          const size = parseGroupSize(e.target.value);
+          if (size !== undefined && size !== individual.groupSize && !(size === null && individual.groupSize === undefined)) {
+            setGroupSize(individual.id, size ?? undefined);
+          }
+        }}
+        onBlur={() => { if (invalid) setText(stored); }}
+        className="h-7 text-xs"
+        placeholder="Siblings: 3, or n"
+      />
+      {invalid && <Hint>A number of 2 or more, or n when not known.</Hint>}
+    </>
+  );
+}
+
 /** True when any of the folded fields is set for this person, so they show. */
 function hasDetails(pedigree: Pedigree, individual: Individual): boolean {
-  return !!(individual.lifeStatus || individual.karyotype || individual.vsc || individual.adopted || individual.genderIdentity || individual.reproductiveRole
+  return !!(individual.lifeStatus || individual.karyotype || individual.vsc || individual.groupSize !== undefined || individual.adopted || individual.genderIdentity || individual.reproductiveRole
     || individual.carriedBy || individual.socialParents?.length || twinSetOf(pedigree, individual.id)
     || pedigree.partnerships.some(p => p.donorConception && childrenOf(pedigree, p.id).includes(individual.id)));
 }

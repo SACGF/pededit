@@ -138,6 +138,7 @@ const INDIVIDUAL_RULES: Record<keyof Individual, FieldRule<Individual>> = {
   fetalSexBy: lost(ind => ind.fetalSexBy && `fetal sex found by ${ind.fetalSexBy}`),
   karyotype: lost(ind => ind.karyotype && `karyotype ${ind.karyotype}`),
   vsc: lost(ind => ind.vsc && "variation in sex characteristics (VSC)"),
+  groupSize: lost(ind => ind.groupSize !== undefined && `stands for ${ind.groupSize === "n" ? "an unknown number of" : ind.groupSize} siblings: comes back as one person`),
   adopted: lost(ind => ind.adopted && lower(adoptionLabel(ind.adopted))),
   reproductiveRole: lost(ind => ind.reproductiveRole && (ind.reproductiveRole === "donor" ? "donor (D)" : "surrogate (S)")),
   carriedBy: lost((ind, c) => ind.carriedBy && `carried by ${c.nameOf(ind.carriedBy)}`),

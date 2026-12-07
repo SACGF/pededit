@@ -53,6 +53,18 @@ def _opt_texts():
     return _texts(required=False, allow_null=True)
 
 
+class GroupSizeField(serializers.Field):
+    """A group symbol's number of siblings: an integer of 2 or more, or "n" when not known."""
+
+    def to_internal_value(self, data):
+        if data == "n" or (isinstance(data, int) and not isinstance(data, bool) and data >= 2):
+            return data
+        raise serializers.ValidationError('Must be a whole number of 2 or more, or "n".')
+
+    def to_representation(self, value):
+        return value
+
+
 LIFE_STATUS_CHOICES = ["pregnancy", "miscarriage", "termination", "stillbirth", "ectopic"]
 
 
@@ -87,6 +99,7 @@ class IndividualSerializer(serializers.Serializer):
     fetalSexBy = _opt(serializers.ChoiceField, choices=["ultrasound", "cfdna", "karyotype"])
     karyotype = _opt_text()
     vsc = _opt(serializers.BooleanField)
+    groupSize = _opt(GroupSizeField)
     adopted = _opt(serializers.ChoiceField, choices=["in", "out"])
     reproductiveRole = _opt(serializers.ChoiceField, choices=["donor", "surrogate"])
     carriedBy = _opt_text()

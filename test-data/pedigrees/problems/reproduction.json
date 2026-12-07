@@ -1,7 +1,7 @@
 {
   "format": "pededit-pedigree",
   "version": 1,
-  "title": "A pregnancy with a partner, a man who carried a child, roles linked to nobody, someone unconnected",
+  "title": "A pregnancy with a partner, a man who carried a child, roles linked to nobody, someone unconnected, a group symbol with a partner",
   "pedigree": {
     "individuals": [
       {
@@ -61,6 +61,19 @@
         "sex": "unknown",
         "affected": false,
         "sibOrder": 0
+      },
+      {
+        "id": "grp",
+        "sex": "male",
+        "affected": false,
+        "sibOrder": 5,
+        "groupSize": "n"
+      },
+      {
+        "id": "grpw",
+        "sex": "female",
+        "affected": false,
+        "sibOrder": 0
       }
     ],
     "partnerships": [
@@ -73,6 +86,11 @@
         "id": "p1",
         "individual1": "pp",
         "individual2": "preg"
+      },
+      {
+        "id": "p2",
+        "individual1": "grp",
+        "individual2": "grpw"
       }
     ],
     "parentOf": {
@@ -81,7 +99,8 @@
         "carrierman",
         "child1",
         "surr",
-        "donor"
+        "donor",
+        "grp"
       ]
     },
     "siblingOrder": {

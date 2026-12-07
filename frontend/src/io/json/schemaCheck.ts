@@ -2,7 +2,7 @@ import schemaDocument from "../../../../docs/pedigree-json-schema.json";
 
 /**
  * The field rules of docs/pedigree-json-schema.json, applied by walking its
- * `$defs`: `type`, `enum`, `required`, `minLength`, `minItems` and `minimum`,
+ * `$defs`: `type`, `enum`, `const`, `oneOf`, `required`, `minLength`, `minItems` and `minimum`,
  * through `properties`, `items` and `additionalProperties`. `pattern` and
  * `format` are documentation only, here and on the server. Rules between
  * fields (ids that exist, cycles, twins, `leftPartner`) are the importer's
@@ -15,6 +15,8 @@ export interface SchemaNode {
   type?: "object" | "array" | "string" | "number" | "integer" | "boolean";
   enum?: string[];
   const?: string;
+  /** Any one of these: `groupSize` is an integer or "n". */
+  oneOf?: SchemaNode[];
   required?: string[];
   properties?: Record<string, SchemaNode>;
   items?: SchemaNode;
@@ -39,6 +41,7 @@ type Obj = Record<string, unknown>;
 export const isObject = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 
 function hasType(v: unknown, node: SchemaNode): boolean {
+  if (node.oneOf) return node.oneOf.some(n => hasType(v, n));
   switch (node.type) {
     case "object": return isObject(v);
     case "array": return Array.isArray(v) && v.length >= (node.minItems ?? 0);
@@ -54,6 +57,7 @@ function hasType(v: unknown, node: SchemaNode): boolean {
 
 /** What a value must be, for a message: "a boolean", `"male" | "female" | "unknown"`. */
 function describe(node: SchemaNode): string {
+  if (node.oneOf) return node.oneOf.map(describe).join(" or ");
   if (node.enum) return node.enum.map(s => `"${s}"`).join(" | ");
   switch (node.type) {
     case "object": return "an object";

@@ -195,6 +195,20 @@
         "sex": "male",
         "affected": true,
         "sibOrder": 1
+      },
+      {
+        "id": "b4",
+        "sex": "male",
+        "affected": false,
+        "sibOrder": 4,
+        "groupSize": "n"
+      },
+      {
+        "id": "c10",
+        "sex": "female",
+        "affected": false,
+        "sibOrder": 2,
+        "groupSize": 4
       }
     ],
     "partnerships": [
@@ -248,7 +262,8 @@
         "pro",
         "b1",
         "b2",
-        "b3"
+        "b3",
+        "b4"
       ],
       "a1": [
         "c1",
@@ -263,7 +278,8 @@
       ],
       "a3": [
         "c8",
-        "c9"
+        "c9",
+        "c10"
       ],
       "a4": [
         "g1"

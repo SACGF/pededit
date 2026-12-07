@@ -59,6 +59,7 @@ export type KeyRow =
   | { kind: "lifeStatus"; status: LifeStatus; shape: Sex; label: string }
   | { kind: "adopted"; adopted: Adoption; shape: Sex; label: string }
   | { kind: "role"; role: ReproductiveRole; letter: string; shape: Sex; label: string }
+  | { kind: "group"; label: string }
   | { kind: "collapsedBranch"; label: string }
   | { kind: "couple"; label: string }
   | { kind: "consanguineous"; label: string }
@@ -75,6 +76,9 @@ export type KeyRowKind = KeyRow["kind"];
 
 /** What the "F" under a symbol and the "φ" above a double line stand for. */
 export const INBREEDING_LEGEND_LABEL = "Inbreeding coefficient";
+
+/** What a group symbol the user made stands for (NSGC "multiple individuals"). */
+export const GROUP_LEGEND_LABEL = "Several siblings (number inside, n: not known)";
 
 /** What "VSC" under a symbol stands for. */
 export const VSC_LEGEND_LABEL = "Variation in sex characteristics";
@@ -117,7 +121,7 @@ export const KEY_DIFFERENCES = {
 const EXPORT_SYMBOL_ORDER: KeyRowKind[] = [
   "affected", "affectedCore", "carrier", "presymptomatic", "deceased", "assignedAtBirth", "vsc",
   "proband", "consultand", "familyHistoryUnknown", "evaluation", "documented", "inbreeding",
-  "lifeStatus", "adopted", "role", "collapsedBranch",
+  "lifeStatus", "adopted", "role", "group", "collapsedBranch",
 ];
 const SYMBOL_ORDER: Record<KeyTarget, KeyRowKind[]> = {
   legend: ["sex", ...EXPORT_SYMBOL_ORDER],
@@ -206,7 +210,8 @@ export function keyRows(pedigree: Pedigree, target: KeyTarget, options: KeyRowsO
     const ind = individuals.find(i => symbolLetter(i) === o.letter);
     if (ind) add({ kind: "role", role: o.value, letter: o.letter, shape: shape(ind), label: roleLegendLabel(o.value) });
   }
-  // Collapsed branches: the group symbol with a number in it.
+  // Group symbols with a number in them: made by the user, and standing for a collapsed branch.
+  if (individuals.some(i => i.groupSize !== undefined)) add({ kind: "group", label: GROUP_LEGEND_LABEL });
   if (placeholders.size > 0) add({ kind: "collapsedBranch", label: COLLAPSED_BRANCH_LABEL });
 
   // ── Relationships ──────────────────────────────────────────────────────────

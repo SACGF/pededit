@@ -37,7 +37,7 @@ export type Severity = "warning" | "error";
  */
 export type ProblemField =
   | "dob" | "dod" | "age" | "lifeStatus" | "affected" | "conditions" | "carrier" | "presymptomatic"
-  | "evaluations" | "reproductiveRole" | "carriedBy" | "consultand";
+  | "evaluations" | "reproductiveRole" | "carriedBy" | "consultand" | "groupSize";
 
 /** The pedigree store setters a fix edit is made with. `usePedigreeStore.getState()` satisfies it. */
 export interface FixActions {
@@ -534,6 +534,25 @@ export const RULES: Rule[] = [
         message: `Drawn to the right of a younger sibling${younger.name?.trim() ? `, ${younger.name.trim()}` : ""} (born ${shown(younger.dob)}): siblings are drawn in the order they were added.`,
         fix: { label: "Order siblings by birth date", edit: { op: "updateSiblingOrderSettings", settings: { mode: "birthDate" } } },
       };
+    },
+  },
+  {
+    // NSGC: a number inside a symbol means that many siblings, and affected people are not grouped.
+    id: "group-affected",
+    individual: (ind, ctx) => ind.groupSize !== undefined && isAffected(ind, ctx.pedigree) && {
+      severity: "warning",
+      field: "groupSize",
+      message: "A group symbol stands for unaffected siblings. NSGC: affected people are not grouped; draw each one.",
+      fix: { label: "Draw as one person", edit: { op: "updateIndividual", id: ind.id, updates: { groupSize: undefined } } },
+    },
+  },
+  {
+    // The number inside counts siblings; a partner or child would belong to one of them.
+    id: "group-with-family",
+    individual: (ind, ctx) => ind.groupSize !== undefined && couplesOf(ctx.pedigree, ind.id, { donorPairs: true }).length > 0 && {
+      severity: "warning",
+      field: "groupSize",
+      message: "A group symbol stands for several siblings, so it has no partner or children of its own. Draw the sibling with the partner as one person.",
     },
   },
   {

@@ -54,11 +54,12 @@ describe("personGlyph", () => {
     expect(g.name).toBe("Bartholomew Featherstonehaugh-Wetherby");
   });
 
-  it("carries the caption of a stillbirth and the count of a collapsed branch", () => {
+  it("carries the caption of a stillbirth and the count of a collapsed branch or a group symbol", () => {
     expect(glyph(text, "k3")).toMatchObject({ caption: "SB", lifeStatus: "stillbirth" });
     const collapsed = FEATURE_FIXTURES.find(f => f.slug === "collapsed")!.data;
     const counts = buildScene(collapsed).people.map(n => n.glyph.groupCount).filter(c => c !== undefined);
-    expect(counts.sort()).toEqual([1, 2, 3]);
+    // The mother's brother's grouped children count his group of four (1 + 4); the proband's brothers are "n".
+    expect(counts.sort()).toEqual([2, 3, 5, "n"]);
   });
 });
 
