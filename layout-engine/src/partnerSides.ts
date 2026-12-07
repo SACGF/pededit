@@ -113,6 +113,127 @@ export function drawnLeftPartner(pedigree: Pedigree, layout: LayoutResult, partn
 }
 
 /**
+ * The sides that mirror the run of partners `partnershipId` is drawn in:
+ * every couple whose partners are both in the run of slots joined by couple
+ * lines around this couple, each given the side opposite to the one drawn
+ * in `layout`. In a chain such as `Jaime = Cersei = Robert = Gendry's
+ * mother`, swapping one couple alone would leave a partner with both
+ * partners on one side; reversing the chain swaps them all. Partnership id
+ * to the partner to draw on the left; empty when the couple is not drawn
+ * side by side.
+ */
+export function mirroredRunSides(pedigree: Pedigree, layout: LayoutResult, partnershipId: string): Record<string, string> {
+  const p = pedigree.partnerships.find(q => q.id === partnershipId);
+  if (!p) return {};
+  const idx = new Map(pedigree.individuals.map((ind, i) => [ind.id, i + 1]));
+  const a = idx.get(p.individual1), b = idx.get(p.individual2);
+  if (!a || !b) return {};
+  // The closest copies of the two on one row, as drawnLeftPartner finds them.
+  let best: { lev: number; lo: number; hi: number; gap: number } | null = null;
+  for (let lev = 0; lev < layout.n.length; lev++) {
+    for (let s = 0; s < layout.n[lev]!; s++) {
+      if (layout.nid[lev]![s] !== a) continue;
+      for (let t = 0; t < layout.n[lev]!; t++) {
+        if (layout.nid[lev]![t] !== b) continue;
+        const gap = Math.abs(layout.pos[lev]![s]! - layout.pos[lev]![t]!);
+        if (!best || gap < best.gap) best = { lev, lo: Math.min(s, t), hi: Math.max(s, t), gap };
+      }
+    }
+  }
+  if (!best) return {};
+  const { lev } = best;
+  let { lo, hi } = best;
+  const sp = layout.spouse[lev]!;
+  while (lo > 0 && sp[lo - 1]! > 0) lo--;
+  while (hi < layout.n[lev]! - 1 && sp[hi]! > 0) hi++;
+  const run = new Set<string>();
+  for (let s = lo; s <= hi; s++) run.add(pedigree.individuals[layout.nid[lev]![s]! - 1]!.id);
+  const sides: Record<string, string> = {};
+  for (const q of pedigree.partnerships) {
+    if (q.donorConception || !run.has(q.individual1) || !run.has(q.individual2)) continue;
+    const left = drawnLeftPartner(pedigree, layout, q.id);
+    if (left) sides[q.id] = left === q.individual1 ? q.individual2 : q.individual1;
+  }
+  return sides;
+}
+
+/**
+ * Sides for couples above a chosen side that the chosen side needs.
+ *
+ * A chosen side between two partners who both have parents swaps their
+ * families (`preferPartnerLineages`), but kinship2 places the partners of
+ * one person by its spouse list, not by rank. Where the two lines part at a
+ * person P with a partner Q1 on the left partner's line and another Q2 on
+ * the right partner's (two half brothers' shared father), the ranks alone
+ * cannot move Q1's family before Q2's: the couples P with Q1 and P with Q2
+ * must swap too. This gives those couples the sides `Q1 P Q2`, where they
+ * are not drawn so in `layout` and no side has been chosen for them,
+ * following each added side up in turn. `sides` (partnership id to left
+ * partner) are taken as chosen on top of the pedigree's own.
+ */
+export function lineageSides(pedigree: Pedigree, layout: LayoutResult, sides: Record<string, string>): Record<string, string> {
+  const parentsOf = new Map<string, string>(); // child id -> partnership id
+  for (const [pid, kids] of Object.entries(pedigree.parentOf)) for (const k of kids) if (!parentsOf.has(k)) parentsOf.set(k, pid);
+  const byId = new Map(pedigree.partnerships.map(q => [q.id, q]));
+  const lineOf = (x: string): Set<string> => {
+    const out = new Set<string>([x]);
+    const stack = [x];
+    while (stack.length) {
+      const q = byId.get(parentsOf.get(stack.pop()!) ?? "");
+      if (!q) continue;
+      for (const y of [q.individual1, q.individual2]) if (!out.has(y)) { out.add(y); stack.push(y); }
+    }
+    return out;
+  };
+  const chosen = (id: string) => sides[id] ?? byId.get(id)?.leftPartner;
+  const added: Record<string, string> = {};
+  const done = new Set<string>();
+  for (let round = 0; round < pedigree.partnerships.length; round++) {
+    // [left, right] pairs whose lines go in that order: each couple with a
+    // side, and two partners of one person drawn either side of them.
+    const pairs: [string, string][] = [];
+    const sidesOf = new Map<string, { left: string[]; right: string[] }>();
+    const of = (x: string) => sidesOf.get(x) ?? sidesOf.set(x, { left: [], right: [] }).get(x)!;
+    for (const q of pedigree.partnerships) {
+      const left = chosen(q.id) ?? added[q.id];
+      if (!left) continue;
+      const right = left === q.individual1 ? q.individual2 : q.individual1;
+      pairs.push([left, right]);
+      of(left).right.push(right);
+      of(right).left.push(left);
+    }
+    for (const { left, right } of sidesOf.values()) for (const l of left) for (const r of right) pairs.push([l, r]);
+    let grew = false;
+    for (const [left, right] of pairs) {
+      const key = `${left}\t${right}`;
+      if (done.has(key)) continue;
+      done.add(key);
+      if (!parentsOf.has(left) || !parentsOf.has(right)) continue;
+      const lline = lineOf(left), rline = lineOf(right);
+      const lfams = new Set<string>(), rfams = new Set<string>();
+      for (const x of lline) if (!rline.has(x) && parentsOf.has(x)) lfams.add(parentsOf.get(x)!);
+      for (const x of rline) if (!lline.has(x) && parentsOf.has(x)) rfams.add(parentsOf.get(x)!);
+      for (const pa of lfams) for (const pb of rfams) {
+        if (pa === pb) continue;
+        const qa = byId.get(pa)!, qb = byId.get(pb)!;
+        const shared = [qa.individual1, qa.individual2].find(x => x === qb.individual1 || x === qb.individual2);
+        if (!shared) continue;
+        const q1 = qa.individual1 === shared ? qa.individual2 : qa.individual1;
+        const q2 = qb.individual1 === shared ? qb.individual2 : qb.individual1;
+        if (q1 === q2 || rline.has(q1) || lline.has(q2)) continue;
+        if (chosen(pa) || chosen(pb) || added[pa] || added[pb]) continue;
+        if (drawnLeftPartner(pedigree, layout, pa) === q1 && drawnLeftPartner(pedigree, layout, pb) === shared) continue;
+        added[pa] = q1;
+        added[pb] = shared;
+        grew = true;
+      }
+    }
+    if (!grew) break;
+  }
+  return added;
+}
+
+/**
  * When both partners of a couple with a chosen side have parents drawn, a
  * spouse hint alone cannot swap them: each is drawn beside their own
  * sibship, so the one moved across would be drawn twice. Swapping them means

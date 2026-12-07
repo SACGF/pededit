@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { alignPedigreeByFamily, alignPedigree, drawnLeftPartner } from "../src/index.js";
+import { alignPedigreeByFamily, alignPedigree, drawnLeftPartner, lineageSides, mirroredRunSides } from "../src/index.js";
 import type { Pedigree, Individual, Partnership, LayoutResult } from "../src/types.js";
 
 /**
@@ -161,5 +161,51 @@ describe("partner side (#106)", () => {
   it("is not read by a pedigree without sides, so the R-faithful run is unchanged", () => {
     const p = build([["F", "male"], ["M", "female"], ["c", "male", "F", "M"]]);
     expect(alignPedigree(p)).toEqual(alignPedigree({ ...p, partnerships: p.partnerships.map(q => ({ ...q })) }));
+  });
+});
+
+describe("sides that a swap of sides needs elsewhere (#130)", () => {
+  // 5/8 siblings: F1 and F2 are half brothers (GF with GM1 and GM2), both
+  // partners of M. Drawn GM1 GF GM2 above F1 M F2.
+  const fiveEighths = () => build([
+    ["GF", "male"], ["GM1", "female"], ["GM2", "female"],
+    ["F1", "male", "GF", "GM1"], ["F2", "male", "GF", "GM2"], ["M", "female"],
+    ["A", "male", "F1", "M"], ["B", "female", "F2", "M"],
+  ]);
+
+  it("swaps the shared father's partners when his sons trade places", () => {
+    const p = fiveEighths();
+    const before = alignPedigreeByFamily(p);
+    expect(drawnLeftPartner(p, before, "F1_M")).toBe("F1");
+    expect(drawnLeftPartner(p, before, "F2_M")).toBe("M");
+    const trade = { F1_M: "M", F2_M: "F2" };
+    // The trade alone keeps GM1's family first, so M is drawn twice.
+    const alone = withSide(withSide(p, "F1_M", "M"), "F2_M", "F2");
+    expect(copies(alone, alignPedigreeByFamily(alone))).toBe(1);
+    const above = lineageSides(p, before, trade);
+    expect(above).toEqual({ GF_GM2: "GM2", GF_GM1: "GF" });
+    let s = alone;
+    for (const [id, left] of Object.entries(above)) s = withSide(s, id, left);
+    const r = alignPedigreeByFamily(s);
+    expect(copies(s, r)).toBe(0);
+    for (const [id, left] of Object.entries({ ...trade, ...above })) expect(drawnLeftPartner(s, r, id)).toBe(left);
+  });
+
+  it("adds nothing for couples already drawn that way or with a side of their own", () => {
+    const p = fiveEighths();
+    const before = alignPedigreeByFamily(p);
+    // The sides as drawn need no change above.
+    expect(lineageSides(p, before, { F1_M: "F1", F2_M: "M" })).toEqual({});
+    // A side the user chose for GF's couple is left alone.
+    const chosen = withSide(p, "GF_GM1", "GM1");
+    expect(lineageSides(chosen, alignPedigreeByFamily(chosen), { F1_M: "M", F2_M: "F2" })).toEqual({});
+  });
+
+  it("mirrors the whole run of partners a couple is drawn in", () => {
+    const p = fiveEighths();
+    const r = alignPedigreeByFamily(p);
+    expect(mirroredRunSides(p, r, "F1_M")).toEqual({ F1_M: "M", F2_M: "F2" });
+    expect(mirroredRunSides(p, r, "GF_GM1")).toEqual({ GF_GM1: "GF", GF_GM2: "GM2" });
+    expect(mirroredRunSides(p, r, "nobody")).toEqual({});
   });
 });

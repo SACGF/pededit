@@ -151,9 +151,13 @@ lazy chunk loaded.
   the canvas currently draws, so it is a toggle and never pins anyone. When
   one partner has exactly two partners drawn either side of them, the other
   couple's side is set too, so the two trade places. `swapSidesPlan` lays the
-  result out first and refuses (notice, no undo step) a swap kinship2 can
+  result out first. When neither of those draws cleanly it tries the whole
+  run of partners mirrored and, with each plan, the couples above swapped
+  where the two families meet (`lineageSides`, so half brothers' mothers
+  trade places too); those plans are kept only when every side they set is
+  drawn as set. It refuses (notice, no undo step) a swap kinship2 can
   only draw by adding a duplicate, ignoring, or moving another chosen side:
-  about 1 couple in 9 across the examples, mostly inbred or partner-chain
+  20 of the 210 couples across the examples, mostly inbred or partner-chain
   families. A pinned partner keeps its pin and the notice says so.
   "Draw this couple beside" (#205, `setCoupleDrawnBeside`, a section of the
   couple line menu and of each partner's own menu, `DrawBesideSection`) sets

@@ -76,8 +76,15 @@ indexing convention inherited from R, and the three rendering rules.
   at each generation; the same for two partners drawn either side of one
   person. Nothing changes when no partnership has `leftPartner`, so the R
   oracle is unaffected. `drawnLeftPartner` reads the side back from a
-  layout. Where kinship2 still cannot draw a chosen side without a
-  duplicate, the editor refuses the swap (`frontend/src/pedigree/partners.ts`).
+  layout. Ranks do not decide which side of one person their partners go
+  (alignped1 takes them in spouse list order), so where two lines part at
+  someone with two partners (half brothers) the ranks alone cannot swap the
+  families: `lineageSides` gives those couples above the sides the choice
+  needs. It and `mirroredRunSides` (every couple of a run of partners
+  reversed) only propose sides; the editor's swap tries them after the
+  couple alone and stores them only when every side is drawn as chosen.
+  Where kinship2 still cannot draw a chosen side without a duplicate, the
+  editor refuses the swap (`frontend/src/pedigree/partners.ts`).
 - `Partnership.drawnBeside` (#205) is the anchor of that same hint row:
   which partner's place the couple is drawn at, so who is drawn twice in a
   family with a loop. alignped1 draws a couple anchored on someone only when

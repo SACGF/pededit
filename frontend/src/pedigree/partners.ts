@@ -1,5 +1,5 @@
 import type { LayoutResult, Partnership, Pedigree } from "@pedigree-editor/layout-engine";
-import { drawnBesideChoices, drawnBesideConflict, drawnLeftPartner } from "@pedigree-editor/layout-engine";
+import { drawnBesideChoices, drawnBesideConflict, drawnLeftPartner, lineageSides, mirroredRunSides } from "@pedigree-editor/layout-engine";
 import { cachedLayout } from "./layoutCache";
 import { drawnPedigree } from "./collapse";
 import { buildScene, type Scene } from "./scene";
@@ -79,14 +79,32 @@ export function swapSidesPlan(pedigree: Pedigree, partnershipId: string): { side
     if ((left === hub) !== (qLeft === hub)) sides[q.id] = partnerIn(q, qLeft);
   }
 
-  // Trading places first; failing that, this couple alone.
-  const plans = Object.keys(sides).length > 1 ? [sides, { [partnershipId]: sides[partnershipId]! }] : [sides];
-  for (const plan of plans) {
+  // Trading places first; failing that, this couple alone. Then, for a
+  // partner chain or two families that must change places, the whole run of
+  // partners mirrored, and each of the three with the couples above swapped
+  // where the families meet (`lineageSides`). Every side of these last
+  // plans must be drawn as stored, as they move couples the user did not.
+  const alone = { [partnershipId]: sides[partnershipId]! };
+  const mirrored = mirroredRunSides(base, before, partnershipId);
+  const plans: { plan: Record<string, string>; strict: boolean }[] = [];
+  const seen = new Set<string>();
+  const add = (plan: Record<string, string>, strict: boolean) => {
+    const key = JSON.stringify(Object.entries(plan).sort());
+    if (plan[partnershipId] !== sides[partnershipId] || seen.has(key)) return;
+    seen.add(key);
+    plans.push({ plan, strict });
+  };
+  add(sides, false);
+  add(alone, false);
+  add(mirrored, true);
+  for (const plan of [sides, alone, mirrored]) add({ ...plan, ...lineageSides(base, before, plan) }, true);
+  for (const { plan, strict } of plans) {
     const after = withSides(base, plan);
     const result = cachedLayout(after);
     const honoured = (q: { id: string; leftPartner?: string }) => drawnLeftPartner(after, result, q.id) === q.leftPartner;
     if (
       honoured({ id: partnershipId, leftPartner: plan[partnershipId] })
+      && (!strict || Object.entries(plan).every(([id, leftPartner]) => honoured({ id, leftPartner })))
       && extraCopies(after, result) <= extraCopies(base, before)
       // A swap must not undo where couples were chosen to be drawn ("Draw this couple beside").
       && !drawnBesideConflict(after)

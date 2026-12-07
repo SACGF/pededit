@@ -79,12 +79,27 @@ describe("swap sides (#106)", () => {
   });
 
   it("refuses, with a notice and no undo step, a swap that would draw someone twice", () => {
-    const ex = EXAMPLES.find(e => e.label === "Half-sib triangle")!;
+    const ex = EXAMPLES.find(e => e.label === "House Lannister (TV show)")!;
     const refused = ex.data.partnerships.find(p => "problem" in swapSidesPlan(ex.data, p.id))!;
     store().initialize(ex.data);
     const problem = expectNoEdit(() => store().swapPartnerSides(refused.id));
     expect(problem).toMatch(/cannot swap sides/);
     expect(store().notice?.text).toBe(problem);
+  });
+
+  it("swaps half brothers who are partners of one woman by swapping their father's partners too (#130)", () => {
+    const ex = EXAMPLES.find(e => e.label === "5/8 siblings")!;
+    for (const id of ["F1+M", "F2+M"]) {
+      const plan = swapSidesPlan(ex.data, id);
+      if (!("sides" in plan)) throw new Error(`${id}: ${plan.problem}`);
+      // The two sons trade places, and so do their mothers.
+      expect(Object.keys(plan.sides).sort()).toEqual(["F1+M", "F2+M", "GF+GM1", "GF+GM2"]);
+      const next = { ...ex.data, partnerships: ex.data.partnerships.map(q => plan.sides[q.id] ? { ...q, leftPartner: plan.sides[q.id] } : q) };
+      for (const [pid, left] of Object.entries(plan.sides)) expect(leftOf(next, pid), pid).toBe(left);
+      const scene = buildScene(next);
+      expect(lintScene(next, scene)).toEqual([]);
+      expect(scene.duplicates).toEqual([]);
+    }
   });
 
   it("survives a JSON round trip, and the importer checks the id", () => {
@@ -112,6 +127,8 @@ describe("swap sides (#106)", () => {
     }
     console.log(`swap sides over the examples: ${swapped} swapped, ${refused} refused`);
     expect(swapped).toBeGreaterThan(refused);
+    // 23 were refused when only the couple, or a trade of places, was tried (#130).
+    expect(refused).toBeLessThanOrEqual(20);
     // About 13 s on its own, lays out every example many times; over the
     // default 30 s while the suite runs beside the page-check servers.
   }, 120_000);
