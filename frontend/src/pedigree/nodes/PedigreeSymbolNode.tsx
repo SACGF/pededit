@@ -1,10 +1,11 @@
 import { memo, useRef, useState } from "react";
-import { Handle, Position, useNodeId } from "@xyflow/react";
+import { useNodeId } from "@xyflow/react";
 import type { NodeProps, Node } from "@xyflow/react";
 import type { RFNodeData } from "../sceneToFlow";
 import { NODE_SIZE } from "../constants";
 import { PersonSymbol } from "../chart/PersonSymbol";
 import { HoverPill } from "./HoverPill";
+import { LineAnchor } from "./LineAnchor";
 import { isSmallScreen } from "../../hooks/useSmallScreen";
 import { isLabelCut } from "../labels";
 import { textUnder } from "../labelBlock";
@@ -244,11 +245,7 @@ function PedigreeSymbol({ data, selected }: NodeProps<PedigreeSymbolNodeType>) {
         </div>
       )}
 
-      {/* React Flow edge handles — invisible */}
-      <Handle type="source" position={Position.Right}  id="couple-out"  style={{ opacity: 0 }} />
-      <Handle type="target" position={Position.Left}   id="couple-in"   style={{ opacity: 0 }} />
-      <Handle type="source" position={Position.Bottom} id="sibship-out" style={{ opacity: 0 }} />
-      <Handle type="target" position={Position.Top}    id="sibship-in"  style={{ opacity: 0 }} />
+      <LineAnchor />
 
       {/* Hover pill, drawn by NodeToolbar outside the node's clip. Mounted
           only while it shows: a NodeToolbar subscribes to React Flow's store

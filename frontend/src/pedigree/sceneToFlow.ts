@@ -20,11 +20,13 @@ export interface FlowData {
   sibshipEdges: Edge<SibshipEdgeData>[];
   duplicateEdges: Edge<DuplicateEdgeData>[];
   assistedEdges: Edge<AssistedEdgeData>[];
+  /** Every edge, in the order drawn: the dashed arcs under the lines. */
+  edges: Edge[];
 }
 
 /** React Flow nodes (positions are centres: the canvas sets `nodeOrigin` to [0.5, 0.5]) and edges for a scene. */
 export function sceneToFlow(scene: Scene): FlowData {
-  return {
+  return withEdges({
     nodes: scene.people.map(({ id, position, draggable, ...data }) => ({
       id,
       type: data.branch ? "collapsedBranch" : "pedigreeSymbol",
@@ -37,16 +39,20 @@ export function sceneToFlow(scene: Scene): FlowData {
       height: NODE_SIZE,
       data,
     })),
-    coupleEdges: scene.couples.map(({ double, ...e }) => ({
-      ...e,
-      sourceHandle: "couple-out", // right edge of the left partner
-      targetHandle: "couple-in",  // left edge of the right partner
-      type: double ? "consanguineousEdge" : "coupleEdge",
-    })),
-    sibshipEdges: scene.sibships.map(e => ({ ...e, sourceHandle: "sibship-out", targetHandle: "sibship-in", type: "sibshipEdge" })),
+    coupleEdges: scene.couples.map(({ double, ...e }) => ({ ...e, type: double ? "consanguineousEdge" : "coupleEdge" })),
+    sibshipEdges: scene.sibships.map(e => ({ ...e, type: "sibshipEdge" })),
     duplicateEdges: scene.duplicates.map(e => ({ ...e, type: "duplicateEdge" })),
     assistedEdges: scene.assisted.map(e => ({ ...e, type: "assistedEdge" })),
-  };
+  });
+}
+
+function withEdges(flow: Omit<FlowData, "edges">): FlowData {
+  return { ...flow, edges: [...flow.duplicateEdges, ...flow.coupleEdges, ...flow.sibshipEdges, ...flow.assistedEdges] };
+}
+
+/** `prev` when it holds the same objects as `next` in the same order, so a list nothing changed in stays the same array. */
+function sameArray<T>(prev: T[], next: T[]): T[] {
+  return prev.length === next.length && prev.every((item, i) => item === next[i]) ? prev : next;
 }
 
 /** Equal as data: the same primitives, arrays and plain objects all the way down. */
@@ -88,6 +94,7 @@ export function reuseUnchanged<T extends { id: string }>(prev: readonly T[] | un
  * `sceneToFlow(scene)`, keeping the objects of `prev` that did not change
  * (`reuseUnchanged`). A node that only moved keeps its `data` object, so the
  * symbol it draws is not drawn again (`PedigreeSymbolNode` is memoised on it).
+ * `nodes` and `edges` are the arrays of `prev` when nothing in them changed.
  */
 export function sceneToFlowReusing(scene: Scene, prev: FlowData | undefined): FlowData {
   const next = sceneToFlow(scene);
@@ -97,13 +104,14 @@ export function sceneToFlowReusing(scene: Scene, prev: FlowData | undefined): Fl
     const old = prevNodes.get(n.id);
     return old && old !== n && old.data !== n.data && sameData(old.data, n.data) ? { ...n, data: old.data } : n;
   });
-  return {
-    nodes,
+  const flow = withEdges({
+    nodes: sameArray(prev.nodes, nodes),
     coupleEdges: reuseUnchanged(prev.coupleEdges, next.coupleEdges),
     sibshipEdges: reuseUnchanged(prev.sibshipEdges, next.sibshipEdges),
     duplicateEdges: reuseUnchanged(prev.duplicateEdges, next.duplicateEdges),
     assistedEdges: reuseUnchanged(prev.assistedEdges, next.assistedEdges),
-  };
+  });
+  return { ...flow, edges: sameArray(prev.edges, flow.edges) };
 }
 
 /**
@@ -114,11 +122,12 @@ export function sceneToFlowReusing(scene: Scene, prev: FlowData | undefined): Fl
  * copy (`applyNodeChanges` adds `measured`), kept while every field the
  * scene set but its position is the same object, given the scene's
  * position and the selection; otherwise the scene's node, with the
- * selection.
+ * selection. When that leaves every node as it is held, the result is
+ * `held` itself, so React Flow is handed nothing new.
  */
-export function nodesToHold<N extends Node>(held: readonly N[], computed: readonly N[], isSelected: (node: N) => boolean): N[] {
+export function nodesToHold<N extends Node>(held: N[], computed: readonly N[], isSelected: (node: N) => boolean): N[] {
   const byId = new Map(held.map(n => [n.id, n]));
-  return computed.map(n => {
+  return sameArray(held, computed.map(n => {
     const selected = isSelected(n);
     const old = byId.get(n.id);
     if (old && sameSceneFields(old, n)) {
@@ -128,7 +137,7 @@ export function nodesToHold<N extends Node>(held: readonly N[], computed: readon
       return { ...old, position: n.position, selected };
     }
     return !!n.selected === selected ? n : { ...n, selected };
-  });
+  }));
 }
 
 /** Whether `held` has every field of `node` but `selected` and `position` as the same object; fields React Flow added are not compared. */

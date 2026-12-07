@@ -1,4 +1,4 @@
-import { useMemo, useCallback, useState, useEffect, useRef } from "react";
+import { memo, useMemo, useCallback, useState, useEffect, useRef } from "react";
 import { Maximize } from "lucide-react";
 import {
   ReactFlow,
@@ -11,6 +11,8 @@ import {
   applyNodeChanges,
   type NodeTypes,
   type EdgeTypes,
+  type NodeOrigin,
+  ConnectionMode,
   type Edge,
   type Node,
   type NodeChange,
@@ -163,38 +165,51 @@ function MinimapShape({ x, y, width, height, className, color, strokeColor, stro
   return null; // the chart title
 }
 
-function PedigreeMinimap({ pedigree }: { pedigree: Pedigree }) {
+const minimapNodeClassName = (n: Node) => {
+  const glyph = (n.data as Partial<RFNodeData>).glyph;
+  return glyph ? MINIMAP_SHAPE[glyph.shape] ?? "minimap-diamond" : "";
+};
+const MINIMAP_STYLE = { border: "1px solid #d1d5db", margin: 0 };
+
+/**
+ * Memoised, and every function it hands React Flow's MiniMap keeps its
+ * identity while the pedigree is the same: the MiniMap draws each person
+ * again whenever one of them is a new function, and the canvas renders on
+ * every step of a drag.
+ */
+const PedigreeMinimap = memo(function PedigreeMinimap({ pedigree }: { pedigree: Pedigree }) {
   const { getZoom, setCenter } = useReactFlow();
   // A drag on the minimap pans, and the browser still sends a click at the end: only a press that did not move centres.
   const down = useRef<{ x: number; y: number } | null>(null);
-  const individual = (n: Node) => (n.data as Partial<RFNodeData>).individual;
+  const nodeColor = useCallback((n: Node) => {
+    const ind = (n.data as Partial<RFNodeData>).individual;
+    return ind && isAffected(ind, pedigree) ? "black" : "white";
+  }, [pedigree]);
+  const handleClick = useCallback((e: React.MouseEvent, position: { x: number; y: number }) => {
+    const from = down.current;
+    if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) > MINIMAP_CLICK_SLOP) return;
+    void setCenter(position.x, position.y, { zoom: getZoom(), duration: VIEW_MOVE_MS });
+  }, [getZoom, setCenter]);
   return (
     <div onPointerDownCapture={e => { down.current = { x: e.clientX, y: e.clientY }; }}>
       <MiniMap
         position="bottom-right"
         pannable
         nodeComponent={MinimapNode}
-        nodeClassName={n => {
-          const glyph = (n.data as Partial<RFNodeData>).glyph;
-          return glyph ? MINIMAP_SHAPE[glyph.shape] ?? "minimap-diamond" : "";
-        }}
-        nodeColor={n => { const ind = individual(n); return ind && isAffected(ind, pedigree) ? "black" : "white"; }}
+        nodeClassName={minimapNodeClassName}
+        nodeColor={nodeColor}
         nodeStrokeColor="black"
         nodeStrokeWidth={MINIMAP_SYMBOL_STROKE}
         bgColor="white"
         maskColor="rgba(229, 231, 235, 0.7)"
         maskStrokeColor="#6b7280"
         maskStrokeWidth={1}
-        style={{ border: "1px solid #d1d5db", margin: 0 }}
-        onClick={(e, position) => {
-          const from = down.current;
-          if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) > MINIMAP_CLICK_SLOP) return;
-          void setCenter(position.x, position.y, { zoom: getZoom(), duration: VIEW_MOVE_MS });
-        }}
+        style={MINIMAP_STYLE}
+        onClick={handleClick}
       />
     </div>
   );
-}
+});
 
 /**
  * The zoom controls' fit button. React Flow's own fits the nodes only, which
@@ -379,6 +394,12 @@ function BandNodes({ onChange }: { onChange: (nodeIds: Set<string>) => void }) {
 }
 
 const MIN_ZOOM = 0.1;
+/** Node positions are symbol centres. */
+const NODE_ORIGIN: NodeOrigin = [0.5, 0.5];
+const PRO_OPTIONS = { hideAttribution: true };
+// Every touch on the canvas is the chart's: two fingers zoom the
+// chart, not the page. Off the canvas the browser zooms the page.
+const FLOW_STYLE = { touchAction: "none" };
 
 // ── Canvas ─────────────────────────────────────────────────────────────────────
 
@@ -406,7 +427,7 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
   const lastFlow = useRef<FlowData | undefined>(undefined);
   const flow = useMemo(() => sceneToFlowReusing(scene, lastFlow.current), [scene]);
   lastFlow.current = flow;
-  const { nodes: computedNodes, coupleEdges, sibshipEdges, duplicateEdges, assistedEdges } = flow;
+  const { nodes: computedNodes, edges } = flow;
 
   // Rubber band in progress (Shift+drag): the React Flow node ids inside
   // it so far (`BandNodes`), or null. While set, they drive the highlight;
@@ -469,8 +490,6 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
     setSelection([...selectedIds, ...added], added.length > 0 ? added[added.length - 1] : selectedId);
   }, [setSelection]);
 
-  const edges = [...duplicateEdges, ...coupleEdges, ...sibshipEdges, ...assistedEdges];
-
   // The chart title rides along as one more node, above the layout.
   const pedigreeName = useAppStore(s => s.activeTitle);
   const title = chartTitle(pedigree, pedigreeName);
@@ -478,7 +497,13 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
     () => chartTitleNode(title, scene.people, scene.aboveTop),
     [title, scene],
   );
-  const flowNodes = titleNode ? [...rfNodes, titleNode as unknown as Node<RFNodeData>] : rfNodes;
+  // The arrays and objects handed to React Flow are the same ones from
+  // render to render unless their content changed: it puts each new one in
+  // its store, and every node and edge then checks whether it must redraw.
+  const flowNodes = useMemo(
+    () => titleNode ? [...rfNodes, titleNode as unknown as Node<RFNodeData>] : rfNodes,
+    [rfNodes, titleNode],
+  );
   // Everything drawn, the title included, for fitting the view.
   const fitBox = useMemo((): Rect | null => {
     const b = scene.bounds;
@@ -502,6 +527,8 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
   const grid = activeSnapGrid(pedigree);
   const dotGap = grid > 0 ? backgroundDotGap(grid) : DEFAULT_DOT_GAP;
   const DOT_SIZE = 1;
+  const snapGridSize = pedigree.canvasSettings?.snapGridSize ?? DEFAULT_SNAP_GRID_SIZE;
+  const snapGrid = useMemo((): [number, number] => [snapGridSize, snapGridSize], [snapGridSize]);
 
   const handlePaneClick = useCallback(() => {
     setSelectedId(null);
@@ -581,9 +608,11 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
         edges={edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
-        nodeOrigin={[0.5, 0.5]}
+        nodeOrigin={NODE_ORIGIN}
         nodesDraggable={false}
         nodesConnectable={false}
+        // One handle a node serves both ends of every line (`LineAnchor`).
+        connectionMode={ConnectionMode.Loose}
         // Selection is the store's: Shift+click or Ctrl/Cmd+click
         // toggles, Shift+drag draws a rubber band, plain drag pans. React
         // Flow's own delete key would drop nodes from the canvas only.
@@ -592,10 +621,7 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
         onSelectionStart={handleSelectionStart}
         onSelectionEnd={handleSelectionEnd}
         snapToGrid={pedigree.canvasSettings?.snapToGrid ?? false}
-        snapGrid={[
-          pedigree.canvasSettings?.snapGridSize ?? DEFAULT_SNAP_GRID_SIZE,
-          pedigree.canvasSettings?.snapGridSize ?? DEFAULT_SNAP_GRID_SIZE,
-        ]}
+        snapGrid={snapGrid}
         onNodesChange={onNodesChange}
         fitView
         // React Flow's default (0.5) cannot fit a wide pedigree, such as
@@ -606,10 +632,8 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
         onNodeDragStop={handleNodeDragStop}
         onNodeContextMenu={handleNodeContextMenu}
         onEdgeContextMenu={handleEdgeContextMenu}
-        proOptions={{ hideAttribution: true }}
-        // Every touch on the canvas is the chart's: two fingers zoom the
-        // chart, not the page. Off the canvas the browser zooms the page.
-        style={{ touchAction: "none" }}
+        proOptions={PRO_OPTIONS}
+        style={FLOW_STYLE}
       >
         {pedigree.individuals.length === 0 && (
           <div

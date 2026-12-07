@@ -138,9 +138,9 @@
   }
 }
 
-/* The invisible handles on each side of a symbol only anchor the lines:
-   nothing is ever connected by hand. React Flow lets them take the pointer
-   and marks them "nopan", so a drag that began on one did not pan, which a
+/* The invisible handle on a symbol only anchors the lines:
+   nothing is ever connected by hand. React Flow lets it take the pointer
+   and marks it "nopan", so a drag that began on one did not pan, which a
    finger on a chart fitted to a phone screen hits often (#169). */
 .react-flow .react-flow__handle,
 .react-flow .react-flow__handle.connectionindicator {

@@ -14,6 +14,18 @@ describe("sceneToFlowReusing (#259)", () => {
       expect(after[k].length).toBe(before[k].length);
       after[k].forEach((item, i) => expect(item).toBe(before[k][i]));
     }
+    // The lists themselves too: a new array is something new to React Flow.
+    expect(after.nodes).toBe(before.nodes);
+    expect(after.edges).toBe(before.edges);
+  });
+
+  it("lists every edge once, and anew when one of them changed", () => {
+    const before = sceneToFlow(buildScene(targaryen));
+    expect(before.edges).toHaveLength(before.coupleEdges.length + before.sibshipEdges.length + before.duplicateEdges.length + before.assistedEdges.length);
+    const [first, ...rest] = targaryen.partnerships;
+    const after = sceneToFlowReusing(buildScene({ ...targaryen, partnerships: [{ ...first!, ended: true }, ...rest] }), before);
+    expect(after.edges).not.toBe(before.edges);
+    expect(after.edges.filter((e, i) => e !== before.edges[i])).toHaveLength(1);
   });
 
   it("gives new objects only for what an edit changed, equal to a fresh build", () => {
@@ -67,7 +79,7 @@ describe("nodesToHold (#259)", () => {
 
   it("keeps React Flow's measured copies when nothing changed", () => {
     const next = nodesToHold(measured, nodes, none);
-    next.forEach((n, i) => expect(n).toBe(measured[i]));
+    expect(next).toBe(measured);
   });
 
   it("passes on the scene's node when a field the scene sets changed", () => {

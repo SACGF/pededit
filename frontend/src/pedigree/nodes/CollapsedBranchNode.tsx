@@ -1,4 +1,5 @@
-import { Handle, Position, useNodeId } from "@xyflow/react";
+import { useNodeId } from "@xyflow/react";
+import { LineAnchor } from "./LineAnchor";
 import type { NodeProps, Node } from "@xyflow/react";
 import type { RFNodeData } from "../sceneToFlow";
 import { NODE_SIZE } from "../constants";
@@ -37,10 +38,7 @@ export function CollapsedBranchNode({ data }: NodeProps<CollapsedBranchNodeType>
         <PersonSymbol glyph={data.glyph} clipId={`symbol-clip-${nodeId}`} />
       </svg>
 
-      <Handle type="target" position={Position.Top} id="sibship-in" style={{ opacity: 0 }} />
-      <Handle type="source" position={Position.Right} id="couple-out" style={{ opacity: 0 }} />
-      <Handle type="target" position={Position.Left} id="couple-in" style={{ opacity: 0 }} />
-      <Handle type="source" position={Position.Bottom} id="sibship-out" style={{ opacity: 0 }} />
+      <LineAnchor />
     </div>
   );
 }

@@ -26,6 +26,20 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   copies: once it measures a node it holds a copy with `measured`, and
   handing it the scene's object instead makes it draw and measure every
   node again, which then copies them all once more.
+  **The same goes for every array, object and function `PedigreeCanvas`
+  hands `<ReactFlow>` and `<MiniMap>`**: each must be the same one from
+  render to render while its content is unchanged (a module constant,
+  `useMemo`, `useCallback`; `FlowData.nodes` and `.edges` and
+  `nodesToHold`'s result are the earlier array when nothing in them
+  changed). React Flow puts each new `nodes`, `edges`, `snapGrid` or
+  `nodeOrigin` in its store, and every node, edge and handle subscribed
+  to it then runs its selector; a new `nodeColor` function redraws every
+  person on the minimap. The canvas renders on each step of a drag, so
+  literals there made a drag at 513 people 28 ms a step instead of 17.
+  A component that needs a node's live position reads it with
+  `useLiveNodes`, never `useNodes`, which renders it again on any change
+  to any node (the minimap's lines are the one exception: they are every
+  node's).
 - `chart/` (#147): the drawing as React components that take scene data
   and positions as props and return SVG: `symbols.tsx` (the symbol and
   its marks, the text under it), `PersonSymbol` (everything at one person,
@@ -157,8 +171,14 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   canvas (on any screen) and out from under the minimap, which is drawn
   over it; it is not moved up when the person is at the bottom edge, where
   it would cover the symbol.
-- The four invisible `Handle`s on a node only anchor edges. `index.css` gives
-  them `pointer-events: none` (#169): React Flow marks handles `nopan` and
+- Each node has one invisible `Handle` (`nodes/LineAnchor.tsx`), only
+  because React Flow draws no edge without one. The lines work out their
+  own ends, so no edge names a handle and the canvas sets
+  `ConnectionMode.Loose`, where that one source handle serves both ends of
+  every line. Do not add handles: each is one more subscriber to React
+  Flow's store and one more element measured, per person (three more
+  cost 50 ms of opening 513 people). `index.css` gives it
+  `pointer-events: none` (#169): React Flow marks handles `nopan` and
   lets them take the pointer, so a drag that began on one did not pan, and a
   finger on a chart fitted to a phone lands on one often.
 - `nodes/MoreMenu.tsx` — affected, deceased (Mark living also clears the date of death, #103), proband, consultand, sex, lock/unlock,
@@ -306,7 +326,8 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   edge data. The U-shape export has its own geometry and does not use it.
   `edges/CoupleEdge.tsx` (`CoupleEdge`, and `ConsanguineousEdge` for the
   double line) draws `chart/CoupleLine` between partners. `DuplicateEdge`
-  is the dashed arc between copies; its path is `duplicateArcD` in
+  is the dashed arc between copies, at the live positions of its two ends
+  (`useLiveNodes`); its path is `duplicateArcD` in
   `duplicateArc.ts`, shared with the SVG exporter.
 - `duplicateArc.ts` — the dashed arc's path, and keeps it off other people (#192). The usual
   line is kept whenever it passes through nobody's symbol and nobody's text,

@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import { buildScene } from "../scene";
-import { sceneToFlow } from "../sceneToFlow";
 import { lintScene } from "../renderLint";
 import { simpleFamily } from "../../fixtures/simpleFamily";
 import { consanguineousFamily } from "../../fixtures/consanguineous";
@@ -72,12 +71,6 @@ describe("buildScene: simpleFamily", () => {
     expect(s.scene.sibships).toHaveLength(2);
     expectSibshipJoins(s, ["i1", "i2"], ["i3", "i4"]);
     expectSibshipJoins(s, ["i3", "i5"], ["i6", "i7", "i8"]);
-  });
-
-  it("the canvas joins lines to the symbols' couple and sibship handles", () => {
-    const flow = sceneToFlow(buildScene(simpleFamily));
-    for (const edge of flow.coupleEdges) expect([edge.sourceHandle, edge.targetHandle]).toEqual(["couple-out", "couple-in"]);
-    for (const edge of flow.sibshipEdges) expect([edge.sourceHandle, edge.targetHandle]).toEqual(["sibship-out", "sibship-in"]);
   });
 });
 
