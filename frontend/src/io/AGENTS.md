@@ -193,6 +193,34 @@ in `io/__tests__/` (parser, validator, converter, exporter, roundtrip).
   file is; a bad link is "missing", "corrupt" (cut short, as chat apps do
   to long links) or "invalid", each with its own message on the page.
   About 0.4 KB for a family of five and 4.4 KB for House Targaryen (96).
+  `__tests__/apiDoc.test.ts` holds the API docs' `?data=` example and
+  JavaScript recipe to this encoder.
+
+## render/: the server's render API (#38)
+
+- `render.ts` is what the API does, as functions the tests call: SVG from
+  PED, from PedEdit JSON, from a link's data (`decodeShareFragment`) and
+  from a stored pedigree (`readStoredPedigree` and `restoreSavedLayout`,
+  as the editor opens one), and PED to the pedigrees an import makes. Every
+  figure is `exportSvg` with the options the export dialog passes
+  (`chartTitle`, none when de-identified), so the server draws what the
+  app exports; add a figure option here and in `_figure_options`
+  (`backend/api/views.py`) together.
+- `cli.ts` is the program Django runs (`backend/api/render.py`): mode and
+  options in argv, input on stdin, answer on stdout, exit 3 with
+  `{error, issues}` for input refused. It never writes an error's message,
+  which can quote the input, only its type and stack frames. It declares
+  the few Node globals it uses itself: the app's tsconfig has no Node types.
+- `frontend/vite.render.config.ts` bundles it, React and the layout engine
+  included, into one file, `frontend/dist-render/render.mjs` (gitignored),
+  as part of `npm -w frontend run build` (`build:render` alone). JSX goes
+  through esbuild with `jsxDev: false`, not the React plugin, which picks
+  the development runtime when NODE_ENV is `test`. Nothing in the app
+  imports `render/`, so it is not in the browser's bundle; knip knows
+  `cli.ts` as an entry.
+- `__tests__/cli.test.ts` builds the program with that config and checks
+  its output is byte for byte `exportSvg`'s for the same pedigree in each
+  mode.
 
 ## svg/ — figure export
 

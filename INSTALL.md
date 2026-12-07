@@ -119,7 +119,7 @@ Internet → Nginx (443/80)
   └── /djstatic/  → Django admin static files
 ```
 
-No Node.js process runs in production. Node is only needed at build time to produce the frontend bundle. The only long-running process is Gunicorn serving the Django API.
+No Node.js process runs all the time in production: the only long-running process is Gunicorn serving the Django API. Node builds the frontend, and Gunicorn also runs it for a moment on each call of the render API (SVG figures and PED import for scripts, #38), so Node must be installed on the server, not only on the machine that builds. Without it that API answers 503 and the rest of the site works.
 
 ## 1. System packages
 
@@ -185,7 +185,7 @@ sudo -u pededit \
 
 If you don't set these, the social sign-in buttons do not appear and the sign-in page says that sign-in is not set up. The app works in full without accounts.
 
-This produces the SPA bundle in `frontend/dist/`.
+This produces the SPA bundle in `frontend/dist/`, and the render API's program in `frontend/dist-render/render.mjs` (one file, run by Gunicorn with `node`).
 
 ### Set up the Python environment
 
@@ -259,6 +259,16 @@ If something is wrong, check the logs:
 ```bash
 sudo journalctl -u pededit -f
 ```
+
+### The render API
+
+`/api/pedigrees/<id>/svg/`, `/api/pedigrees/render-svg/` and `/api/pedigrees/from-ped/` (documented in `docs/pedigree-json-format.md`) run `node frontend/dist-render/render.mjs` once per request, as the `pededit` user. Check it draws:
+
+```bash
+printf '1 1 0 0 1 1\n' | sudo -u pededit node /opt/pededit/frontend/dist-render/render.mjs ped-svg | head -c 100
+```
+
+`deploy.sh` runs the same check after each build and warns if it fails. Optional keys in `/etc/pededit/pededit.json`: `"render_node"` (the Node binary, default `node` on the service's `PATH`, which is `/usr/bin` for NodeSource's package), `"render_script"` (default the path above), `"render_timeout_seconds"` (default 10, answered 504 past it) and `"render_max_input_bytes"` (default 1000000, answered 413 over it; Nginx's default `client_max_body_size` is also 1 MB). A figure drawn from `?data=` carries the pedigree in the URL, so `deploy/gunicorn.conf.py` raises Gunicorn's request line limit to 8190 bytes, the most it allows and the size of Nginx's default header buffer.
 
 ### How many workers?
 
@@ -355,7 +365,7 @@ The header includes subdomains. If a subdomain of yours is still served over pla
 
 ### Rate limits
 
-Sign-in, token refresh and creating a pedigree without an account are limited per client address (`backend/api/throttling.py`). Opening and saving a pedigree are never limited. The defaults suit a clinic or a class behind one address:
+Sign-in, token refresh, creating a pedigree without an account and the render API are limited per client address (`backend/api/throttling.py`). Opening and saving a pedigree are never limited. The defaults suit a clinic or a class behind one address:
 
 | `throttle_rates` key | Default | Counts |
 |---|---|---|
@@ -363,6 +373,7 @@ Sign-in, token refresh and creating a pedigree without an account are limited pe
 | `auth_refresh` | `60/min` | renewing a token |
 | `anon_create_burst` | `20/min` | new pedigrees with no account |
 | `anon_create_sustained` | `500/day` | the same, over a day |
+| `render` | `30/min` | the render API: SVG figures and PED import (an anonymous PED import also counts each family against the two above) |
 
 To change one, add for example `"throttle_rates": {"anon_create_sustained": "2000/day"}` to the config; `null` turns a limit off. A limited request gets HTTP 429.
 

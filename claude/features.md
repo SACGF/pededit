@@ -78,6 +78,7 @@ checked by `npm run check` (`scripts/check-doc-paths.mjs`).
 | De-identified export | #111, #225 | `frontend/src/io/svg/deidentify.ts` | `frontend/src/io/AGENTS.md` |
 | Export only the selected people | #215 | `frontend/src/pedigree/selectionSubset.ts` | `frontend/src/io/AGENTS.md` |
 | CSV export | | `frontend/src/io/csv/` | `frontend/src/io/AGENTS.md` |
+| Render API: SVG of a stored pedigree, of a link's data, of posted PED or JSON; PED import through the API | #38 | `backend/api/render.py`, `frontend/src/io/render/render.ts` | `backend/AGENTS.md`, `frontend/src/io/AGENTS.md`, `deploy/AGENTS.md`, `docs/pedigree-json-format.md` |
 
 ## Site
 

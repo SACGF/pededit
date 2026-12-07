@@ -229,6 +229,69 @@ Fix the JSON and post it again. Strings may be blank except the ids of individua
 
 Creating pedigrees without an account is limited per client address, to 20 a minute and 500 a day on pededit.com (`anon_create_burst` and `anon_create_sustained`; a self-hosted copy sets its own). Over the limit the answer is `429` with a `Retry-After` header in seconds. Reading, updating and deleting are not limited.
 
+## Drawing a pedigree and importing PED through the API
+
+The server draws a pedigree as the editor's SVG export does, with the same code, so a pipeline can make figures without a browser and a web page can show one as an image. It also reads PED files as the editor's import does.
+
+| Call | What it does |
+| --- | --- |
+| `GET /api/pedigrees/<id>/svg/` | The figure of a stored pedigree. Who can get it is who can `GET /api/pedigrees/<id>/`: anyone with the link for an anonymous pedigree, only its owner (with the `Authorization` header) for a signed-in user's, `404` otherwise. Answers `Cache-Control: private, no-cache` and an `ETag`, so a page that shows it always shows the latest version and a request with `If-None-Match` is answered `304` while the pedigree is unchanged. |
+| `GET /api/pedigrees/render-svg/?data=<data>` | The figure of the pedigree in `data`, the part of a read-only link after `#data=` (below). Nothing is stored. The same URL always draws the same figure, so it is answered with `Cache-Control: public, max-age=86400`. |
+| `POST /api/pedigrees/render-svg/` | The figure of the pedigree in the body: PED text, or PedEdit JSON (a downloaded file's envelope or a bare `Pedigree`) sent as `Content-Type: application/json`. Nothing is stored. A PED file's first family is drawn unless `?family=<FID>` names another, and `?title=` sets the chart title (PED has none; for JSON it replaces the file's). |
+| `POST /api/pedigrees/from-ped/` | A PED file in the body, and one pedigree created for each family in it, by the rules of `POST /api/pedigrees/`: anonymous without an `Authorization` header, the signed-in user's with one. Answers `201` with `[{"id", "title", "family"}]`; each is then at `https://pededit.com/p/<id>`. Titles are `?title=` (default `Imported pedigree`), with the family ID in brackets when the file has several, as the editor's import names them. A family the API refuses (see "What is refused") creates nothing at all. |
+
+The SVG calls take these query parameters, as the editor's export dialog offers them:
+
+- `deidentify=true`: names, dates, ages, notes and the chart title left out, and people labelled by pedigree number (I-1, II-3), with the export dialog's defaults for what else is dropped.
+- `compact=true`: rows and people closer together.
+- `keyPosition=top-left`, `top-right`, `bottom-left` or `bottom-right`: the corner for the key. Left out, the corner that makes the figure grow least.
+
+A PED file is read as the editor reads it ("PED import" in the editor; the 6-column PLINK layout and the headed R layout). A file with errors is answered `400` with `{"detail": ..., "issues": [{"severity", "code", "message", "lines"}]}`; refused JSON has `path` in place of `lines`.
+
+### The `data` parameter
+
+`data` is the format of a read-only link (`https://pededit.com/shared#data=<data>`): the JSON envelope of a downloaded file (`format`, `version`, `title`, `pedigree`; `exportedAt` may be left out), gzipped and written in base64url without `=` padding. So the part of a read-only link after `#data=` can be pasted after `?data=` as it is. The pedigree in it is checked as an imported file is ("Validation on import" below), which is stricter than the create call: every person needs `sibOrder`. The same holds for JSON posted to `render-svg`.
+
+In a browser or Node 18 and later:
+
+```js
+async function pededitData(pedigree, title) {
+  const json = JSON.stringify({ format: "pededit-pedigree", version: 1, title, pedigree });
+  const gzipped = new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"));
+  const bytes = new Uint8Array(await new Response(gzipped).arrayBuffer());
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+```
+
+In Python:
+
+```python
+import base64, gzip, json
+
+envelope = {"format": "pededit-pedigree", "version": 1, "title": title, "pedigree": pedigree}
+data = base64.urlsafe_b64encode(gzip.compress(json.dumps(envelope).encode())).decode().rstrip("=")
+```
+
+The family of the worked example below, titled `Example family`, is drawn by:
+
+```
+https://pededit.com/api/pedigrees/render-svg/?data=H4sIAAAAAAAAA5VSTWsbMRD9K-adZZDWDrQ69yuBkEByKz7Iq1l76O5ISLKxa_a_F7m2N4HS0otgxPDevI8TupAGV2ARyZPnMo_keZOIoLCnlDkIrFEoXHqCxeeDG2JPs84N3B-hcNu3J7B43rPfuT7Dfj-BPSzYQCHTARaD6yuu6zpqC3nYzvWZFDKvn5KnBKsVxA2V6CFsBaO6gjQ3kI7-B-bRpXqlD2tYmI93zVwv5mb5BnnxN-SSdqQQU1g7uY3veLYxvFIaqmB8e7Zaa9PcaawmguU_9XtqyWX6A4FRkFAow-ITk5-xzFg6J-0R40ohulSEUt5yfON4rI5PWZhrCNNX89vSCwRJeepqftFUFWdHeFkl1Et6ls3lmhOG4KurLJlSqd2Y1HzhlMtF0qgQWYT8c8hc9_K5Hov6HmDNB61whG2WehwVWid7l1-oFJbNeVOCp_wY9uTWtXXXfMXF1_A18WSUuFjnF_5JsI0eFXbSh_YH-ft3Xazcq3H8BTWJQwrwAgAA
+```
+
+and the same `data` after `https://pededit.com/shared#data=` opens it read-only in the editor. A family of five takes about 0.4 KB and one of a hundred about 4.5 KB. pededit.com takes URLs up to about 8 KB; post the JSON to `render-svg` for a pedigree larger than that.
+
+Unlike a read-only link, where the pedigree is after `#` and never leaves the browser, `?data=` is sent to the server, so the whole pedigree is in the address the server's request logs keep (14 days on pededit.com), and in the logs and caches of anything between. Post the JSON to `render-svg` instead to keep it out of them, and leave names and dates out of a pedigree drawn this way.
+
+### Errors and limits
+
+- `400`: the input was refused (reasons as above), `data` is missing or cannot be read (cut short, as chat apps do to long links), or a query parameter has an unknown value.
+- `413`: the body or `data` is over 1 MB on pededit.com (`render_max_input_bytes`).
+- `429`: over the rate limit. Every call above is limited per client address, to 30 a minute on pededit.com (`render`), and an anonymous `from-ped` also counts each family it creates against the anonymous create limits. `Retry-After` gives the seconds to wait.
+- `503`: the server cannot draw (a self-hosted copy without Node or without the built renderer, see INSTALL.md). Everything else in the API still works.
+- `504`: drawing took longer than 10 seconds (`render_timeout_seconds`).
+
 ## Validation on import
 
 The importer never throws. It returns the pedigree together with a list of issues, each with a severity, a code, a message and a dotted path into the document (for example `pedigree.individuals[2].sex`).
@@ -290,6 +353,7 @@ The same family as a bare pedigree is just the value of `"pedigree"` on its own.
 ## Where the code lives
 
 - API: `backend/api/views.py` (`PedigreeViewSet`), field and structure checks in `backend/api/serializers.py`, rate limits in `backend/api/throttling.py`
+- Drawing and PED import through the API: `backend/api/render.py`, which runs `frontend/src/io/render/cli.ts` with Node; the `data` format is `frontend/src/io/share/encode.ts`
 - Exporter: `frontend/src/io/json/exporter.ts` (`exportJson`)
 - Importer and validator: `frontend/src/io/json/importer.ts` (`importJson`), field rules read from the schema by `frontend/src/io/json/schemaCheck.ts`
 - Issue codes and envelope type: `frontend/src/io/json/types.ts`

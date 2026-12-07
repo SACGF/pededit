@@ -22,7 +22,8 @@ never pip directly. Config is read from `/etc/pededit/pededit.json` by
 allowed_hosts, debug, google_client_id, github_client_id,
 github_client_secret, and the production keys https, hsts_seconds,
 hsts_include_subdomains, throttle_rates, num_proxies, health_disk_paths,
-health_disk_min_free_mb, rollbar_access_token, rollbar_environment;
+health_disk_min_free_mb, rollbar_access_token, rollbar_environment,
+render_node, render_script, render_timeout_seconds, render_max_input_bytes;
 `deploy.sh` reads rollbar_client_access_token for the frontend build). The
 file must exist or Django will not start. A SQLite `database_url` is fine for
 local dev. With no `DJANGO_SECRET_KEY` and no secret_key the secret key is
@@ -39,7 +40,8 @@ generated into `backend/secret_key.txt` on first run.
 - `api/health/` is in `SECURE_REDIRECT_EXEMPT`. `deploy.sh` asks Gunicorn for
   it over plain HTTP on loopback, and a redirect there fails every deploy.
 - Rate limits are DRF throttles in `api/throttling.py`, set per view, never
-  as a DRF default: sign-in, token refresh and anonymous create only. GET,
+  as a DRF default: sign-in, token refresh, anonymous create and the render
+  API only. GET,
   PATCH and DELETE of a pedigree are deliberately unlimited (auto-save).
   Rates are `settings.THROTTLE_RATES` (site config `throttle_rates`), not
   DRF's `DEFAULT_THROTTLE_RATES`, which is copied at import and ignores
@@ -53,9 +55,11 @@ generated into `backend/secret_key.txt` on first run.
   (`createcachetable`), so the Gunicorn workers share them; the default
   local-memory cache counts per worker. The test runner creates the table
   itself. If the table is missing the request is allowed and the error
-  logged. A new limited endpoint (the render endpoint, #38) takes a
-  `ClientAddressThrottle` subclass with its own scope and a default rate in
-  `site_config.DEFAULT_THROTTLE_RATES`.
+  logged. A new limited endpoint takes a `ClientAddressThrottle` subclass
+  with its own scope and a default rate in
+  `site_config.DEFAULT_THROTTLE_RATES`, as `RenderThrottle` (#38) does.
+  `charge()` counts one request as several: an anonymous `from-ped` counts
+  each family it creates against the anonymous create limits.
 
 ## Data model (`api/models.py`)
 
@@ -138,6 +142,33 @@ pedigree refused.
 - simplejwt 5.5's refresh serializer calls `User.objects.get()` and turns a
   deleted user into a 500, so `api/auth/token/refresh/` is our
   `RefreshView`, which answers 401 instead.
+
+## Render API (`api/render.py`, #38)
+
+- `GET pedigrees/{id}/svg/`, `GET` and `POST pedigrees/render-svg/` and
+  `POST pedigrees/from-ped/` are `@action`s on `PedigreeViewSet`, so `svg`
+  uses the same `get_queryset` as retrieve and its access rules cannot
+  drift; `StoredSvgAccessTests` pins that. `from-ped` creates through
+  `PedigreeSerializer`, so it follows create's rules (anonymous without a
+  token, the same validation, all families or none).
+- The figure and PED reading are the frontend's TypeScript, run by Node:
+  `render.render()` runs `node <render_script> <mode> <options JSON>` with
+  the input on stdin, per request, with a timeout (504), an input cap
+  checked before reading the body (413), and 503 when node or the script
+  is missing. The program is `frontend/src/io/render/cli.ts`, built into
+  `frontend/dist-render/render.mjs` by the frontend build (see
+  `frontend/src/io/AGENTS.md`, "render/"). Exit 3 is input refused, and its
+  JSON goes back to the caller as a 400.
+- The input, stdout and stderr can all hold pedigree content: log the mode
+  and exit code only, never them.
+- `tests_render.py` puts a small Python program in node's place to test
+  access, limits and failures without Node; `RealRendererTests` run the
+  built program and skip when it is missing (`npm run check` builds it
+  first). The docs' `?data=` example and Python recipe are run there too.
+- Answers ignore `Accept` (`_IgnoreAccept`): an `<img>` asks for images,
+  and errors are JSON whatever was asked. SVG answers carry a
+  `Content-Security-Policy` that allows no scripts, since a figure opened
+  on its own is a page of the site.
 
 ## Auth
 

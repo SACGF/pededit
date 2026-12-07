@@ -236,6 +236,20 @@ sudo -u pededit env \
     VITE_BACKUP_MAX_DAYS="$BACKUP_MAX_DAYS" \
     npm -w @pedigree-editor/frontend run build
 
+if [[ -f "$REPO/frontend/vite.render.config.ts" ]]; then
+    echo "==> Checking the render API's program"
+    # The build above also writes frontend/dist-render/render.mjs, which
+    # Gunicorn runs with Node for the render API (#38). Without it that API
+    # answers 503 and nothing else is affected, so this warns, never stops.
+    RENDER_NODE=$(python3 -c "import json; print(json.load(open('$CONFIG')).get('render_node', 'node'))")
+    RENDER_SCRIPT=$(python3 -c "import json; print(json.load(open('$CONFIG')).get('render_script', '$REPO/frontend/dist-render/render.mjs'))")
+    if printf '1 1 0 0 1 1\n' | sudo -u pededit "$RENDER_NODE" "$RENDER_SCRIPT" ped-svg 2>/dev/null | grep -q '^<svg'; then
+        echo "    $RENDER_NODE $(sudo -u pededit "$RENDER_NODE" --version) draws with $RENDER_SCRIPT"
+    else
+        echo "    Warning: $RENDER_NODE $RENDER_SCRIPT did not draw a test pedigree, so the render API will fail" >&2
+    fi
+fi
+
 echo "==> Updating backend"
 cd /opt/pededit/backend
 sudo -u pededit uv pip install --python .venv/bin/python -r requirements.txt

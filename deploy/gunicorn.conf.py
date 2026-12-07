@@ -6,6 +6,12 @@ import logging
 
 HEALTH_PATH = "/api/health/"
 
+# The render API's GET render-svg/?data= (#38) carries a whole pedigree in
+# the URL. Gunicorn's default request line limit, 4094 bytes, is below a
+# family of a hundred; 8190 is its maximum and matches Nginx's default
+# large_client_header_buffers (8k).
+limit_request_line = 8190
+
 
 class _SkipHealthChecks(logging.Filter):
     def filter(self, record):

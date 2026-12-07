@@ -15,11 +15,13 @@ What it does:
 
 To hand a family to PedEdit, write it as a PedEdit JSON file (format below) or a PED file and import it from the home page with "Import from PED or JSON file". Or create it directly: `POST https://pededit.com/api/pedigrees/` with `{"title": ..., "data": <pedigree>}` needs no account and returns an `id`, and the pedigree is then at https://pededit.com/p/<id> for the person to open and edit. The format page says what a minimal pedigree needs, what is refused and the rate limits.
 
+To get a figure without a browser, the server draws a pedigree as the editor's SVG export does: `POST https://pededit.com/api/pedigrees/render-svg/` with PED text or PedEdit JSON returns the SVG and stores nothing, `GET .../render-svg/?data=<data>` draws the pedigree in a read-only link's data, and `GET /api/pedigrees/<id>/svg/` draws a stored one. `POST /api/pedigrees/from-ped/` creates a pedigree for each family of a PED file. The format page documents these too.
+
 Family histories are health information. Leave out names, dates of birth and other identifying details from anything you send through an assistant: a pedigree can be drawn with no names at all, and people can be named in PedEdit afterwards.
 
 ## Docs
 
-- [PedEdit JSON format](https://pededit.com/docs/pedigree-json-format.md): every field of the pedigree data model, the envelope a downloaded file uses, and how to create a pedigree through the API
+- [PedEdit JSON format](https://pededit.com/docs/pedigree-json-format.md): every field of the pedigree data model, the envelope a downloaded file uses, how to create a pedigree through the API, and how to draw one as SVG or import PED through it
 - [PedEdit JSON schema](https://pededit.com/docs/pedigree-json-schema.json): JSON Schema (draft 2020-12) for the same format
 - [What happens to your pedigrees](https://pededit.com/your-data): what is stored, where the server is, who can read a pedigree and how to delete it
 

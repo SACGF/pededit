@@ -8,7 +8,8 @@
         "scripts/*.mjs!",
         "scripts/browser/*.mjs!",
         "scripts/browser/flows/*.mjs!",
-        "src/lib/google-oauth-noop.tsx!"
+        "src/lib/google-oauth-noop.tsx!",
+        "src/io/render/cli.ts!"
       ],
       "project": [
         "src/**/*.{ts,tsx,css}!",

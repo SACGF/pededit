@@ -1,12 +1,23 @@
+import hashlib
+import json
+
+from django.conf import settings
 from django.contrib.auth.models import User
+from django.db import transaction
 from django.db.models import Q
+from django.http import HttpResponse
 from rest_framework import generics, mixins, permissions, status, viewsets
-from rest_framework.exceptions import AuthenticationFailed
+from rest_framework.decorators import action
+from rest_framework.exceptions import AuthenticationFailed, Throttled, ValidationError
+from rest_framework.negotiation import BaseContentNegotiation
+from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.views import TokenRefreshView
+from peded.version import VERSION
 from .models import Pedigree, TagPreset
-from .throttling import AnonCreateBurstThrottle, AnonCreateSustainedThrottle
+from . import render
+from .throttling import AnonCreateBurstThrottle, AnonCreateSustainedThrottle, RenderThrottle
 from .serializers import (
     UserSerializer,
     PedigreeSerializer,
@@ -60,6 +71,93 @@ class RefreshView(TokenRefreshView):
     serializer_class = _RefreshSerializer
 
 
+class _IgnoreAccept(BaseContentNegotiation):
+    """The render API answers SVG or JSON whatever Accept says: an <img> asks
+    for images, and a 406 there would hide the real answer."""
+
+    def select_parser(self, request, parsers):
+        return parsers[0]
+
+    def select_renderer(self, request, renderers, format_suffix=None):
+        return renderers[0], renderers[0].media_type
+
+
+# The render API's actions take these instead of the viewset's own.
+_RENDER_ACTION = {"content_negotiation_class": _IgnoreAccept, "renderer_classes": [JSONRenderer]}
+
+KEY_POSITIONS = ("top-left", "top-right", "bottom-left", "bottom-right")
+DEFAULT_IMPORT_TITLE = "Imported pedigree"
+TITLE_MAX = Pedigree._meta.get_field("title").max_length
+
+
+def _figure_options(request):
+    """The figure's options from the query: deidentify, compact, keyPosition."""
+    options = {}
+    for flag in ("deidentify", "compact"):
+        value = request.query_params.get(flag)
+        if value is None:
+            continue
+        if value.lower() in ("1", "true", "yes"):
+            options[flag] = True
+        elif value.lower() not in ("0", "false", "no"):
+            raise ValidationError({flag: ["Must be true or false."]})
+    position = request.query_params.get("keyPosition")
+    if position:
+        if position not in KEY_POSITIONS:
+            raise ValidationError({"keyPosition": [f"Must be one of {', '.join(KEY_POSITIONS)}."]})
+        options["keyPosition"] = position
+    return options
+
+
+def _too_large():
+    return Response(
+        {"detail": f"The input is larger than {settings.RENDER_MAX_INPUT_BYTES} bytes."},
+        status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+    )
+
+
+def _body(request):
+    """The request body, or None when it is over the size cap. The declared
+    length is checked before anything is read."""
+    try:
+        declared = int(request.META.get("CONTENT_LENGTH") or 0)
+    except ValueError:
+        declared = 0
+    if declared > settings.RENDER_MAX_INPUT_BYTES:
+        return None
+    body = request.body
+    return None if len(body) > settings.RENDER_MAX_INPUT_BYTES else body
+
+
+def _run(mode, data, options):
+    """(output, None) or (None, the error Response)."""
+    try:
+        out = render.render(mode, data, options)
+    except render.RenderUnavailable:
+        return None, Response(
+            {"detail": "Rendering is not available on this server."}, status=status.HTTP_503_SERVICE_UNAVAILABLE
+        )
+    except render.RenderTimeout:
+        return None, Response({"detail": "Rendering took too long."}, status=status.HTTP_504_GATEWAY_TIMEOUT)
+    except render.RenderFailed:
+        return None, Response(
+            {"detail": "The pedigree could not be drawn."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
+    if out.refused:
+        return None, Response(out.reasons(), status=status.HTTP_400_BAD_REQUEST)
+    return out.body, None
+
+
+def _svg(body, cache_control):
+    response = HttpResponse(body, content_type="image/svg+xml; charset=utf-8")
+    response["Cache-Control"] = cache_control
+    # Opened on its own the figure is a page on this site: no scripts and no
+    # requests, whatever a pedigree's text holds.
+    response["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'"
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
 class PedigreeViewSet(viewsets.ModelViewSet):
     """
     list:           GET  /api/pedigrees/        → owned pedigrees (auth required)
@@ -67,10 +165,22 @@ class PedigreeViewSet(viewsets.ModelViewSet):
     retrieve:       GET  /api/pedigrees/{id}/   → owned by user OR anonymous pedigree
     partial_update: PATCH /api/pedigrees/{id}/  → same access rules as retrieve
     destroy:        DELETE /api/pedigrees/{id}/ → same access rules as retrieve
+
+    The render API (#38, api/render.py, documented in docs/pedigree-json-format.md):
+    svg:            GET  /api/pedigrees/{id}/svg/         → same access rules as retrieve
+    render_svg:     GET  /api/pedigrees/render-svg/?data= → a read-only link's data drawn
+                    POST /api/pedigrees/render-svg/       → PED or PedEdit JSON drawn, nothing stored
+    from_ped:       POST /api/pedigrees/from-ped/         → one pedigree per family, by create's rules
     """
 
-    # Only an anonymous create is counted (api/throttling.py).
-    throttle_classes = [AnonCreateBurstThrottle, AnonCreateSustainedThrottle]
+    def get_throttles(self):
+        if self.action in ("svg", "render_svg"):
+            return [RenderThrottle()]
+        # Only an anonymous create is counted (api/throttling.py).
+        create = [AnonCreateBurstThrottle(), AnonCreateSustainedThrottle()]
+        if self.action == "from_ped":
+            return [RenderThrottle(), *create]
+        return create
 
     def get_permissions(self):
         if self.action == "list":
@@ -81,7 +191,7 @@ class PedigreeViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if self.action == "list":
             return Pedigree.objects.filter(owner=user)
-        # retrieve / update / destroy: accessible = owned-by-user OR anonymous
+        # retrieve / update / destroy / svg: accessible = owned-by-user OR anonymous
         if user.is_authenticated:
             return Pedigree.objects.filter(Q(owner=user) | Q(owner=None))
         return Pedigree.objects.filter(owner=None)
@@ -90,6 +200,95 @@ class PedigreeViewSet(viewsets.ModelViewSet):
         if self.action == "list":
             return PedigreeListSerializer
         return PedigreeSerializer
+
+    @action(detail=True, methods=["get"], **_RENDER_ACTION)
+    def svg(self, request, pk=None):
+        """The figure of a stored pedigree, as the editor's SVG export draws it."""
+        pedigree = self.get_object()
+        options = _figure_options(request)
+        # The same pedigree, options and code draw the same figure.
+        tag = hashlib.sha256(
+            json.dumps([str(pedigree.pk), pedigree.updated.isoformat(), VERSION, options]).encode()
+        ).hexdigest()[:32]
+        etag = f'"{tag}"'
+        if etag in [t.strip() for t in request.META.get("HTTP_IF_NONE_MATCH", "").split(",")]:
+            response = HttpResponse(status=status.HTTP_304_NOT_MODIFIED)
+        else:
+            stored = json.dumps({"title": pedigree.title, "data": pedigree.data, "layout": pedigree.layout})
+            body, error = _run("stored-svg", stored.encode(), options)
+            if error:
+                return error
+            response = _svg(body, "")
+        # An owned pedigree is its owner's alone, and anyone with the link may
+        # change an anonymous one: never kept by a shared cache, and checked
+        # again on every use.
+        response["Cache-Control"] = "private, no-cache"
+        response["ETag"] = etag
+        return response
+
+    @action(detail=False, methods=["get", "post"], url_path="render-svg", **_RENDER_ACTION)
+    def render_svg(self, request):
+        """GET ?data=<a read-only link's data>, or POST PED text or PedEdit
+        JSON: the figure, nothing stored."""
+        options = _figure_options(request)
+        if request.method == "GET":
+            data = request.query_params.get("data", "")
+            if not data:
+                return Response({"detail": "The data parameter is missing."}, status=status.HTTP_400_BAD_REQUEST)
+            if len(data) > settings.RENDER_MAX_INPUT_BYTES:
+                return _too_large()
+            body, error = _run("data-svg", data.encode(), options)
+            # The figure depends on the URL alone until the drawing code changes.
+            return error or _svg(body, "public, max-age=86400")
+        data = _body(request)
+        if data is None:
+            return _too_large()
+        is_json = request.content_type.split(";")[0].strip() == "application/json"
+        for name in ("title", "family"):
+            if request.query_params.get(name) is not None:
+                options[name] = request.query_params[name]
+        body, error = _run("json-svg" if is_json else "ped-svg", data, options)
+        return error or _svg(body, "no-store")
+
+    @action(detail=False, methods=["post"], url_path="from-ped", **_RENDER_ACTION)
+    def from_ped(self, request):
+        """PED text in: one pedigree created per family, by the rules of
+        create (anonymous without a token, owned with one, each family
+        counted against the anonymous create limits). Answers
+        [{id, title, family}]."""
+        data = _body(request)
+        if data is None:
+            return _too_large()
+        out, error = _run("ped-json", data, {})
+        if error:
+            return error
+        families = json.loads(out)["pedigrees"]
+        for throttle in self.get_throttles():
+            # The request itself was counted as one create; the other families are counted here.
+            if isinstance(throttle, (AnonCreateBurstThrottle, AnonCreateSustainedThrottle)):
+                if throttle.applies_to(request, self) and not throttle.charge(request, self, len(families) - 1):
+                    raise Throttled(throttle.wait())
+        base = (request.query_params.get("title") or "").strip() or DEFAULT_IMPORT_TITLE
+        serializers = []
+        for family in families:
+            # Named as the import dialog names them.
+            suffix = f" ({family['family']})" if len(families) > 1 else ""
+            title = base[: TITLE_MAX - len(suffix)] + suffix
+            serializers.append(
+                PedigreeSerializer(data={"title": title, "data": family["pedigree"]}, context={"request": request})
+            )
+        refused = {f["family"]: s.errors for f, s in zip(families, serializers) if not s.is_valid()}
+        if refused:
+            return Response(
+                {"detail": "A family is not a pedigree the server can store.", "families": refused},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        with transaction.atomic():
+            created = [s.save() for s in serializers]
+        return Response(
+            [{"id": str(p.pk), "title": p.title, "family": f["family"]} for p, f in zip(created, families)],
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class TagPresetViewSet(

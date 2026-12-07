@@ -81,6 +81,9 @@ DEFAULT_THROTTLE_RATES = {
     "auth_refresh": "60/min",
     "anon_create_burst": "20/min",
     "anon_create_sustained": "500/day",
+    # Each call of the render API (#38) runs a Node process for a fraction of
+    # a second; a page embedding a few figures stays well under this.
+    "render": "30/min",
 }
 THROTTLE_RATES = {**DEFAULT_THROTTLE_RATES, **_cfg.get("throttle_rates", {})}
 # How many proxies sit between the internet and Gunicorn, each appending to
@@ -88,6 +91,17 @@ THROTTLE_RATES = {**DEFAULT_THROTTLE_RATES, **_cfg.get("throttle_rates", {})}
 # is 2. Too low and everyone behind the CDN shares one bucket; too high and a
 # client can pick its own bucket by sending the header itself.
 NUM_PROXIES = _cfg.get("num_proxies", 1)
+
+# ── Render API (api/render.py, #38) ──────────────────────────────────────────
+# The SVG and PED endpoints run the frontend's exporter with Node, from the
+# script `npm -w frontend run build` writes. Missing node or script: the
+# endpoints answer 503 and everything else works.
+RENDER_NODE              = _cfg.get("render_node", "node")
+RENDER_SCRIPT            = _cfg.get("render_script", str(THIS_DIR.parent / "frontend" / "dist-render" / "render.mjs"))
+RENDER_TIMEOUT_SECONDS   = _cfg.get("render_timeout_seconds", 10)
+# Request bodies (PED or JSON) and the ?data= parameter. Nginx's default
+# client_max_body_size is 1m too.
+RENDER_MAX_INPUT_BYTES   = _cfg.get("render_max_input_bytes", 1_000_000)
 
 # ── Error reporting (peded/error_reporting.py, #49) ──────────────────────────
 # Off without a token, and whenever debug is on. rollbar_access_token is the

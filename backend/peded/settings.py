@@ -139,7 +139,7 @@ THROTTLE_RATES = _secrets.THROTTLE_RATES
 
 # The throttle counters are in the database so the Gunicorn workers share
 # them (the default local-memory cache is one per worker) and a restart keeps
-# them. Only sign-in and anonymous create touch it, so the extra query is on
+# them. Only sign-in, anonymous create and the render API touch it, so the extra query is on
 # rare requests. `manage.py createcachetable` makes the table (deploy.sh runs
 # it). MAX_ENTRIES is far above the default 300: culling a full cache deletes
 # live counters, not only expired ones.
@@ -151,6 +151,12 @@ CACHES = {
         "OPTIONS": {"MAX_ENTRIES": 100000},
     },
 }
+
+# ── Render API (api/render.py, #38) ──────────────────────────────────────────
+RENDER_NODE            = _secrets.RENDER_NODE
+RENDER_SCRIPT          = _secrets.RENDER_SCRIPT
+RENDER_TIMEOUT_SECONDS = _secrets.RENDER_TIMEOUT_SECONDS
+RENDER_MAX_INPUT_BYTES = _secrets.RENDER_MAX_INPUT_BYTES
 
 # ── HTTPS: redirect, secure cookies, HSTS (#47) ──────────────────────────────
 # Nothing is set unless the site config says "https": true.

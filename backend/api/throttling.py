@@ -1,7 +1,8 @@
 """Rate limits (#47).
 
-Limited: the sign-in endpoints, token refresh, and creating a pedigree without
-an account, which is the one write anybody on the internet can make. Rates
+Limited: the sign-in endpoints, token refresh, creating a pedigree without
+an account, which is the one write anybody on the internet can make, and the
+render API (#38), each call of which runs a Node process. Rates
 come from `settings.THROTTLE_RATES` (site config `throttle_rates`).
 
 Not limited, on purpose:
@@ -68,6 +69,27 @@ class ClientAddressThrottle(SimpleRateThrottle):
             logger.exception("throttle: cache unavailable, request allowed")
             return True
 
+    def charge(self, request, view, extra):
+        """Count `extra` more requests now, for one request that does the work
+        of several (an import that creates several pedigrees). False, counting
+        nothing more, when they do not fit; `wait()` then gives Retry-After."""
+        if extra <= 0 or is_local_request(request) or self.rate is None:
+            return True
+        key = self.get_cache_key(request, view)
+        if key is None:
+            return True
+        try:
+            self.key = key
+            self.now = self.timer()
+            self.history = [t for t in self.cache.get(key, []) if t > self.now - self.duration]
+            if len(self.history) + extra > self.num_requests:
+                return False
+            self.history[:0] = [self.now] * extra
+            self.cache.set(key, self.history, self.duration)
+        except DatabaseError:
+            logger.exception("throttle: cache unavailable, request allowed")
+        return True
+
 
 class AuthLoginThrottle(ClientAddressThrottle):
     """Google and GitHub sign-in. Each call makes requests to Google or
@@ -85,7 +107,8 @@ class _AnonCreateThrottle(ClientAddressThrottle):
     they are accountable, and their pedigrees can be found and removed."""
 
     def applies_to(self, request, view):
-        if getattr(view, "action", None) != "create":
+        # from_ped (#38) creates a pedigree per family and charges each one.
+        if getattr(view, "action", None) not in ("create", "from_ped"):
             return False
         return not (request.user and request.user.is_authenticated)
 
@@ -96,3 +119,11 @@ class AnonCreateBurstThrottle(_AnonCreateThrottle):
 
 class AnonCreateSustainedThrottle(_AnonCreateThrottle):
     scope = "anon_create_sustained"
+
+
+class RenderThrottle(ClientAddressThrottle):
+    """The render API (#38): SVG from PED, JSON, a link's data or a stored
+    pedigree, and PED import. Each call runs Node for a fraction of a second
+    and holds a Gunicorn worker while it does."""
+
+    scope = "render"

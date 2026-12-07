@@ -34,7 +34,9 @@ export const YOUR_DATA_DESCRIPTION = "What PedEdit stores, where the server is, 
  *   a Google client ID is built in; error reports go to Rollbar when the
  *   build has a token, carrying what `errorReporting/scrub.ts` allows;
  * - logs: `deploy/pededit-nginx.conf`, `deploy/pededit.service` (access logs
- *   on, health check left out) and `manage.py usage_stats`.
+ *   on, health check left out) and `manage.py usage_stats`; the render API's
+ *   `GET render-svg/?data=` (#38, `backend/api/views.py`) has the pedigree in
+ *   its address.
  *
  * Still to revisit: #47 (hardening, rate limiting), check the sentence
  * about request logs.
@@ -186,7 +188,8 @@ function YourData() {
             : "Nothing is loaded from other sites."}{" "}
           {ROLLBAR_ACCESS_TOKEN && ERROR_REPORTS}{" "}
           Request logs (time, address requested including a pedigree&apos;s id, browser, IP address) are kept for
-          14 days. Usage figures count pedigrees and accounts, not their contents.
+          14 days. An address asking the server to draw a pedigree from a link&apos;s data holds the whole
+          pedigree, so such a request&apos;s log line does too. Usage figures count pedigrees and accounts, not their contents.
         </>
       ),
     },

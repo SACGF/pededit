@@ -1,0 +1,115 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { execFile } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { build as viteBuild } from "vite";
+import type { Pedigree } from "@pedigree-editor/layout-engine";
+import { EXAMPLES } from "../../../data/examples";
+import { FEATURE_FIXTURES } from "../../../fixtures/features";
+import { chartTitle } from "../../../pedigree/labels";
+import { exportSvg } from "../../svg/svgExporter";
+import { exportPed, importPed } from "../../ped";
+import { encodeShareFragment } from "../../share/encode";
+import { JSON_FORMAT, JSON_VERSION } from "../../json/types";
+
+/*
+ * The render API's program (#38) is built here, as `npm -w frontend run
+ * build:render` builds it, and run with Node: what it prints must be what
+ * `exportSvg` makes in the app for the same pedigree and options.
+ */
+
+const FRONTEND = resolve(__dirname, "../../../..");
+let outDir = "";
+let script = "";
+
+beforeAll(async () => {
+  outDir = mkdtempSync(join(tmpdir(), "pededit-render-"));
+  await viteBuild({ configFile: join(FRONTEND, "vite.render.config.ts"), root: FRONTEND, build: { outDir }, logLevel: "error" });
+  script = join(outDir, "render.mjs");
+}, 60_000);
+
+afterAll(() => {
+  if (outDir) rmSync(outDir, { recursive: true, force: true });
+});
+
+function run(mode: string, input: string, options: object = {}): Promise<{ code: number; stdout: string; stderr: string }> {
+  return new Promise(done => {
+    const child = execFile(process.execPath, [script, mode, JSON.stringify(options)], { maxBuffer: 64 * 1024 * 1024 }, (err, stdout, stderr) => {
+      done({ code: err ? (typeof err.code === "number" ? err.code : 1) : 0, stdout, stderr });
+    });
+    child.stdin!.end(input);
+  });
+}
+
+const example = (slug: string) => EXAMPLES.find(e => e.slug === slug)!;
+const fixture = (slug: string) => FEATURE_FIXTURES.find(f => f.slug === slug)!.data;
+
+/** What the export dialog makes, with its defaults. */
+const appSvg = (p: Pedigree, name: string | null, options: { deidentify?: boolean; compact?: boolean } = {}) =>
+  exportSvg(p, { ...options, title: options.deidentify ? undefined : chartTitle(p, name) || undefined });
+
+describe("the render program (#38)", () => {
+  it("draws a stored pedigree exactly as the app exports it", async () => {
+    const cases: Array<[Pedigree, string]> = [
+      [example("three-generations").data, "Three generations"],
+      [example("assisted-reproduction").data, "Assisted reproduction"],
+      [fixture(FEATURE_FIXTURES[0]!.slug), "Fixture"],
+    ];
+    const outs = await Promise.all(cases.map(([p, title]) => run("stored-svg", JSON.stringify({ title, data: p, layout: null }))));
+    outs.forEach((out, i) => {
+      expect(out.code, out.stderr).toBe(0);
+      expect(out.stdout).toBe(appSvg(structuredClone(cases[i]![0]), cases[i]![1]));
+    });
+  });
+
+  it("draws a read-only link's data and a JSON file as the app does", async () => {
+    const p = example("three-generations").data;
+    const fragment = await encodeShareFragment(p, "Linked family");
+    const envelope = JSON.stringify({ format: JSON_FORMAT, version: JSON_VERSION, title: "Filed family", pedigree: p });
+    const [fromLink, fromFile] = await Promise.all([
+      run("data-svg", fragment.slice("data=".length)),
+      run("json-svg", envelope, { compact: true }),
+    ]);
+    expect(fromLink.code, fromLink.stderr).toBe(0);
+    expect(fromLink.stdout).toBe(appSvg(p, "Linked family"));
+    expect(fromFile.code, fromFile.stderr).toBe(0);
+    expect(fromFile.stdout).toBe(appSvg(p, "Filed family", { compact: true }));
+  });
+
+  it("draws a PED family, de-identified when asked, as the app draws the import", async () => {
+    const ped = exportPed(example("three-generations").data, { familyId: "F1" });
+    const imported = importPed(ped).pedigrees[0]!.pedigree;
+    const [plain, deidentified] = await Promise.all([
+      run("ped-svg", ped, { title: "From PED" }),
+      run("ped-svg", ped, { deidentify: true }),
+    ]);
+    expect(plain.stdout).toBe(appSvg(imported, "From PED"));
+    expect(deidentified.stdout).toBe(appSvg(imported, null, { deidentify: true }));
+    expect(deidentified.stdout).not.toContain("From PED");
+  });
+
+  it("turns PED into the pedigrees the import dialog makes", async () => {
+    const ped = readFileSync(resolve(FRONTEND, "../test-data/ped/simple/nuclear_family.ped"), "utf-8");
+    const out = await run("ped-json", ped);
+    expect(out.code).toBe(0);
+    const body = JSON.parse(out.stdout) as { pedigrees: Array<{ family: string; pedigree: Pedigree }> };
+    expect(body.pedigrees).toEqual(importPed(ped).pedigrees.map(f => ({ family: f.familyId, pedigree: f.pedigree })));
+  });
+
+  it("refuses bad input with exit 3 and reasons for the caller, and never echoes it to stderr", async () => {
+    const bad = await run("ped-svg", "Zebedee\n");
+    expect(bad.code).toBe(3);
+    expect(JSON.parse(bad.stdout).issues.length).toBeGreaterThan(0);
+    const corrupt = await run("data-svg", "H4sIAAAA");
+    expect(corrupt.code).toBe(3);
+    expect(JSON.parse(corrupt.stdout).error).toMatch(/cannot be read/);
+    const missingFamily = await run("ped-svg", readFileSync(resolve(FRONTEND, "../test-data/ped/simple/nuclear_family.ped"), "utf-8"), { family: "9" });
+    expect(missingFamily.code).toBe(3);
+    // A crash (stored data that is not a pedigree) reports the error type only.
+    const crash = await run("stored-svg", JSON.stringify({ data: { individuals: "Zebedee" } }));
+    expect(crash.code).toBe(1);
+    expect(crash.stderr).not.toContain("Zebedee");
+    for (const out of [bad, corrupt, missingFamily]) expect(out.stderr).toBe("");
+  });
+});

@@ -37,8 +37,21 @@ Deployment" half).
 - The health check is what uptime monitoring polls (UptimeRobot, which only
   reads the status code and sends `HEAD` by default). It cannot see Nginx or
   the frontend build, since Nginx serves `frontend/dist` without touching
-  Gunicorn, so monitoring needs a second check on `/`. There is no Node
-  process in production.
+  Gunicorn, so monitoring needs a second check on `/`.
+- Node is needed on the server at run time, not only to build: the render
+  API (#38, `backend/api/render.py`) runs `node
+  frontend/dist-render/render.mjs` for each request, as the `pededit` user
+  from Gunicorn (site config `render_node`, `render_script`). There is still
+  no long-running Node process. The frontend build (`npm -w
+  @pedigree-editor/frontend run build`) writes the script, so `deploy.sh`
+  and `--back-to` build it with the app; after the build `deploy.sh` has it
+  draw a one-person PED and warns, never stops, when it cannot. Without it
+  only that API fails (503). `gunicorn.conf.py` raises
+  `limit_request_line` to 8190 for `GET render-svg/?data=`; Nginx's
+  defaults (`large_client_header_buffers` 8k, `client_max_body_size` 1m)
+  already fit, so the vhost needs nothing. Each render holds one of the
+  three sync workers while it runs (about 0.2 s, at most
+  `render_timeout_seconds`), which is what the `render` rate limit is for.
 - The Nginx vhost has an `access_log off` location for the health check.
   Neither Nginx nor the unit file is installed by `deploy.sh`. The installed
   vhost has been edited by Certbot (TLS) and by hand (`server_name`), so a

@@ -65,6 +65,14 @@ jobs:
         run: |
           uv venv --python 3.13 .venv
           uv pip install --python .venv -r requirements.txt
+      # The render API's tests run the built Node program (#38), and skip without it.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the render API's program
+        run: npm -w frontend run build:render
       # Reads backend/test_config.json (SQLite in memory) through PEDEDIT_CONFIG.
       - name: Test
         run: npm run test:backend

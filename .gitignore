@@ -217,6 +217,7 @@ __marimo__/
 
 # Frontend build output
 /frontend/dist/
+/frontend/dist-render/
 
 # Backend virtualenv
 /backend/.venv/

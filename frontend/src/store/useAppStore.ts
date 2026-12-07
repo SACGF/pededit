@@ -5,7 +5,7 @@ import { usePedigreeStore } from "./usePedigreeStore";
 import { recordRecentPedigree, renameRecentPedigree, forgetRecentPedigree } from "../utils/recentPedigrees";
 import type { ExamplePedigree } from "../data/examples";
 import { DEFAULT_PEDIGREE_NAME } from "../pedigree/labels";
-import { repairShape } from "../io/json/schemaCheck";
+import { readStoredPedigree as normalise } from "../io/json/stored";
 import { layoutToSave, restoreSavedLayout } from "../pedigree/savedLayout";
 import { askToPersist, deviceStore } from "./devicePedigrees";
 import { withCurrentNotation } from "../pedigree/notation";
@@ -140,29 +140,6 @@ function saveLayoutOfOpened(id: string, seq: number, opened: Pedigree) {
     if (layout) pedigreeApi.update(id, { layout }).catch(() => {});
   };
   setTimeout(attempt, OPENED_LAYOUT_WAIT_MS);
-}
-
-/**
- * Read a stored pedigree leniently, in place. A stored pedigree never passes
- * the JSON importer, which would refuse what this repairs: a value of the
- * wrong type is read the way the server read it (`repairShape`), a couple's
- * leftPartner or drawnBeside naming someone else is dropped, and old saves
- * get the sibling order fields they lack.
- */
-function normalise(pedigree: Pedigree): Pedigree {
-  repairShape(pedigree, "Pedigree");
-  for (const p of pedigree.partnerships ?? []) {
-    for (const key of ["leftPartner", "drawnBeside"] as const) {
-      if (p[key] != null && p[key] !== p.individual1 && p[key] !== p.individual2) delete p[key];
-    }
-  }
-  if (!pedigree.siblingOrder) {
-    pedigree.siblingOrder = { mode: "insertion", affectedFirst: false };
-  }
-  pedigree.individuals.forEach((ind, i) => {
-    if (ind.sibOrder === undefined) ind.sibOrder = i;
-  });
-  return pedigree;
 }
 
 /** The create of an open example's copy in flight, so every save while it runs waits for the one request. */
