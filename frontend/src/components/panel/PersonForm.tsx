@@ -27,7 +27,7 @@ import { PartnersForm, RelatednessSection } from "./CoupleSections";
 
 /** The Person tab for one selected person. */
 export function PersonForm({ individual, onManageTags }: { individual: Individual; onManageTags?: () => void }) {
-  const { pedigree, updateIndividual, setSex, setDeceased, setDateOfDeath, setCarrier, setPresymptomatic, setFamilyHistoryUnknown, setLifeStatus, setKaryotype, setAdopted, setOnset, setAffected, setProband, setConsultand, setConditionStatus, setIndividualTag } = usePedigreeFields("pedigree", "updateIndividual", "setSex", "setDeceased", "setDateOfDeath", "setCarrier", "setPresymptomatic", "setFamilyHistoryUnknown", "setLifeStatus", "setKaryotype", "setAdopted", "setOnset", "setAffected", "setProband", "setConsultand", "setConditionStatus", "setIndividualTag");
+  const { pedigree, updateIndividual, setSex, setDeceased, setDateOfDeath, setCarrier, setPresymptomatic, setFamilyHistoryUnknown, setLifeStatus, setKaryotype, setVsc, setAdopted, setOnset, setAffected, setProband, setConsultand, setConditionStatus, setIndividualTag } = usePedigreeFields("pedigree", "updateIndividual", "setSex", "setDeceased", "setDateOfDeath", "setCarrier", "setPresymptomatic", "setFamilyHistoryUnknown", "setLifeStatus", "setKaryotype", "setVsc", "setAdopted", "setOnset", "setAffected", "setProband", "setConsultand", "setConditionStatus", "setIndividualTag");
   // A pregnancy or pregnancy loss cannot have a partner or children, and vice versa.
   const isLifeStatusLocked = lifeStatusLocked(pedigree, individual);
   // With any condition defined, conditions are recorded only in "Conditions and tags" and
@@ -199,7 +199,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
             className="flex items-center gap-1 text-left text-xs text-gray-500 hover:text-black"
           >
             <ChevronRight size={12} className="shrink-0" />
-            Pregnancy, karyotype, adoption, gender identity, donor, twin
+            Pregnancy, karyotype, adoption, gender identity, VSC, donor, twin
           </button>
         ) : (<>
         <Field inline label="Pregnancy / loss" {...problemsOn("lifeStatus")}>
@@ -256,6 +256,14 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
             )}
           </Field>
         )}
+
+        <CheckboxRow
+          name="vsc"
+          label="Variation in sex characteristics (VSC)"
+          title="Writes VSC under the symbol, which shows gender as for anyone (NSGC 2022). Record a karyotype or a condition too if known."
+          checked={!!individual.vsc}
+          onChange={on => setVsc(individual.id, on)}
+        />
 
         <AssistedForm key={individual.id} individual={individual} problemsOn={problemsOn} />
         <TwinsForm individual={individual} />
@@ -317,7 +325,7 @@ function PregnancyFields({ individual }: { individual: Individual }) {
 
 /** True when any of the folded fields is set for this person, so they show. */
 function hasDetails(pedigree: Pedigree, individual: Individual): boolean {
-  return !!(individual.lifeStatus || individual.karyotype || individual.adopted || individual.genderIdentity || individual.reproductiveRole
+  return !!(individual.lifeStatus || individual.karyotype || individual.vsc || individual.adopted || individual.genderIdentity || individual.reproductiveRole
     || individual.carriedBy || individual.socialParents?.length || twinSetOf(pedigree, individual.id)
     || pedigree.partnerships.some(p => p.donorConception && childrenOf(pedigree, p.id).includes(individual.id)));
 }

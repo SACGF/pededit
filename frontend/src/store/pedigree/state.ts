@@ -285,6 +285,8 @@ export interface PersonSlice {
   setFetalSexBy: (id: string, method: FetalSexMethod | undefined) => void;
   /** Karyotype, written under the symbol; blank removes it. */
   setKaryotype: (id: string, value: string) => void;
+  /** Variation in sex characteristics, "VSC" under the symbol. */
+  setVsc: (id: string, on: boolean) => void;
   /** Replace the person's evaluations; an empty list removes the field. */
   setEvaluations: (id: string, evaluations: Evaluation[]) => void;
   setProband: (id: string) => void;

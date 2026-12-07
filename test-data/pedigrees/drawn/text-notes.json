@@ -99,7 +99,8 @@
         "affected": false,
         "sibOrder": 5,
         "genderIdentity": "nonbinary",
-        "age": "44y"
+        "age": "44y",
+        "vsc": true
       },
       {
         "id": "k1",

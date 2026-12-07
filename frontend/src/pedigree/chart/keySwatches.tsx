@@ -359,7 +359,8 @@ export type SwatchRow = Exclude<KeyRow, { kind: "tag" | "clinicalDetail" }>;
 export function KeySwatch({ row }: { row: SwatchRow }): React.ReactNode {
   switch (row.kind) {
     case "sex": return <SymbolSvg sex={row.shape} />;
-    case "assignedAtBirth": return <CodeSvg code={row.code} />;
+    case "assignedAtBirth":
+    case "vsc": return <CodeSvg code={row.code} />;
     case "affected": return <SymbolSvg sex={row.shape} affected />;
     case "affectedCore": return <AffectedCoreSvg sex={row.shape} />;
     case "carrier": return row.half ? <PlainCarrierSvg sex={row.shape} /> : <SymbolSvg sex={row.shape} carrier />;

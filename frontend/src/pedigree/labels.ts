@@ -159,7 +159,8 @@ export function linesWidth(lines: string[], charWidth = LABEL_CHAR_WIDTH): numbe
  *      the standard prefers a year or age to a full date;
  *   2. `onset`: one line per age of onset;
  *   3. `gender`: the sex assigned at birth ("AMAB", "AFAB", "UAAB") under
- *      a symbol drawn by gender identity (NSGC 2022);
+ *      a symbol drawn by gender identity, then "VSC" for a variation in
+ *      sex characteristics (NSGC 2022);
  *   3a. `karyotype`: the karyotype when known ("47,XY,+21"), up to two
  *      lines broken after a comma (`karyotypeLines`). NSGC 2008 writes it
  *      under a pregnancy after the gestational age, and 2022 as a result
@@ -181,7 +182,7 @@ export function linesWidth(lines: string[], charWidth = LABEL_CHAR_WIDTH): numbe
  *   8. `number`: the pedigree number ("II-3") when `numbers` has one,
  *      which callers pass only when the pedigree shows numbers.
  *
- * A collapsed-branch group symbol has none. Shared by the canvas, both
+ * A collapsed-branch group symbol has only its sex at birth codes and its number. Shared by the canvas, both
  * SVG exporters and the lints through the glyph's `detailLines`.
  */
 export interface DetailSection {
@@ -197,6 +198,9 @@ export interface TextRun {
   color: string;
 }
 
+/** What is written under someone with a variation in sex characteristics (NSGC 2022). */
+export const VSC_TEXT = "VSC";
+
 export function detailSections(ind: Individual, maxWidth: number, pedigree: Pedigree, numbers?: Map<string, string>): DetailSection[] {
   const number: DetailSection = { key: "number", lines: wrapLabel(numbers?.get(ind.id), maxWidth, 1) };
   const branch = branchOf(pedigree, ind.id);
@@ -205,7 +209,7 @@ export function detailSections(ind: Individual, maxWidth: number, pedigree: Pedi
     { key: "pregnancy", lines: pregnancyTexts(ind).flatMap(l => wrapLabel(l, maxWidth)) },
     { key: "age", lines: ageLines(ind).flatMap(l => wrapLabel(l, maxWidth, 1)) },
     { key: "onset", lines: onsetLines(ind, pedigree, maxWidth) },
-    { key: "gender", lines: wrapLabel(assignedAtBirthText(ind, pedigree), maxWidth, 1) },
+    { key: "gender", lines: [...wrapLabel(assignedAtBirthText(ind, pedigree), maxWidth, 1), ...(ind.vsc ? [VSC_TEXT] : [])] },
     { key: "karyotype", lines: karyotypeLines(ind.karyotype, maxWidth) },
     { key: "evaluation", lines: evaluationLines(ind, maxWidth, notationOf(pedigree)) },
     tagSection(ind, pedigree, maxWidth),

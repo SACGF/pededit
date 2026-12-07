@@ -71,6 +71,8 @@ const INDIVIDUAL_FIELDS: Record<keyof Individual, FieldRule> = {
   fetalSexBy: "keep",
   // A test result, often what the figure is about; free text, so a choice.
   karyotype: "karyotypes",
+  // Drawn with the gender identity, which is kept.
+  vsc: "keep",
   adopted: "keep",
   reproductiveRole: "keep",
   carriedBy: "keep",

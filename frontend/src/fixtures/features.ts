@@ -118,7 +118,7 @@ const text = build(
     F("u2", { name: "Tamsin", dob: "1963-09-09", genderIdentity: "man", tags: ["gt"], karyotype: "46,XX" }),
     U("u3", { name: "Umber", genderIdentity: "nonbinary", age: "50s" }),
     M("u4", { name: "Vesper", genderIdentity: "nonbinary", karyotype: "46,XY,t(11;22)(q23;q11.2)" }),
-    F("u5", { genderIdentity: "nonbinary", age: "44y" }),
+    F("u5", { genderIdentity: "nonbinary", age: "44y", vsc: true }),
     F("k1", {
       name: "Wilhelmina", dob: "1985-12-01", proband: true, tags: ["ms", "gt"], tagOnset: { ms: "27y" },
       evaluations: [
@@ -375,7 +375,7 @@ const BASE: FeatureFixture[] = [
   },
   {
     slug: "text", label: "Text under the symbol",
-    covers: "long names, year of birth, free-text age, onset per condition, evaluations, AMAB / AFAB / UAAB, karyotypes (one broken after a comma), pedigree numbers, chart title, clinical details in the key",
+    covers: "long names, year of birth, free-text age, onset per condition, evaluations, AMAB / AFAB / UAAB, VSC, karyotypes (one broken after a comma), pedigree numbers, chart title, clinical details in the key",
     data: text,
   },
   {

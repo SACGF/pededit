@@ -447,7 +447,10 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   father/mother columns read `sex`. A non-binary person always gets the
   code (the diamond alone does not say their sex); a man who is male or a
   woman who is female gets none. Pregnancies and losses ignore any stored
-  gender identity, and the Person tab hides the field for them.
+  gender identity, and the Person tab hides the field for them. "VSC"
+  (`Individual.vsc`, a variation in sex characteristics, #277) is the
+  `gender` section's last line, so it sits under the code; like gender
+  identity it changes only the drawing.
 
 - `familyHistory.ts` — "family history not known" (#100, NSGC 2008 Fig. 2):
   `Individual.familyHistoryUnknown` draws a bold "?" above the symbol,

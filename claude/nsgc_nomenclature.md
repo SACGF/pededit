@@ -262,7 +262,11 @@ recommendations stand except as below. No new symbols.
 - Variations in sex characteristics (VSC, intersex): the symbol for the
   person's gender, with shading defined in the key and a note under it
   (VSC, karyotype if known, or the condition). Karyotype only if known;
-  never assume it from sex at birth.
+  never assume it from sex at birth. Follows (#277): `Individual.vsc`, a
+  Person tab checkbox, writes "VSC" under the symbol after the sex
+  assigned at birth and before the karyotype, with a key row; the
+  shading is a condition, as for anyone. It is drawn in both notations,
+  as it is a recorded fact rather than a drawing style.
 - Grouped symbols follow gender: a numbered diamond for non-binary people
   carries their code(s) under it ("AMAB/AFAB"); a numbered diamond with no
   code is a group of unknown or mixed sex and gender. Follows (#277): a

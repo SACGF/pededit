@@ -137,6 +137,7 @@ const INDIVIDUAL_RULES: Record<keyof Individual, FieldRule<Individual>> = {
   lmp: lost(ind => ind.lmp && `LMP ${ind.lmp}`),
   fetalSexBy: lost(ind => ind.fetalSexBy && `fetal sex found by ${ind.fetalSexBy}`),
   karyotype: lost(ind => ind.karyotype && `karyotype ${ind.karyotype}`),
+  vsc: lost(ind => ind.vsc && "variation in sex characteristics (VSC)"),
   adopted: lost(ind => ind.adopted && lower(adoptionLabel(ind.adopted))),
   reproductiveRole: lost(ind => ind.reproductiveRole && (ind.reproductiveRole === "donor" ? "donor (D)" : "surrogate (S)")),
   carriedBy: lost((ind, c) => ind.carriedBy && `carried by ${c.nameOf(ind.carriedBy)}`),

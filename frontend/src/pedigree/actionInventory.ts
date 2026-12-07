@@ -116,7 +116,7 @@ export const ACTIONS = {
   "person.sex": { target: "person", label: "Sex", surfaces: ["menu", "personTab"] },
   "person.condition": { target: "person", label: "Affected with / Carrier of (a condition)", surfaces: ["menu", "personTab"] },
   "person.tag": { target: "person", label: "A tag", surfaces: ["menu", "personTab"] },
-  "person.details": { target: "person", label: "Name, dates, age, notes, evaluations, onset, gender identity, gestational age, LMP, how a fetal sex was found, karyotype (Person tab)", surfaces: ["personTab"] },
+  "person.details": { target: "person", label: "Name, dates, age, notes, evaluations, onset, gender identity, gestational age, LMP, how a fetal sex was found, karyotype, VSC (Person tab)", surfaces: ["personTab"] },
   "person.lock": { target: "person", label: "Unlock to drag / Lock position", surfaces: ["pill"] },
   "person.unpin": { target: "person", label: "Unpin position", surfaces: ["menu"] },
   // One person: scope.
@@ -312,6 +312,7 @@ export const STORE_ACTIONS: Record<EditActions, ActionId | { internal: string }>
   setLmp: "person.details",
   setFetalSexBy: "person.details",
   setKaryotype: "person.details",
+  setVsc: "person.details",
   setEvaluations: "person.details",
   setProband: "person.proband",
   setConsultand: "person.consultand",

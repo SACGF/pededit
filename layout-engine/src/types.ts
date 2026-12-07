@@ -114,6 +114,12 @@ export interface Individual {
    * symbol (NSGC), of anyone, a pregnancy or loss included.
    */
   karyotype?: string;
+  /**
+   * A variation in sex characteristics (VSC, intersex; NSGC 2022), written
+   * as "VSC" under the symbol, which shows gender as for anyone. Drawing
+   * only: genetics reads `sex`.
+   */
+  vsc?: boolean;
   /** Gamete donor "D" or surrogate "S" inside the symbol. */
   reproductiveRole?: ReproductiveRole;
   /**

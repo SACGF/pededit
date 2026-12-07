@@ -1,11 +1,11 @@
-<svg height="755" viewBox="0 0 1252 755" width="1252" xmlns="http://www.w3.org/2000/svg">
+<svg height="779" viewBox="0 0 1252 779" width="1252" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="proband-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
       <path d="M 0 0 L 6 3 L 0 6 Z" fill="black"/>
     </marker>
   </defs>
-  <rect fill="white" height="755" width="1252"/>
-  <g transform="translate(0 85)">
+  <rect fill="white" height="779" width="1252"/>
+  <g transform="translate(0 109)">
     <g class="chart-title">
       <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="626" y="34">Text under the symbol, symbols by sex</text>
     </g>
@@ -70,9 +70,10 @@
         <g transform="translate(-20 -20)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-detail-label="true" pointer-events="none">
-              <rect fill="white" height="26" width="27.2" x="-13.6" y="22"/>
+              <rect fill="white" height="39" width="27.2" x="-13.6" y="22"/>
               <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">44y</text>
-              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">II-7</text>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">VSC</text>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">II-7</text>
             </g>
           </g>
           <g>
@@ -329,7 +330,7 @@
       </g>
     </g>
   </g>
-  <g class="pedigree-key" data-box="40 40 342 312" data-key-position="top-left" transform="translate(0 40)">
+  <g class="pedigree-key" data-box="40 40 342 336" data-key-position="top-left" transform="translate(0 40)">
     <g transform="translate(56 12) scale(0.667) translate(-14 -14)">
       <svg height="28" viewBox="-2 -2 28 28" width="28">
         <rect fill="black" height="22" stroke="black" stroke-width="2" width="22" x="1" y="1"/>
@@ -343,7 +344,13 @@
       </svg>
     </g>
     <text fill="black" font-family="sans-serif" font-size="10" x="80" y="40">Deceased</text>
-    <g transform="translate(56 60) scale(0.667) translate(-23 -23)">
+    <g transform="translate(56 60) scale(0.667) translate(-14 -14)">
+      <svg height="28" viewBox="0 0 28 28" width="28">
+        <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="14" y="17">VSC</text>
+      </svg>
+    </g>
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="64">Variation in sex characteristics</text>
+    <g transform="translate(56 84) scale(0.667) translate(-23 -23)">
       <svg height="46" viewBox="-30 -2 56 56" width="46">
         <defs>
           <marker id="legend-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
@@ -358,14 +365,14 @@
         </g>
       </svg>
     </g>
-    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="64">Proband (index case)</text>
-    <g transform="translate(56 84) scale(0.667) translate(-14 -14)">
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="88">Proband (index case)</text>
+    <g transform="translate(56 108) scale(0.667) translate(-14 -14)">
       <svg height="28" viewBox="0 0 28 28" width="28">
         <text fill="black" font-family="sans-serif" font-size="12" text-anchor="middle" x="14" y="18">+/-</text>
       </svg>
     </g>
-    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="88">Result: + positive, - negative, u uninformative</text>
-    <g transform="translate(56 108) scale(0.667) translate(-14 -14)">
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="112">Result: + positive, - negative, u uninformative</text>
+    <g transform="translate(56 132) scale(0.667) translate(-14 -14)">
       <svg height="28" viewBox="-2 -2 30 30" width="28">
         <g>
           <g>
@@ -375,8 +382,8 @@
         <text data-documented-evaluation="true" fill="black" font-family="sans-serif" font-size="14" style="user-select:none" x="19" y="21">*</text>
       </svg>
     </g>
-    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="112">Documented evaluation</text>
-    <g transform="translate(56 132) scale(0.667) translate(-18 -21)">
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="136">Documented evaluation</text>
+    <g transform="translate(56 156) scale(0.667) translate(-18 -21)">
       <svg height="42" viewBox="-6 -6 36 42" width="36">
         <g>
           <g>
@@ -389,8 +396,8 @@
         </g>
       </svg>
     </g>
-    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="136">Stillbirth (SB)</text>
-    <g transform="translate(56 156) scale(0.667) translate(-18 -14)">
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="160">Stillbirth (SB)</text>
+    <g transform="translate(56 180) scale(0.667) translate(-18 -14)">
       <svg height="28" viewBox="-8 -4 36 28" width="36">
         <g>
           <g data-adopted="in">
@@ -407,8 +414,8 @@
         </g>
       </svg>
     </g>
-    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="160">Adopted in (dashed line to adoptive parents)</text>
-    <g transform="translate(56 180) scale(1) translate(-14 -14)">
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="184">Adopted in (dashed line to adoptive parents)</text>
+    <g transform="translate(56 204) scale(1) translate(-14 -14)">
       <svg height="28" viewBox="0 0 28 28" width="28">
         <clipPath id="legend-clip-ms">
           <rect height="16" width="16" x="6" y="6"/>
@@ -422,14 +429,14 @@
         <rect fill="none" height="16" stroke="black" stroke-width="1.5" width="16" x="6" y="6"/>
       </svg>
     </g>
-    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="184">Multiple sclerosis</text>
-    <g transform="translate(56 204) scale(1) translate(-20 -14)">
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="208">Multiple sclerosis</text>
+    <g transform="translate(56 228) scale(1) translate(-20 -14)">
       <svg height="28" viewBox="0 0 40 28" width="40">
         <text fill="#000000" font-family="sans-serif" font-size="10" text-anchor="middle" x="20" y="18">+/-</text>
       </svg>
     </g>
-    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="208">Genotype</text>
-    <g class="clinical-details" transform="translate(0 228)">
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="232">Genotype</text>
+    <g class="clinical-details" transform="translate(0 252)">
       <text fill="black" font-family="sans-serif" font-size="10" x="40" y="10"><tspan font-weight="bold">Reason for referral:</tspan> Family history of multiple sclerosis</text>
       <text fill="black" font-family="sans-serif" font-size="10" x="40" y="24"><tspan font-weight="bold">Maternal ancestry:</tspan> Cornish</text>
       <text fill="black" font-family="sans-serif" font-size="10" x="40" y="38"><tspan font-weight="bold">Paternal ancestry:</tspan> Not known</text>

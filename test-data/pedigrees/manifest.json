@@ -233,7 +233,7 @@
     {
       "file": "drawn/text.json",
       "group": "drawn",
-      "purpose": "Text under the symbol: long names, year of birth, free-text age, onset per condition, evaluations, AMAB / AFAB / UAAB, karyotypes (one broken after a comma), pedigree numbers, chart title, clinical details in the key",
+      "purpose": "Text under the symbol: long names, year of birth, free-text age, onset per condition, evaluations, AMAB / AFAB / UAAB, VSC, karyotypes (one broken after a comma), pedigree numbers, chart title, clinical details in the key",
       "import": [],
       "valid": true,
       "server": "accepted",

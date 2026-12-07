@@ -16,6 +16,7 @@ import type {
 } from "@pedigree-editor/layout-engine";
 import { collapseInfo, isBranchPlaceholderId, COLLAPSED_BRANCH_LABEL } from "./collapse";
 import { symbolSex, anyDrawnByGender, assignedAtBirthInUse } from "./gender";
+import { VSC_TEXT } from "./labels";
 import { pedigreeTags, symbolPaint, tagsInUse, PLAIN_CARRIER_TAG } from "./tags";
 import { carrierConditions, carrierLabel, plainAffected, plainStatusLabel } from "./conditions";
 import { inbreedingLabel, kinshipLabel } from "./relatedness";
@@ -43,6 +44,7 @@ export type KeyTarget = "legend" | "export";
 export type KeyRow =
   | { kind: "sex"; shape: Sex; label: string }
   | { kind: "assignedAtBirth"; code: string; label: string }
+  | { kind: "vsc"; code: string; label: string }
   | { kind: "affected"; shape: Sex; label: string }
   | { kind: "affectedCore"; shape: Sex; label: string }
   | { kind: "carrier"; shape: Sex; /** The 2022 dotted half, not the 2008 dot. */ half: boolean; label: string }
@@ -73,6 +75,9 @@ export type KeyRowKind = KeyRow["kind"];
 
 /** What the "F" under a symbol and the "φ" above a double line stand for. */
 export const INBREEDING_LEGEND_LABEL = "Inbreeding coefficient";
+
+/** What "VSC" under a symbol stands for. */
+export const VSC_LEGEND_LABEL = "Variation in sex characteristics";
 export const KINSHIP_LEGEND_LABEL = "Kinship coefficient of the couple";
 
 export interface KeyRows {
@@ -110,7 +115,7 @@ export const KEY_DIFFERENCES = {
  * legend begins with the shapes.
  */
 const EXPORT_SYMBOL_ORDER: KeyRowKind[] = [
-  "affected", "affectedCore", "carrier", "presymptomatic", "deceased", "assignedAtBirth",
+  "affected", "affectedCore", "carrier", "presymptomatic", "deceased", "assignedAtBirth", "vsc",
   "proband", "consultand", "familyHistoryUnknown", "evaluation", "documented", "inbreeding",
   "lifeStatus", "adopted", "role", "collapsedBranch",
 ];
@@ -159,6 +164,7 @@ export function keyRows(pedigree: Pedigree, target: KeyTarget, options: KeyRowsO
   // Sex assigned at birth under a symbol drawn by gender identity.
   const groupCodes = [...placeholders.values()].flatMap(b => (b.assignedAtBirth ? [b.assignedAtBirth] : []));
   for (const { code, label } of assignedAtBirthInUse(individuals, drawn, groupCodes)) add({ kind: "assignedAtBirth", code, label });
+  if (individuals.some(i => i.vsc)) add({ kind: "vsc", code: VSC_TEXT, label: VSC_LEGEND_LABEL });
 
   // Affected and carrier with no condition recorded, as drawn (`statusKeyRows`).
   const status = statusKeyRows(drawn, individuals);

@@ -83,6 +83,7 @@
           "description": "How the sex of a pregnancy or loss was found, written with the sex under the symbol as \"female by US\" (NSGC 2022). Drawn only while lifeStatus is set and sex is male or female."
         },
         "karyotype": { "type": "string", "description": "Karyotype when known, ISCN text such as \"47,XY,+21\", written under the symbol (NSGC)." },
+        "vsc": { "type": "boolean", "description": "A variation in sex characteristics (intersex, NSGC 2022): \"VSC\" written under the symbol. Drawing only; genetics uses sex." },
         "adopted": {
           "enum": ["in", "out"],
           "description": "Adoption brackets round the symbol (NSGC). \"in\": adopted into the family shown, dashed line to the adoptive parents. \"out\": placed for adoption, solid line to the biological parents."

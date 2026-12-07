@@ -39,6 +39,7 @@ checked by `npm run check` (`scripts/check-doc-paths.mjs`).
 | Adoption by a relative: adopted out, with the relatives as social parents | #112 | `frontend/src/pedigree/assisted.ts` (`assistedLinks`) | `claude/nsgc_nomenclature.md` |
 | Proven zygosity asterisk on a twin fork | #112 | `frontend/src/pedigree/sibshipPath.ts` (`twinForkMarks`) | `frontend/src/pedigree/AGENTS.md` |
 | Karyotype under the symbol | #112 | `frontend/src/pedigree/labels.ts` (`karyotypeLines`) | `frontend/src/pedigree/AGENTS.md` |
+| Variation in sex characteristics ("VSC" under the symbol) | #277 | `frontend/src/pedigree/labels.ts` (`VSC_TEXT`) | `claude/nsgc_nomenclature.md` |
 | Age of onset | #93 | `frontend/src/pedigree/onset.ts` | `frontend/src/pedigree/AGENTS.md` |
 | Notes on the chart | #219 | `frontend/src/pedigree/labels.ts` (`noteLines`), `frontend/src/pedigree/scene.ts` (`rowYs`) | `frontend/src/pedigree/AGENTS.md` |
 | Pedigree numbers (I-1, II-3) | #8 | `frontend/src/pedigree/numbering.ts` | `frontend/src/pedigree/AGENTS.md` |

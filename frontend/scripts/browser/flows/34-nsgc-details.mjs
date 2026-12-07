@@ -9,7 +9,7 @@ async function openDetails(t) {
 
 export default {
   name: "nsgc-details",
-  about: "Person tab: a pregnancy's gestational age, LMP and how its sex was found, anyone's karyotype, a twin set's proven zygosity and adoption by a relative are drawn, saved and there after a reload (#112)",
+  about: "Person tab: a pregnancy's gestational age, LMP and how its sex was found, anyone's karyotype and VSC, a twin set's proven zygosity and adoption by a relative are drawn, saved and there after a reload (#112)",
   async run(t) {
     const id = await t.openFixture("test-data/pedigrees/structure/cousin-couple.json");
 
@@ -27,6 +27,8 @@ export default {
     await openDetails(t);
     await t.fill(`${PERSON} input[aria-label="Karyotype"]`, "45,X");
     await t.press("Tab");
+    // And a variation in sex characteristics (NSGC 2022, #277).
+    await t.click(`${PERSON} label:has-text("Variation in sex characteristics") input`);
     // s1 and s2 as dizygotic twins whose zygosity is proven.
     await t.click(t.person("s1"));
     await openDetails(t);
@@ -43,10 +45,10 @@ export default {
     const twins = p => p.partnerships.find(x => x.id === "p0")?.twins;
     const wantTwins = [{ members: ["s1", "s2"], zygosity: "dizygotic", proven: true }];
 
-    const pick = i => ({ lifeStatus: i.lifeStatus, gestationalAge: i.gestationalAge, lmp: i.lmp, fetalSexBy: i.fetalSexBy, karyotype: i.karyotype });
+    const pick = i => ({ lifeStatus: i.lifeStatus, gestationalAge: i.gestationalAge, lmp: i.lmp, fetalSexBy: i.fetalSexBy, karyotype: i.karyotype, vsc: i.vsc });
     const want = {
-      z: { lifeStatus: "pregnancy", gestationalAge: "20 wk", lmp: "2026-07-01", fetalSexBy: "ultrasound", karyotype: "47,XY,+21" },
-      k2: { lifeStatus: undefined, gestationalAge: undefined, lmp: undefined, fetalSexBy: undefined, karyotype: "45,X" },
+      z: { lifeStatus: "pregnancy", gestationalAge: "20 wk", lmp: "2026-07-01", fetalSexBy: "ultrasound", karyotype: "47,XY,+21", vsc: undefined },
+      k2: { lifeStatus: undefined, gestationalAge: undefined, lmp: undefined, fetalSexBy: undefined, karyotype: "45,X", vsc: true },
     };
     const check = async (data, what) => {
       for (const [who, fields] of Object.entries(want)) t.equal(pick(await t.individual(who, data)), fields, `${who}: ${what}`);
@@ -61,7 +63,7 @@ export default {
     t.match(drawn, /female by US/, "and how its sex was found");
     t.match(drawn, /LMP:\s*2026-07-01/, "and the LMP");
     t.match(drawn, /47,XY,\+21/, "and the karyotype");
-    t.match(await t.text(t.person("k2")), /45,X/, "a karyotype is drawn under someone born too");
+    t.match(await t.text(t.person("k2")), /VSC[^]*45,X/, "VSC and a karyotype are drawn under someone born");
 
     await t.reload();
     await check(undefined, "after a reload it is all still there");
@@ -73,5 +75,6 @@ export default {
     t.equal(adoption(await t.individual("k1", stored)), wantAdoption, "the adoption by a relative is on the server");
     t.equal(await t.count('[data-assisted="social"]'), 1, "and its dashed line is drawn again");
     t.match(await t.text(t.person("z")), /20 wk[^]*female by US[^]*47,XY,\+21/, "and drawn again");
+    t.match(await t.text(t.person("k2")), /VSC/, "VSC is drawn again");
   },
 };
