@@ -101,6 +101,11 @@ export interface Individual {
    */
   lmp?: string;
   adopted?: Adoption;    // brackets round the symbol; "in" also dashes the line from the parents
+  /**
+   * Karyotype when known, ISCN text such as "47,XY,+21", written under the
+   * symbol (NSGC), of anyone, a pregnancy or loss included.
+   */
+  karyotype?: string;
   /** Gamete donor "D" or surrogate "S" inside the symbol. */
   reproductiveRole?: ReproductiveRole;
   /**

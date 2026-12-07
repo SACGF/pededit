@@ -75,6 +75,7 @@ const COLUMNS: { header: string; value: (ind: Individual, c: RowContext) => stri
   // A pregnancy's or loss's gestational age and a pregnancy's LMP, as recorded.
   { header: "gestational_age", value: ind => ind.gestationalAge ?? "" },
   { header: "lmp", value: ind => ind.lmp ?? "" },
+  { header: "karyotype", value: ind => ind.karyotype ?? "" },
 ];
 
 export function exportCsv(pedigree: Pedigree, familyId = "FAM001"): string {

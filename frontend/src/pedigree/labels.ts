@@ -159,6 +159,10 @@ export function linesWidth(lines: string[], charWidth = LABEL_CHAR_WIDTH): numbe
  *   2. `onset`: one line per age of onset;
  *   3. `gender`: the sex assigned at birth ("AMAB", "AFAB", "UAAB") under
  *      a symbol drawn by gender identity (NSGC 2022);
+ *   3a. `karyotype`: the karyotype when known ("47,XY,+21"), up to two
+ *      lines broken after a comma (`karyotypeLines`). NSGC 2008 writes it
+ *      under a pregnancy after the gestational age, and 2022 as a result
+ *      under the symbol, so it comes before the evaluations;
  *   4. `evaluation`: each evaluation, "BRCA1 ... +", up to two
  *      lines each;
  *   5. `tags`: the person's text tags ("+/-"), on one line wrapped to the
@@ -180,7 +184,7 @@ export function linesWidth(lines: string[], charWidth = LABEL_CHAR_WIDTH): numbe
  * SVG exporters and the lints through the glyph's `detailLines`.
  */
 export interface DetailSection {
-  key: "pregnancy" | "age" | "onset" | "gender" | "evaluation" | "tags" | "inbreeding" | "notes" | "number";
+  key: "pregnancy" | "age" | "onset" | "gender" | "karyotype" | "evaluation" | "tags" | "inbreeding" | "notes" | "number";
   lines: string[];
   /** Lines drawn in more than one colour, one entry per line: the text tags. */
   runs?: TextRun[][];
@@ -200,6 +204,7 @@ export function detailSections(ind: Individual, maxWidth: number, pedigree: Pedi
     { key: "age", lines: ageLines(ind).flatMap(l => wrapLabel(l, maxWidth, 1)) },
     { key: "onset", lines: onsetLines(ind, pedigree, maxWidth) },
     { key: "gender", lines: wrapLabel(assignedAtBirthText(ind, pedigree), maxWidth, 1) },
+    { key: "karyotype", lines: karyotypeLines(ind.karyotype, maxWidth) },
     { key: "evaluation", lines: evaluationLines(ind, maxWidth, notationOf(pedigree)) },
     tagSection(ind, pedigree, maxWidth),
     { key: "inbreeding", lines: wrapLabel(inbreedingLabel(pedigree, ind.id), maxWidth, 1) },
@@ -384,6 +389,43 @@ export function noteLines(notes: string | null | undefined, maxWidth: number, ma
     }
   }
   return lines;
+}
+
+/**
+ * Lines a karyotype may take under the symbol: a slot holds about twelve
+ * characters, and a translocation ("46,XY,t(11;22)(q23;q11.2)") takes three.
+ */
+export const KARYOTYPE_LINES = 3;
+
+/**
+ * A karyotype as lines under the symbol. ISCN has no spaces, so it breaks
+ * after a comma ("46,XY," / "t(11;22)" / "(q23;q11.2)"): a part between
+ * commas too wide for a line starts a line of its own and breaks after a
+ * ";" or ")", then by characters. What does not fit in `KARYOTYPE_LINES`
+ * is cut with an ellipsis.
+ */
+export function karyotypeLines(karyotype: string | undefined, maxWidth: number): string[] {
+  const clean = (karyotype ?? "").trim().replace(/\s+/g, " ");
+  if (!clean) return [];
+  const maxChars = Math.max(1, Math.floor(maxWidth / LABEL_CHAR_WIDTH + 1e-6));
+  const lines: string[] = [];
+  let current = "";
+  /** Put `piece` on the current line, or start a new one with it; split by characters if it is wider than a line. */
+  const add = (piece: string) => {
+    if ((current + piece).length <= maxChars) { current += piece; return; }
+    if (current) lines.push(current);
+    let rest = piece;
+    while (rest.length > maxChars) { lines.push(rest.slice(0, maxChars)); rest = rest.slice(maxChars); }
+    current = rest;
+  };
+  for (const part of clean.split(/(?<=,)/)) {
+    if ((current + part).length <= maxChars || part.length <= maxChars) { add(part); continue; }
+    if (current) { lines.push(current); current = ""; }
+    for (const piece of part.split(/(?<=[;)])/)) add(piece);
+  }
+  if (current) lines.push(current);
+  if (lines.length <= KARYOTYPE_LINES) return lines;
+  return truncate(lines.slice(0, KARYOTYPE_LINES), maxChars, "");
 }
 
 /** Lines one evaluation may take under the symbol. */

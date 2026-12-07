@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import type { Pedigree } from "@pedigree-editor/layout-engine";
-import { detailLines, detailSections, labelMaxWidth } from "../labels";
+import { detailLines, detailSections, karyotypeLines, labelMaxWidth, textWidth, ELLIPSIS, KARYOTYPE_LINES } from "../labels";
 import { SLOT_WIDTH } from "../constants";
 import { exportSvg } from "../../io/svg/svgExporter";
 import { parseExportSvg } from "../../io/svg/exportLint";
@@ -85,5 +85,43 @@ describe("setGestationalAge, setLmp and setLifeStatus (#112)", () => {
     expect("lmp" in find("p")).toBe(false);
     store().setLifeStatus("p", undefined);
     expect("gestationalAge" in find("p")).toBe(false);
+  });
+});
+
+describe("karyotype under the symbol (#112)", () => {
+  const withKaryotype = (id: string, karyotype: string, more = {}): Pedigree => {
+    const p = family();
+    return { ...p, individuals: p.individuals.map(i => (i.id === id ? { ...i, karyotype, ...more } : i)) };
+  };
+
+  it("follows a pregnancy's gestational age and LMP, as NSGC 2008 Fig. 1 does", () => {
+    expect(lines(withKaryotype("p", "47,XY,+21"), "p")).toEqual(["20 wk", "LMP:", "2026-07-01", "47,XY,+21"]);
+  });
+
+  it("is written under anyone, after the sex assigned at birth and before the evaluations", () => {
+    const p = withKaryotype("w", "46,XX", { genderIdentity: "man", evaluations: [{ detail: "SRY", result: "positive" }] });
+    expect(lines(p, "w")).toEqual(["AFAB", "46,XX", "SRY +"]);
+  });
+
+  it("breaks after a comma, then after a ; or ), and is cut at three lines", () => {
+    expect(karyotypeLines("47,XY,+21", max)).toEqual(["47,XY,+21"]);
+    expect(karyotypeLines("46,XY,t(11;22)(q23;q11.2)", max)).toEqual(["46,XY,", "t(11;22)", "(q23;q11.2)"]);
+    const long = karyotypeLines("46,XX,del(5)(p15.2),dup(9)(q34.1q34.3),inv(2)(p11.2q13)", max);
+    expect(long).toHaveLength(KARYOTYPE_LINES);
+    expect(long.at(-1)!.endsWith(ELLIPSIS)).toBe(true);
+    for (const l of long) expect(textWidth(l)).toBeLessThanOrEqual(max);
+    expect(karyotypeLines("  ", max)).toEqual([]);
+  });
+
+  it("is drawn in the export, set as one undo step and survives a JSON round trip", () => {
+    const p = withKaryotype("m", "45,X");
+    expect(parseExportSvg(exportSvg(p, { key: false })).texts.map(t => t.text)).toContain("45,X");
+    expect(person(importJson(exportJson(p)).pedigree!, "m").karyotype).toBe("45,X");
+    const store = () => usePedigreeStore.getState();
+    store().initialize(family());
+    expectOneUndoStep(() => store().setKaryotype("son", "47,XXY"));
+    expect(person(store().pedigree, "son").karyotype).toBe("47,XXY");
+    store().setKaryotype("son", " ");
+    expect("karyotype" in person(store().pedigree, "son")).toBe(false);
   });
 });

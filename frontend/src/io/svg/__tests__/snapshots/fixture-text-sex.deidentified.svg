@@ -231,9 +231,10 @@
               <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">II-4</text>
             </g>
             <g data-detail-label="true" pointer-events="none">
-              <rect fill="white" height="26" width="21.4" x="-10.7" y="35"/>
+              <rect fill="white" height="39" width="33" x="-16.5" y="35"/>
               <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">60s</text>
-              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58"><tspan fill="#000000">+/-</tspan></text>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">46,XX</text>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="71"><tspan fill="#000000">+/-</tspan></text>
             </g>
           </g>
         </g>
@@ -248,6 +249,12 @@
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
               <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">II-6</text>
+            </g>
+            <g data-detail-label="true" pointer-events="none">
+              <rect fill="white" height="39" width="67.8" x="-33.9" y="35"/>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">46,XY,</text>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">t(11;22)</text>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="71">(q23;q11.2)</text>
             </g>
           </g>
         </g>

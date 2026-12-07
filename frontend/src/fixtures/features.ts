@@ -115,9 +115,9 @@ const text = build(
     F("m", { name: "Persephone Quillfeather", dob: "1958-06", genderIdentity: "woman", tags: ["ms"], tagOnset: { ms: "childhood" }, hpoTerms: ["HP:0001250"] }),
     M("f", { name: "Rupert", age: "d. 60s", deceased: true, affected: true, onset: "40s" }),
     M("u1", { name: "Sorrel", dob: "1961-01-30", genderIdentity: "woman" }),
-    F("u2", { name: "Tamsin", dob: "1963-09-09", genderIdentity: "man", tags: ["gt"] }),
+    F("u2", { name: "Tamsin", dob: "1963-09-09", genderIdentity: "man", tags: ["gt"], karyotype: "46,XX" }),
     U("u3", { name: "Umber", genderIdentity: "nonbinary", age: "50s" }),
-    M("u4", { name: "Vesper", genderIdentity: "nonbinary" }),
+    M("u4", { name: "Vesper", genderIdentity: "nonbinary", karyotype: "46,XY,t(11;22)(q23;q11.2)" }),
     F("u5", { genderIdentity: "nonbinary", age: "44y" }),
     F("k1", {
       name: "Wilhelmina", dob: "1985-12-01", proband: true, tags: ["ms", "gt"], tagOnset: { ms: "27y" },
@@ -228,7 +228,7 @@ const reproduction = build(
     U("l1", { lifeStatus: "pregnancy", gestationalAge: "20 wk" }),
     F("l2", { lifeStatus: "pregnancy", affected: true, lmp: "2026-07-01" }),
     U("l3", { lifeStatus: "miscarriage", gestationalAge: "< 10 wk" }),
-    M("l4", { lifeStatus: "termination", affected: true }),
+    M("l4", { lifeStatus: "termination", affected: true, gestationalAge: "18 wk", karyotype: "47,XY,+18" }),
     F("l5", { lifeStatus: "stillbirth", gestationalAge: "32 wk" }),
     U("l6", { lifeStatus: "ectopic" }),
     M("l7", { lifeStatus: "miscarriage", carrier: true }),
@@ -371,7 +371,7 @@ const BASE: FeatureFixture[] = [
   },
   {
     slug: "text", label: "Text under the symbol",
-    covers: "long names, year of birth, free-text age, onset per condition, evaluations, AMAB / AFAB / UAAB, pedigree numbers, chart title, clinical details in the key",
+    covers: "long names, year of birth, free-text age, onset per condition, evaluations, AMAB / AFAB / UAAB, karyotypes (one broken after a comma), pedigree numbers, chart title, clinical details in the key",
     data: text,
   },
   {
@@ -386,7 +386,7 @@ const BASE: FeatureFixture[] = [
   },
   {
     slug: "reproduction", label: "Pregnancies, losses and assisted reproduction",
-    covers: "every pregnancy and loss symbol, a placeholder partner, donors, a surrogate, carried-by and social parent lines, a same-sex couple",
+    covers: "every pregnancy and loss symbol, gestational age, LMP and karyotype under them, a placeholder partner, donors, a surrogate, carried-by and social parent lines, a same-sex couple",
     data: reproduction,
   },
   {

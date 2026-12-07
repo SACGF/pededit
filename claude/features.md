@@ -35,6 +35,7 @@ checked by `npm run check` (`scripts/check-doc-paths.mjs`).
 | Consanguinity text above the double line, ended relationships | #97, #98, #109 | `frontend/src/pedigree/consanguinityLabel.ts` | `frontend/src/pedigree/AGENTS.md` |
 | Chart title, approximate age, long names | #20, #68 | `frontend/src/pedigree/labels.ts` | `frontend/src/pedigree/AGENTS.md` |
 | Gestational age and LMP under a pregnancy or loss | #112 | `frontend/src/pedigree/lifeStatus.ts` (`pregnancyTexts`) | `frontend/src/pedigree/AGENTS.md` |
+| Karyotype under the symbol | #112 | `frontend/src/pedigree/labels.ts` (`karyotypeLines`) | `frontend/src/pedigree/AGENTS.md` |
 | Age of onset | #93 | `frontend/src/pedigree/onset.ts` | `frontend/src/pedigree/AGENTS.md` |
 | Notes on the chart | #219 | `frontend/src/pedigree/labels.ts` (`noteLines`), `frontend/src/pedigree/scene.ts` (`rowYs`) | `frontend/src/pedigree/AGENTS.md` |
 | Pedigree numbers (I-1, II-3) | #8 | `frontend/src/pedigree/numbering.ts` | `frontend/src/pedigree/AGENTS.md` |

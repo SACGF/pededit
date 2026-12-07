@@ -96,6 +96,8 @@ export interface DeidentifyKeep {
   consanguinityLabels: boolean;
   /** Text-style tags, such as a genotype, under the symbol and in the key. */
   textTags: boolean;
+  /** Karyotypes under the symbol ("47,XY,+21"). */
+  karyotypes: boolean;
   /** The reason under a childless or infertility mark (`Partnership.childlessReason`). */
   childlessReason: boolean;
   /**
@@ -116,6 +118,7 @@ export const DEIDENTIFY_KEEP_DEFAULTS: DeidentifyKeep = {
   onset: false,
   consanguinityLabels: true,
   textTags: true,
+  karyotypes: true,
   childlessReason: false,
   notes: false,
 };

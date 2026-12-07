@@ -274,11 +274,12 @@
             <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Tamsin</text>
           </g>
           <g data-detail-label="true" pointer-events="none">
-            <rect fill="white" height="52" width="44.6" x="-22.3" y="35"/>
+            <rect fill="white" height="65" width="44.6" x="-22.3" y="35"/>
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">b. 1963</text>
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">AFAB</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="71"><tspan fill="#000000">+/-</tspan></text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="84">II-4</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="71">46,XX</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="84"><tspan fill="#000000">+/-</tspan></text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="97">II-4</text>
           </g>
         </g>
       </g>
@@ -301,9 +302,12 @@
             <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Vesper</text>
           </g>
           <g data-detail-label="true" pointer-events="none">
-            <rect fill="white" height="26" width="27.2" x="-13.6" y="35"/>
+            <rect fill="white" height="65" width="67.8" x="-33.9" y="35"/>
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">AMAB</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">II-6</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">46,XY,</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="71">t(11;22)</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="84">(q23;q11.2)</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="97">II-6</text>
           </g>
         </g>
       </g>

@@ -67,6 +67,8 @@ const INDIVIDUAL_FIELDS: Record<keyof Individual, FieldRule> = {
   gestationalAge: "keep",
   // A date, as the DOB is.
   lmp: "drop",
+  // A test result, often what the figure is about; free text, so a choice.
+  karyotype: "karyotypes",
   adopted: "keep",
   reproductiveRole: "keep",
   carriedBy: "keep",
@@ -161,7 +163,7 @@ function deidentifiedPerson(ind: Individual, keep: DeidentifyKeep, textTagIds: S
  * The drawn pedigree (hidden descendants left out) with names replaced by
  * pedigree numbers, the DOB bucketed or dropped, and every field the lists
  * above drop left out. The optional free text (evaluation detail, onset,
- * consanguinity text, text tags, the childless reason, notes) goes as
+ * consanguinity text, text tags, karyotypes, the childless reason, notes) goes as
  * `options.deidentifyKeep` says, by default the detail, onset, reason and notes.
  * The clinical details go, but for the fields `options.deidentifyKeepClinical` names.
  */
@@ -226,6 +228,7 @@ export function deidentifiableText(full: Pedigree): Record<Exclude<keyof Deident
     onset: inds.some(i => onsetsOf(i, pedigree).length > 0),
     consanguinityLabels: pedigree.partnerships.some(p => !!consanguinityWording(pedigree, p)),
     textTags: inds.some(i => i.tags?.some(id => textTagIds.has(id))),
+    karyotypes: inds.some(i => !!i.karyotype?.trim()),
     childlessReason: pedigree.partnerships.some(p => p.childless && !!p.childlessReason?.trim()),
     notes: inds.some(i => !!i.notes?.trim()),
   };

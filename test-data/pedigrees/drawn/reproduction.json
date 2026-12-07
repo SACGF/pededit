@@ -45,7 +45,9 @@
         "sex": "male",
         "affected": true,
         "sibOrder": 3,
-        "lifeStatus": "termination"
+        "lifeStatus": "termination",
+        "gestationalAge": "18 wk",
+        "karyotype": "47,XY,+18"
       },
       {
         "id": "l5",

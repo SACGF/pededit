@@ -422,6 +422,15 @@
           </g>
         </g>
       </g>
+      <g transform="translate(220 100)">
+        <g style="user-select:none" transform="translate(20 20)">
+          <g data-detail-label="true" pointer-events="none">
+            <rect fill="white" height="26" width="56.2" x="-28.1" y="22"/>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">18 wk</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">47,XY,+18</text>
+          </g>
+        </g>
+      </g>
       <g transform="translate(300 100)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-detail-label="true" pointer-events="none">

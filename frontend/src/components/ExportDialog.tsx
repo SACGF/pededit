@@ -272,6 +272,7 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
               {freeText?.onset && keepBox("onset", "Include age of onset")}
               {freeText?.consanguinityLabels && keepBox("consanguinityLabels", "Include the relationship text above double lines")}
               {freeText?.textTags && keepBox("textTags", "Include text tags (genotypes …)")}
+              {freeText?.karyotypes && keepBox("karyotypes", "Include karyotypes (47,XY,+21 …)")}
               {freeText?.childlessReason && keepBox("childlessReason", "Include the reason under no-children marks")}
               {freeText?.notes && showsNotes(pedigree) && (
                 <>

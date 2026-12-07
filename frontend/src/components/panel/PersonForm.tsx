@@ -27,7 +27,7 @@ import { PartnersForm, RelatednessSection } from "./CoupleSections";
 
 /** The Person tab for one selected person. */
 export function PersonForm({ individual, onManageTags }: { individual: Individual; onManageTags?: () => void }) {
-  const { pedigree, updateIndividual, setSex, setDeceased, setDateOfDeath, setCarrier, setPresymptomatic, setFamilyHistoryUnknown, setLifeStatus, setAdopted, setOnset, setAffected, setProband, setConsultand, setConditionStatus, setIndividualTag } = usePedigreeFields("pedigree", "updateIndividual", "setSex", "setDeceased", "setDateOfDeath", "setCarrier", "setPresymptomatic", "setFamilyHistoryUnknown", "setLifeStatus", "setAdopted", "setOnset", "setAffected", "setProband", "setConsultand", "setConditionStatus", "setIndividualTag");
+  const { pedigree, updateIndividual, setSex, setDeceased, setDateOfDeath, setCarrier, setPresymptomatic, setFamilyHistoryUnknown, setLifeStatus, setKaryotype, setAdopted, setOnset, setAffected, setProband, setConsultand, setConditionStatus, setIndividualTag } = usePedigreeFields("pedigree", "updateIndividual", "setSex", "setDeceased", "setDateOfDeath", "setCarrier", "setPresymptomatic", "setFamilyHistoryUnknown", "setLifeStatus", "setKaryotype", "setAdopted", "setOnset", "setAffected", "setProband", "setConsultand", "setConditionStatus", "setIndividualTag");
   // A pregnancy or pregnancy loss cannot have a partner or children, and vice versa.
   const isLifeStatusLocked = lifeStatusLocked(pedigree, individual);
   // With any condition defined, conditions are recorded only in "Conditions and tags" and
@@ -199,7 +199,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
             className="flex items-center gap-1 text-left text-xs text-gray-500 hover:text-black"
           >
             <ChevronRight size={12} className="shrink-0" />
-            Pregnancy, adoption, gender identity, donor, twin
+            Pregnancy, karyotype, adoption, gender identity, donor, twin
           </button>
         ) : (<>
         <Field inline label="Pregnancy / loss" {...problemsOn("lifeStatus")}>
@@ -214,6 +214,17 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           />
         </Field>
         {individual.lifeStatus && <PregnancyFields individual={individual} />}
+
+        <Field inline label="Karyotype">
+          <Input
+            value={individual.karyotype ?? ""}
+            aria-label="Karyotype"
+            title="Written under the symbol when known (NSGC), e.g. 47,XY,+21"
+            onChange={e => setKaryotype(individual.id, e.target.value)}
+            className="h-7 text-xs"
+            placeholder="e.g. 47,XY,+21"
+          />
+        </Field>
 
         <Field inline label="Adoption">
           <OptionSelect<Adoption> label="Adoption" value={individual.adopted} options={ADOPTION_OPTIONS} onChange={v => setAdopted(individual.id, v)} />
@@ -293,7 +304,7 @@ function PregnancyFields({ individual }: { individual: Individual }) {
 
 /** True when any of the folded fields is set for this person, so they show. */
 function hasDetails(pedigree: Pedigree, individual: Individual): boolean {
-  return !!(individual.lifeStatus || individual.adopted || individual.genderIdentity || individual.reproductiveRole
+  return !!(individual.lifeStatus || individual.karyotype || individual.adopted || individual.genderIdentity || individual.reproductiveRole
     || individual.carriedBy || individual.socialParents?.length || twinSetOf(pedigree, individual.id)
     || pedigree.partnerships.some(p => p.donorConception && childrenOf(pedigree, p.id).includes(individual.id)));
 }

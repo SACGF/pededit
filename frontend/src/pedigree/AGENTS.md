@@ -1003,7 +1003,9 @@ renderer:
    sets one with the other, and unticking deceased deletes `dod`). The
    free-text age still wins over all of it;
 2. one line per age of onset (#93, `onsetLines`);
-3. the sex assigned at birth (#26) and the evaluations (#101);
+3. the sex assigned at birth (#26), the karyotype (#112, `karyotypeLines`:
+   up to three lines, broken after a comma, then after a ";" or ")", as
+   ISCN has no spaces) and the evaluations (#101);
 4. the text tags (#246, `tagSection`): every text tag on one line, wrapped
    to the width at the tags, each `<tspan>` in its own colour (the glyph's
    `detailRuns`), since the colour matches the key. NSGC 2022 writes a

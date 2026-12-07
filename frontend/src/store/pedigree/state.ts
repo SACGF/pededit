@@ -281,6 +281,8 @@ export interface PersonSlice {
   setGestationalAge: (id: string, value: string) => void;
   /** Date of the last menstrual period of a pregnancy; blank removes it. */
   setLmp: (id: string, value: string) => void;
+  /** Karyotype, written under the symbol; blank removes it. */
+  setKaryotype: (id: string, value: string) => void;
   /** Replace the person's evaluations; an empty list removes the field. */
   setEvaluations: (id: string, evaluations: Evaluation[]) => void;
   setProband: (id: string) => void;

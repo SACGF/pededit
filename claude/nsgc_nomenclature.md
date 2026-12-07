@@ -48,9 +48,9 @@ work in it.
 | Deceased: a slash through the symbol, extending past it. Do not use a cross. Cause of death below if known. | Follows. |
 | Proband: arrow with "P" at the lower left. Consultand: arrow without "P". | Follows (#99): `Individual.consultand`; a proband who is also the consultand keeps the "P". |
 | Stillbirth "SB" with gestational age; pregnancy "P" inside the symbol; miscarriage (SAB), termination (TOP) and ectopic (ECT) as small triangles. | Follows (#12 era work, `pedigree/lifeStatus.ts`). |
-| Under a pregnancy or stillbirth: gestational age and karyotype if known (e.g. "20 wk", "47,XY,+21"), or the date of the last menstrual period ("LMP: ..."). Under a miscarriage: gestational age and sex if known. Only the abbreviation TOP, never TAB or VTOP. Affected losses are shaded and defined in the key; an affected pregnancy may use light shading. | Partly (#112): the gestational age (`Individual.gestationalAge`, free text) is the first line under any pregnancy or loss, under "SB" for a stillbirth, and "LMP: date" (`lmp`) the next under a pregnancy. The date is written as stored, `2026-07-01`, not NSGC's US-style "7/1/2007", and goes on a second line because it fills a slot. No karyotype field. |
+| Under a pregnancy or stillbirth: gestational age and karyotype if known (e.g. "20 wk", "47,XY,+21"), or the date of the last menstrual period ("LMP: ..."). Under a miscarriage: gestational age and sex if known. Only the abbreviation TOP, never TAB or VTOP. Affected losses are shaded and defined in the key; an affected pregnancy may use light shading. | Partly (#112): the gestational age (`Individual.gestationalAge`, free text) is the first line under any pregnancy or loss, under "SB" for a stillbirth, and "LMP: date" (`lmp`) the next under a pregnancy. The date is written as stored, `2026-07-01`, not NSGC's US-style "7/1/2007", and goes on a second line because it fills a slot. The karyotype (`karyotype`) follows them. |
 | A pregnancy not carried to term is told apart by its triangle, so it no longer gets a shorter individual's line (2008 change). | Follows. |
-| Karyotype written below the symbol when known; for a difference of sex development the symbol shows the phenotypic sex (2008). | No karyotype field. |
+| Karyotype written below the symbol when known; for a difference of sex development the symbol shows the phenotypic sex (2008). | Follows (#112): `Individual.karyotype` on anyone, after the age lines and the sex assigned at birth and before the evaluations (2022 writes a karyotype as a result), up to three lines broken after a comma. De-identified export keeps it unless "Include karyotypes" is unticked. |
 | "n" inside the symbol when the number of siblings is unknown. | Not used: group symbols only come from collapsing or filtering, where the count is always known. |
 
 ### Text below the symbol (Fig. 1 instructions)
@@ -351,9 +351,9 @@ The 2008 gaps found in November 2026 (#1, #8, #20, #97, #99, #100, #101,
 #102, #45 and #98) are done, as are same-sex couples (#105). Still open:
 
 1. Remaining assisted reproduction cases from Fig. 3 (#108).
-2. Fields NSGC uses that PedEdit lacks: karyotype, proven
-   zygosity, adoption by a relative, "n" groups (#112). Gestational age and
-   LMP are done.
+2. Fields NSGC uses that PedEdit lacks: proven
+   zygosity, adoption by a relative, "n" groups (#112). Gestational age,
+   LMP and karyotype are done.
 3. 2022: carriers as a divided fill rather than a dot (#115) and results
    without "E" (#114) are done. The other 2022 questions are answered above (#110).
 4. What de-identified export should drop, given the masking guidance (#111).

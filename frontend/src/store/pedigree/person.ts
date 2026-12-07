@@ -87,6 +87,8 @@ export function personSlice(tools: EditTools): PersonSlice {
 
     setLmp: (id, value) => editIndividual(id, ind => { setOptional(ind, "lmp", value.trim() !== "" && value); }),
 
+    setKaryotype: (id, value) => editIndividual(id, ind => { setOptional(ind, "karyotype", value.trim() !== "" && value); }),
+
     setEvaluations: (id, evaluations) => editIndividual(id, ind => {
       setOptional(ind, "evaluations", evaluations.length > 0 && evaluations.map(e => ({ ...e })));
     }),

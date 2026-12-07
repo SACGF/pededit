@@ -407,8 +407,10 @@ in `io/__tests__/` (parser, validator, converter, exporter, roundtrip).
   maintainer's call on #111): evaluation detail, age of onset, a couple's
   childless reason (#225) and notes (#242) are dropped,
   the result marks with the documented "*", the consanguinity text (own and
-  named, by turning `relationshipLabels` off on the copy) and text tags are
-  kept. Dropping the marks drops the evaluations entirely. The coefficients
+  named, by turning `relationshipLabels` off on the copy), text tags and
+  karyotypes (#112, a result like a genotype) are
+  kept. A pregnancy's gestational age is always kept and its LMP, a date,
+  always dropped. Dropping the marks drops the evaluations entirely. The coefficients
   of `showCoefficients` (#86) are always kept: they come from the structure
   the figure already shows, so with the consanguinity text dropped a double
   line still reads "φ = 1/16", and `deidentifiableText` asks

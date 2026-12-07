@@ -18,7 +18,7 @@ function family(notation: NotationEdition = "nsgc2022"): Pedigree {
       { id: "gm", sex: "female", affected: false, sibOrder: 1 },
       { id: "a", sex: "male", affected: false, sibOrder: 0 },
       { id: "b", sex: "female", affected: false, sibOrder: 1 },
-      { id: "x", sex: "female", affected: false, sibOrder: 0 },
+      { id: "x", sex: "female", affected: false, sibOrder: 0, karyotype: "45,X" },
       { id: "y", sex: "male", affected: false, sibOrder: 1 },
       {
         id: "c1", sex: "male", affected: false, sibOrder: 0,
@@ -58,7 +58,7 @@ const keyText = (s: string) => s.match(/<g class="pedigree-key"[\s\S]*$/)?.[0] ?
 describe("deidentify free text (#111): defaults", () => {
   it("are the maintainer's: drop detail, onset, the childless reason and notes, keep marks, couple text and text tags", () => {
     expect(DEIDENTIFY_KEEP_DEFAULTS).toEqual({
-      evaluationDetail: false, evaluationMarks: true, onset: false, consanguinityLabels: true, textTags: true, childlessReason: false, notes: false,
+      evaluationDetail: false, evaluationMarks: true, onset: false, consanguinityLabels: true, textTags: true, karyotypes: true, childlessReason: false, notes: false,
     });
   });
 
@@ -217,12 +217,18 @@ describe("deidentify free text (#111): export lint and dialog offers", () => {
     }
   });
 
+  it("keeps karyotypes unless told not to (#112)", () => {
+    expect(ind(deidentify(family()), "x").karyotype).toBe("45,X");
+    expect(ind(deidentify(family(), { deidentifyKeep: { karyotypes: false } }), "x").karyotype).toBeUndefined();
+    expect(exportSvg(family(), { deidentify: true, deidentifyKeep: { karyotypes: false } })).not.toContain("45,X");
+  });
+
   it("offers only what the pedigree has", () => {
-    expect(deidentifiableText(family())).toEqual({ evaluationDetail: true, onset: true, consanguinityLabels: true, textTags: true, childlessReason: true, notes: true });
+    expect(deidentifiableText(family())).toEqual({ evaluationDetail: true, onset: true, consanguinityLabels: true, textTags: true, karyotypes: true, childlessReason: true, notes: true });
     const bare = family();
-    bare.individuals = bare.individuals.map(i => ({ ...i, evaluations: undefined, onset: undefined, tagOnset: undefined, tags: undefined, notes: undefined }));
+    bare.individuals = bare.individuals.map(i => ({ ...i, evaluations: undefined, onset: undefined, tagOnset: undefined, tags: undefined, notes: undefined, karyotype: undefined }));
     bare.partnerships = bare.partnerships.map(p => ({ ...p, consanguinityLabel: undefined, childlessReason: undefined }));
-    expect(deidentifiableText(bare)).toEqual({ evaluationDetail: false, onset: false, consanguinityLabels: false, textTags: false, childlessReason: false, notes: false });
+    expect(deidentifiableText(bare)).toEqual({ evaluationDetail: false, onset: false, consanguinityLabels: false, textTags: false, karyotypes: false, childlessReason: false, notes: false });
   });
 });
 
@@ -246,7 +252,7 @@ describe("deidentify is an allowlist (#225)", () => {
     Object.assign(ind(p, "c1"), { name: "John Smith", dob: "1980-02-03", dod: "2020-01-01", deceased: true, age: "about 40", notes: "lives in Adelaide" });
     p.chartTitle = "The Smith family";
     p.clinicalDetails = { referralReason: "sister's cancer", historian: "Jane Smith" };
-    const all: DeidentifyKeep = { evaluationDetail: true, evaluationMarks: true, onset: true, consanguinityLabels: true, textTags: true, childlessReason: true, notes: true };
+    const all: DeidentifyKeep = { evaluationDetail: true, evaluationMarks: true, onset: true, consanguinityLabels: true, textTags: true, karyotypes: true, childlessReason: true, notes: true };
     const out = deidentify(p, { deidentifyKeep: all });
     expect(JSON.stringify(out)).not.toMatch(/Smith|1980|2020|about 40|sister/);
     // Notes are the one kept: the user chose them, with a warning.
