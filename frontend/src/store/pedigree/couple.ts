@@ -22,12 +22,23 @@ export function coupleSlice(tools: EditTools): CoupleSlice {
         if (!p) return;
         const order = childrenOf(draft, partnershipId);
         const sorted = [...unique].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+        // A set being changed (members or zygosity) stays proven if it was.
+        const proven = (p.twins ?? []).some(t => t.proven && t.members.includes(sorted[0]!));
         const rest = (p.twins ?? [])
           .map(t => ({ ...t, members: t.members.filter(m => !unique.includes(m)) }))
           .filter(t => t.members.length >= 2);
-        p.twins = [...rest, { members: sorted, zygosity }];
+        p.twins = [...rest, { members: sorted, zygosity, ...(proven ? { proven: true } : {}) }];
       });
       return null;
+    },
+
+    setTwinsProven: (id, proven) => {
+      const found = twinSetOf(get().pedigree, id);
+      if (!found || !!found.set.proven === proven) return;
+      mutate(draft => {
+        const set = draft.partnerships.find(x => x.id === found.partnership.id)?.twins?.find(t => t.members.includes(id));
+        if (set) setOptional(set, "proven", proven);
+      });
     },
 
     removeTwin: (id) => {

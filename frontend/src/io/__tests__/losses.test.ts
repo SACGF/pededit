@@ -37,7 +37,7 @@ const full: Pedigree = build(
   ],
   [
     couple("g", GF, GM, { consanguineous: true, consanguinityLabel: "third cousins", leftPartner: GM, drawnBeside: GF }),
-    couple("p1", S1, W1, { consanguineous: true, ended: true, twins: [{ members: [C1, C2], zygosity: "monozygotic" }] }),
+    couple("p1", S1, W1, { consanguineous: true, ended: true, twins: [{ members: [C1, C2], zygosity: "monozygotic", proven: true }] }),
     couple("p2", D1, H2, { donorConception: true }),
     couple("p3", C1, PAT, { childless: "byChoice", childlessReason: "career" }),
   ],

@@ -185,8 +185,8 @@ const couples = build(
   { siblingOrder: { mode: "manual", affectedFirst: false } },
 );
 couples.partnerships.find(p => p.id === "p0")!.twins = [
-  { members: ["t1", "t2"], zygosity: "monozygotic" },
-  { members: ["t3", "t4"], zygosity: "dizygotic" },
+  { members: ["t1", "t2"], zygosity: "monozygotic", proven: true },
+  { members: ["t3", "t4"], zygosity: "dizygotic", proven: true },
   { members: ["t5", "t6"], zygosity: "unknown" },
 ];
 couples.partnerships.find(p => p.id === "p7")!.twins = [{ members: ["z2", "z3"], zygosity: "unknown" }];
@@ -376,7 +376,7 @@ const BASE: FeatureFixture[] = [
   },
   {
     slug: "couples", label: "Couples and lines",
-    covers: "twins of each zygosity, ended and childless couples, a second partner, a swapped couple, double lines with text above, adoption in and out",
+    covers: "twins of each zygosity (monozygotic and dizygotic proven), ended and childless couples, a second partner, a swapped couple, double lines with text above, adoption in and out",
     data: couples,
   },
   {

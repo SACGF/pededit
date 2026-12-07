@@ -86,7 +86,7 @@ Use initials or first names rather than full names on clinical pedigrees.
 | Male partner on the left "if possible" (2008). Dropped as a rule in 2022 ("Both sides now"). | No rule enforced, which matches 2022. |
 | A break (two slashes) in the relationship line means the relationship has ended. | Follows (#98): `Partnership.ended`. |
 | Consanguinity: double relationship line. **If the degree of relationship is not obvious from the pedigree, write it above the line** (e.g. "third cousins"). | Follows: double line (#85, #92), text above it (#97), set per couple or named automatically with a setting (with the kinship after the name when the couple are more closely related than it says, "siblings (3/8)"). With "Show kinship and inbreeding coefficients" (#86, off by default) the couple's kinship is written there too, alone or after the words: "first cousins (φ = 1/16)". NSGC asks for the degree of relationship, not a number; the number is PedEdit's addition and has its own key row. |
-| Twins: monozygotic with a horizontal bar between the individual's lines (not between the symbols), dizygotic without, "?" when unknown. Triplets and more share the fork the same way. An asterisk marks zygosity that has been proven. | Follows (#11), except the "proven" asterisk, which has no field. |
+| Twins: monozygotic with a horizontal bar between the individual's lines (not between the symbols), dizygotic without, "?" when unknown. Triplets and more share the fork the same way. An asterisk marks zygosity that has been proven. | Follows (#11). Proven zygosity (#112, `TwinSet.proven`, "Zygosity proven" on the Person tab) draws one bold "*": the figure says an asterisk "can be used" but draws none, so PedEdit puts it where the "?" goes (in the middle of the fork, halfway down the drops) for dizygotic twins and just below the bar for monozygotic twins. Unknown zygosity cannot be proven. The key names it ("Monozygotic twins, zygosity proven (*)"). |
 | No children by choice: one bar under the line of descent. Infertility: two bars. Reason written below. | Follows (#15). |
 | Adoption: brackets around every adopted person; dashed line from adoptive parents, solid from biological. Three cases are drawn: adopted in, adopted out, and adopted by a relative. | Follows (#12) for in and out. "By a relative" is not a separate option. |
 | "Family history not known": "?" above the symbol. | Follows (#100): `Individual.familyHistoryUnknown`. |
@@ -351,9 +351,9 @@ The 2008 gaps found in November 2026 (#1, #8, #20, #97, #99, #100, #101,
 #102, #45 and #98) are done, as are same-sex couples (#105). Still open:
 
 1. Remaining assisted reproduction cases from Fig. 3 (#108).
-2. Fields NSGC uses that PedEdit lacks: proven
-   zygosity, adoption by a relative, "n" groups (#112). Gestational age,
-   LMP and karyotype are done.
+2. Fields NSGC uses that PedEdit lacks: adoption by a relative, "n"
+   groups (#112). Gestational age, LMP, karyotype and proven zygosity
+   are done.
 3. 2022: carriers as a divided fill rather than a dot (#115) and results
    without "E" (#114) are done. The other 2022 questions are answered above (#110).
 4. What de-identified export should drop, given the masking guidance (#111).

@@ -245,7 +245,7 @@
     {
       "file": "drawn/couples.json",
       "group": "drawn",
-      "purpose": "Couples and lines: twins of each zygosity, ended and childless couples, a second partner, a swapped couple, double lines with text above, adoption in and out",
+      "purpose": "Couples and lines: twins of each zygosity (monozygotic and dizygotic proven), ended and childless couples, a second partner, a swapped couple, double lines with text above, adoption in and out",
       "import": [],
       "valid": true,
       "server": "accepted",

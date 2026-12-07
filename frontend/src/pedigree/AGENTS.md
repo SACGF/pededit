@@ -884,7 +884,10 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   for the canvas and `svgExporter` alike: in `sibshipPath.ts` every member's drop starts at the set's shared point
   on the bar (the mean of their x), and `twinForkMarks` gives the bar across
   monozygotic drops and the "?" for unknown zygosity, both at the points
-  halfway down the drops as R's plot.pedigree does.
+  halfway down the drops as R's plot.pedigree does, and the "*" of a set
+  whose zygosity is proven (`TwinSet.proven`, #112; `drawsProven` ignores
+  it for unknown): where the "?" would go, or `TWIN_PROVEN_BELOW_BAR` below
+  the monozygotic bar. The U-shape draws the same in `ushape/connectors.ts`.
   `twinSetProblem` is the one rule list (two members, same couple, same sex
   for monozygotic); the store's `setTwins` returns its message when refused.
 - `adoption.ts` — adoption brackets (#12): the six bracket segments round

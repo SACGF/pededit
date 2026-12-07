@@ -1,6 +1,7 @@
 import { NODE_SIZE } from "./constants";
 import type { Segment, LinePoint } from "./geometryTypes";
 import { donorDescentSegments } from "./assistedLines";
+import { TWIN_PROVEN_BELOW_BAR } from "./twins";
 
 /**
  * Lines joining a couple to their children, shared by `SibshipEdge` and
@@ -35,6 +36,8 @@ export interface SibshipChild {
   /** Key of the twin set this child is in: members share one fork from the bar. */
   twinSet?: string;
   zygosity?: "monozygotic" | "dizygotic" | "unknown";
+  /** The twin set's zygosity is proven (only set for monozygotic or dizygotic). */
+  proven?: boolean;
 }
 
 /** x where a twin set's fork meets the bar: the mean of the members' x. */
@@ -110,16 +113,21 @@ export function sibshipSegments(
 /** A twin fork's marks: bars across adjacent monozygotic drops, "?" between unknown ones. */
 export interface TwinMark { kind: "bar"; segment: Segment } 
 export interface TwinQuestion { kind: "question"; x: number; y: number }
+/** The "*" of a twin set whose zygosity is proven, centred on (x, y). */
+export interface TwinProven { kind: "proven"; x: number; y: number }
 
 /**
  * Marks drawn on twin forks, as R's plot.pedigree does: for each pair
  * of neighbouring members, the points halfway down their two drops are joined
  * by a bar (monozygotic) or get a "?" between them (unknown zygosity).
+ * A set whose zygosity is proven gets one "*" (NSGC 2008 Fig. 2, which says
+ * "an asterisk can be used" but draws none): in the middle of the fork, where
+ * a "?" would go, and below the bar of a monozygotic set.
  */
 export function twinForkMarks(
   { coupleY, children, barOffset = 0, maxDrop = Infinity }: Pick<SibshipLineInput, "coupleY" | "children" | "barOffset" | "maxDrop">,
-): (TwinMark | TwinQuestion)[] {
-  const out: (TwinMark | TwinQuestion)[] = [];
+): (TwinMark | TwinQuestion | TwinProven)[] {
+  const out: (TwinMark | TwinQuestion | TwinProven)[] = [];
   const half = NODE_SIZE / 2;
   const sibBarY = sibBarHeight(coupleY, Math.min(...children.map(c => c.y)), barOffset, maxDrop);
   const forks = forkXs(children);
@@ -131,18 +139,23 @@ export function twinForkMarks(
   }
   for (const [key, members] of bySet) {
     const z = members[0]!.zygosity;
-    if (z !== "monozygotic" && z !== "unknown") continue;
     const fx = forks.get(key)!;
     const sorted = [...members].sort((a, b) => a.x - b.x);
-    for (let i = 0; i + 1 < sorted.length; i++) {
-      const a = sorted[i]!, b = sorted[i + 1]!;
-      const mid = (c: SibshipChild) => {
-        const top = c.y - half + (c.topInset ?? 0);
-        return { x: (fx + c.x) / 2, y: (sibBarY + top) / 2 };
-      };
-      const pa = mid(a), pb = mid(b);
-      if (z === "monozygotic") out.push({ kind: "bar", segment: [pa.x, pa.y, pb.x, pb.y] });
-      else out.push({ kind: "question", x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 });
+    const mid = (c: SibshipChild) => {
+      const top = c.y - half + (c.topInset ?? 0);
+      return { x: (fx + c.x) / 2, y: (sibBarY + top) / 2 };
+    };
+    if (z === "monozygotic" || z === "unknown") {
+      for (let i = 0; i + 1 < sorted.length; i++) {
+        const pa = mid(sorted[i]!), pb = mid(sorted[i + 1]!);
+        if (z === "monozygotic") out.push({ kind: "bar", segment: [pa.x, pa.y, pb.x, pb.y] });
+        else out.push({ kind: "question", x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 });
+      }
+    }
+    if (members[0]!.proven && z !== "unknown") {
+      const pa = mid(sorted[0]!), pb = mid(sorted[sorted.length - 1]!);
+      const y = (pa.y + pb.y) / 2 + (z === "monozygotic" ? TWIN_PROVEN_BELOW_BAR : 0);
+      out.push({ kind: "proven", x: (pa.x + pb.x) / 2, y });
     }
   }
   return out;

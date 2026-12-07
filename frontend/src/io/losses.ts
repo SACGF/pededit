@@ -21,7 +21,7 @@ import { personSubject } from "../pedigree/personLabel";
 import { lifeStatusLabel } from "../pedigree/lifeStatus";
 import { childlessLabel } from "../pedigree/childless";
 import { adoptionLabel } from "../pedigree/adoption";
-import { twinLegendLabel } from "../pedigree/twins";
+import { drawsProven, twinLegendLabel } from "../pedigree/twins";
 import { childrenOf, parentCoupleOf } from "../pedigree/graph";
 import { affectedConditions, carrierLabel, isAffected, isConditionTag, plainAffected } from "../pedigree/conditions";
 import { consanguinityTest } from "../pedigree/consanguinity";
@@ -177,7 +177,7 @@ const PARTNERSHIP_RULES: Record<keyof Partnership, FieldRule<Partnership>> = {
   consanguinityLabel: lost((p, c) => p.consanguinityLabel?.trim() && consanguinityTest(c.pedigree)(p.individual1, p.individual2) && `"${p.consanguinityLabel.trim()}" above the double line`),
   childless: lost(p => p.childless && lower(childlessLabel(p.childless))),
   childlessReason: lost(p => p.childlessReason?.trim() && `childless reason "${p.childlessReason.trim()}"`),
-  twins: lost((p, c) => (p.twins ?? []).filter(t => t.members.length >= 2).map(t => `${lower(twinLegendLabel(t.zygosity))}: ${t.members.map(c.nameOf).join(" and ")}`).join("; ")),
+  twins: lost((p, c) => (p.twins ?? []).filter(t => t.members.length >= 2).map(t => `${lower(twinLegendLabel(t.zygosity))}${drawsProven(t) ? " (zygosity proven)" : ""}: ${t.members.map(c.nameOf).join(" and ")}`).join("; ")),
   ended: lost(p => p.ended && "relationship ended"),
   donorConception: lost(p => p.donorConception && "children conceived with a donor (no line between the partners)"),
   leftPartner: lost((p, c) => p.leftPartner && `${c.nameOf(p.leftPartner)} drawn on the left`),

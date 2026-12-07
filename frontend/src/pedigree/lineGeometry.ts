@@ -83,13 +83,13 @@ export function coupleLineGeometry(data: CoupleLineData, double: boolean, left: 
 }
 
 /** A symbol at one end of a sibship's lines: where it is and what the scene says of it. */
-export type SibshipEnd = { position: LinePosition } & Partial<Pick<ScenePerson, "glyph" | "twinSet" | "zygosity">>;
+export type SibshipEnd = { position: LinePosition } & Partial<Pick<ScenePerson, "glyph" | "twinSet" | "zygosity" | "twinProven">>;
 
 export interface SibshipLineGeometry {
   solid: Segment[];
   /** Drops to adopted-in children. */
   dashed: Segment[];
-  /** Twin forks: a bar across monozygotic drops, "?" between drops of unknown zygosity. */
+  /** Twin forks: a bar across monozygotic drops, "?" between drops of unknown zygosity, "*" for proven zygosity. */
   marks: ReturnType<typeof twinForkMarks>;
 }
 
@@ -120,6 +120,7 @@ export function sibshipLineGeometry(data: SibshipData, nodeAt: (id: string) => S
     dashed: c.glyph?.adopted === "in",
     twinSet: c.twinSet,
     zygosity: c.zygosity,
+    proven: c.twinProven,
   }));
   // The bar's offset comes from the layout, so it is as of the last
   // layout while a node is being dragged.

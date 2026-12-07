@@ -158,14 +158,16 @@
               "t1",
               "t2"
             ],
-            "zygosity": "monozygotic"
+            "zygosity": "monozygotic",
+            "proven": true
           },
           {
             "members": [
               "t3",
               "t4"
             ],
-            "zygosity": "dizygotic"
+            "zygosity": "dizygotic",
+            "proven": true
           },
           {
             "members": [

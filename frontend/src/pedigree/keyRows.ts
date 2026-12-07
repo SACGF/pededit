@@ -29,7 +29,7 @@ import { REPRODUCTIVE_ROLE_OPTIONS, roleLegendLabel, symbolLetter, assistedLinks
 import { consanguinityTest } from "./consanguinity";
 import { ENDED_LABEL, hasEndedPartnership } from "./ended";
 import { CHILDLESS_OPTIONS, childlessPartnerships } from "./childless";
-import { ZYGOSITY_OPTIONS, twinLegendLabel, zygositiesInUse } from "./twins";
+import { ZYGOSITY_OPTIONS, provenLegendLabel, twinLegendLabel, zygositiesInUse } from "./twins";
 import { drawsDuplicates } from "./duplicates";
 import { DUPLICATE_LEGEND_LABEL } from "./constants";
 import { clinicalDetailLines } from "./clinicalDetails";
@@ -63,7 +63,7 @@ export type KeyRow =
   | { kind: "kinship"; label: string }
   | { kind: "ended"; label: string }
   | { kind: "childless"; status: ChildlessStatus; label: string }
-  | { kind: "twins"; zygosity: Zygosity; label: string }
+  | { kind: "twins"; zygosity: Zygosity; proven?: true; label: string }
   | { kind: "assistedLine"; line: "carrier" | "social"; label: string }
   | { kind: "duplicate"; label: string }
   | { kind: "tag"; tag: Tag; /** The "<condition> carrier" row. */ carrier: boolean; /** Someone drawn has it. */ inUse: boolean; label: string }
@@ -220,7 +220,10 @@ export function keyRows(pedigree: Pedigree, target: KeyTarget, options: KeyRowsO
   for (const o of CHILDLESS_OPTIONS) if (childless.has(o.value)) add({ kind: "childless", status: o.value, label: o.label });
   // Twin forks.
   const zygosities = zygositiesInUse(drawn);
-  for (const o of ZYGOSITY_OPTIONS) if (zygosities.has(o.value)) add({ kind: "twins", zygosity: o.value, label: twinLegendLabel(o.value) });
+  for (const o of ZYGOSITY_OPTIONS) {
+    if (zygosities.has(o.value)) add({ kind: "twins", zygosity: o.value, label: twinLegendLabel(o.value) });
+    if (zygosities.has(`${o.value}*`)) add({ kind: "twins", zygosity: o.value, proven: true, label: provenLegendLabel(o.value) });
+  }
   // Lines of assisted reproduction.
   const linkKinds = new Set(assistedLinks(drawn).map(l => l.kind));
   if (linkKinds.has("carrier")) add({ kind: "assistedLine", line: "carrier", label: CARRIER_LINE_LEGEND });

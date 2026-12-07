@@ -17,12 +17,12 @@ function siblingLabel(pedigree: Pedigree, id: string): string {
 }
 
 /**
- * Twins: zygosity for the selected person's twin set and which
- * siblings are in it. Choosing a zygosity when the person is not a twin yet
+ * Twins: zygosity for the selected person's twin set, which
+ * siblings are in it and whether the zygosity is proven. Choosing a zygosity when the person is not a twin yet
  * pairs them with the sibling drawn next to them.
  */
 export function TwinsForm({ individual }: { individual: Individual }) {
-  const { pedigree, setTwins, removeTwin } = usePedigreeFields("pedigree", "setTwins", "removeTwin");
+  const { pedigree, setTwins, setTwinsProven, removeTwin } = usePedigreeFields("pedigree", "setTwins", "setTwinsProven", "removeTwin");
   const [problem, setProblem] = useState<string | null>(null);
   const partnership = parentCoupleOf(pedigree, individual.id);
   const siblings = partnership ? childrenOf(pedigree, partnership.id).filter(id => id !== individual.id) : [];
@@ -68,6 +68,15 @@ export function TwinsForm({ individual }: { individual: Individual }) {
               className="flex items-center gap-2 text-xs cursor-pointer"
             />
           ))}
+          {twin.set.zygosity !== "unknown" && (
+            <CheckboxRow
+              label="Zygosity proven (DNA test)"
+              ariaLabel="Zygosity proven"
+              checked={!!twin.set.proven}
+              onChange={on => setTwinsProven(individual.id, on)}
+              className="flex items-center gap-2 text-xs cursor-pointer"
+            />
+          )}
           {twin.set.zygosity === "monozygotic" && (
             <Hint>Changing the sex of one monozygotic twin changes all of them.</Hint>
           )}

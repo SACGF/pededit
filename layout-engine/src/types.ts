@@ -254,6 +254,11 @@ export type Zygosity = "monozygotic" | "dizygotic" | "unknown";
 export interface TwinSet {
   members: string[];
   zygosity: Zygosity;
+  /**
+   * The zygosity has been proven (by DNA testing): an asterisk by the fork
+   * (NSGC 2008 Fig. 2). Ignored for "unknown". Absent means not proven.
+   */
+  proven?: boolean;
 }
 
 /** A partnership (union) between two individuals. Children attach here, not to parents. */

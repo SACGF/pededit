@@ -149,7 +149,8 @@
       "required": ["members", "zygosity"],
       "properties": {
         "members": { "type": "array", "minItems": 2, "items": { "type": "string" }, "description": "Ids of children of the partnership, in drawing order." },
-        "zygosity": { "enum": ["monozygotic", "dizygotic", "unknown"], "description": "Monozygotic members must have the same sex." }
+        "zygosity": { "enum": ["monozygotic", "dizygotic", "unknown"], "description": "Monozygotic members must have the same sex." },
+        "proven": { "type": "boolean", "description": "The zygosity has been proven (by DNA testing): an asterisk by the fork (NSGC). Ignored for unknown zygosity." }
       },
       "additionalProperties": true
     },

@@ -57,6 +57,8 @@ export type ScenePerson = {
   /** Twin set key ("partnershipId:index") and zygosity when the individual is a twin. */
   twinSet?: string;
   zygosity?: Zygosity;
+  /** The twin set's zygosity is proven: an asterisk by the fork. */
+  twinProven?: true;
   /**
    * Set on the symbol standing for a collapsed branch, whose `individual`
    * is a stand-in that is not in the stored pedigree. It can be neither

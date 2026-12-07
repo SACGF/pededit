@@ -9,7 +9,7 @@ async function openDetails(t) {
 
 export default {
   name: "nsgc-details",
-  about: "Person tab: a pregnancy's gestational age and LMP and anyone's karyotype are drawn under the symbol, saved and there after a reload (#112)",
+  about: "Person tab: a pregnancy's gestational age and LMP, anyone's karyotype and a twin set's proven zygosity are drawn, saved and there after a reload (#112)",
   async run(t) {
     const id = await t.openFixture("test-data/pedigrees/structure/cousin-couple.json");
 
@@ -26,6 +26,13 @@ export default {
     await openDetails(t);
     await t.fill(`${PERSON} input[aria-label="Karyotype"]`, "45,X");
     await t.press("Tab");
+    // s1 and s2 as dizygotic twins whose zygosity is proven.
+    await t.click(t.person("s1"));
+    await openDetails(t);
+    await t.select(`${PERSON} select[aria-label="Zygosity"]`, "dizygotic");
+    await t.click(`${PERSON} input[aria-label="Zygosity proven"]`);
+    const twins = p => p.partnerships.find(x => x.id === "p0")?.twins;
+    const wantTwins = [{ members: ["s1", "s2"], zygosity: "dizygotic", proven: true }];
 
     const pick = i => ({ lifeStatus: i.lifeStatus, gestationalAge: i.gestationalAge, lmp: i.lmp, karyotype: i.karyotype });
     const want = {
@@ -36,6 +43,8 @@ export default {
       for (const [who, fields] of Object.entries(want)) t.equal(pick(await t.individual(who, data)), fields, `${who}: ${what}`);
     };
     await check(undefined, "the store has what was set on the Person tab");
+    t.equal(twins(await t.pedigree()), wantTwins, "s1 and s2 are twins with proven zygosity");
+    t.equal(await t.count("[data-twin-proven]"), 1, "an asterisk is drawn by their fork");
     const drawn = await t.text(t.person("z"));
     t.match(drawn, /20 wk/, "the gestational age is drawn under the symbol");
     t.match(drawn, /LMP:\s*2026-07-01/, "and the LMP");
@@ -44,7 +53,11 @@ export default {
 
     await t.reload();
     await check(undefined, "after a reload it is all still there");
-    await check((await t.stored(id)).data, "and it is what the server holds");
+    const stored = (await t.stored(id)).data;
+    await check(stored, "and it is what the server holds");
+    t.equal(twins(await t.pedigree()), wantTwins, "the twins are still proven after a reload");
+    t.equal(twins(stored), wantTwins, "and on the server");
+    t.equal(await t.count("[data-twin-proven]"), 1, "and the asterisk is drawn again");
     t.match(await t.text(t.person("z")), /20 wk[^]*47,XY,\+21/, "and drawn again");
   },
 };

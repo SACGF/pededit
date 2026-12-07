@@ -21,7 +21,9 @@
       <path d="M 92.4 163.8 L 105.9 166.8 L 119.9 168.7" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
       <path d="M 198.6 93.1 L 192.4 106.6 L 184.8 119.8 L 176 132.4 L 165.8 144.4" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
       <path d="M 198.6 93.1 L 208.8 82.2 L 218.1 70.2 L 226.4 57.3 L 233.7 43.4" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <text fill="black" font-family="sans-serif" font-size="15" font-weight="bold" text-anchor="middle" x="-128.8" y="176.8">*</text>
       <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-152" x2="-96.8" y1="146.5" y2="169"/>
+      <text fill="black" font-family="sans-serif" font-size="15" font-weight="bold" text-anchor="middle" x="93.6" y="178">*</text>
       <text fill="black" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" x="201.5" y="98.9">?</text>
       <path d="M 218.8 119.9 A 199 199 0 0 0 253.1 48.2" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
       <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="241" x2="232.9" y1="96.5" y2="85.7"/>
@@ -381,17 +383,19 @@
         <line stroke="black" stroke-width="2" x1="24" x2="12" y1="3" y2="27"/>
         <line stroke="black" stroke-width="2" x1="24" x2="36" y1="3" y2="27"/>
         <line stroke="black" stroke-width="2" x1="18" x2="30" y1="15" y2="15"/>
+        <text font-family="sans-serif" font-size="15" font-weight="bold" text-anchor="middle" x="24" y="29.25">*</text>
       </svg>
     </g>
-    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="184">Monozygotic twins</text>
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="184">Monozygotic twins, zygosity proven (*)</text>
     <g transform="translate(56 204) scale(0.667) translate(-24 -14)">
       <svg height="28" viewBox="0 0 48 28" width="48">
         <line stroke="black" stroke-width="2" x1="8" x2="40" y1="3" y2="3"/>
         <line stroke="black" stroke-width="2" x1="24" x2="12" y1="3" y2="27"/>
         <line stroke="black" stroke-width="2" x1="24" x2="36" y1="3" y2="27"/>
+        <text font-family="sans-serif" font-size="15" font-weight="bold" text-anchor="middle" x="24" y="23.25">*</text>
       </svg>
     </g>
-    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="208">Dizygotic twins</text>
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="208">Dizygotic twins, zygosity proven (*)</text>
     <g transform="translate(56 228) scale(0.667) translate(-24 -14)">
       <svg height="28" viewBox="0 0 48 28" width="48">
         <line stroke="black" stroke-width="2" x1="8" x2="40" y1="3" y2="3"/>

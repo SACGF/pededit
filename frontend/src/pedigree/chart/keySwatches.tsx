@@ -11,7 +11,7 @@ import { type ArrowKind } from "../proband";
 import { ADOPTION_DASH } from "../adoption";
 import { endedMarkSegments } from "../ended";
 import { CHILDLESS_DROP, CHILDLESS_BAR, CHILDLESS_BAR_GAP } from "../childless";
-import { TWIN_QUESTION_FONT_SIZE } from "../twins";
+import { TWIN_PROVEN_BASELINE_DROP, TWIN_PROVEN_FONT_SIZE, TWIN_QUESTION_FONT_SIZE } from "../twins";
 import { segmentsPathD } from "../sibshipPath";
 import type { KeyRow } from "../keyRows";
 import { LINE_WIDTH, DECEASED_OVERHANG } from "../constants";
@@ -298,8 +298,8 @@ function ChildlessSvg({ status }: { status: ChildlessStatus }) {
   );
 }
 
-/** Twin fork: two drops from one point on the bar, a bar across for MZ, "?" for unknown. */
-function TwinsSvg({ zygosity }: { zygosity: Zygosity }) {
+/** Twin fork: two drops from one point on the bar, a bar across for MZ, "?" for unknown, "*" when proven. */
+function TwinsSvg({ zygosity, proven }: { zygosity: Zygosity; proven?: boolean }) {
   return (
     <LineSwatch height={SWATCH}>
       <line x1={8} y1={3} x2={40} y2={3} stroke="black" strokeWidth={LINE_WIDTH} />
@@ -307,6 +307,7 @@ function TwinsSvg({ zygosity }: { zygosity: Zygosity }) {
       <line x1={24} y1={3} x2={36} y2={27} stroke="black" strokeWidth={LINE_WIDTH} />
       {zygosity === "monozygotic" && <line x1={18} y1={15} x2={30} y2={15} stroke="black" strokeWidth={LINE_WIDTH} />}
       {zygosity === "unknown" && <text x={24} y={19} textAnchor="middle" fontFamily="sans-serif" fontSize={TWIN_QUESTION_FONT_SIZE} fontWeight="bold">?</text>}
+      {proven && <text x={24} y={(zygosity === "monozygotic" ? 21 : 15) + TWIN_PROVEN_BASELINE_DROP} textAnchor="middle" fontFamily="sans-serif" fontSize={TWIN_PROVEN_FONT_SIZE} fontWeight="bold">*</text>}
     </LineSwatch>
   );
 }
@@ -379,7 +380,7 @@ export function KeySwatch({ row }: { row: SwatchRow }): React.ReactNode {
     case "consanguineous": return <ConsanguineousSvg />;
     case "ended": return <EndedSvg />;
     case "childless": return <ChildlessSvg status={row.status} />;
-    case "twins": return <TwinsSvg zygosity={row.zygosity} />;
+    case "twins": return <TwinsSvg zygosity={row.zygosity} proven={row.proven} />;
     case "assistedLine": return <AssistedLineSvg dashed={row.line === "social"} />;
     case "duplicate": return <DuplicateArcSvg />;
     default: {

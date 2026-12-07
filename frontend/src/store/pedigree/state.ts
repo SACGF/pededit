@@ -332,6 +332,8 @@ export interface CoupleSlice {
    */
   setTwins: (partnershipId: string, members: string[], zygosity: Zygosity) => string | null;
   /** Take an individual out of their twin set; a set left with one member is dropped. */
+  /** Mark the zygosity of `id`'s twin set as proven (an asterisk by the fork) or not. */
+  setTwinsProven: (id: string, proven: boolean) => void;
   removeTwin: (id: string) => void;
   /** Take every one of `ids` out of their twin sets, as one undo step. */
   removeTwins: (ids: string[]) => void;

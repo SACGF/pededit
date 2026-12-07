@@ -332,6 +332,7 @@ export const STORE_ACTIONS: Record<EditActions, ActionId | { internal: string }>
   setFamilyHistoryUnknownMany: "people.familyHistoryUnknown",
   setAdoptedMany: "people.adoption",
   setTwins: "person.twins",
+  setTwinsProven: "person.twins",
   removeTwin: "person.notTwin",
   removeTwins: "siblings.notTwins",
   setPartnershipChildless: "couple.childless",

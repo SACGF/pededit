@@ -76,6 +76,7 @@ const COLUMNS: { header: string; value: (ind: Individual, c: RowContext) => stri
   { header: "gestational_age", value: ind => ind.gestationalAge ?? "" },
   { header: "lmp", value: ind => ind.lmp ?? "" },
   { header: "karyotype", value: ind => ind.karyotype ?? "" },
+  { header: "zygosity_proven", value: (ind, c) => (c.twins.get(ind.id)?.twinProven ? "yes" : "") },
 ];
 
 export function exportCsv(pedigree: Pedigree, familyId = "FAM001"): string {

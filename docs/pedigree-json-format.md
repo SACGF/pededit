@@ -165,6 +165,7 @@ Any other property on a partnership is preserved as-is.
 | --- | --- | --- | --- |
 | `members` | string[] | yes | At least two ids, all children of the partnership in `parentOf`, each in at most one set. The layout keeps them side by side in this order. |
 | `zygosity` | `"monozygotic"`, `"dizygotic"` or `"unknown"` | yes | Drawn as a shared fork from the sibship bar, with a bar across the fork for monozygotic and a `?` for unknown. Monozygotic members must have the same sex; the editor changes the sex of all of them together. |
+| `proven` | `true` | no | The zygosity has been proven (by DNA testing): an asterisk by the fork. Ignored for `"unknown"`. Absent means not proven. |
 
 ## Creating a pedigree through the API
 

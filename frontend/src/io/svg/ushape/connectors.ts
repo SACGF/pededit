@@ -8,7 +8,7 @@ import { symbolTopInset } from "../../../pedigree/lifeStatus";
 import { assistedLinks } from "../../../pedigree/assisted";
 import { ADOPTION_DASH } from "../../../pedigree/adoption";
 import { endedBreakX, endedMarkSegments, middleTaken } from "../../../pedigree/ended";
-import { twinMembership, TWIN_QUESTION_BASELINE_DROP, TWIN_QUESTION_FONT_SIZE } from "../../../pedigree/twins";
+import { twinMembership, TWIN_PROVEN_BASELINE_DROP, TWIN_PROVEN_FONT_SIZE, TWIN_PROVEN_BELOW_BAR, TWIN_QUESTION_BASELINE_DROP, TWIN_QUESTION_FONT_SIZE } from "../../../pedigree/twins";
 import { activeChildless, CHILDLESS_DROP, CHILDLESS_BAR, CHILDLESS_BAR_GAP, CHILDLESS_REASON_FONT_SIZE } from "../../../pedigree/childless";
 import { CONSANGUINEOUS_GAP, LINE_WIDTH, NODE_SIZE } from "../../../pedigree/constants";
 import { HALF, BAR_CLEARANCE, DUP_LINK_INSET, groupBy, r, escapeXml } from "./constants";
@@ -199,14 +199,24 @@ export function renderConnectors(b: Built, layout: UShapeLayout, pedigree: Pedig
           out.push(normalSeg(c.u, bar, end, g, attrs));
         }
       });
-      // Monozygotic: a bar between the midpoints of neighbouring drops; unknown: "?".
+      // Monozygotic: a bar between the midpoints of neighbouring drops;
+      // unknown: "?"; proven: "*" in the middle of the fork, below the bar.
       for (const [key, members] of groupBy(w.kids, c => twins.get(c.blood)?.twinSet)) {
         if (members.length < 2) continue;
-        const z = twins.get(members[0]!.blood)!.zygosity;
-        if (z === "dizygotic") continue;
+        const { zygosity: z, twinProven } = twins.get(members[0]!.blood)!;
         const fu = forkU.get(key)!;
         const sorted = [...members].sort((a, b) => a.u - b.u);
         const mid = (c: TNode) => diagonalMid(fu, bar, c.u, childEdge + HALF + childDropEndOffset(byId.get(c.blood)), g);
+        if (twinProven) {
+          const first = sorted[0]!, last = sorted[sorted.length - 1]!;
+          const midU = (first.u + last.u) / 2 / 2 + fu / 2;
+          const below = z === "monozygotic" ? TWIN_PROVEN_BELOW_BAR : 0;
+          const o = (bar + childEdge + HALF + childDropEndOffset(byId.get(first.blood))) / 2 + below;
+          const t = trackPoint(midU, o, g);
+          // Upright, as the "?" is: a mark, not text along the track.
+          out.push(`<text x="${r(t.x)}" y="${r(t.y + TWIN_PROVEN_BASELINE_DROP)}" text-anchor="middle" font-family="sans-serif" font-size="${TWIN_PROVEN_FONT_SIZE}" font-weight="bold" fill="black">*</text>`);
+        }
+        if (z === "dizygotic") continue;
         for (let i = 0; i + 1 < sorted.length; i++) {
           const pa = mid(sorted[i]!), pb = mid(sorted[i + 1]!);
           if (z === "monozygotic") out.push(`<line x1="${r(pa.x)}" y1="${r(pa.y)}" x2="${r(pb.x)}" y2="${r(pb.y)}" ${LINE_ATTRS}/>`);

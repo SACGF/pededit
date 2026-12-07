@@ -122,6 +122,7 @@ ZYGOSITY_CHOICES = ["monozygotic", "dizygotic", "unknown"]
 class TwinSetSerializer(serializers.Serializer):
     members = _texts(min_length=2)
     zygosity = serializers.ChoiceField(choices=ZYGOSITY_CHOICES)
+    proven = _opt(serializers.BooleanField)
 
 
 class PartnershipSerializer(serializers.Serializer):
