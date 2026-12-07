@@ -1,5 +1,6 @@
 import { isAffected, type Individual, type Pedigree } from "@pedigree-editor/layout-engine";
 import { isCarrier } from "./conditions";
+import { groupAssignedAtBirth, groupSymbolSex } from "./gender";
 import { CENTRED_BASELINE_DROP } from "./constants";
 import { ancestorsOf, childrenOf, couplesOf, descendantsOf, partnerIn } from "./graph";
 import { removeIndividuals, withMarriedInPartners } from "./removal";
@@ -88,6 +89,11 @@ export interface CollapsedBranch {
   hidden: Set<string>;
   /** Affected people among `hidden` (grandchildren and below; the grouped children are unaffected). */
   affected: number;
+  /**
+   * The grouped children's sex assigned at birth, written under the symbol
+   * ("AMAB/AFAB", `groupAssignedAtBirth`), when they are drawn by gender.
+   */
+  assignedAtBirth?: string;
   /** Sex breakdown of the grouped children. */
   male: number;
   female: number;
@@ -242,8 +248,7 @@ function addPlaceholders(
     const under = roots.length > 0 ? children : grouped.map(i => i.id);
     const set = hiddenUnder(full, [...under, ...descendantsOf(full, under)], hidden);
     const people = [...set].map(id => byId.get(id)!).filter(Boolean);
-    const sexes = new Set(grouped.map(i => i.sex));
-    const sex = sexes.size === 1 ? grouped[0]!.sex : "unknown";
+    const assignedAtBirth = groupAssignedAtBirth(grouped, full);
     const first = [...grouped].sort((a, b) => orderKey(a) - orderKey(b))[0]!;
     const id = branchPlaceholderId(p.id);
     out.set(id, {
@@ -252,11 +257,12 @@ function addPlaceholders(
       children: grouped.map(i => i.id),
       hidden: set,
       affected: people.filter(i => isAffected(i, full)).length,
+      ...(assignedAtBirth ? { assignedAtBirth } : {}),
       male: grouped.filter(i => i.sex === "male").length,
       female: grouped.filter(i => i.sex === "female").length,
       unknownSex: grouped.filter(i => i.sex === "unknown").length,
     });
-    added.push({ id, sex, affected: false, sibOrder: first.sibOrder, ...(first.dob ? { dob: first.dob } : {}) });
+    added.push({ id, ...groupSymbolSex(grouped), affected: false, sibOrder: first.sibOrder, ...(first.dob ? { dob: first.dob } : {}) });
     // In the first grouped child's place among the drawn siblings.
     const at = children.indexOf(first.id);
     const before = children.slice(0, at).filter(c => kept.has(c));

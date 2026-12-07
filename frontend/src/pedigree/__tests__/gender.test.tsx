@@ -120,7 +120,7 @@ describe("gender identity on the symbol (#26)", () => {
   });
 
   it("lists only the codes in use in the export key (the app legend is checked in the browser)", () => {
-    expect(assignedAtBirthInUse(family()).map(c => c.code)).toEqual(["AMAB", "AFAB"]);
+    expect(assignedAtBirthInUse(family().individuals, family()).map(c => c.code)).toEqual(["AMAB", "AFAB"]);
     const key = exportKeyMarkup(family(), 0, 0).markup.join("");
     expect(key).toContain("Assigned male at birth");
     expect(key).not.toContain("Unassigned");

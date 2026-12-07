@@ -329,7 +329,11 @@ const family = (rest: Partial<Pedigree> = {}): Pedigree => build(
 const hide = (p: Pedigree, ids: string[]): Pedigree =>
   ({ ...p, individuals: p.individuals.map(i => (ids.includes(i.id) ? { ...i, descendantsHidden: true } : i)) });
 
-const collapsed = hide(family(), ["pa1", "pa2", "ma1"]);
+/** The father's sister's unaffected children, grouped when hidden, are non-binary: a diamond with "AMAB/AFAB" under it. */
+const nonbinaryCousins = (p: Pedigree): Pedigree =>
+  ({ ...p, individuals: p.individuals.map(i => (["c4", "c5"].includes(i.id) ? { ...i, genderIdentity: "nonbinary" as const } : i)) });
+
+const collapsed = hide(nonbinaryCousins(family()), ["pa1", "pa2", "ma1"]);
 
 // ── A loop: people drawn twice ───────────────────────────────────────────────
 
@@ -391,7 +395,7 @@ const BASE: FeatureFixture[] = [
   },
   {
     slug: "collapsed", label: "Hidden descendants",
-    covers: "collapsed branches: group symbols by sex and mixed, affected and carrier children drawn beside them",
+    covers: "collapsed branches: group symbols by sex and mixed, one of non-binary people with AMAB/AFAB under it, affected and carrier children drawn beside them",
     data: collapsed,
   },
   {

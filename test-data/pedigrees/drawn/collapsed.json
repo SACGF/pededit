@@ -149,13 +149,15 @@
         "id": "c4",
         "sex": "male",
         "affected": false,
-        "sibOrder": 0
+        "sibOrder": 0,
+        "genderIdentity": "nonbinary"
       },
       {
         "id": "c5",
         "sex": "female",
         "affected": false,
-        "sibOrder": 1
+        "sibOrder": 1,
+        "genderIdentity": "nonbinary"
       },
       {
         "id": "c6",

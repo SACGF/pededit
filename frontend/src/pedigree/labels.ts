@@ -199,7 +199,8 @@ export interface TextRun {
 
 export function detailSections(ind: Individual, maxWidth: number, pedigree: Pedigree, numbers?: Map<string, string>): DetailSection[] {
   const number: DetailSection = { key: "number", lines: wrapLabel(numbers?.get(ind.id), maxWidth, 1) };
-  if (branchOf(pedigree, ind.id)) return [number];
+  const branch = branchOf(pedigree, ind.id);
+  if (branch) return [{ key: "gender", lines: wrapLabel(branch.assignedAtBirth, maxWidth, 1) }, number];
   return [
     { key: "pregnancy", lines: pregnancyTexts(ind).flatMap(l => wrapLabel(l, maxWidth)) },
     { key: "age", lines: ageLines(ind).flatMap(l => wrapLabel(l, maxWidth, 1)) },

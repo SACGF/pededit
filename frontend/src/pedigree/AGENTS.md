@@ -821,7 +821,14 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   other children become one stand-in child (id
   `collapsed-branch:<partnershipId>`, `isBranchPlaceholderId`), never in the
   stored pedigree: sex male or female when all grouped children share it,
-  unknown (diamond) otherwise, with the first grouped child's sibOrder and
+  unknown (diamond) otherwise. Its shape follows gender (NSGC 2022,
+  `groupSymbolSex` in `gender.ts`): the shape every grouped child is drawn
+  with by gender, else a diamond, carried as a `genderIdentity` on the
+  stand-in so `symbolSex` needs no special case; when every grouped child
+  has a code and the same shape, the codes are written under it
+  ("AMAB/AFAB", `CollapsedBranch.assignedAtBirth`, the one detail line a
+  group symbol has) and listed in the key. It takes the first grouped
+  child's sibOrder and
   dob so it sits in that child's birth order place. No grouped children, no
   symbol (the branch is then shown again from the menu). Being an ordinary
   child, kinship2 lays it out and every renderer draws it and its descent

@@ -281,7 +281,7 @@
     {
       "file": "drawn/collapsed.json",
       "group": "drawn",
-      "purpose": "Hidden descendants: collapsed branches: group symbols by sex and mixed, affected and carrier children drawn beside them",
+      "purpose": "Hidden descendants: collapsed branches: group symbols by sex and mixed, one of non-binary people with AMAB/AFAB under it, affected and carrier children drawn beside them",
       "import": [],
       "valid": true,
       "server": "accepted",

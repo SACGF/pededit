@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import type { Pedigree } from "@pedigree-editor/layout-engine";
+import type { GenderIdentity, Pedigree, Sex } from "@pedigree-editor/layout-engine";
 import { person, M, F, U, couple, build } from "../../fixtures/features";
 import { expectNoEdit, expectOneUndoStep } from "../../store/__tests__/undoSteps";
 import { collapseInfo, drawnPedigree, asDrawn, rootsHidingNew, hasDescendants, branchPlaceholderId, isBranchPlaceholderId, branchTooltip } from "../collapse";
@@ -357,6 +357,45 @@ describe("affected children of a collapsed couple (#1, NSGC Fig. 1)", () => {
   it("draws a square or circle with the number when the grouped children share a sex", () => {
     const { drawn } = collapseInfo(sibship("male"));
     expect(drawn.individuals.find(i => i.id === branchPlaceholderId("pp"))!.sex).toBe("male");
+  });
+
+  describe("follows gender (NSGC 2022)", () => {
+    /** A collapsed couple's three unaffected children, with the given sexes and gender identities. */
+    const grouped = (kids: [Sex, GenderIdentity?][], symbolsShow?: "sex"): Pedigree => {
+      const p = build(
+        [M("p1", { descendantsHidden: true }), F("p2"), ...kids.map(([sex, g], i) => person(`k${i}`, sex, g ? { genderIdentity: g } : {}))],
+        [couple("pp", "p1", "p2")],
+        { pp: kids.map((_, i) => `k${i}`) },
+      );
+      return symbolsShow ? { ...p, canvasSettings: { ...p.canvasSettings!, symbolsShow } } : p;
+    };
+    const glyphOf = (p: Pedigree) => buildScene(p).people.find(n => isBranchPlaceholderId(n.individual.id))!.glyph;
+
+    it("a group of non-binary people is a diamond with their codes under it", () => {
+      const p = grouped([["male", "nonbinary"], ["female", "nonbinary"], ["female", "nonbinary"]]);
+      expect(glyphOf(p)).toMatchObject({ shape: "unknown", groupCount: 3, detailLines: ["AMAB/AFAB"] });
+      expect(exportSvg(p)).toContain(">AMAB/AFAB<");
+      // The key explains both codes.
+      const key = exportKeyMarkup(p, 0, 0).markup.join("");
+      expect(key).toContain("Assigned male at birth");
+      expect(key).toContain("Assigned female at birth");
+      expect(lintScene(p, buildScene(p))).toEqual([]);
+    });
+
+    it("a group of trans men is a square with AFAB under it", () => {
+      expect(glyphOf(grouped([["female", "man"], ["female", "man"], ["female", "man"]]))).toMatchObject({ shape: "male", detailLines: ["AFAB"] });
+    });
+
+    it("a group of mixed gender is a diamond with no code", () => {
+      expect(glyphOf(grouped([["female", "woman"], ["female", "nonbinary"], ["female"]]))).toMatchObject({ shape: "unknown", detailLines: [] });
+      // Men, one cis with no identity recorded and one trans: a square, but no code, as the cis man has none.
+      expect(glyphOf(grouped([["male"], ["female", "man"], ["male", "man"]]))).toMatchObject({ shape: "male", detailLines: [] });
+    });
+
+    it("draws by sex, with no code, when symbols show biological sex", () => {
+      expect(glyphOf(grouped([["female", "nonbinary"], ["female", "nonbinary"], ["female", "man"]], "sex"))).toMatchObject({ shape: "female", detailLines: [] });
+      expect(exportKeyMarkup(grouped([["female", "nonbinary"], ["male", "nonbinary"]], "sex"), 0, 0).markup.join("")).not.toContain("at birth");
+    });
   });
 
   it("draws no group symbol when every child is drawn as themselves", () => {

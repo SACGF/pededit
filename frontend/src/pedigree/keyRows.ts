@@ -157,7 +157,8 @@ export function keyRows(pedigree: Pedigree, target: KeyTarget, options: KeyRowsO
     if (individuals.some(i => shape(i) === sex)) add({ kind: "sex", shape: sex, label: sexLabels[sex] });
   }
   // Sex assigned at birth under a symbol drawn by gender identity.
-  for (const { code, label } of assignedAtBirthInUse(drawn)) add({ kind: "assignedAtBirth", code, label });
+  const groupCodes = [...placeholders.values()].flatMap(b => (b.assignedAtBirth ? [b.assignedAtBirth] : []));
+  for (const { code, label } of assignedAtBirthInUse(individuals, drawn, groupCodes)) add({ kind: "assignedAtBirth", code, label });
 
   // Affected and carrier with no condition recorded, as drawn (`statusKeyRows`).
   const status = statusKeyRows(drawn, individuals);

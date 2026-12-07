@@ -265,7 +265,10 @@ recommendations stand except as below. No new symbols.
   never assume it from sex at birth.
 - Grouped symbols follow gender: a numbered diamond for non-binary people
   carries their code(s) under it ("AMAB/AFAB"); a numbered diamond with no
-  code is a group of unknown or mixed sex and gender.
+  code is a group of unknown or mixed sex and gender. Follows (#277): a
+  group symbol takes the shape its people are drawn with by gender, a
+  diamond when they differ, and their codes under it when each has one
+  ("AMAB/AFAB" for non-binary people, "AFAB" under a square of trans men).
 - **No "E".** Results go under the symbol without it. PedEdit: default,
   with the 2008 form as a setting (#114). The order under
   the symbol stays age, then results, then pedigree number (numbers
