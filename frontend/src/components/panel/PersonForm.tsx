@@ -267,6 +267,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           title="Writes VSC under the symbol, which shows gender as for anyone (NSGC 2022). Record a karyotype or a condition too if known."
           checked={!!individual.vsc}
           onChange={on => setVsc(individual.id, on)}
+          className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer"
         />
 
         <AssistedForm key={individual.id} individual={individual} problemsOn={problemsOn} />
