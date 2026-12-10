@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { Individual, Pedigree, Zygosity } from "@pedigree-editor/layout-engine";
 import { usePedigreeFields } from "@/store/usePedigreeStore";
-import { ZYGOSITY_OPTIONS, adjacentSibling, twinSetOf, twinSetProblem } from "@/pedigree/twins";
+import { PROVEN_TITLE, ZYGOSITY_OPTIONS, adjacentSibling, twinSetOf, twinSetProblem } from "@/pedigree/twins";
 import { childrenOf, parentCoupleOf } from "@/pedigree/graph";
-import { CheckboxRow, Field, Hint, OptionSelect } from "./fields";
+import { selectionTargets } from "@/pedigree/actionInventory";
+import { CheckboxRow, Field, Hint, MIXED, MixedOption, OptionSelect, SELECT } from "./fields";
 
 /** Name or a short description of a sibling, for the twins checkboxes. */
 function siblingLabel(pedigree: Pedigree, id: string): string {
@@ -40,7 +41,7 @@ export function TwinsForm({ individual }: { individual: Individual }) {
   return (
     <div className="space-y-1" data-testid="twins-form">
       <Field inline label="Twin">
-        <OptionSelect<Zygosity>
+        <OptionSelect<Zygosity> action={["person.twins", "person.notTwin"]}
           label="Zygosity"
           none="Not a twin"
           value={twin?.set.zygosity}
@@ -59,7 +60,7 @@ export function TwinsForm({ individual }: { individual: Individual }) {
         <div className="space-y-1 pl-20">
           <div className="text-xs text-gray-600">Twin of</div>
           {siblings.map(id => (
-            <CheckboxRow
+            <CheckboxRow action="person.twins"
               key={id}
               label={siblingLabel(pedigree, id)}
               ariaLabel={`Twin of ${siblingLabel(pedigree, id)}`}
@@ -69,9 +70,10 @@ export function TwinsForm({ individual }: { individual: Individual }) {
             />
           ))}
           {twin.set.zygosity !== "unknown" && (
-            <CheckboxRow
+            <CheckboxRow action="person.twinsProven"
               label="Zygosity proven (DNA test)"
               ariaLabel="Zygosity proven"
+              title={PROVEN_TITLE}
               checked={!!twin.set.proven}
               onChange={on => setTwinsProven(individual.id, on)}
               className="flex items-center gap-2 text-xs cursor-pointer"
@@ -80,6 +82,62 @@ export function TwinsForm({ individual }: { individual: Individual }) {
           {twin.set.zygosity === "monozygotic" && (
             <Hint>Changing the sex of one monozygotic twin changes all of them.</Hint>
           )}
+        </div>
+      )}
+      {problem && <p className="text-[10px] text-red-600" role="alert">{problem}</p>}
+    </div>
+  );
+}
+
+/**
+ * Twins on the Person tab for several selected siblings, as the more menu's
+ * "Twins: the N" (`GroupMenuItems`): one zygosity for all of them ("Not
+ * twins" takes them out of their sets), and when the selection is exactly
+ * one twin set, that set's own field, zygosity proven. "Mixed" while they
+ * are not one set and some are twins. Nothing for people who are not all
+ * children of one couple.
+ */
+export function SelectionTwinsForm({ ids }: { ids: string[] }) {
+  const { pedigree, setTwins, setTwinsProven, removeTwins } = usePedigreeFields("pedigree", "setTwins", "setTwinsProven", "removeTwins");
+  const [problem, setProblem] = useState<string | null>(null);
+  const targets = selectionTargets(pedigree, ids);
+  const siblings = targets.find(t => t.kind === "siblings");
+  if (!siblings) return null;
+  const set = targets.some(t => t.kind === "twinSet") ? twinSetOf(pedigree, ids[0]!)?.set : undefined;
+  const anyTwin = ids.some(id => twinSetOf(pedigree, id));
+  const value = set ? set.zygosity : anyTwin ? MIXED : "";
+  return (
+    <div className="space-y-1" data-testid="selection-twins-form">
+      <Field inline label="Twins" action={["siblings.twins", "siblings.notTwins"]}>
+        <select
+          value={value}
+          aria-label="Zygosity"
+          onChange={e => {
+            const z = e.target.value as Zygosity | "";
+            if (z === "") { removeTwins(ids); setProblem(null); return; }
+            setProblem(setTwins(siblings.partnershipId, ids, z));
+          }}
+          className={SELECT}
+        >
+          {value === MIXED && <MixedOption />}
+          <option value="">Not twins</option>
+          {ZYGOSITY_OPTIONS.map(o => {
+            const why = twinSetProblem(pedigree, siblings.partnershipId, ids, o.value);
+            return <option key={o.value} value={o.value} disabled={!!why} title={why ?? undefined}>{o.label}</option>;
+          })}
+        </select>
+      </Field>
+      {set && set.zygosity !== "unknown" && (
+        <div className="pl-20">
+          <CheckboxRow
+            action="twinSet.proven"
+            label="Zygosity proven (DNA test)"
+            ariaLabel="Zygosity proven"
+            title={PROVEN_TITLE}
+            checked={!!set.proven}
+            onChange={on => setTwinsProven(ids[0]!, on)}
+            className="flex items-center gap-2 text-xs cursor-pointer"
+          />
         </div>
       )}
       {problem && <p className="text-[10px] text-red-600" role="alert">{problem}</p>}

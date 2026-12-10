@@ -133,17 +133,28 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   canvas node reads the pedigree from the store only for the problem
   marker. `nameLines` is what the canvas draws (one line when names are
   truncated), `figureNameLines` what a file writes (always wrapped).
-- `actionInventory.ts` (#243) — every editor action as data: the targets a
-  selection is (`selectionTargets`: person, couple, pair, siblings,
-  people), each action against a target kind with its surfaces and its
-  inverse, and three tables (relation by verb, per-person flag by reach,
-  scope by verb) whose every cell is an action or a written reason, plus
-  `STORE_ACTIONS`, typed over every edit action of the store. The menus,
-  pill and Person tab stay hand-written; `__tests__/actionInventory.test.ts`
-  fails on a cell that is neither, an add with no inverse, or a store action
-  nothing reaches. A new action goes in the inventory and in the surface
-  that shows it. Disabled items say why (`moveSiblingProblem`,
-  `PersonAddAction.reason`).
+- `actionInventory.ts` (#243, #279) — every editor action as data: the
+  targets a selection is (`selectionTargets`: person, couple, pair,
+  siblings, twin set, people), each action against a target kind with its
+  surfaces and its inverse, and four tables whose every cell is an action or
+  a written reason: relation by verb, per-person field by reach (one /
+  several), a couple's or twin set's fields by reach (one member / the whole
+  selected), scope by verb. `STORE_ACTIONS` is typed over every edit action
+  of the store. The menus, pill and Person tab stay hand-written, but every
+  control carries its action (`actionAttrs`; `MenuItem`, `CheckboxRow` and
+  `OptionSelect` require `action`, "chrome" for one that edits nothing).
+  `__tests__/actionInventory.test.ts` fails on a cell that is neither, an add
+  with no inverse, a store action nothing reaches, a person action in no
+  table, a couple or twin set field one member reaches on a surface the
+  whole selection does not, or two store actions sharing an inventory action
+  outside `SHARED_REACH`. `__tests__/actionSurfaces.test.tsx` renders every
+  surface for every person, couple and kind of selection in the feature
+  fixtures and fails on a control with no action, an action shown where it
+  is not declared, or one declared where it is never shown.
+  **A new field or edit starts here**: its own action (never filed under an
+  existing one), its row in a table, which asks whether it applies to
+  several people or to the whole couple or twin set, then the surfaces.
+  Disabled items say why (`moveSiblingProblem`, `PersonAddAction.reason`).
 - `chart/symbols.tsx` — the SVG for square / circle / diamond, affected fill,
   deceased slash, proband arrow, carrier dot, condition and trait sections and annotation row.
 - `nodes/PedigreeSymbolNode.tsx` — wraps `PersonSymbol` with the hover

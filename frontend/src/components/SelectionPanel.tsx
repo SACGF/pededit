@@ -8,6 +8,7 @@ import { coupleOfPair, personCouples } from "../pedigree/partners";
 import { MoreMenu } from "../pedigree/nodes/MoreMenu";
 import { CoupleBlock } from "./panel/CoupleSections";
 import { BatchForm } from "./panel/BatchForm";
+import { actionAttrs, type ControlAction } from "../pedigree/actionInventory";
 
 /**
  * The Person tab with several people selected (the tab itself says how
@@ -36,12 +37,12 @@ export function SelectionPanel({ onManageTags }: { onManageTags?: () => void }) 
       )}
       <div className="border-t pt-3 flex flex-col items-start gap-1">
         {toUnlock.length > 0 && (
-          <PanelButton onClick={() => unlockIndividuals(toUnlock)} title={BATCH_UNLOCK_TITLE}>
+          <PanelButton action="people.lock" onClick={() => unlockIndividuals(toUnlock)} title={BATCH_UNLOCK_TITLE}>
             Unlock {toUnlock.length}
           </PanelButton>
         )}
         {toLock.length > 0 && (
-          <PanelButton onClick={() => lockIndividuals(toLock)} title={BATCH_LOCK_TITLE}>
+          <PanelButton action="people.lock" onClick={() => lockIndividuals(toLock)} title={BATCH_LOCK_TITLE}>
             Lock {toLock.length} (return to auto layout)
           </PanelButton>
         )}
@@ -56,7 +57,7 @@ export function SelectionPanel({ onManageTags }: { onManageTags?: () => void }) 
             More
           </MoreMenu>
         )}
-        <PanelButton onClick={() => setSelectedId(null)} title="Escape">
+        <PanelButton action="chrome" onClick={() => setSelectedId(null)} title="Escape">
           Clear selection
         </PanelButton>
       </div>
@@ -68,10 +69,11 @@ export function SelectionPanel({ onManageTags }: { onManageTags?: () => void }) 
   );
 }
 
-function PanelButton({ onClick, title, children }: { onClick: () => void; title?: string; children: React.ReactNode }) {
+function PanelButton({ onClick, title, action, children }: { onClick: () => void; title?: string; action: ControlAction; children: React.ReactNode }) {
   return (
     <button
       onClick={onClick}
+      {...actionAttrs(action)}
       title={title}
       className="px-2 py-1 text-xs border border-gray-300 rounded hover:bg-gray-50"
     >

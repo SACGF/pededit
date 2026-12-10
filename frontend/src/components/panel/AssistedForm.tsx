@@ -33,7 +33,7 @@ export function AssistedForm({ individual, problemsOn }: { individual: Individua
   return (
     <div className="space-y-2" data-testid="assisted-form">
       <Field inline label="Donor / surrogate" {...problemsOn("reproductiveRole")}>
-        <OptionSelect<ReproductiveRole>
+        <OptionSelect<ReproductiveRole> action="person.reproductiveRole"
           label="Donor or surrogate"
           value={individual.reproductiveRole}
           options={REPRODUCTIVE_ROLE_OPTIONS.map(o => {
@@ -45,14 +45,14 @@ export function AssistedForm({ individual, problemsOn }: { individual: Individua
         />
       </Field>
       {hasParents && !linked && !expanded && (
-        <button className="pl-20 text-[11px] text-left text-gray-500 underline hover:text-black" onClick={() => setExpanded(true)}>
+        <button className="pl-20 text-[11px] text-left text-gray-500 underline hover:text-black" data-chrome="" onClick={() => setExpanded(true)}>
           Carried by, social parents...
         </button>
       )}
       {(linked || expanded) && (
         <>
           <Field inline label="Carried by" {...problemsOn("carriedBy")}>
-            <OptionSelect
+            <OptionSelect action="person.carriedBy"
               label="Carried by"
               none="The genetic mother"
               value={individual.carriedBy}
@@ -63,7 +63,7 @@ export function AssistedForm({ individual, problemsOn }: { individual: Individua
               <Hint>Solid line from her: she carried the pregnancy but is not the genetic mother, so not a parent for kinship.</Hint>
             )}
           </Field>
-          <Field inline label="Social parents">
+          <Field inline label="Social parents" action="person.socialParents">
             {social.map(id => (
               <div key={id} className="flex items-center justify-between text-xs text-gray-600">
                 <span className="truncate">{label(id)}</span>

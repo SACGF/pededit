@@ -54,7 +54,7 @@ checked by `npm run check` (`scripts/check-doc-paths.mjs`).
 |---|---|---|---|
 | Drag, pin, unpin, reset layout | | `frontend/src/pedigree/PedigreeCanvas.tsx` | `frontend/src/pedigree/AGENTS.md` |
 | Rename a pedigree (Pedigree tab, signed in or not) | #247 | `frontend/src/components/panel/PedigreeTab.tsx` | `frontend/AGENTS.md` |
-| The inventory of editor actions and its completeness tests | #243 | `frontend/src/pedigree/actionInventory.ts` | `frontend/src/pedigree/AGENTS.md` |
+| The inventory of editor actions and its completeness tests | #243, #279 | `frontend/src/pedigree/actionInventory.ts` | `frontend/src/pedigree/AGENTS.md` |
 | Multi-select and batch edits | #21, #35, #243 | `frontend/src/pedigree/batch.ts` | `frontend/AGENTS.md` |
 | The Person tab's form for several selected people | #254 | `frontend/src/components/panel/BatchForm.tsx` | `frontend/AGENTS.md` |
 | Swap sides | #106 | `layout-engine/src/partnerSides.ts` | `layout-engine/AGENTS.md`, `frontend/AGENTS.md` |

@@ -7,6 +7,7 @@ import { namedCoupleRelationship } from "../consanguinityLabel";
 import { donorPairFor, sameSexCouple } from "../sameSex";
 import { couplePartnerLabel, drawBesideOptions } from "../partners";
 import { raisedChildrenOf } from "../graph";
+import { actionAttrs } from "../actionInventory";
 import { MenuGroup, MenuItem, MenuSection, menuAction, type MenuAction } from "./menuParts";
 import { AddChildrenPanel } from "./AddChildrenPanel";
 import { NO_CHILDREN_TITLE } from "../lifeStatus";
@@ -45,7 +46,7 @@ export function CoupleMenuItems({ partnershipId, fromId, folded, onDone }: { par
           onToggle={on => action(() => setPartnershipConsanguineous(partnershipId, on))}
         />
         <ConsanguinityLabelItem partnershipId={partnershipId} action={action} />
-        <MenuItem
+        <MenuItem action="couple.ended"
           onClick={() => action(() => setPartnershipEnded(partnershipId, !partnership.ended))}
           active={!!partnership.ended}
           checked={!!partnership.ended}
@@ -53,14 +54,14 @@ export function CoupleMenuItems({ partnershipId, fromId, folded, onDone }: { par
         >
           {ENDED_LABEL}
         </MenuItem>
-        <MenuItem onClick={() => action(() => swapPartnerSides(partnershipId))} title={SWAP_SIDES_TITLE}>
+        <MenuItem action="couple.swapSides" onClick={() => action(() => swapPartnerSides(partnershipId))} title={SWAP_SIDES_TITLE}>
           Swap sides
         </MenuItem>
         {sameSex ? (
           <SameSexChildItems partnershipId={partnershipId} fromId={fromId} action={action} />
         ) : (
           <>
-            <MenuItem
+            <MenuItem action="couple.addChildren"
               onClick={() => setAddingChildren(v => !v)}
               active={addingChildren}
               disabled={!!noChildren}
@@ -70,12 +71,13 @@ export function CoupleMenuItems({ partnershipId, fromId, folded, onDone }: { par
             </MenuItem>
             {addingChildren && !noChildren && (
               <AddChildrenPanel
+                action="couple.addChildren"
                 individualId={partnership.individual1}
                 partnershipId={partnershipId}
                 onAdd={(sex, count) => action(() => addChildren(partnership.individual1, count, sex, partnershipId))}
               />
             )}
-            <MenuItem
+            <MenuItem action="couple.addExistingChild"
               onClick={() => action(() => startPickingChild(partnershipId))}
               title="Click an existing person on the canvas to make them a child of this couple"
             >
@@ -83,7 +85,7 @@ export function CoupleMenuItems({ partnershipId, fromId, folded, onDone }: { par
             </MenuItem>
           </>
         )}
-        <MenuItem
+        <MenuItem action="couple.removePartnership"
           onClick={() => action(() => removePartnership(partnershipId))}
           destructive
           disabled={!childless}
@@ -98,11 +100,11 @@ export function CoupleMenuItems({ partnershipId, fromId, folded, onDone }: { par
       <DrawBesideSection partnershipId={partnershipId} fromId={fromId} action={action} />
       {childless && (
         <MenuSection label="Couple without children">
-          <MenuItem onClick={() => action(() => setPartnershipChildless(partnershipId, undefined))} active={!partnership.childless}>
+          <MenuItem action="couple.childless" onClick={() => action(() => setPartnershipChildless(partnershipId, undefined))} active={!partnership.childless}>
             No mark
           </MenuItem>
           {CHILDLESS_OPTIONS.map(o => (
-            <MenuItem
+            <MenuItem action="couple.childless"
               key={o.value}
               onClick={() => action(() => setPartnershipChildless(partnershipId, o.value))}
               active={partnership.childless === o.value}
@@ -114,12 +116,13 @@ export function CoupleMenuItems({ partnershipId, fromId, folded, onDone }: { par
       )}
     </>
   );
-  if (folded) return <MenuGroup label={heading}>{main}{rest}</MenuGroup>;
+  // `data-surface`: wherever it is shown, these are the couple menu's items (the surface test reads it).
+  if (folded) return <div data-surface="coupleMenu"><MenuGroup label={heading}>{main}{rest}</MenuGroup></div>;
   return (
-    <>
+    <div data-surface="coupleMenu">
       <MenuSection label={heading}>{main}</MenuSection>
       {rest}
-    </>
+    </div>
   );
 }
 
@@ -137,7 +140,7 @@ function ConsanguinityLabelItem({ partnershipId, action }: { partnershipId: stri
   const apply = () => action(() => usePedigreeStore.getState().setPartnershipConsanguinityLabel(partnershipId, (value ?? "").trim()));
   if (value === null) {
     return (
-      <MenuItem
+      <MenuItem action="couple.consanguinityLabel"
         onClick={() => setValue(partnership.consanguinityLabel ?? namedCoupleRelationship(pedigree, partnership) ?? "")}
         title="Write the degree of relationship above the double line, e.g. third cousins"
       >
@@ -146,7 +149,7 @@ function ConsanguinityLabelItem({ partnershipId, action }: { partnershipId: stri
     );
   }
   return (
-    <div className="px-2 py-1 space-y-1" data-consanguinity-label-editor>
+    <div className="px-2 py-1 space-y-1" data-consanguinity-label-editor {...actionAttrs("couple.consanguinityLabel")}>
       <input
         autoFocus
         value={value}
@@ -178,7 +181,7 @@ function ConsanguineousItem({ partnershipId, label, onToggle }: {
   if (!state) return null;
   const on = state.related || state.flagged;
   return (
-    <MenuItem
+    <MenuItem action="couple.consanguineous"
       onClick={() => onToggle(!state.flagged)}
       active={on}
       disabled={state.related}
@@ -210,7 +213,7 @@ function DrawBesideSection({ partnershipId, fromId, action }: { partnershipId: s
     <div data-draw-beside={partnershipId}>
       <MenuSection label="Draw this couple beside">
         {choices.map(id => (
-          <MenuItem
+          <MenuItem action="couple.drawBeside"
             key={id}
             onClick={() => action(() => setCoupleDrawnBeside(partnershipId, id))}
             active={partnership.drawnBeside === id}
@@ -220,7 +223,7 @@ function DrawBesideSection({ partnershipId, fromId, action }: { partnershipId: s
             {couplePartnerLabel(pedigree, partnershipId, id, { fromId, start: true })}
           </MenuItem>
         ))}
-        <MenuItem
+        <MenuItem action="couple.drawBeside"
           onClick={() => action(() => setCoupleDrawnBeside(partnershipId, null))}
           active={!partnership.drawnBeside}
           checked={!partnership.drawnBeside}
@@ -255,7 +258,7 @@ function SameSexChildItems({ partnershipId, fromId, action }: { partnershipId: s
   const need = parent ? undefined : "Choose the genetic parent first";
   return (
     <>
-      <MenuItem
+      <MenuItem action="couple.addChildren"
         onClick={() => setOpen(v => !v)}
         active={open}
         title="Partners of the same sex have no genetic children together: choose which of them is the genetic parent, and a donor is added"
@@ -267,7 +270,7 @@ function SameSexChildItems({ partnershipId, fromId, action }: { partnershipId: s
           <div className="px-2 pt-1 text-[10px] text-gray-400">Genetic parent</div>
           <div className="flex">
             {ids.map(id => (
-              <MenuItem key={id} onClick={() => setParent(id)} active={parent === id} checked={parent === id}>
+              <MenuItem action="couple.addChildren" key={id} onClick={() => setParent(id)} active={parent === id} checked={parent === id}>
                 {nameOf(id, true)}
               </MenuItem>
             ))}
@@ -277,16 +280,16 @@ function SameSexChildItems({ partnershipId, fromId, action }: { partnershipId: s
               With {donorText}; {nameOf(other, false)} is a parent who is not genetic.
             </div>
           )}
-          <MenuItem disabled={!parent} title={need} onClick={() => action(() => addChildren(parent!, 1, "male", partnershipId))}>
+          <MenuItem action="couple.addChildren" disabled={!parent} title={need} onClick={() => action(() => addChildren(parent!, 1, "male", partnershipId))}>
             Add son
           </MenuItem>
-          <MenuItem disabled={!parent} title={need} onClick={() => action(() => addChildren(parent!, 1, "female", partnershipId))}>
+          <MenuItem action="couple.addChildren" disabled={!parent} title={need} onClick={() => action(() => addChildren(parent!, 1, "female", partnershipId))}>
             Add daughter
           </MenuItem>
-          <MenuItem disabled={!parent} title={need} onClick={() => action(() => addChildren(parent!, 1, "unknown", partnershipId))}>
+          <MenuItem action="couple.addChildren" disabled={!parent} title={need} onClick={() => action(() => addChildren(parent!, 1, "unknown", partnershipId))}>
             Add child of unknown sex
           </MenuItem>
-          <MenuItem
+          <MenuItem action="couple.addExistingChild"
             disabled={!parent}
             title={need ?? "Click an existing person on the canvas to make them this child"}
             onClick={() => action(() => startPickingChild(partnershipId, parent))}

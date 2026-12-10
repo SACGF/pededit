@@ -4,6 +4,7 @@ import { usePedigreeFields } from "@/store/usePedigreeStore";
 import { Input } from "@/components/ui/input";
 import { SectionHeader } from "@/components/Legend";
 import { EVALUATION_RESULT_OPTIONS, evaluationsOf } from "@/pedigree/evaluation";
+import { actionAttrs } from "@/pedigree/actionInventory";
 import { CheckboxRow, OptionSelect, ProblemHighlight, type ProblemProps } from "./fields";
 
 /**
@@ -40,7 +41,7 @@ export function EvaluationsForm({ individual, problems }: { individual: Individu
     else setEvaluations(individual.id, saved.filter((_, k) => k !== i));
   };
   return (
-    <div className={`border-t pt-3 ${evs.length ? "space-y-2" : ""}`} data-testid="evaluations-form">
+    <div className={`border-t pt-3 ${evs.length ? "space-y-2" : ""}`} data-testid="evaluations-form" {...actionAttrs("person.evaluations")}>
       <SectionHeader action={
         <button
           type="button"
@@ -56,7 +57,7 @@ export function EvaluationsForm({ individual, problems }: { individual: Individu
       {evs.map((ev, i) => (
         <div key={i} className="space-y-1" data-evaluation-row={i}>
           <div className="flex items-center gap-1 text-xs">
-            <OptionSelect<EvaluationResult>
+            <OptionSelect<EvaluationResult> action="person.evaluations"
               label={`Evaluation ${i + 1} result`}
               none="No result"
               value={ev.result}
@@ -81,7 +82,7 @@ export function EvaluationsForm({ individual, problems }: { individual: Individu
             className="h-6 text-xs"
             placeholder="e.g. BRCA1 c.5266dupC, echo"
           />
-          <CheckboxRow
+          <CheckboxRow action="person.evaluations"
             label="Documented (*)"
             ariaLabel={`Evaluation ${i + 1} documented`}
             title="Documented: examined by your team, or an outside result reviewed and verified. Draws a * at the symbol's lower right (NSGC)."

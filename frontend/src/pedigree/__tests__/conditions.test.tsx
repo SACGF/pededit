@@ -598,7 +598,7 @@ describe("renderers (#115)", () => {
     const p = { ...family([trait, CF, TS], "nsgc2022"), individuals: family().individuals.map(i => i.id === "c" ? { ...i, tags: ["ts", "tall"] } : i) };
     const noop = () => {};
     const out = renderToStaticMarkup(
-      <ConditionsAndTags pedigree={p} {...personTagRows(byId(p, "c"))} onConditionState={noop} onToggleTag={noop} onset={{ of: () => "", set: noop }} />,
+      <ConditionsAndTags pedigree={p} {...personTagRows(byId(p, "c"))} onConditionState={noop} onToggleTag={noop} onset={{ of: () => "", set: noop }} actions={{ condition: "person.condition", tag: "person.tag" }} />,
     );
     expect(out).toContain(CONDITIONS_AND_TAGS);
     // Conditions before the trait, although the trait is defined first.

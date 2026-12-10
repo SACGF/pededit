@@ -9,6 +9,7 @@ import { shared, type TagRows } from "@/pedigree/batch";
 import { MIXED, MixedCheckbox, MixedOption } from "./panel/fields";
 import { pedigreeTags } from "@/pedigree/tags";
 import { collapseInfo } from "@/pedigree/collapse";
+import { actionAttrs, type ActionId } from "@/pedigree/actionInventory";
 
 /** `TagRows` is what the rows show: `personTagRows` for one person, `batchTagRows` for several. */
 interface ConditionsAndTagsProps extends TagRows {
@@ -21,6 +22,8 @@ interface ConditionsAndTagsProps extends TagRows {
    */
   onset?: { of: (tagId: string) => string; set: (tagId: string, value: string) => void };
   onManageTags?: () => void;
+  /** The inventory actions the rows are: one person's or several people's. */
+  actions: { condition: ActionId; tag: ActionId };
 }
 
 /**
@@ -36,7 +39,7 @@ interface ConditionsAndTagsProps extends TagRows {
  * "Mixed", the checkbox a dash with how many have the tag ("2/3"), and a
  * choice applies to all of them.
  */
-export function ConditionsAndTags({ pedigree, people, conditionState, tagCount, onConditionState, onToggleTag, onset, onManageTags }: ConditionsAndTagsProps) {
+export function ConditionsAndTags({ pedigree, people, conditionState, tagCount, onConditionState, onToggleTag, onset, onManageTags, actions }: ConditionsAndTagsProps) {
   // Swatch geometry follows the conditions in use on the drawn chart, as the legend's does.
   const { drawn } = collapseInfo(pedigree);
   const conditions = conditionTags(pedigree);
@@ -47,6 +50,7 @@ export function ConditionsAndTags({ pedigree, people, conditionState, tagCount, 
       variant="outline" size="sm"
       className="h-6 px-1.5 gap-1 text-[11px]"
       title="Define conditions and tags for this pedigree"
+      data-chrome=""
       onClick={onManageTags}
     >
       <Tags size={11} />
@@ -75,6 +79,7 @@ export function ConditionsAndTags({ pedigree, people, conditionState, tagCount, 
               {swatch(tag, state === "carrier")}
               <span className="flex-1 min-w-0 text-xs leading-tight text-gray-800 break-words">{tag.label}</span>
               <select
+                {...actionAttrs(actions.condition)}
                 value={state ?? MIXED}
                 aria-label={`${tag.label} status`}
                 onChange={e => onConditionState(tag.id, e.target.value as ConditionState)}
@@ -87,7 +92,7 @@ export function ConditionsAndTags({ pedigree, people, conditionState, tagCount, 
               </select>
             </div>
             {state === "affected" && onset && (
-              <div className="flex items-center gap-2 pl-[2.875rem] pb-1 text-xs text-gray-600">
+              <div className="flex items-center gap-2 pl-[2.875rem] pb-1 text-xs text-gray-600" {...actionAttrs("person.onset")}>
                 <span className="shrink-0">Age of onset</span>
                 <Input
                   value={onset.of(tag.id)}
@@ -106,7 +111,7 @@ export function ConditionsAndTags({ pedigree, people, conditionState, tagCount, 
         const have = shared(count, people);
         return (
           // Swatch, name, control, as the condition rows, so the swatches line up as a key.
-          <label key={tag.id} className="flex items-center gap-1.5 cursor-pointer min-w-0" data-tag-row={tag.id}>
+          <label key={tag.id} className="flex items-center gap-1.5 cursor-pointer min-w-0" data-tag-row={tag.id} {...actionAttrs(actions.tag)}>
             {swatch(tag)}
             <span className="flex-1 min-w-0 text-xs leading-tight text-gray-800 break-words">{tag.label}</span>
             {have === "mixed" && <span className="shrink-0 text-[10px] text-gray-500">{count}/{people}</span>}

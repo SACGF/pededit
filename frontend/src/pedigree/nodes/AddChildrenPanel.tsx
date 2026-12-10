@@ -3,6 +3,7 @@ import type { Sex } from "@pedigree-editor/layout-engine";
 import { usePedigreeStore, MAX_ADD_CHILDREN } from "../../store/usePedigreeStore";
 import { sameSexCouple } from "../sameSex";
 import { personCouples } from "../partners";
+import { actionAttrs } from "../actionInventory";
 import { MenuItem } from "./menuParts";
 
 /** The count the panel opens with. */
@@ -19,8 +20,10 @@ function clampCount(n: number): number {
  * and clamped on blur or Enter, so typing "4" after clearing the box gives
  * 4, not 1 then 10.
  */
-export function AddChildrenPanel({ individualId, partnershipId: fixed, onAdd }: {
+export function AddChildrenPanel({ individualId, partnershipId: fixed, onAdd, action }: {
   individualId: string;
+  /** Whose action the panel is: one person's or a couple's. */
+  action: "person.addChildren" | "couple.addChildren";
   /** A couple's menu: the children are this couple's, with no choice of partner. */
   partnershipId?: string;
   onAdd: (sex: Sex, count: number, partnershipId: string | undefined) => void;
@@ -54,7 +57,7 @@ export function AddChildrenPanel({ individualId, partnershipId: fixed, onAdd }: 
   const shown = draft.trim() === "" ? count : clampCount(Number(draft));
 
   return (
-    <div className="pl-2" ref={ref}>
+    <div className="pl-2" ref={ref} {...actionAttrs(action)}>
       <div className="flex items-center gap-1 px-2 py-1">
         <span className="text-[10px] text-gray-400">Count</span>
         <button
@@ -102,13 +105,13 @@ export function AddChildrenPanel({ individualId, partnershipId: fixed, onAdd }: 
           Partners of the same sex: {shown === 1 ? "the child is" : "the children are"} this person's and a donor's.
         </div>
       )}
-      <MenuItem onClick={() => add("male")}>
+      <MenuItem action={action} onClick={() => add("male")}>
         Add {shown} {shown === 1 ? "son" : "sons"}
       </MenuItem>
-      <MenuItem onClick={() => add("female")}>
+      <MenuItem action={action} onClick={() => add("female")}>
         Add {shown} {shown === 1 ? "daughter" : "daughters"}
       </MenuItem>
-      <MenuItem onClick={() => add("unknown")}>
+      <MenuItem action={action} onClick={() => add("unknown")}>
         Add {shown} of unknown sex
       </MenuItem>
     </div>

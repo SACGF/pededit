@@ -3,6 +3,7 @@ import { NodeToolbar, Position, useStore } from "@xyflow/react";
 import { Lock, Unlock } from "lucide-react";
 import { usePedigreeFields, usePedigreeStore } from "../../store/usePedigreeStore";
 import { MoreMenu } from "./MoreMenu";
+import { actionAttrs, type ActionId } from "../actionInventory";
 import { useSmallScreen } from "../../hooks/useSmallScreen";
 import { lockActionTitle, personAddActions, runPersonAdd } from "../personActions";
 
@@ -42,6 +43,7 @@ export function HoverPill({ nodeId, individualId, isVisible, name, nameOnly, onP
       <KeepOnCanvas nodeId={nodeId}>
       <div
         data-testid="hover-pill"
+        data-surface="pill"
         className="flex items-center gap-0.5 bg-white border border-gray-300 rounded-full px-1.5 py-0.5 shadow-xs text-xs"
         style={isVisible ? undefined : { display: "none" }}
         onMouseEnter={onPillEnter}
@@ -55,6 +57,7 @@ export function HoverPill({ nodeId, individualId, isVisible, name, nameOnly, onP
           <>
             <div className="w-px h-3 bg-gray-300 mx-0.5" />
             <PillButton
+              action="person.lock"
               title={lockActionTitle(isUnlocked)}
               onClick={() => isUnlocked ? lockIndividual(individualId) : unlockIndividual(individualId)}
             >
@@ -99,7 +102,7 @@ function AddButtons({ individualId }: { individualId: string }) {
   return (
     <>
       {personAddActions(pedigree, individual).filter(a => !(small && a.wideOnly)).map(a => (
-        <PillButton key={a.key} title={a.title} disabled={a.disabled} onClick={() => runPersonAdd(a.key, individualId, edits)}>{a.glyph}</PillButton>
+        <PillButton key={a.key} action={a.action} title={a.title} disabled={a.disabled} onClick={() => runPersonAdd(a.key, individualId, edits)}>{a.glyph}</PillButton>
       ))}
     </>
   );
@@ -145,15 +148,17 @@ function KeepOnCanvas({ nodeId, children }: { nodeId: string; children: React.Re
 }
 
 interface PillButtonProps {
+  action: ActionId;
   title: string;
   disabled?: boolean;
   onClick: () => void;
   children: React.ReactNode;
 }
 
-function PillButton({ title, disabled, onClick, children }: PillButtonProps) {
+function PillButton({ action, title, disabled, onClick, children }: PillButtonProps) {
   return (
     <button
+      {...actionAttrs(action)}
       title={title}
       disabled={disabled}
       onClick={(e) => { e.stopPropagation(); onClick(); }}

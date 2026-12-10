@@ -1,11 +1,14 @@
 import type { Individual, Pedigree, Sex } from "@pedigree-editor/layout-engine";
 import { hasParents } from "./graph";
 import { NO_CHILDREN_TITLE, NO_PARTNER_TITLE } from "./lifeStatus";
+import type { ActionId } from "./actionInventory";
 
 export type PersonAddKey = "parents" | "son" | "daughter" | "child" | "sibling" | "partner";
 
 export interface PersonAddAction {
   key: PersonAddKey;
+  /** The inventory action the button is. */
+  action: ActionId;
   /** What the button shows: the hover pill shows it alone, the Person tab above `label`. */
   glyph: string;
   /** The short word under the glyph on the Person tab. */
@@ -40,13 +43,13 @@ export function personAddActions(pedigree: Pedigree, individual: Individual): Pe
   const noChildren = !!individual.lifeStatus;
   const why = (on: boolean, reason: string) => (on ? { disabled: true, reason } : { disabled: false });
   return [
-    { key: "parents", glyph: "↑", label: "Parents", title: "Add parents", ...why(parents, ADD_PARENTS_HAS_PARENTS) },
-    { key: "son", glyph: "□↓", label: "Son", title: "Add son", ...why(noChildren, NO_CHILDREN_TITLE) },
-    { key: "daughter", glyph: "○↓", label: "Daughter", title: "Add daughter", ...why(noChildren, NO_CHILDREN_TITLE) },
-    { key: "child", glyph: "◇↓", label: "Child", title: "Add child (unknown sex)", ...why(noChildren, NO_CHILDREN_TITLE) },
-    { key: "sibling", glyph: "←│→", label: "Sibling", title: "Add sibling", ...why(!parents, ADD_SIBLING_NEEDS_PARENTS) },
+    { key: "parents", action: "person.addParents", glyph: "↑", label: "Parents", title: "Add parents", ...why(parents, ADD_PARENTS_HAS_PARENTS) },
+    { key: "son", action: "person.addChildren", glyph: "□↓", label: "Son", title: "Add son", ...why(noChildren, NO_CHILDREN_TITLE) },
+    { key: "daughter", action: "person.addChildren", glyph: "○↓", label: "Daughter", title: "Add daughter", ...why(noChildren, NO_CHILDREN_TITLE) },
+    { key: "child", action: "person.addChildren", glyph: "◇↓", label: "Child", title: "Add child (unknown sex)", ...why(noChildren, NO_CHILDREN_TITLE) },
+    { key: "sibling", action: "person.addSibling", glyph: "←│→", label: "Sibling", title: "Add sibling", ...why(!parents, ADD_SIBLING_NEEDS_PARENTS) },
     // The commonest relative after a child (#243): on the pill on wide screens.
-    { key: "partner", glyph: "─◇", label: "Partner", title: "Add partner", wideOnly: true, ...why(!!individual.lifeStatus, NO_PARTNER_TITLE) },
+    { key: "partner", action: "person.addPartner", glyph: "─◇", label: "Partner", title: "Add partner", wideOnly: true, ...why(!!individual.lifeStatus, NO_PARTNER_TITLE) },
   ];
 }
 

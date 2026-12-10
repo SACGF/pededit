@@ -9,7 +9,7 @@ async function openDetails(t) {
 
 export default {
   name: "nsgc-details",
-  about: "Person tab: a pregnancy's gestational age, LMP and how its sex was found, anyone's karyotype and VSC, a group symbol's number or n, a twin set's proven zygosity and adoption by a relative are drawn, saved and there after a reload (#112)",
+  about: "Person tab: a pregnancy's gestational age, LMP and how its sex was found, anyone's karyotype and VSC, a group symbol's number or n, a twin set's proven zygosity (also from both twins' menu and Person tab and one twin's menu, #279) and adoption by a relative are drawn, saved and there after a reload (#112)",
   async run(t) {
     const id = await t.openFixture("test-data/pedigrees/structure/cousin-couple.json");
 
@@ -76,6 +76,28 @@ export default {
     t.equal(await t.count('[data-assisted="social"]'), 1, "and its dashed line is drawn again");
     t.match(await t.text(t.person("z")), /20 wk[^]*female by US[^]*47,XY,\+21/, "and drawn again");
     t.match(await t.text(t.person("k2")), /VSC/, "VSC is drawn again");
+
+    // Proven zygosity from wherever the set is selected (#279): both twins'
+    // menu, the Person tab for the two, and one twin's own menu.
+    const proven = async () => twins(await t.pedigree())?.[0]?.proven ?? false;
+    const menuItem = async (on, text) => {
+      await t.rightClick(t.person(on));
+      await t.click(`[data-context-menu] button:text-is("${text}")`);
+      await t.sleep(200);
+    };
+    await t.click(t.person("s1"));
+    await t.holding("Shift", () => t.click(t.person("s2")));
+    await menuItem("s1", "Zygosity proven");
+    t.equal(await proven(), false, "both twins selected: their menu's Zygosity proven unticks it");
+    await t.click(`${PERSON} [data-testid="selection-twins-form"] input[aria-label="Zygosity proven"]`);
+    t.equal(await proven(), true, "and the Person tab for the two ticks it again");
+    await t.press("Escape");
+    await t.click(t.person("s2"));
+    await menuItem("s2", "Zygosity proven");
+    t.equal(await proven(), false, "one twin's own menu unticks it");
+    await menuItem("s2", "Zygosity proven");
+    t.equal(await proven(), true, "and ticks it");
+    t.equal(twins((await t.stored(id)).data), wantTwins, "the server holds the set as proven");
 
     // A group symbol (#277): k1 stands for several brothers. Typed on the Person tab; "1" is not a group.
     await t.click(t.person("k1"));

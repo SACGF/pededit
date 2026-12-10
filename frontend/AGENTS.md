@@ -495,17 +495,21 @@ lazy chunk loaded.
   the people differ on is mixed: a dash in a checkbox (`MixedCheckbox`),
   "Mixed" in a select (`MixedOption`, never a choice in the list), no sex
   pressed; a choice applies to everyone through the `...Many` store actions.
-  The counts are `batchStatus`, the same ones the batch menu reads. A flag
-  that applies to several goes in `FLAG_TABLE` and must be in the batch
+  The counts are `batchStatus`, the same ones the batch menu reads. A field
+  that applies to several goes in `FIELD_TABLE` and must be in the batch
   menu and on this form, or in `NOT_ON_BATCH_TAB` with its reason (a test
   in `actionInventory.test.ts` fails otherwise). With any condition defined
   the form has no plain Affected box or Carrier select, as conditions are
   recorded in their rows; the batch menu keeps "Mark N affected" for the
   plain flag. Clearing Presymptomatic uses `setPresymptomaticMany`, because
   `setCarrierStatusMany(ids, "none")` would also clear a carrier of the only
-  condition. What is one person's own is not on the form: name, dates, age,
-  onset, notes, evaluations, proband, pregnancy / loss, gender identity,
-  donor, surrogate, social parents.
+  condition. What is one person's own is not on the form, each with its
+  reason in `FIELD_TABLE`: name, dates, age, onset, notes, evaluations,
+  proband, pregnancy / loss and its fields, gender identity, VSC, karyotype,
+  group; nor are the relations donor, surrogate and social parents. Selected
+  siblings get the twin fields (`SelectionTwinsForm` in `panel/TwinsForm.tsx`)
+  and both partners the couple's (`CoupleBlock`), as one member's form has
+  them (`GROUP_TABLE`).
   "Conditions and tags" (`CONDITIONS_AND_TAGS`) is the user-facing name for
   what the tags dialog defines; "tag" stays the code's word. Every other
   user-facing word follows `claude/glossary.md` (#137).

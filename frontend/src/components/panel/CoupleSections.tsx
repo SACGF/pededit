@@ -10,6 +10,7 @@ import { referenceRelatedness } from "@/pedigree/referenceRelatedness";
 import { namedCoupleRelationship } from "@/pedigree/consanguinityLabel";
 import { capitalised } from "@/utils/text";
 import { CheckboxRow, Field, Hint, OptionSelect } from "./fields";
+import { actionAttrs } from "@/pedigree/actionInventory";
 import { CoupleMoreMenu } from "@/pedigree/nodes/MoreMenu";
 import { coupleConsanguinity } from "@/pedigree/consanguinity";
 import { raisedChildrenOf } from "@/pedigree/graph";
@@ -68,7 +69,7 @@ export function RelatednessSection({ individual }: { individual: Individual }) {
           const flagged = !!pedigree.partnerships.find(p => p.id === c.partnershipId)?.consanguineous;
           return (
             <div key={c.partnershipId} data-testid="couple-kinship">
-              <CheckboxRow
+              <CheckboxRow action="couple.consanguineous"
                 label={<>Consanguineous with {partner}</>}
                 className={`flex items-center gap-2 ${related ? "" : "cursor-pointer"}`}
                 title={related
@@ -123,7 +124,7 @@ function ConsanguinityLabelField({ partnershipId }: { partnershipId: string }) {
   const own = partnership.consanguinityLabel ?? "";
   const auto = !own.trim() && pedigree.canvasSettings?.relationshipLabels ? named : null;
   return (
-    <div className="pl-5 pt-1 space-y-1" data-testid="consanguinity-label">
+    <div className="pl-5 pt-1 space-y-1" data-testid="consanguinity-label" {...actionAttrs("couple.consanguinityLabel")}>
       <Input
         value={own}
         aria-label="Written above the double line"
@@ -173,8 +174,8 @@ export function PartnersForm({ individual }: { individual: Individual }) {
  * opens the couple's own menu (#243: swap sides, draw beside, remove
  * partnership, add children). The childless reason is free text, so it
  * stays a field here rather than a menu item. `consanguineous` adds the
- * double-line checkbox, for the selection panel, where the Relatedness
- * section that has it is not shown.
+ * double-line checkbox and the text above the line, for the selection
+ * panel, where the Relatedness section that has them is not shown.
  */
 export function CoupleBlock({ partnershipId, label, partner, fromId, consanguineous }: {
   partnershipId: string; label: string; partner: string; fromId?: string; consanguineous?: boolean;
@@ -191,7 +192,7 @@ export function CoupleBlock({ partnershipId, label, partner, fromId, consanguine
         <div className="text-gray-800 break-words min-w-0">{label}</div>
         <CoupleMoreMenu partnershipId={partnershipId} fromId={fromId} />
       </div>
-      <CheckboxRow
+      <CheckboxRow action="couple.ended"
         label={ENDED_LABEL}
         ariaLabel={`${ENDED_LABEL} with ${partner}`}
         title={ENDED_TITLE}
@@ -199,7 +200,7 @@ export function CoupleBlock({ partnershipId, label, partner, fromId, consanguine
         onChange={on => setPartnershipEnded(p.id, on)}
       />
       {related && (
-        <CheckboxRow
+        <CheckboxRow action="couple.consanguineous"
           label="Consanguineous"
           ariaLabel={`Consanguineous with ${partner}`}
           title={related.related ? "The pedigree shows they are related, so the couple line is double." : "Draws the couple line double."}
@@ -208,9 +209,10 @@ export function CoupleBlock({ partnershipId, label, partner, fromId, consanguine
           onChange={on => setPartnershipConsanguineous(p.id, on)}
         />
       )}
+      {related && (related.related || related.flagged) && <ConsanguinityLabelField partnershipId={p.id} />}
       {childless && (
         <Field inline label="No children">
-          <OptionSelect<ChildlessStatus>
+          <OptionSelect<ChildlessStatus> action="couple.childless"
             label={`Childless mark with ${partner}`}
             none="No mark"
             value={p.childless}
@@ -219,6 +221,7 @@ export function CoupleBlock({ partnershipId, label, partner, fromId, consanguine
           />
           {p.childless && (
             <Input
+              {...actionAttrs("couple.childlessReason")}
               value={p.childlessReason ?? ""}
               aria-label="Reason shown under the mark"
               onChange={e => setPartnershipChildlessReason(p.id, e.target.value)}

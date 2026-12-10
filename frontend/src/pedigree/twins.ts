@@ -60,6 +60,9 @@ export function twinSetProblem(pedigree: Pedigree, partnershipId: string, member
   return null;
 }
 
+/** The tooltip of every "Zygosity proven" control: the Person tab, the more menu and the menu for the selected set. */
+export const PROVEN_TITLE = "The zygosity was proven by a DNA test: a bold * at the twins' fork (NSGC)";
+
 /** True when a twin set's zygosity is drawn as proven: recorded so, and not unknown. */
 export function drawsProven(set: Pick<TwinSet, "zygosity" | "proven">): boolean {
   return !!set.proven && set.zygosity !== "unknown";

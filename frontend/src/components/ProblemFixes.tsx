@@ -45,7 +45,8 @@ export function ProblemFixes({ problem, all: given }: { problem: Problem; /** Ev
     );
   };
   return (
-    <span data-problem-fixes={problem.id}>
+    // A surface of its own: each fix is a rule's data handed to `applyFix`, not an inventory action.
+    <span data-problem-fixes={problem.id} data-surface="problemFix">
       {fixes.map((f, i) => (
         <span key={i}>
           {" "}

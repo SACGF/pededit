@@ -3,6 +3,7 @@ import { Label } from "@/components/ui/label";
 import { worstSeverity, type Problem, type ProblemField } from "@/pedigree/validation";
 import { ProblemIcon } from "@/components/ProblemsMenu";
 import { ProblemFixes } from "@/components/ProblemFixes";
+import { actionAttrs, type ControlAction } from "@/pedigree/actionInventory";
 
 // The parts of the side panel's forms that every section uses.
 
@@ -24,10 +25,10 @@ export const SELECT = "w-full min-w-0 h-7 border rounded px-1 text-xs bg-white f
  * control, for single-line controls, so each takes one row; a long
  * label wraps. Messages and warnings go under the control.
  */
-export function Field({ label, inline, children, ...problem }: { label: string; inline?: boolean; children: ReactNode } & ProblemProps) {
+export function Field({ label, inline, children, action, ...problem }: { label: string; inline?: boolean; children: ReactNode; action?: ControlAction } & ProblemProps) {
   if (inline) {
     return (
-      <div className="flex items-start gap-2">
+      <div className="flex items-start gap-2" {...actionAttrs(action)}>
         <Label className="w-[4.5rem] shrink-0 min-h-7 flex items-center text-xs leading-tight text-gray-600">{label}</Label>
         <div className="flex-1 min-w-0">
           <ProblemHighlight {...problem}>{children}</ProblemHighlight>
@@ -36,7 +37,7 @@ export function Field({ label, inline, children, ...problem }: { label: string; 
     );
   }
   return (
-    <div className="space-y-1">
+    <div className="space-y-1" {...actionAttrs(action)}>
       <Label className="text-xs text-gray-600">{label}</Label>
       <ProblemHighlight {...problem}>{children}</ProblemHighlight>
     </div>
@@ -99,8 +100,9 @@ export function MixedCheckbox({ mixed, ...props }: { mixed?: boolean } & InputHT
 }
 
 /** A checkbox with its text after it. `className` is the row's, for the few rows laid out differently. */
-export function CheckboxRow({ label, checked, mixed, onChange, name, ariaLabel, title, disabled, className = "flex items-center gap-2 cursor-pointer" }: {
+export function CheckboxRow({ label, checked, mixed, onChange, name, ariaLabel, title, disabled, action, className = "flex items-center gap-2 cursor-pointer" }: {
   label: ReactNode;
+  action: ControlAction;
   checked: boolean;
   /** Several people who differ (`MixedCheckbox`). */
   mixed?: boolean;
@@ -112,7 +114,7 @@ export function CheckboxRow({ label, checked, mixed, onChange, name, ariaLabel, 
   className?: string;
 }) {
   return (
-    <label className={className} title={title}>
+    <label className={className} title={title} {...actionAttrs(action)}>
       <MixedCheckbox
         mixed={mixed}
         name={name}
@@ -131,8 +133,9 @@ export function CheckboxRow({ label, checked, mixed, onChange, name, ariaLabel, 
  * A dropdown of one field's options, with a first option (`none`) that
  * clears the field: the empty choice is handed back as undefined.
  */
-export function OptionSelect<T extends string>({ value, onChange, label, options, none = "None", name, disabled, title, className = SELECT }: {
+export function OptionSelect<T extends string>({ value, onChange, label, options, none = "None", name, disabled, title, action, className = SELECT }: {
   value: T | undefined;
+  action: ControlAction;
   onChange: (value: T | undefined) => void;
   /** The aria-label. */
   label: string;
@@ -150,6 +153,7 @@ export function OptionSelect<T extends string>({ value, onChange, label, options
       aria-label={label}
       disabled={disabled}
       title={title}
+      {...actionAttrs(action)}
       onChange={e => onChange((e.target.value || undefined) as T | undefined)}
       className={className}
     >

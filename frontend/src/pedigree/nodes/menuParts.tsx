@@ -4,6 +4,7 @@ import type { Pedigree, Tag } from "@pedigree-editor/layout-engine";
 import { TagSwatchSvg } from "../chart/keySwatches";
 import { drawnPedigree } from "../collapse";
 import { CONDITIONS_AND_TAGS, conditionMode, isConditionTag } from "../conditions";
+import { actionAttrs, type ControlAction } from "../actionInventory";
 
 // The pieces the more menu, the couple items and the batch items are built from.
 
@@ -83,6 +84,7 @@ export function MenuGroup({ label, defaultOpen = false, children }: { label: str
       <button
         type="button"
         aria-expanded={open}
+        data-chrome=""
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center justify-between gap-1 px-2 py-1 rounded text-left text-[10px] text-gray-500 uppercase tracking-wide hover:bg-gray-100 transition-colors"
       >
@@ -97,6 +99,8 @@ export function MenuGroup({ label, defaultOpen = false, children }: { label: str
 
 interface MenuItemProps {
   onClick: () => void;
+  /** The inventory action the item performs, or "chrome" (`ControlAction`). */
+  action: ControlAction;
   children: ReactNode;
   active?: boolean;
   destructive?: boolean;
@@ -106,10 +110,11 @@ interface MenuItemProps {
   checked?: boolean;
 }
 
-export function MenuItem({ onClick, children, active, destructive, disabled, title, checked }: MenuItemProps) {
+export function MenuItem({ onClick, action, children, active, destructive, disabled, title, checked }: MenuItemProps) {
   return (
     <button
       onClick={onClick}
+      {...actionAttrs(action)}
       role={checked === undefined ? undefined : "menuitemcheckbox"}
       aria-checked={checked}
       disabled={disabled}

@@ -9,6 +9,7 @@ import { probandTitle } from "@/pedigree/proband";
 import { ADOPTION_OPTIONS } from "@/pedigree/adoption";
 import { GENDER_IDENTITY_OPTIONS, assignedAtBirthText, drawsGender } from "@/pedigree/gender";
 import { twinSetOf } from "@/pedigree/twins";
+import { actionAttrs } from "@/pedigree/actionInventory";
 import { ageText } from "@/pedigree/labels";
 import type { ProblemField } from "@/pedigree/validation";
 import {
@@ -48,7 +49,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Field inline label="Name">
+        <Field inline label="Name" action="person.name">
           <Input
             value={individual.name ?? ""}
             aria-label="Name"
@@ -63,6 +64,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           sex={individual.sex}
           atBirth={!!individual.genderIdentity && !individual.lifeStatus}
           onSex={sex => setSex(individual.id, sex)}
+          action="person.sex"
         />
 
         <div className="text-xs text-gray-600 space-y-1" data-testid="status">
@@ -72,7 +74,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
             <>
               {/* Same rule as A and the more menu. */}
               <ProblemHighlight {...problemsOn("affected")}>
-                <CheckboxRow
+                <CheckboxRow action="person.affected"
                   name="affected"
                   label="Affected"
                   checked={affectedControlOn(individual, pedigree)}
@@ -85,6 +87,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
               {/* One carrier status: the plain carrier, or the presymptomatic vertical line. */}
               <ProblemHighlight {...problemsOn("carrier")}>
                 <CarrierSelect
+                  action={["person.carrier", "person.presymptomatic"]}
                   status={carrierStatusOf(individual, pedigree)}
                   onChange={status => {
                     if (status === "carrier") setCarrier(individual.id, true);
@@ -104,8 +107,8 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
             </Hint>
           )}
           {/* Deceased alone means date unknown; a date of death ticks it, unticking clears the date. */}
-          <CheckboxRow name="deceased" label="Deceased" checked={!!individual.deceased} onChange={on => setDeceased(individual.id, on)} />
-          <CheckboxRow
+          <CheckboxRow action="person.deceased" name="deceased" label="Deceased" checked={!!individual.deceased} onChange={on => setDeceased(individual.id, on)} />
+          <CheckboxRow action="person.familyHistoryUnknown"
             name="familyHistoryUnknown"
             label="Family history not known"
             title="Draws a ? above the symbol (NSGC)"
@@ -113,7 +116,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
             onChange={on => setFamilyHistoryUnknown(individual.id, on)}
           />
           <div className="flex items-start gap-4">
-            <CheckboxRow
+            <CheckboxRow action="person.proband"
               name="proband"
               label="Proband"
               title={probandTitle(pedigree, individual)}
@@ -121,7 +124,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
               onChange={() => setProband(individual.id)}
             />
             <ProblemHighlight {...problemsOn("consultand")}>
-              <CheckboxRow
+              <CheckboxRow action="person.consultand"
                 name="consultand"
                 label="Consultand"
                 title="The person seeking counselling: an arrow without the P. A proband who is also the consultand keeps the P."
@@ -133,7 +136,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
         </div>
 
         {/* Text, not the browser date picker, so a year alone can be entered, as for death. */}
-        <Field inline label="Born" {...problemsOn("dob")}>
+        <Field inline label="Born" action="person.dob" {...problemsOn("dob")}>
           <Input
             value={individual.dob ?? ""}
             aria-label="Date of birth"
@@ -144,7 +147,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           />
         </Field>
 
-        <Field inline label="Died" {...problemsOn("dod")}>
+        <Field inline label="Died" action="person.dod" {...problemsOn("dod")}>
           <Input
             value={individual.dod ?? ""}
             aria-label="Date of death"
@@ -155,7 +158,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           />
         </Field>
 
-        <Field inline label="Age" {...problemsOn("age")}>
+        <Field inline label="Age" action="person.age" {...problemsOn("age")}>
           <Input
             value={individual.age ?? ""}
             onChange={e => updateIndividual(individual.id, { age: e.target.value || undefined })}
@@ -177,6 +180,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
         onConditionState={(tagId, state) => setConditionStatus(individual.id, tagId, state)}
         onToggleTag={(tagId, on) => setIndividualTag(individual.id, tagId, on)}
         onset={{ of: tagId => individual.tagOnset?.[tagId] ?? "", set: (tagId, value) => setOnset(individual.id, tagId, value) }}
+        actions={{ condition: "person.condition", tag: "person.tag" }}
         onManageTags={onManageTags}
       />
 
@@ -186,6 +190,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
         <textarea
           value={individual.notes ?? ""}
           aria-label="Notes"
+          {...actionAttrs("person.notes")}
           onChange={e => updateIndividual(individual.id, { notes: e.target.value })}
           className="w-full border rounded px-2 py-1 text-sm resize-y h-14 focus:outline-hidden focus:ring-1 focus:ring-black"
           placeholder="Notes"
@@ -195,6 +200,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           <button
             type="button"
             data-testid="more-details"
+            data-chrome=""
             onClick={() => setDetailsOpen(true)}
             className="flex items-center gap-1 text-left text-xs text-gray-500 hover:text-black"
           >
@@ -203,7 +209,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           </button>
         ) : (<>
         <Field inline label="Pregnancy / loss" {...problemsOn("lifeStatus")}>
-          <OptionSelect<LifeStatus>
+          <OptionSelect<LifeStatus> action="person.lifeStatus"
             label="Pregnancy / loss"
             value={individual.lifeStatus}
             options={LIFE_STATUS_OPTIONS}
@@ -215,7 +221,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
         </Field>
         {individual.lifeStatus && <PregnancyFields individual={individual} />}
 
-        <Field inline label="Karyotype">
+        <Field inline label="Karyotype" action="person.karyotype">
           <Input
             value={individual.karyotype ?? ""}
             aria-label="Karyotype"
@@ -226,12 +232,12 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           />
         </Field>
 
-        <Field inline label="Group" {...problemsOn("groupSize")}>
+        <Field inline label="Group" action="person.groupSize" {...problemsOn("groupSize")}>
           <GroupSizeInput key={individual.id} individual={individual} />
         </Field>
 
         <Field inline label="Adoption">
-          <OptionSelect<Adoption> label="Adoption" value={individual.adopted} options={ADOPTION_OPTIONS} onChange={v => setAdopted(individual.id, v)} />
+          <OptionSelect<Adoption> action="person.adoption" label="Adoption" value={individual.adopted} options={ADOPTION_OPTIONS} onChange={v => setAdopted(individual.id, v)} />
           {individual.adopted === "in" && (
             <Hint>Brackets round the symbol, dashed line to the adoptive parents.</Hint>
           )}
@@ -242,7 +248,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
 
         {!individual.lifeStatus && (
           <Field inline label="Gender identity">
-            <OptionSelect<GenderIdentity>
+            <OptionSelect<GenderIdentity> action="person.genderIdentity"
               name="genderIdentity"
               label="Gender identity"
               none="Not recorded"
@@ -261,7 +267,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           </Field>
         )}
 
-        <CheckboxRow
+        <CheckboxRow action="person.vsc"
           name="vsc"
           label="Variation in sex characteristics (VSC)"
           title="Writes VSC under the symbol, which shows gender as for anyone (NSGC 2022). Record a karyotype or a condition too if known."
@@ -290,7 +296,7 @@ function PregnancyFields({ individual }: { individual: Individual }) {
   const sexKnown = individual.sex === "male" || individual.sex === "female";
   return (
     <>
-      <Field inline label="Gestational age">
+      <Field inline label="Gestational age" action="person.gestationalAge">
         <Input
           value={individual.gestationalAge ?? ""}
           aria-label="Gestational age"
@@ -301,7 +307,7 @@ function PregnancyFields({ individual }: { individual: Individual }) {
         />
       </Field>
       {individual.lifeStatus === "pregnancy" && (
-        <Field inline label="LMP">
+        <Field inline label="LMP" action="person.lmp">
           <Input
             value={individual.lmp ?? ""}
             aria-label="Last menstrual period"
@@ -314,7 +320,7 @@ function PregnancyFields({ individual }: { individual: Individual }) {
       )}
       {sexKnown && (
         <Field inline label="Sex found by">
-          <OptionSelect<FetalSexMethod>
+          <OptionSelect<FetalSexMethod> action="person.fetalSexBy"
             label="Sex found by"
             none="Not recorded"
             value={individual.fetalSexBy}
@@ -401,7 +407,7 @@ function PlainStatusForm({ individual, problemsOn }: { individual: Individual; p
       <ProblemHighlight {...problemsOn("conditions")}>
         <div className="space-y-1" data-testid="plain-status">
           <ProblemHighlight {...problemsOn("affected")}>
-            <CheckboxRow
+            <CheckboxRow action="person.affected"
               name="plainAffected"
               label={<>Affected {CONDITION_NOT_RECORDED}</>}
               className={`flex items-center gap-2 ${covered ? "text-gray-400" : "cursor-pointer"}`}
@@ -416,12 +422,12 @@ function PlainStatusForm({ individual, problemsOn }: { individual: Individual; p
           </ProblemHighlight>
           {ownOnset && <OnsetInput value={individual.onset} onChange={v => setOnset(individual.id, null, v)} />}
           {plainCarrier(individual, pedigree) && (
-            <CheckboxRow name="plainCarrier" label={<>Carrier {CONDITION_NOT_RECORDED}</>} checked onChange={() => setCarrier(individual.id, false)} />
+            <CheckboxRow action="person.carrier" name="plainCarrier" label={<>Carrier {CONDITION_NOT_RECORDED}</>} checked onChange={() => setCarrier(individual.id, false)} />
           )}
         </div>
       </ProblemHighlight>
       <ProblemHighlight {...problemsOn("presymptomatic")}>
-        <CheckboxRow
+        <CheckboxRow action="person.presymptomatic"
           name="presymptomatic"
           label="Presymptomatic (vertical line)"
           title={PRESYMPTOMATIC_TITLE}
@@ -436,7 +442,7 @@ function PlainStatusForm({ individual, problemsOn }: { individual: Individual; p
 /** Age of onset of the affected status, under the Affected box. */
 function OnsetInput({ value, onChange }: { value: string | undefined; onChange: (value: string) => void }) {
   return (
-    <div className="flex items-center gap-2 pl-5">
+    <div className="flex items-center gap-2 pl-5" {...actionAttrs("person.onset")}>
       <span className="shrink-0">Age of onset</span>
       <Input
         value={value ?? ""}
