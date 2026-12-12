@@ -41,9 +41,10 @@ const DialogContent = React.forwardRef<
       )}
       {...props}
     >
-      {/* The body scrolls inside a fixed frame so the close button stays in view. */}
-      <div className="grid gap-4 overflow-y-auto p-6 min-h-0">{children}</div>
-      <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+      {/* The body scrolls inside a fixed frame so the close button stays in
+          view; DialogHeader sticks to its top as a title bar. */}
+      <div className="grid gap-4 overflow-y-auto px-6 pb-6 min-h-0">{children}</div>
+      <DialogPrimitive.Close className="absolute right-4 top-4 z-20 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>
@@ -58,7 +59,7 @@ const DialogHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col space-y-1.5 text-center sm:text-left",
+      "sticky top-0 z-10 -mx-6 flex flex-col space-y-1.5 border-b bg-background px-6 pb-3 pr-12 pt-6 text-center sm:text-left",
       className
     )}
     {...props}
