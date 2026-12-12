@@ -12,6 +12,7 @@ import { exportSvg } from "../../svg/svgExporter";
 import { exportPed, importPed } from "../../ped";
 import { encodeShareFragment } from "../../share/encode";
 import { JSON_FORMAT, JSON_VERSION } from "../../json/types";
+import { withCredit } from "../render";
 
 /*
  * The render API's program (#38) is built here, as `npm -w frontend run
@@ -75,6 +76,21 @@ describe("the render program (#38)", () => {
     expect(fromLink.stdout).toBe(appSvg(p, "Linked family"));
     expect(fromFile.code, fromFile.stderr).toBe(0);
     expect(fromFile.stdout).toBe(appSvg(p, "Filed family", { compact: true }));
+  });
+
+  it("adds the credit line under the figure only when asked", async () => {
+    const p = example("three-generations").data;
+    const fragment = await encodeShareFragment(p, "Linked family");
+    const out = await run("data-svg", fragment.slice("data=".length), { credit: "Hosted on <pededit.com>" });
+    expect(out.code, out.stderr).toBe(0);
+    const plain = appSvg(p, "Linked family");
+    expect(out.stdout).toBe(withCredit(plain, "Hosted on <pededit.com>"));
+    const size = (svg: string) => /^<svg[^>]*?width="([\d.]+)" height="([\d.]+)"/.exec(svg)!.slice(1).map(Number);
+    const [w, h] = size(plain);
+    expect(size(out.stdout)).toEqual([w, h! + 16]);
+    expect(out.stdout).toContain(`viewBox="0 0 ${w} ${h! + 16}"`);
+    expect(out.stdout).toContain(`<rect width="${w}" height="${h! + 16}" fill="white"/>`);
+    expect(out.stdout).toMatch(/<text class="credit"[^>]*>Hosted on &lt;pededit\.com&gt;<\/text>\n<\/svg>$/);
   });
 
   it("draws a PED family, de-identified when asked, as the app draws the import", async () => {

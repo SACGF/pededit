@@ -253,6 +253,8 @@ The SVG calls take these query parameters, as the editor's export dialog offers 
 - `compact=true`: rows and people closer together.
 - `keyPosition=top-left`, `top-right`, `bottom-left` or `bottom-right`: the corner for the key. Left out, the corner that makes the figure grow least.
 
+The figures the two `GET` calls serve end with a small grey line, "Hosted on pededit.com", in a band added under the drawing: those are the figures that end up in other people's pages, in exchange for drawing them. The editor's exports and `POST render-svg` have no such line.
+
 A PED file is read as the editor reads it ("PED import" in the editor; the 6-column PLINK layout and the headed R layout). A file with errors is answered `400` with `{"detail": ..., "issues": [{"severity", "code", "message", "lines"}]}`; refused JSON has `path` in place of `lines`.
 
 ### The `data` parameter
@@ -289,7 +291,37 @@ https://pededit.com/api/pedigrees/render-svg/?data=H4sIAAAAAAAAA5VSTWsbMRD9K-adZ
 
 and the same `data` after `https://pededit.com/shared#data=` opens it read-only in the editor. A family of five takes about 0.4 KB and one of a hundred about 4.5 KB. pededit.com takes URLs up to about 8 KB; post the JSON to `render-svg` for a pedigree larger than that.
 
-Unlike a read-only link, where the pedigree is after `#` and never leaves the browser, `?data=` is sent to the server, so the whole pedigree is in the address the server's request logs keep (14 days on pededit.com), and in the logs and caches of anything between. Post the JSON to `render-svg` instead to keep it out of them, and leave names and dates out of a pedigree drawn this way.
+Unlike a read-only link, where the pedigree is after `#` and never leaves the browser, `?data=` is sent to the server, so the whole pedigree is in the address the server's request logs keep (14 days on pededit.com), and in the logs and caches of anything between. Post the JSON to `render-svg` instead to keep it out of them ("Showing a pedigree in a web page" below), and leave names and dates out of a pedigree drawn this way.
+
+### Showing a pedigree in a web page
+
+A page on any site can post a pedigree to `render-svg` and show the figure, so the pedigree never goes in a URL. Paste a downloaded PedEdit file's JSON in for `pedigree`:
+
+```html
+<div id="pedigree"></div>
+<script>
+  const pedigree = { /* a downloaded PedEdit file */ };
+  fetch("https://pededit.com/api/pedigrees/render-svg/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(pedigree),
+  })
+    .then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
+    .then((svg) => {
+      const img = new Image();
+      img.src = URL.createObjectURL(svg);
+      document.getElementById("pedigree").append(img);
+    });
+</script>
+```
+
+For PED, send the text as the body with `"Content-Type": "text/plain"`. The figure goes in an `<img>`, so nothing in it can run as script on the page. Three things to know:
+
+- The pedigree is in the page, for anyone who views its source to read: leave names and dates out, or add `?deidentify=true` to the URL.
+- The figure is drawn again on every visit and counts against the per-address rate limit ("Errors and limits"). For a page many people visit, download the SVG once from the editor and put it on the page as a plain image.
+- It needs JavaScript, so it does not work in a Markdown file, most wikis or an email. Use `GET ?data=` there.
+
+`render-svg` answers pages on any site (CORS); the rest of the API answers only the site's own pages.
 
 ### Errors and limits
 

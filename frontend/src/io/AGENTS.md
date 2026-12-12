@@ -211,7 +211,9 @@ in `io/__tests__/` (parser, validator, converter, exporter, roundtrip).
   figure is `exportSvg` with the options the export dialog passes
   (`chartTitle`, none when de-identified), so the server draws what the
   app exports; add a figure option here and in `_figure_options`
-  (`backend/api/views.py`) together.
+  (`backend/api/views.py`) together. The one addition is `credit`, a line
+  `withCredit` puts in a band under the figure, which the server asks for
+  on its GET calls only.
 - `cli.ts` is the program Django runs (`backend/api/render.py`): mode and
   options in argv, input on stdin, answer on stdout, exit 3 with
   `{error, issues}` for input refused. It never writes an error's message,

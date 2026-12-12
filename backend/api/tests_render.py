@@ -214,6 +214,39 @@ class RenderEndpointTests(FakeRendererCase):
         self.assertNotIn("Wilhelmina", "\n".join(logs.output))
 
 
+class RenderCorsTests(FakeRendererCase):
+    """render-svg answers any site's page, so the docs' snippet works from
+    anywhere; the rest of the API keeps to `cors_allowed_origins`."""
+
+    ORIGIN = "https://clinic.example.org"
+
+    def test_any_origin_may_post_to_render_svg(self):
+        preflight = self.client.options(
+            "/api/pedigrees/render-svg/",
+            HTTP_ORIGIN=self.ORIGIN,
+            HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST",
+            HTTP_ACCESS_CONTROL_REQUEST_HEADERS="content-type",
+        )
+        self.assertEqual(preflight.status_code, 200)
+        self.assertEqual(preflight["Access-Control-Allow-Origin"], self.ORIGIN)
+        self.assertIn("POST", preflight["Access-Control-Allow-Methods"])
+        self.assertIn("content-type", preflight["Access-Control-Allow-Headers"])
+        resp = self.client.post(
+            "/api/pedigrees/render-svg/", json.dumps(DATA), content_type="application/json", HTTP_ORIGIN=self.ORIGIN,
+        )
+        self.assertEqual(resp["Access-Control-Allow-Origin"], self.ORIGIN)
+        self.assertNotIn("Access-Control-Allow-Credentials", resp)
+        # An error is readable too, so the page can say what went wrong.
+        resp = self.client.get("/api/pedigrees/render-svg/", HTTP_ORIGIN=self.ORIGIN)
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp["Access-Control-Allow-Origin"], self.ORIGIN)
+
+    def test_the_rest_of_the_api_keeps_its_origins(self):
+        for path in ("/api/pedigrees/", "/api/pedigrees/from-ped/", f"/api/pedigrees/{self.stored()}/svg/"):
+            resp = self.client.options(path, HTTP_ORIGIN=self.ORIGIN, HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST")
+            self.assertNotIn("Access-Control-Allow-Origin", resp, path)
+
+
 class FromPedTests(FakeRendererCase):
     """POST /api/pedigrees/from-ped/ follows create's rules."""
 
@@ -309,6 +342,19 @@ class RealRendererTests(APITestCase):
         self.assertIn("Clinic F2", svg)
         self.assertIn(">z<", svg)
         self.assertNotIn(">c<", svg)
+
+    def test_get_figures_carry_the_credit_and_posted_ones_do_not(self):
+        envelope = {"format": "pededit-pedigree", "version": 1, "title": "Smith family", "pedigree": DATA}
+        posted = self.client.post("/api/pedigrees/render-svg/", envelope, format="json").content.decode()
+        self.assertNotIn("Hosted on", posted)
+        pid = self.client.post("/api/pedigrees/", {"title": "Stored family", "data": DATA}, format="json").json()["id"]
+        for url in ("/api/pedigrees/render-svg/?data=" + _doc_data(), f"/api/pedigrees/{pid}/svg/"):
+            svg = self.client.get(url).content.decode()
+            self.assertIn('class="credit"', svg, url)
+            self.assertIn(">Hosted on testserver<", svg, url)
+        with override_settings(RENDER_CREDIT="Drawn by <Clinic> & co"):
+            svg = self.client.get(f"/api/pedigrees/{pid}/svg/").content.decode()
+        self.assertIn(">Drawn by &lt;Clinic&gt; &amp; co<", svg)
 
     def test_bad_ped_is_400_with_its_issues(self):
         resp = self.client.post("/api/pedigrees/render-svg/", "a b\nc d e\n", content_type="text/plain")

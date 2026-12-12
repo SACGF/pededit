@@ -102,6 +102,9 @@ RENDER_TIMEOUT_SECONDS   = _cfg.get("render_timeout_seconds", 10)
 # Request bodies (PED or JSON) and the ?data= parameter. Nginx's default
 # client_max_body_size is 1m too.
 RENDER_MAX_INPUT_BYTES   = _cfg.get("render_max_input_bytes", 1_000_000)
+# The small line under the figures the GET calls serve, which end up in other
+# people's pages. Left out: "Hosted on <the site's host name>".
+RENDER_CREDIT            = _cfg.get("render_credit")
 
 # ── Error reporting (peded/error_reporting.py, #49) ──────────────────────────
 # Off without a token, and whenever debug is on. rollbar_access_token is the

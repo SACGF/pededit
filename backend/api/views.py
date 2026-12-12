@@ -109,6 +109,11 @@ def _figure_options(request):
     return options
 
 
+def _credit(request):
+    """The line under a figure a GET call serves (`RenderOptions.credit`)."""
+    return settings.RENDER_CREDIT or f"Hosted on {request.get_host().split(':')[0]}"
+
+
 def _too_large():
     return Response(
         {"detail": f"The input is larger than {settings.RENDER_MAX_INPUT_BYTES} bytes."},
@@ -205,7 +210,7 @@ class PedigreeViewSet(viewsets.ModelViewSet):
     def svg(self, request, pk=None):
         """The figure of a stored pedigree, as the editor's SVG export draws it."""
         pedigree = self.get_object()
-        options = _figure_options(request)
+        options = {**_figure_options(request), "credit": _credit(request)}
         # The same pedigree, options and code draw the same figure.
         tag = hashlib.sha256(
             json.dumps([str(pedigree.pk), pedigree.updated.isoformat(), VERSION, options]).encode()
@@ -237,6 +242,7 @@ class PedigreeViewSet(viewsets.ModelViewSet):
                 return Response({"detail": "The data parameter is missing."}, status=status.HTTP_400_BAD_REQUEST)
             if len(data) > settings.RENDER_MAX_INPUT_BYTES:
                 return _too_large()
+            options["credit"] = _credit(request)
             body, error = _run("data-svg", data.encode(), options)
             # The figure depends on the URL alone until the drawing code changes.
             return error or _svg(body, "public, max-age=86400")

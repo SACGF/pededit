@@ -268,7 +268,7 @@ sudo journalctl -u pededit -f
 printf '1 1 0 0 1 1\n' | sudo -u pededit node /opt/pededit/frontend/dist-render/render.mjs ped-svg | head -c 100
 ```
 
-`deploy.sh` runs the same check after each build and warns if it fails. Optional keys in `/etc/pededit/pededit.json`: `"render_node"` (the Node binary, default `node` on the service's `PATH`, which is `/usr/bin` for NodeSource's package), `"render_script"` (default the path above), `"render_timeout_seconds"` (default 10, answered 504 past it) and `"render_max_input_bytes"` (default 1000000, answered 413 over it; Nginx's default `client_max_body_size` is also 1 MB). A figure drawn from `?data=` carries the pedigree in the URL, so `deploy/gunicorn.conf.py` raises Gunicorn's request line limit to 8190 bytes, the most it allows and the size of Nginx's default header buffer.
+`deploy.sh` runs the same check after each build and warns if it fails. Optional keys in `/etc/pededit/pededit.json`: `"render_node"` (the Node binary, default `node` on the service's `PATH`, which is `/usr/bin` for NodeSource's package), `"render_script"` (default the path above), `"render_timeout_seconds"` (default 10, answered 504 past it), `"render_max_input_bytes"` (default 1000000, answered 413 over it; Nginx's default `client_max_body_size` is also 1 MB) and `"render_credit"` (the small line under the figures the GET calls serve, default "Hosted on" and the site's host name). A figure drawn from `?data=` carries the pedigree in the URL, so `deploy/gunicorn.conf.py` raises Gunicorn's request line limit to 8190 bytes, the most it allows and the size of Nginx's default header buffer.
 
 ### How many workers?
 

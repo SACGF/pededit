@@ -23,7 +23,8 @@ allowed_hosts, debug, google_client_id, github_client_id,
 github_client_secret, and the production keys https, hsts_seconds,
 hsts_include_subdomains, throttle_rates, num_proxies, health_disk_paths,
 health_disk_min_free_mb, rollbar_access_token, rollbar_environment,
-render_node, render_script, render_timeout_seconds, render_max_input_bytes;
+render_node, render_script, render_timeout_seconds, render_max_input_bytes,
+render_credit;
 `deploy.sh` reads rollbar_client_access_token for the frontend build). The
 file must exist or Django will not start. A SQLite `database_url` is fine for
 local dev. With no `DJANGO_SECRET_KEY` and no secret_key the secret key is
@@ -165,6 +166,12 @@ pedigree refused.
   access, limits and failures without Node; `RealRendererTests` run the
   built program and skip when it is missing (`npm run check` builds it
   first). The docs' `?data=` example and Python recipe are run there too.
+- The two GET figures carry a credit line (`_credit` in `views.py`,
+  `render_credit` or "Hosted on <host>"); POST figures do not.
+- `render-svg` answers any origin (CORS), through django-cors-headers'
+  `check_request_enabled` signal in `api/apps.py`, so a page on any site
+  can post a pedigree to it. The rest of the API keeps to
+  `cors_allowed_origins`; `RenderCorsTests` pins both.
 - Answers ignore `Accept` (`_IgnoreAccept`): an `<img>` asks for images,
   and errors are JSON whatever was asked. SVG answers carry a
   `Content-Security-Policy` that allows no scripts, since a figure opened

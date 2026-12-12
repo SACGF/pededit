@@ -4,6 +4,7 @@ import { importJson } from "../json/importer";
 import { readStoredPedigree } from "../json/stored";
 import { decodeShareFragment } from "../share/encode";
 import { exportSvg } from "../svg/svgExporter";
+import { escapeXml } from "../svg/ushape/constants";
 import type { KeyPosition } from "../svg/types";
 import { chartTitle } from "../../pedigree/labels";
 import { restoreSavedLayout } from "../../pedigree/savedLayout";
@@ -39,6 +40,13 @@ export interface RenderOptions {
   title?: string;
   /** PED only: the family (FID) to draw. Default: the first in the file. */
   family?: string;
+  /**
+   * A line of small grey text under the figure, such as "Hosted on
+   * pededit.com". The server adds it to the figures its GET calls serve,
+   * which end up in other people's pages; the editor's exports and the
+   * POST call have none.
+   */
+  credit?: string;
 }
 
 /** An issue to hand back to the caller: its own data, never logged. */
@@ -54,14 +62,39 @@ export type RenderOutcome =
   | { ok: true; contentType: "image/svg+xml" | "application/json"; body: string }
   | { ok: false; error: string; issues?: RenderIssue[] };
 
+/** The credit line's font size, its band's height under the figure, and its colour. */
+const CREDIT_FONT_SIZE = 9;
+const CREDIT_BAND = 16;
+const CREDIT_FILL = "#767676";
+
+/**
+ * The figure with a band added at the bottom holding `credit`, right aligned
+ * with the drawing's margin. The band is below everything drawn, so it never
+ * crosses the chart or the key.
+ */
+export function withCredit(svg: string, credit: string): string {
+  const size = /^<svg[^>]*?width="(\d+(?:\.\d+)?)" height="(\d+(?:\.\d+)?)"/.exec(svg);
+  if (!size) return svg;
+  const width = Number(size[1]);
+  const height = Number(size[2]);
+  const grown = height + CREDIT_BAND;
+  const text = `<text class="credit" x="${width - CREDIT_FONT_SIZE}" y="${grown - CREDIT_FONT_SIZE / 2 - 2}" text-anchor="end" font-family="sans-serif" font-size="${CREDIT_FONT_SIZE}" fill="${CREDIT_FILL}">${escapeXml(credit)}</text>`;
+  return svg
+    .replace(`width="${size[1]}" height="${size[2]}"`, `width="${size[1]}" height="${grown}"`)
+    .replace(`viewBox="0 0 ${size[1]} ${size[2]}"`, `viewBox="0 0 ${size[1]} ${grown}"`)
+    .replace(`<rect width="${size[1]}" height="${size[2]}" fill="white"/>`, `<rect width="${size[1]}" height="${grown}" fill="white"/>`)
+    .replace(/<\/svg>\s*$/, `${text}\n</svg>`);
+}
+
 /** The figure, drawn as the export dialog draws it. A de-identified figure has no title. */
 function figure(pedigree: Pedigree, name: string | null | undefined, options: RenderOptions): RenderOutcome {
-  const svg = exportSvg(pedigree, {
+  const drawn = exportSvg(pedigree, {
     deidentify: options.deidentify,
     compact: options.compact,
     title: options.deidentify ? undefined : chartTitle(pedigree, name) || undefined,
     ...(options.keyPosition ? { keyPosition: options.keyPosition } : {}),
   });
+  const svg = options.credit ? withCredit(drawn, options.credit) : drawn;
   return { ok: true, contentType: "image/svg+xml", body: svg };
 }
 

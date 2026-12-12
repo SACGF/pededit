@@ -157,6 +157,7 @@ RENDER_NODE            = _secrets.RENDER_NODE
 RENDER_SCRIPT          = _secrets.RENDER_SCRIPT
 RENDER_TIMEOUT_SECONDS = _secrets.RENDER_TIMEOUT_SECONDS
 RENDER_MAX_INPUT_BYTES = _secrets.RENDER_MAX_INPUT_BYTES
+RENDER_CREDIT          = _secrets.RENDER_CREDIT
 
 # ── HTTPS: redirect, secure cookies, HSTS (#47) ──────────────────────────────
 # Nothing is set unless the site config says "https": true.
