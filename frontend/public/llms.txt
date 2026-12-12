@@ -31,6 +31,7 @@ Family histories are health information. Leave out names, dates of birth and oth
 - [How to draw a pedigree](https://pededit.com/guides/how-to-draw-a-pedigree): a three-generation pedigree step by step
 - [Consanguinity in a pedigree](https://pededit.com/guides/consanguinity): the double line, and kinship and inbreeding coefficients for common relationships
 - [Practice families for teaching](https://pededit.com/guides/practice-families): family histories to draw, with the answers
+- [Putting a pedigree in a web page](https://pededit.com/guides/pedigree-in-a-web-page): an image link made from a read-only link, or a JavaScript snippet that posts the pedigree
 
 ## Examples
 

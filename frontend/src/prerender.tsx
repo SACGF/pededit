@@ -32,7 +32,7 @@ export const PRERENDERED_PAGES: PrerenderedPage[] = [
   {
     path: "/guides",
     file: "guides.html",
-    head: { title: "Pedigree guides | PedEdit", description: "Short guides to drawing clinical pedigrees with the standard NSGC symbols: a symbols cheat sheet, how to draw a pedigree, consanguinity, and practice families." },
+    head: { title: "Pedigree guides | PedEdit", description: "Short guides to drawing clinical pedigrees with the standard NSGC symbols: a symbols cheat sheet, how to draw a pedigree, consanguinity, practice families, and putting a pedigree in a web page." },
     mustContain: "Pedigree guides",
   },
   {

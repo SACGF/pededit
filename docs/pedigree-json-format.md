@@ -295,6 +295,8 @@ Unlike a read-only link, where the pedigree is after `#` and never leaves the br
 
 ### Showing a pedigree in a web page
 
+The guide [Putting a pedigree in a web page](https://pededit.com/guides/pedigree-in-a-web-page) shows both ways for people who are not programmers.
+
 A page on any site can post a pedigree to `render-svg` and show the figure, so the pedigree never goes in a URL. Paste a downloaded PedEdit file's JSON in for `pedigree`:
 
 ```html

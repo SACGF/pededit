@@ -7,6 +7,10 @@ import { lintExport } from "../../io/svg/exportLint";
 import { PRACTICE_FAMILIES } from "../../data/practiceFamilies";
 import { exampleBySlug } from "../../data/examples";
 import { findProblems } from "../../pedigree/validation";
+import { EXAMPLE_DATA } from "../WebPageGuide";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { decodeShareFragment } from "../../io/share/encode";
 
 describe("consanguinity guide", () => {
   it("prints the textbook kinship coefficients", () => {
@@ -51,5 +55,14 @@ describe("practice families", () => {
     for (const f of PRACTICE_FAMILIES) {
       expect(findProblems(exampleBySlug(f.slug)!.data).map(p => p.message), f.slug).toEqual([]);
     }
+  });
+});
+
+describe("web page guide", () => {
+  it("shows the docs' worked example, which still decodes", async () => {
+    const docs = readFileSync(resolve(__dirname, "../../../../docs/pedigree-json-format.md"), "utf-8");
+    expect(docs).toContain(`render-svg/?data=${EXAMPLE_DATA}`);
+    const decoded = await decodeShareFragment(`data=${EXAMPLE_DATA}`);
+    expect(decoded.ok).toBe(true);
   });
 });

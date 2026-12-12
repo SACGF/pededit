@@ -6,12 +6,14 @@ import { SymbolsGuide } from "../guides/SymbolsGuide";
 import { HowToDrawGuide } from "../guides/HowToDrawGuide";
 import { ConsanguinityGuide } from "../guides/ConsanguinityGuide";
 import { PracticeFamiliesGuide } from "../guides/PracticeFamiliesGuide";
+import { WebPageGuide } from "../guides/WebPageGuide";
 
 const BODIES: Record<string, ReactNode> = {
   "pedigree-symbols": <SymbolsGuide />,
   "how-to-draw-a-pedigree": <HowToDrawGuide />,
   "consanguinity": <ConsanguinityGuide />,
   "practice-families": <PracticeFamiliesGuide />,
+  "pedigree-in-a-web-page": <WebPageGuide />,
 };
 
 /** /guides/<slug>: one of the static guides (#202). */

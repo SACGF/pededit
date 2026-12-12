@@ -51,7 +51,7 @@ describe("prerendered guides", () => {
     for (const page of prerender.PRERENDERED_PAGES) {
       const html = prerender.renderPage(page.path);
       expect(unmark(html), page.path).toContain(page.mustContain);
-      if (page.path.startsWith("/guides/")) expect(html, page.path).toContain('src="data:image/svg+xml');
+      if (page.path.startsWith("/guides/")) expect(html, page.path).toMatch(/src="(data:image\/svg\+xml|\/api\/pedigrees\/render-svg\/)/);
     }
   });
 

@@ -33,6 +33,11 @@ export const GUIDES: GuideInfo[] = [
     title: "Practice families for teaching",
     description: "Family histories to draw as a pedigree, each with the drawn answer and what to check: breast and ovarian cancer, cystic fibrosis with first cousin parents, Duchenne muscular dystrophy, and twins and pregnancies.",
   },
+  {
+    slug: "pedigree-in-a-web-page",
+    title: "Putting a pedigree in a web page",
+    description: "Showing a pedigree drawn by PedEdit as an image in a web page, wiki, README or slide: an image link made from a read-only link, or a few lines of JavaScript that keep the pedigree out of the link.",
+  },
 ];
 
 export const guidePath = (slug: string) => `/guides/${slug}`;
