@@ -99,6 +99,11 @@ export function WebPageGuide() {
         only the figure.
       </P>
       <P>
+        Anyone with the link can see the image, so publish it de-identified. A figure with names in it is published
+        only once you tick that the family agreed to it being public. Search engines are asked not to list the image,
+        but a page that shows it can still be found.
+      </P>
+      <P>
         Each pedigree has one published image. <strong>Update image</strong> redraws it from the pedigree as it is now, at the same link, so a page that
         shows it shows the new version within a few minutes. <strong>Unpublish</strong> takes it away, as deleting
         the pedigree or your account does.

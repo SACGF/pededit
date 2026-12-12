@@ -206,6 +206,15 @@ def _publish_request(data):
             raise ValidationError({flag: ["Must be true or false."]})
         if value:
             options[flag] = True
+    # A published image is public to anyone with the link: one with names in
+    # it needs the user to say the family agreed to that.
+    consent = data.get("identifiedConsent", False)
+    if not isinstance(consent, bool):
+        raise ValidationError({"identifiedConsent": ["Must be true or false."]})
+    if not options.get("deidentified") and not consent:
+        raise ValidationError({"identifiedConsent": [
+            "An image that is not de-identified is public with names. De-identify it, or confirm the family agreed (identifiedConsent)."
+        ]})
     position = data.get("keyPosition")
     if position is not None:
         if position not in KEY_POSITIONS:
@@ -225,7 +234,7 @@ def _publish_request(data):
 @require_GET
 def published_image(request, token, ext):
     """GET /api/images/<token>.<svg|png>: a published image (#280), for
-    anyone with the link. Answers for five minutes from caches, so an update
+    anyone with the link, but not for search engines. Answers for five minutes from caches, so an update
     shows soon at the same link."""
     image = get_object_or_404(PublishedImage, token=token)
     if image.format != ext:
@@ -234,6 +243,8 @@ def published_image(request, token, ext):
     response["Cache-Control"] = "public, max-age=300"
     response["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'"
     response["X-Content-Type-Options"] = "nosniff"
+    # Embedded in a public page, the image is still not listed by search engines on its own.
+    response["X-Robots-Tag"] = "noindex"
     return response
 
 

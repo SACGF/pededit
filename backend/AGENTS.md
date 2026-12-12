@@ -175,7 +175,11 @@ pedigree refused.
   server draws what it stores from the pedigree the browser sends
   (`json-svg` / `json-png`), never from an uploaded image, so nobody can
   host arbitrary pictures. `usage_stats` counts them, with the most by one
-  user, to spot misuse.
+  user, to spot misuse. A publish without `deidentified` needs
+  `identifiedConsent` (the family agreed to a public image with names);
+  the server cannot check that the pedigree really is de-identified, only
+  that the client said which it is. Images are served `X-Robots-Tag:
+  noindex`.
 - `render-svg` answers any origin (CORS), through django-cors-headers'
   `check_request_enabled` signal in `api/apps.py`, so a page on any site
   can post a pedigree to it. The rest of the API keeps to

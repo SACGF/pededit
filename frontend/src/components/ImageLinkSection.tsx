@@ -47,6 +47,10 @@ export function ImageLinkSection({ request, unavailable, format, pngDpi, deident
   const [published, setPublished] = useState<Published>({ state: "loading" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // An image that is not de-identified is public with names: publishing it
+  // needs the user to say the family agreed. The server refuses it otherwise.
+  const [consent, setConsent] = useState(false);
+  const mayPublish = deidentified || consent;
   useEffect(() => {
     if (!canPublish) return;
     let current = true;
@@ -86,7 +90,7 @@ export function ImageLinkSection({ request, unavailable, format, pngDpi, deident
   }
 
   async function publish() {
-    if (!request || format === "pdf" || !publishes) return;
+    if (!request || format === "pdf" || !publishes || !mayPublish) return;
     setBusy(true);
     setError(null);
     try {
@@ -96,6 +100,7 @@ export function ImageLinkSection({ request, unavailable, format, pngDpi, deident
         format,
         ...(format === "png" ? { dpi: pngDpi } : {}),
         ...request.options,
+        ...(deidentified ? {} : { identifiedConsent: true }),
       });
       setPublished({ state: "published", info: data });
     } catch (err) {
@@ -138,9 +143,19 @@ export function ImageLinkSection({ request, unavailable, format, pngDpi, deident
   const FORMAT = format.toUpperCase();
   const asFormat = format === "png" ? `a PNG at ${pngDpi} dpi` : "an SVG";
   const publishButton = (
-    <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy} onClick={publish} data-testid="image-publish">
+    <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy || !mayPublish} onClick={publish} data-testid="image-publish">
       {busy ? "Publishing…" : `Publish ${FORMAT}`}
     </Button>
+  );
+  // Shown wherever a Publish or Update button is, while the figure has names.
+  const consentBox = !deidentified && (
+    <label className="flex items-start gap-2 cursor-pointer">
+      <input type="checkbox" className="mt-0.5" checked={consent} onChange={e => setConsent(e.target.checked)} data-testid="image-consent" />
+      <span>
+        The family agreed to it being public with their names.
+        {!consent && <span className="text-muted-foreground"> Or tick De-identify above.</span>}
+      </span>
+    </label>
   );
   // Why there is no publishing, for anyone who cannot publish this pedigree.
   const cannotPublish = !isAuthenticated
@@ -164,8 +179,9 @@ export function ImageLinkSection({ request, unavailable, format, pngDpi, deident
             : `Publish as ${FORMAT} replaces it with ${asFormat} of the figure above; the link then ends in .${format}.`}{" "}
           {guide}
         </p>
+        {consentBox}
         <div className="flex flex-wrap gap-1">
-          <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy || !request} onClick={publish}>
+          <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy || !request || !mayPublish} onClick={publish}>
             {same ? "Update image" : `Publish as ${FORMAT}`}
           </Button>
           <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy} onClick={unpublish}>Unpublish</Button>
@@ -182,6 +198,7 @@ export function ImageLinkSection({ request, unavailable, format, pngDpi, deident
           Publish the PNG above, at {pngDpi} dpi, at a short link to show in a web page, a wiki, a document or an email.
           Anyone with the link can see it. {contents} {guide}
         </p>
+        {consentBox}
         {publishButton}
       </>
     ) : (
@@ -214,6 +231,7 @@ export function ImageLinkSection({ request, unavailable, format, pngDpi, deident
         {publishes && (
           <>
             {!tooLong && <p className="text-muted-foreground">Or publish it at a short link, which keeps the pedigree out of the link.</p>}
+            {consentBox}
             {publishButton}
           </>
         )}

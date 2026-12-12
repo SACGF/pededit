@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 export default {
   name: "published-image",
   asAgent: true,
-  about: "Signed in, on a pedigree of your own the export dialog's Publish image puts a de-identified PNG at a short link anyone can open; Publish as SVG redraws it as SVG at the same link, the dialog shows it again when reopened, and Unpublish takes the link away",
+  about: "Signed in, on a pedigree of your own Publish waits for de-identification or the family's consent; the export dialog's Publish image puts a de-identified PNG at a short link anyone can open and search engines do not list; Publish as SVG redraws it as SVG at the same link, the dialog shows it again when reopened, and Unpublish takes the link away",
   async run(t) {
     await t.open("/");
     const token = await t.eval(() => localStorage.getItem("access_token"));
@@ -22,13 +22,20 @@ export default {
       await t.open(`/p/${created.id}`);
       await t.waitFor('button[title="Add male"]');
       await t.click('button[title="Export as SVG, PNG or PDF"]');
-      await t.waitFor('[data-testid="image-publish"]');
+      await t.waitFor('[data-testid="image-consent"]');
       await t.waitFor('[data-testid="image-link-href"]');
       t.match(await t.eval(() => document.querySelector('[data-testid="image-link-href"]').href), /render-svg\/\?data=/, "not yet published, an SVG has its data link and a Publish button");
 
       await t.click('[role="dialog"] input[value="png"]');
       await t.click('[role="dialog"] input[name="pngDpi"][value="150"]');
-      await t.click('[role="dialog"] label:has-text("De-identify")');
+      const publishDisabled = () => t.eval(() => document.querySelector('[data-testid="image-publish"]').disabled);
+      t.equal(await publishDisabled(), true, "with names in it, Publish waits for the family's consent");
+      await t.click('[data-testid="image-consent"]');
+      t.equal(await publishDisabled(), false, "ticked, it can be published");
+      await t.click('[data-testid="image-consent"]');
+      await t.click('[role="dialog"] label:has-text("De-identify (replace")');
+      t.equal(await t.eval(() => !!document.querySelector('[data-testid="image-consent"]')), false, "de-identified, no consent is asked");
+      t.equal(await publishDisabled(), false, "and it can be published");
       await t.click('[data-testid="image-publish"]');
       await t.waitFor('[data-testid="image-published"]');
       t.match(await t.text('[data-testid="image-published"]'), /Published as PNG at 150 dpi/, "published as a PNG at 150 dpi");
@@ -36,6 +43,7 @@ export default {
       t.match(pngUrl, /\/api\/images\/[A-Za-z0-9_-]{22}\.png$/, "at a short link");
       const png = await t.page.request.get(pngUrl, { headers: {} });
       t.equal([png.status(), png.headers()["content-type"]], [200, "image/png"], "which anyone can open");
+      t.equal(png.headers()["x-robots-tag"], "noindex", "but search engines do not list");
       t.equal([...(await png.body()).subarray(1, 4)].map(c => String.fromCharCode(c)).join(""), "PNG", "and is a PNG");
 
       await t.click('[role="dialog"] input[value="svg"]');

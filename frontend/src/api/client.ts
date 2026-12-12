@@ -178,6 +178,8 @@ export interface PublishImageRequest {
   format: "svg" | "png";
   dpi?: number;
   deidentified?: boolean;
+  /** Required when not `deidentified`: the family agreed to a public image with their names. */
+  identifiedConsent?: boolean;
   compact?: boolean;
   keyPosition?: string;
 }

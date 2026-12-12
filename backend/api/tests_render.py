@@ -252,7 +252,7 @@ class PublishedImageTests(FakeRendererCase):
     """Published images (#280): signed in, on an owned pedigree, one per pedigree."""
 
     def publish(self, pid, **fields):
-        body = {"pedigree": DATA, "format": "svg", **fields}
+        body = {"pedigree": DATA, "format": "svg", "identifiedConsent": True, **fields}
         return self.client.put(f"/api/pedigrees/{pid}/image/", body, format="json")
 
     def test_signed_in_owner_only(self):
@@ -283,6 +283,7 @@ class PublishedImageTests(FakeRendererCase):
         self.assertEqual(served["Content-Type"], "image/svg+xml; charset=utf-8")
         self.assertEqual(served["Cache-Control"], "public, max-age=300")
         self.assertIn("default-src 'none'", served["Content-Security-Policy"])
+        self.assertEqual(served["X-Robots-Tag"], "noindex")
         self.assertIn(b'data-mode="json-svg"', served.content)
         self.assertEqual(self.client.get(url.replace(".svg", ".png")).status_code, 404)
         # Publishing again redraws it at the same link; a PNG changes only the extension.
@@ -294,10 +295,20 @@ class PublishedImageTests(FakeRendererCase):
         self.assertEqual(self.client.delete(f"/api/pedigrees/{pid}/image/").status_code, 204)
         self.assertEqual(self.client.get(url.replace(".svg", ".png")).status_code, 404)
 
+    def test_names_need_de_identification_or_consent(self):
+        pid = self.stored(self.owner)
+        self.client.force_authenticate(self.owner)
+        resp = self.publish(pid, identifiedConsent=False)
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("identifiedConsent", resp.json())
+        self.assertFalse(PublishedImage.objects.exists())
+        self.assertEqual(self.publish(pid, identifiedConsent=False, deidentified=True).status_code, 201)
+        self.assertEqual(self.publish(pid).status_code, 200, "identified, with consent")
+
     def test_bad_requests(self):
         pid = self.stored(self.owner)
         self.client.force_authenticate(self.owner)
-        for fields in ({"format": "pdf"}, {"format": "png", "dpi": 72}, {"compact": "yes"}, {"keyPosition": "middle"}, {"pedigree": "x"}):
+        for fields in ({"format": "pdf"}, {"format": "png", "dpi": 72}, {"compact": "yes"}, {"keyPosition": "middle"}, {"pedigree": "x"}, {"identifiedConsent": "yes"}):
             self.assertEqual(self.publish(pid, **fields).status_code, 400, fields)
         self.behave("refuse")
         self.assertEqual(self.publish(pid).status_code, 400)
@@ -484,7 +495,7 @@ class RealRendererTests(APITestCase):
         self.client.force_authenticate(owner)
         pid = self.client.post("/api/pedigrees/", {"title": "Stored family", "data": DATA}, format="json").json()["id"]
         envelope = {"format": "pededit-pedigree", "version": 1, "title": "Smith family", "pedigree": DATA}
-        resp = self.client.put(f"/api/pedigrees/{pid}/image/", {"pedigree": envelope, "format": "png", "dpi": 150}, format="json")
+        resp = self.client.put(f"/api/pedigrees/{pid}/image/", {"pedigree": envelope, "format": "png", "dpi": 150, "identifiedConsent": True}, format="json")
         self.assertEqual(resp.status_code, 201, resp.content)
         self.assertEqual(resp.json()["dpi"], 150)
         png = self.client.get(resp.json()["url"]).content
