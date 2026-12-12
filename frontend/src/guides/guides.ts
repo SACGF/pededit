@@ -36,7 +36,7 @@ export const GUIDES: GuideInfo[] = [
   {
     slug: "pedigree-in-a-web-page",
     title: "Putting a pedigree in a web page",
-    description: "Showing a pedigree drawn by PedEdit as an image in a web page, wiki, README or slide: an image link made from a read-only link, or a few lines of JavaScript that keep the pedigree out of the link.",
+    description: "Showing a pedigree drawn by PedEdit as an image in a web page, wiki, README or slide: an image link from the Export dialog, or a few lines of JavaScript that keep the pedigree out of the link.",
   },
 ];
 

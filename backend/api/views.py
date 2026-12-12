@@ -91,9 +91,9 @@ TITLE_MAX = Pedigree._meta.get_field("title").max_length
 
 
 def _figure_options(request):
-    """The figure's options from the query: deidentify, compact, keyPosition."""
+    """The figure's options from the query: deidentify, deidentified, compact, keyPosition."""
     options = {}
-    for flag in ("deidentify", "compact"):
+    for flag in ("deidentify", "deidentified", "compact"):
         value = request.query_params.get(flag)
         if value is None:
             continue

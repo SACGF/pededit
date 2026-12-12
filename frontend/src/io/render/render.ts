@@ -34,6 +34,8 @@ export const RENDER_MODES: readonly RenderMode[] = ["ped-svg", "json-svg", "data
 /** The figure's options, as the API's query parameters give them. */
 export interface RenderOptions {
   deidentify?: boolean;
+  /** The pedigree is de-identified already, as in the editor's image link (`SvgExportOptions.deidentified`). */
+  deidentified?: boolean;
   compact?: boolean;
   keyPosition?: KeyPosition;
   /** The title for PED input, which has none, and the base name of each pedigree `ped-json` makes. */
@@ -90,8 +92,9 @@ export function withCredit(svg: string, credit: string): string {
 function figure(pedigree: Pedigree, name: string | null | undefined, options: RenderOptions): RenderOutcome {
   const drawn = exportSvg(pedigree, {
     deidentify: options.deidentify,
+    deidentified: options.deidentified,
     compact: options.compact,
-    title: options.deidentify ? undefined : chartTitle(pedigree, name) || undefined,
+    title: options.deidentify || options.deidentified ? undefined : chartTitle(pedigree, name) || undefined,
     ...(options.keyPosition ? { keyPosition: options.keyPosition } : {}),
   });
   const svg = options.credit ? withCredit(drawn, options.credit) : drawn;

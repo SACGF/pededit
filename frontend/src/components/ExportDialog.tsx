@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,8 +19,12 @@ import { usePedigreeStore } from "../store/usePedigreeStore";
 import { uShapeExportLayout } from "../pedigree/uShapeView";
 import { selectionLabel, selectionPedigree, selectionSubset } from "../pedigree/selectionSubset";
 import { downloadBlob } from "../utils/download";
+import { deidentifyWhole } from "../io/svg/deidentify";
+import { imageLink } from "../io/share/encode";
 
 const CM_PER_INCH = 2.54;
+/** The longest image link pededit.com takes: Gunicorn's request line limit (deploy/gunicorn.conf.py) less room for the request's method and protocol. */
+const IMAGE_LINK_MAX = 8000;
 
 interface ExportDialogProps {
   open: boolean;
@@ -117,6 +121,45 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
       ...(keyCorner ? { keyPosition: keyCorner } : {}),
     });
   }, [open, useU, pedigree, deident, ageBuckets, keep, keepClinical, title, uPartners, compact, keyCorner]);
+  // The image link (#38): the figure drawn by the server from the link
+  // alone. De-identified, the link carries the de-identified pedigree, so
+  // no name, date or imported ID is ever in it, and the choices above carry
+  // over as they are. The server has no U shape, and a figure of part of
+  // the chart would lose its group symbols on the way.
+  const linkRequest = useMemo(() => {
+    if (!open || useU || useSubset) return null;
+    const options = { ageBuckets: deident && ageBuckets, deidentifyKeep: keep, deidentifyKeepClinical: keepClinical };
+    return {
+      pedigree: deident ? deidentifyWhole(pedigree, options) : pedigree,
+      title: deident ? "" : title,
+      options: { deidentified: deident, compact, ...(keyCorner ? { keyPosition: keyCorner } : {}) },
+    };
+  }, [open, useU, useSubset, pedigree, deident, ageBuckets, keep, keepClinical, title, compact, keyCorner]);
+  // The link made for a request, and the request a copy was made for: shown
+  // only while the request is the current one.
+  const [made, setMade] = useState<{ request: typeof linkRequest; link: string } | null>(null);
+  const [copiedFor, setCopiedFor] = useState<typeof linkRequest>(null);
+  useEffect(() => {
+    if (!linkRequest) return;
+    let current = true;
+    imageLink(window.location.origin, linkRequest.pedigree, linkRequest.title, linkRequest.options)
+      .then(l => { if (current) setMade({ request: linkRequest, link: l }); }, () => {});
+    return () => { current = false; };
+  }, [linkRequest]);
+  const link = linkRequest && made?.request === linkRequest ? made.link : null;
+  const linkCopied = !!linkRequest && copiedFor === linkRequest;
+  const linkTooLong = !!link && link.length > IMAGE_LINK_MAX;
+
+  async function copyImageLink() {
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopiedFor(linkRequest);
+    } catch {
+      setError("The browser would not copy the link.");
+    }
+  }
+
   // The corner the key is in: the one picked, or the best one, read from the figure.
   const shownCorner = svgString ? keyPositionOf(svgString) : undefined;
   // Beside the options on a computer, so the picture adds no height; above them, small, on a phone.
@@ -373,6 +416,44 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
             </div>
           </div>
         </div>
+
+        {/* Image link: the figure at a link, for an <img>, a wiki or a README. */}
+        {open && (
+          <div className="space-y-1 border-t pt-3 text-xs min-w-0" data-testid="image-link">
+            <div className="font-medium text-gray-700">Image link</div>
+            {useU || useSubset ? (
+              <p className="text-muted-foreground">{useU ? "Not available for the U shape." : "Not available for part of the chart."}</p>
+            ) : link && !linkTooLong ? (
+              <>
+                <div className="flex items-center gap-2 min-w-0">
+                  <a
+                    href={link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="truncate min-w-0 text-black underline underline-offset-2"
+                    data-testid="image-link-href"
+                  >
+                    {link}
+                  </a>
+                  <Button size="sm" variant="outline" className="h-7 text-xs shrink-0" onClick={copyImageLink}>
+                    {linkCopied ? "Copied" : "Copy"}
+                  </Button>
+                </div>
+                <p className="text-muted-foreground">
+                  The figure above, drawn from the link alone, to put where an image goes.{" "}
+                  {deident
+                    ? "The pedigree in it is de-identified as chosen above."
+                    : "The whole pedigree is in it, names included: anyone with the link can read them, and the server's logs keep it."}{" "}
+                  <a href="/guides/pedigree-in-a-web-page" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">How to use it</a>
+                </p>
+              </>
+            ) : linkTooLong ? (
+              <p className="text-muted-foreground" data-testid="image-link-too-long">
+                This pedigree is too large for a link ({Math.round(link!.length / 1000)} KB, the most is 8 KB). Download the SVG and put that where the image goes.
+              </p>
+            ) : null}
+          </div>
+        )}
 
         {error && <p className="text-xs text-red-700" role="alert">Export failed: {error}</p>}
 

@@ -177,11 +177,27 @@ export function deidentify(full: Pedigree, options: SvgExportOptions = {}): Pedi
   // The pedigree numbers, so a de-identified figure reads like the
   // numbered one.
   const notations = pedigreeNumbers(pedigree);
+  return asDrawn(deidentifiedCopy(pedigree, ind => (isBranchPlaceholderId(ind.id) ? undefined : notations.get(ind.id) ?? ind.id), options), pedigree);
+}
+
+/**
+ * `full` de-identified as `deidentify` does it, but whole: the people a
+ * collapsed branch hides stay, nameless, so whoever draws it collapses the
+ * branch as the editor does. Every id is replaced by an opaque one, since a
+ * PED import makes the file's individual IDs the ids, and they can be
+ * names. What the export dialog's image link carries (`io/share/encode.ts`).
+ */
+export function deidentifyWhole(full: Pedigree, options: SvgExportOptions = {}): Pedigree {
+  const notations = pedigreeNumbers(drawnPedigree(full));
+  return withOpaqueIds(deidentifiedCopy(full, ind => notations.get(ind.id), options));
+}
+
+function deidentifiedCopy(pedigree: Pedigree, nameOf: (ind: Individual) => string | undefined, options: SvgExportOptions): Pedigree {
   const keep: DeidentifyKeep = { ...DEIDENTIFY_KEEP_DEFAULTS, ...options.deidentifyKeep };
   // Dropped from the people only: the key lists tags in use, so a dropped
   // text tag leaves no row behind.
   const textTagIds = new Set((pedigree.tags ?? []).filter(t => t.style === "text").map(t => t.id));
-  return asDrawn({
+  return {
     ...allowed(pedigree, PEDIGREE_FIELDS, keep),
     parentOf: pedigree.parentOf,
     siblingOrder: pedigree.siblingOrder,
@@ -202,11 +218,51 @@ export function deidentify(full: Pedigree, options: SvgExportOptions = {}): Pedi
     })),
     individuals: pedigree.individuals.map(ind => ({
       ...deidentifiedPerson(ind, keep, textTagIds),
-      name: isBranchPlaceholderId(ind.id) ? undefined : notations.get(ind.id) ?? ind.id,
+      name: nameOf(ind),
       // With age ranges, someone with both dates gets the range at death.
       dob: options.ageBuckets && ind.dob ? (ind.deceased && ind.dod && parsePartialDate(ind.dod.trim()) ? `d. ${ageBucket(ind.dob, new Date(ind.dod))}` : ageBucket(ind.dob)) : undefined,
     })),
-  }, pedigree);
+  };
+}
+
+/**
+ * The pedigree with every person and partnership id replaced: "i" or "p"
+ * and a number, zero-padded so the new ids sort as the old ones did.
+ */
+function withOpaqueIds(p: Pedigree): Pedigree {
+  const opaque = (prefix: string, ids: string[]) => {
+    const width = String(ids.length).length;
+    const sorted = [...ids].sort();
+    return new Map(sorted.map((id, n) => [id, `${prefix}${String(n + 1).padStart(width, "0")}`]));
+  };
+  const people = opaque("i", p.individuals.map(i => i.id));
+  const couples = opaque("p", p.partnerships.map(c => c.id));
+  const ind = (id: string) => people.get(id) ?? id;
+  const pair = (id: string) => couples.get(id) ?? id;
+  const opt = (id: string | undefined) => (id === undefined ? undefined : ind(id));
+  const rekey = <T>(record: Record<string, T>, key: (id: string) => string) =>
+    Object.fromEntries(Object.entries(record).map(([k, v]) => [key(k), v]));
+  return {
+    ...p,
+    individuals: p.individuals.map(i => ({
+      ...i,
+      id: ind(i.id),
+      ...(i.carriedBy !== undefined ? { carriedBy: ind(i.carriedBy) } : {}),
+      ...(i.socialParents ? { socialParents: i.socialParents.map(ind) } : {}),
+    })),
+    partnerships: p.partnerships.map(c => ({
+      ...c,
+      id: pair(c.id),
+      individual1: ind(c.individual1),
+      individual2: ind(c.individual2),
+      ...(c.leftPartner !== undefined ? { leftPartner: opt(c.leftPartner) } : {}),
+      ...(c.drawnBeside !== undefined ? { drawnBeside: opt(c.drawnBeside) } : {}),
+      ...(c.twins ? { twins: c.twins.map(t => ({ ...t, members: t.members.map(ind) })) } : {}),
+    })),
+    parentOf: Object.fromEntries(Object.entries(p.parentOf).map(([k, kids]) => [pair(k), kids.map(ind)])),
+    ...(p.pinnedPositions ? { pinnedPositions: rekey(p.pinnedPositions, ind) } : {}),
+    ...(p.unlockedIndividuals ? { unlockedIndividuals: p.unlockedIndividuals.map(ind) } : {}),
+  };
 }
 
 /** The clinical details `fields` names, as a `clinicalDetails` entry, or nothing when none is kept. */

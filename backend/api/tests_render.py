@@ -168,6 +168,7 @@ class RenderEndpointTests(FakeRendererCase):
     def test_missing_data_and_bad_options_are_400(self):
         self.assertEqual(self.client.get("/api/pedigrees/render-svg/").status_code, 400)
         self.assertEqual(self.client.get("/api/pedigrees/render-svg/?data=abc&deidentify=maybe").status_code, 400)
+        self.assertEqual(self.client.get("/api/pedigrees/render-svg/?data=abc&deidentified=maybe").status_code, 400)
 
     def test_refused_input_is_400_with_the_reasons(self):
         self.behave("refuse")

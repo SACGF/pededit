@@ -214,6 +214,14 @@ in `io/__tests__/` (parser, validator, converter, exporter, roundtrip).
   (`backend/api/views.py`) together. The one addition is `credit`, a line
   `withCredit` puts in a band under the figure, which the server asks for
   on its GET calls only.
+- The export dialog's "Image link" (`imageLink` in `share/encode.ts`) is a
+  `render-svg?data=` link to the figure the dialog shows. De-identified it
+  carries `deidentifyWhole` (`svg/deidentify.ts`): the whole pedigree, so
+  the server collapses hidden branches itself (a drawn pedigree's group
+  symbols are not data and do not survive JSON), with opaque ids, since PED
+  IDs can be names, and `deidentified=true` so nothing more is dropped.
+  `render/__tests__/cli.test.ts` checks the link draws the dialog's figure
+  for every feature fixture.
 - `cli.ts` is the program Django runs (`backend/api/render.py`): mode and
   options in argv, input on stdin, answer on stdout, exit 3 with
   `{error, issues}` for input refused. It never writes an error's message,

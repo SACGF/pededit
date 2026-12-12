@@ -47,6 +47,31 @@ export async function shareLink(origin: string, pedigree: Pedigree, title: strin
   return `${origin}${SHARED_PATH}#${await encodeShareFragment(pedigree, title)}`;
 }
 
+/** The figure options an image link carries, as the render API's query parameters. */
+export interface ImageLinkOptions {
+  /** The pedigree passed is de-identified already (`deidentify()`): drawn as such, with nothing more removed. */
+  deidentified?: boolean;
+  compact?: boolean;
+  keyPosition?: string;
+}
+
+/** The render API's path for a link's data: the figure as an image (#38). */
+export const IMAGE_PATH = "/api/pedigrees/render-svg/";
+
+/**
+ * A link to the figure of `pedigree` as an image, drawn by the server from
+ * the link alone: the export dialog's "Image link". Unlike a read-only link
+ * the pedigree is in the query, so it is sent to the server and kept in its
+ * request logs.
+ */
+export async function imageLink(origin: string, pedigree: Pedigree, title: string, options: ImageLinkOptions = {}): Promise<string> {
+  const query = [(await encodeShareFragment(pedigree, title))];
+  if (options.deidentified) query.push("deidentified=true");
+  if (options.compact) query.push("compact=true");
+  if (options.keyPosition) query.push(`keyPosition=${options.keyPosition}`);
+  return `${origin}${IMAGE_PATH}?${query.join("&")}`;
+}
+
 export type DecodedShare =
   | { ok: true; pedigree: Pedigree; title: string }
   | { ok: false; reason: "missing" | "corrupt" | "invalid" };

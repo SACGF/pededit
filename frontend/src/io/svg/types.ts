@@ -11,6 +11,13 @@ export interface SvgExportOptions {
   deidentify?: boolean;
 
   /**
+   * The pedigree was de-identified before it got here (the editor's image
+   * link carries `deidentify(pedigree)`): draw it as a de-identified export
+   * looks, names in regular weight, without removing anything more.
+   */
+  deidentified?: boolean;
+
+  /**
    * When deidentify=true: instead of omitting ages entirely, bucket the
    * computed age into a clinical range (infant / child / teen / 20s / 30s …).
    * Has no effect when deidentify=false.

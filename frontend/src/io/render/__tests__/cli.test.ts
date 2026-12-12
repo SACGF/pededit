@@ -13,6 +13,9 @@ import { exportPed, importPed } from "../../ped";
 import { encodeShareFragment } from "../../share/encode";
 import { JSON_FORMAT, JSON_VERSION } from "../../json/types";
 import { withCredit } from "../render";
+import { deidentifyWhole } from "../../svg/deidentify";
+import { imageLink, decodeShareFragment } from "../../share/encode";
+import type { SvgExportOptions } from "../../svg/types";
 
 /*
  * The render API's program (#38) is built here, as `npm -w frontend run
@@ -76,6 +79,56 @@ describe("the render program (#38)", () => {
     expect(fromLink.stdout).toBe(appSvg(p, "Linked family"));
     expect(fromFile.code, fromFile.stderr).toBe(0);
     expect(fromFile.stdout).toBe(appSvg(p, "Filed family", { compact: true }));
+  });
+
+  it("draws the export dialog's image link as its preview, de-identified choices included", async () => {
+    const keepAll: SvgExportOptions = {
+      deidentify: true, ageBuckets: true,
+      deidentifyKeep: { evaluationDetail: true, evaluationMarks: true, onset: true, consanguinityLabels: true, textTags: true, karyotypes: true, childlessReason: true, notes: true },
+    };
+    const pedigrees = [...FEATURE_FIXTURES.map(f => f.data), example("three-generations").data];
+    const cases: Array<{ p: Pedigree; options: SvgExportOptions }> = pedigrees.flatMap(p => [
+      { p, options: { deidentify: true } }, { p, options: keepAll }, { p, options: { compact: true, keyPosition: "top-left" } },
+    ]);
+    const outs = await Promise.all(cases.map(async ({ p, options }) => {
+      const carried = options.deidentify ? deidentifyWhole(p, options) : p;
+      const link = await imageLink("https://x", carried, options.deidentify ? "" : "Linked", {
+        deidentified: options.deidentify, compact: options.compact, keyPosition: options.keyPosition,
+      });
+      const query = new URL(link).searchParams;
+      const flags = { deidentified: query.has("deidentified"), compact: query.has("compact"), ...(query.get("keyPosition") ? { keyPosition: query.get("keyPosition") } : {}) };
+      return run("data-svg", query.get("data")!, flags);
+    }));
+    outs.forEach((out, i) => {
+      const { p, options } = cases[i]!;
+      expect(out.code, out.stderr).toBe(0);
+      const preview = exportSvg(structuredClone(p), { ...options, title: options.deidentify ? undefined : chartTitle(p, "Linked") || undefined });
+      expect(out.stdout, `case ${i}`).toBe(preview);
+    });
+  });
+
+  it("puts no name or date in a de-identified image link", async () => {
+    const p = example("three-generations").data;
+    const link = await imageLink("https://x", deidentifyWhole(p), "", { deidentified: true });
+    const decoded = await decodeShareFragment(`data=${new URL(link).searchParams.get("data")}`);
+    expect(decoded.ok).toBe(true);
+    const text = JSON.stringify(decoded.ok && decoded.pedigree);
+    for (const person of p.individuals) {
+      if (person.name) expect(text).not.toContain(`"${person.name}"`);
+      if (person.dob) expect(text).not.toContain(person.dob);
+    }
+  });
+
+  it("puts no imported PED ID in a de-identified image link, and draws it as previewed", async () => {
+    const ped = "Smith Arthur 0 0 1 1\nSmith Beatrice 0 0 2 1\nSmith Cedric Arthur Beatrice 1 2\nSmith Daphne Arthur Beatrice 2 1\n";
+    const p = importPed(ped).pedigrees[0]!.pedigree;
+    const link = await imageLink("https://x", deidentifyWhole(p), "", { deidentified: true });
+    const data = new URL(link).searchParams.get("data")!;
+    const decoded = await decodeShareFragment(`data=${data}`);
+    const text = JSON.stringify(decoded.ok && decoded.pedigree);
+    for (const name of ["Arthur", "Beatrice", "Cedric", "Daphne", "Smith"]) expect(text).not.toContain(name);
+    const out = await run("data-svg", data, { deidentified: true });
+    expect(out.stdout).toBe(exportSvg(p, { deidentify: true }));
   });
 
   it("adds the credit line under the figure only when asked", async () => {

@@ -250,6 +250,7 @@ The server draws a pedigree as the editor's SVG export does, with the same code,
 The SVG calls take these query parameters, as the editor's export dialog offers them:
 
 - `deidentify=true`: names, dates, ages, notes and the chart title left out, and people labelled by pedigree number (I-1, II-3), with the export dialog's defaults for what else is dropped.
+- `deidentified=true`: the pedigree sent is de-identified already, as in the editor's image link: drawn as a de-identified figure (no title, names in regular weight) with nothing more left out.
 - `compact=true`: rows and people closer together.
 - `keyPosition=top-left`, `top-right`, `bottom-left` or `bottom-right`: the corner for the key. Left out, the corner that makes the figure grow least.
 
@@ -258,6 +259,8 @@ The figures the two `GET` calls serve end with a small grey line, "Hosted on ped
 A PED file is read as the editor reads it ("PED import" in the editor; the 6-column PLINK layout and the headed R layout). A file with errors is answered `400` with `{"detail": ..., "issues": [{"severity", "code", "message", "lines"}]}`; refused JSON has `path` in place of `lines`.
 
 ### The `data` parameter
+
+The editor's Export dialog (SVG, PNG or PDF) gives the link for the figure it shows, under "Image link"; de-identified there, the link carries the de-identified pedigree, with `deidentified=true`.
 
 `data` is the format of a read-only link (`https://pededit.com/shared#data=<data>`): the JSON envelope of a downloaded file (`format`, `version`, `title`, `pedigree`; `exportedAt` may be left out), gzipped and written in base64url without `=` padding. So the part of a read-only link after `#data=` can be pasted after `?data=` as it is. The pedigree in it is checked as an imported file is ("Validation on import" below), which is stricter than the create call: every person needs `sibOrder`. The same holds for JSON posted to `render-svg`.
 

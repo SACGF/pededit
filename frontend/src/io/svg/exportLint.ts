@@ -313,7 +313,7 @@ export function lintExportSvg(pedigree: Pedigree, scene: Scene, svg: string): Ex
  */
 export function lintExport(pedigree: Pedigree, options: SvgExportOptions = {}, { drawing = true } = {}): (ExportLintFinding | LintFinding)[] {
   const working = options.deidentify ? deidentify(pedigree, options) : drawnPedigree(pedigree);
-  const scene = buildScene(working, { compact: options.compact, nameWeight: options.deidentify ? "regular" : undefined });
+  const scene = buildScene(working, { compact: options.compact, nameWeight: options.deidentify || options.deidentified ? "regular" : undefined });
   return [
     ...(drawing ? lintScene(working, scene) : []),
     ...lintExportSvg(working, scene, exportSvg(pedigree, { ...options, uShape: false })),
