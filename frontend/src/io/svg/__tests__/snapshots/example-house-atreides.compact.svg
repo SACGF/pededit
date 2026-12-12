@@ -38,7 +38,7 @@
       <path d="M 350.47 336 L 350.47 378 M 350.47 378 L 350.47 378 M 350.47 378 L 350.47 400" fill="none" stroke="black" stroke-width="2"/>
     </g>
     <g class="duplicate-arcs">
-      <path d="M 69.58 148 Q 171.58 117.2 273.58 148" fill="none" stroke="black" stroke-dasharray="6 4" stroke-width="1.5"/>
+      <path d="M 69.58 148 Q 171.58 131.2 273.58 148" fill="none" stroke="black" stroke-dasharray="6 4" stroke-width="1.5"/>
     </g>
     <g class="symbols">
       <g transform="translate(0 0)">

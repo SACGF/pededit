@@ -41,7 +41,7 @@
     </g>
     <g class="duplicate-arcs">
       <path d="M 238 64 Q 340 33.2 442 64" fill="none" stroke="black" stroke-dasharray="6 4" stroke-width="1.5"/>
-      <path d="M 0 232 Q 136 201.2 272 232" fill="none" stroke="black" stroke-dasharray="6 4" stroke-width="1.5"/>
+      <path d="M 0 232 Q 136 215.2 272 232" fill="none" stroke="black" stroke-dasharray="6 4" stroke-width="1.5"/>
       <path d="M 444.67 504 Q 424.67 504 430.67 568" fill="none" stroke="black" stroke-dasharray="6 4" stroke-width="1.5"/>
     </g>
     <g class="symbols">

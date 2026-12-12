@@ -76,11 +76,23 @@ describe("chooseArcRoute", () => {
   });
 
   it("runs clear of a sibship bar at the usual height, and of another routed arc", () => {
-    const bar: [number, number, number, number] = [0, 120 - HALF - BULGE, 400, 120 - HALF - BULGE];
+    const bar: [number, number, number, number] = [-200, 120 - HALF - BULGE, 400, 120 - HALF - BULGE];
     expect(chooseArcRoute({ a, b, bulge: BULGE, half: HALF }, { slotWidth: SLOT, others: [person("between", 80, 0)], lines: [bar] })).toEqual({ legDx: 40, bulge: BULGE - 7 });
-    // Crossing a line costs nothing: a drop from that bar does not move the route.
-    expect(chooseArcRoute({ a, b, bulge: BULGE, half: HALF }, { slotWidth: SLOT, others: [person("between", 80, 0)], lines: [[160, 60, 160, 100]] })).toEqual({ legDx: 40, bulge: BULGE });
     expect(chooseArcRoute({ a, b, bulge: BULGE, half: HALF }, { slotWidth: SLOT, others: [person("between", 80, 0)], lines: [], taken: [BULGE] })).toEqual({ legDx: 40, bulge: BULGE - 7 });
+  });
+
+  it("goes round a line the usual curve crosses", () => {
+    expect(chooseArcRoute({ a, b, bulge: BULGE, half: HALF }, { slotWidth: SLOT, others: [], lines: [[120, -10, 120, 40]] })).toEqual({ legDx: 40, bulge: BULGE });
+    // A line meeting the arc's end (a drop into the lower copy) is not crossed.
+    expect(chooseArcRoute({ a, b, bulge: BULGE, half: HALF }, { slotWidth: SLOT, others: [], lines: [[240, 60, 240, 100]] })).toBeUndefined();
+  });
+
+  it("crosses a line rather than pass through someone", () => {
+    const line: [number, number, number, number] = [30, 40, 60, 40];
+    // The facing route's leg crosses the line, so the far side is taken while it is clear...
+    expect(chooseArcRoute({ a, b, bulge: BULGE, half: HALF }, { slotWidth: SLOT, others: [person("between", 80, 0)], lines: [line] })?.legDx).toBe(-40);
+    // ...and the crossing is kept when the far side passes through someone.
+    expect(chooseArcRoute({ a, b, bulge: BULGE, half: HALF }, { slotWidth: SLOT, others: [person("between", 80, 0), person("left", -40, 60)], lines: [line] })).toEqual({ legDx: 40, bulge: BULGE });
   });
 
   it("counts a symbol from inside its box and text from its box", () => {
@@ -130,8 +142,15 @@ describe("dashed arcs keep off other people (#192)", () => {
     }
   });
 
-  it("an arc that passes through nobody is left as the usual curve", () => {
-    for (const ex of EXAMPLES.filter(e => !["House Targaryen", "Spanish Habsburgs"].includes(e.label))) {
+  it("Grandparent and grandchild's partner: Z's arc goes round rather than cross GF's line of descent (#276)", () => {
+    const p = example("Grandparent and grandchild's partner");
+    const flow = buildScene(p);
+    expect(flow.duplicates.filter(e => e.data.legDx !== undefined).map(e => e.id)).toEqual(["duplicate-Z-0"]);
+    expect(arcCodes(p, flow)).toEqual([]);
+  });
+
+  it("an arc that passes through nobody and crosses no line is left as the usual curve", () => {
+    for (const ex of EXAMPLES.filter(e => !["House Targaryen", "Spanish Habsburgs", "Grandparent and grandchild's partner"].includes(e.label))) {
       expect(buildScene(ex.data).duplicates.filter(e => e.data.legDx !== undefined).map(e => `${ex.label} ${e.id}`)).toEqual([]);
     }
   });

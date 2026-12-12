@@ -347,17 +347,22 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   (`useLiveNodes`); its path is `duplicateArcD` in
   `duplicateArc.ts`, shared with the SVG exporter.
 - `duplicateArc.ts` — the dashed arc's path, and keeps it off other people (#192). The usual
-  line is kept whenever it passes through nobody's symbol and nobody's text,
-  so most arcs are R's. Otherwise `chooseArcRoute` (called from
+  line is kept whenever it passes through nobody's symbol and nobody's text
+  and crosses no solid line, so most arcs are R's. Otherwise `chooseArcRoute` (called from
   `buildScene`, result on the edge data) picks: for copies on one row a
   flatter arc (a smaller `bulge`) that passes under text hanging from the
   row above; for copies on different rows `legDx`, which sends the arc out
   of the upper copy's side, down the gap beside it and along above the lower
   row's symbol tops, where an arc on that row runs. The usual cross-row
   curve starts along the upper row, so it passes through everyone between
-  the copies. Crossing a line costs nothing (any arc must); running along
-  one does, which is what keeps a route off a sibship bar and off a couple
-  line leaving the same side of the symbol. Routed arcs ending on one row
+  the copies. Symbols count most, then text; crossings (30 each) and
+  running along a line (1 per px) are weighed only between routes through
+  the same people, so an arc never passes through a name or symbol to save
+  a crossing, nor crosses lines to keep off text. Crossing is avoided where
+  a route can (#276: kinship2 draws the grandparent and grandchild's partner
+  arc across GF's line of descent; here it goes round). Running along a line
+  keeps a route off a sibship bar and off a couple line leaving the same
+  side of the symbol. Routed arcs ending on one row
   each take their own height. The path is M, L and Q commands only:
   `pathPoints` samples it for the lints, the title and the couple labels,
   so a new command needs adding there. During a drag the route is as of the

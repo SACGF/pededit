@@ -212,18 +212,52 @@ function lengthAlongLines(pts: [number, number][], lines: ArcLine[]): number {
   return on;
 }
 
+/** A crossing is counted only this far (px) from both ends of the drawn line, so a line meeting the arc's end (a drop into the copy) is not one. */
+const CROSSING_END_GAP = 1;
+
+/**
+ * How many times the line through `pts` crosses a drawn line. Each crossing
+ * is counted once: on the piece of the route where it starts, not where it ends.
+ */
+function crossings(pts: [number, number][], lines: ArcLine[]): number {
+  const near = lines.filter(line => lineMeetsBox(line, boxOf(pts, BOX_SLACK)));
+  let n = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1]!, [bx, by] = pts[i]!;
+    const rx = bx - ax, ry = by - ay;
+    for (const [x1, y1, x2, y2] of near) {
+      const sx = x2 - x1, sy = y2 - y1, len = Math.hypot(sx, sy);
+      const denom = rx * sy - ry * sx;
+      if (len === 0 || Math.abs(denom) < 1e-9) continue;
+      const t = ((x1 - ax) * sy - (y1 - ay) * sx) / denom;
+      const u = ((x1 - ax) * ry - (y1 - ay) * rx) / denom;
+      const gap = CROSSING_END_GAP / len;
+      if (t >= 0 && t < 1 && u > gap && u < 1 - gap) n++;
+    }
+  }
+  return n;
+}
+
 /** What going round the far side of the upper copy costs, in px of running along a line. */
 const FAR_SIDE_COST = 8;
 /** What passing through a symbol, and through text, costs on the same scale: symbols count most, then text. */
 const SYMBOL_HIT_COST = 1000, LABEL_HIT_COST = 100;
+/**
+ * What crossing a line costs on that scale. Crossings are weighed only
+ * between routes that pass through the same people, so an arc never goes
+ * through a symbol or text to save crossings, nor crosses lines to keep off
+ * text.
+ */
+const CROSSING_COST = 30;
 /** A route must beat the best so far by more than this to replace it. */
 const COST_EPS = 1e-6;
 
 /**
  * The route for the arc between copies at `a` and `b` when its usual line
- * passes through someone's symbol or text and another does better; undefined
- * to keep the usual one. Symbols count most, then text, then running along a
- * line (a sibship bar is about where a route runs).
+ * passes through someone's symbol or text, or crosses a drawn line, and
+ * another does better; undefined to keep the usual one. Symbols count most,
+ * then text, then crossings and running along a line (a sibship bar is about
+ * where a route runs).
  *
  * On one row the only choice is a flatter arc (a smaller `bulge`), which can
  * pass under text hanging from the row above. Across rows it is the `legDx`
@@ -238,16 +272,23 @@ export function chooseArcRoute(
   const cost = (rise: number, legDx?: number) => {
     const pts = duplicateArcPoints({ a, b, half, bulge: rise, legDx }, ROUTE_ARC_STEPS);
     const hit = arcCollisions(pts, others, half);
-    return { hits: hit.symbols.length + hit.labels.length, cost: SYMBOL_HIT_COST * hit.symbols.length + LABEL_HIT_COST * hit.labels.length + lengthAlongLines(pts, lines) };
+    const crossed = crossings(pts, lines);
+    const hits = SYMBOL_HIT_COST * hit.symbols.length + LABEL_HIT_COST * hit.labels.length;
+    return { hits, crossed, along: lengthAlongLines(pts, lines) };
   };
+  type Cost = ReturnType<typeof cost>;
+  const beats = (c: Cost, than: Cost) => c.hits === than.hits
+    ? c.along + CROSSING_COST * c.crossed < than.along + CROSSING_COST * than.crossed - COST_EPS
+    : c.hits + c.along < than.hits + than.along - COST_EPS;
   const usual = cost(bulge);
-  if (usual.hits === 0) return undefined;
+  if (usual.hits === 0 && usual.crossed === 0) return undefined;
   const heights: number[] = [];
   for (let h = bulge; h >= Math.min(bulge, ARC_RUN_MIN); h -= ARC_RUN_STEP) heights.push(h);
-  let best: { legDx?: number; bulge: number } | undefined, bestCost = usual.cost;
+  let best: { legDx?: number; bulge: number } | undefined, bestCost = usual;
   const consider = (h: number, legDx: number | undefined, extra = 0) => {
-    const c = cost(h, legDx).cost + extra;
-    if (c < bestCost - COST_EPS) { best = legDx === undefined ? { bulge: h } : { legDx, bulge: h }; bestCost = c; }
+    const c = cost(h, legDx);
+    c.along += extra;
+    if (beats(c, bestCost)) { best = legDx === undefined ? { bulge: h } : { legDx, bulge: h }; bestCost = c; }
   };
   if (Math.abs(a.y - b.y) < 2 * half) {
     for (const h of heights.slice(1)) consider(h, undefined);

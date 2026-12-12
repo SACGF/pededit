@@ -19,7 +19,7 @@
       <path d="M 80 240 L 80 300 M 80 300 L 80 300 M 80 300 L 80 340" fill="none" stroke="black" stroke-width="2"/>
     </g>
     <g class="duplicate-arcs">
-      <path d="M 180 0 Q 120 0 120 220" fill="none" stroke="black" stroke-dasharray="6 4" stroke-width="1.5"/>
+      <path d="M 220 0 L 230 0 Q 240 0 240 10 L 240 182 Q 240 192 230 192 L 156 192 Q 129 192 120 220" fill="none" stroke="black" stroke-dasharray="6 4" stroke-width="1.5"/>
     </g>
     <g class="symbols">
       <g transform="translate(40 0)">

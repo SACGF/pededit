@@ -22,7 +22,7 @@
       <path d="M 68 168 L 68 210 M 68 210 L 68 210 M 68 210 L 68 232" fill="none" stroke="black" stroke-width="2"/>
     </g>
     <g class="duplicate-arcs">
-      <path d="M 150 0 Q 102 0 102 148" fill="none" stroke="black" stroke-dasharray="6 4" stroke-width="1.5"/>
+      <path d="M 190 0 L 194 0 Q 204 0 204 10 L 204 122.6 Q 204 132.6 194 132.6 L 138 132.6 Q 111 132.6 102 148" fill="none" stroke="black" stroke-dasharray="6 4" stroke-width="1.5"/>
     </g>
     <g class="symbols">
       <g transform="translate(34 0)">
