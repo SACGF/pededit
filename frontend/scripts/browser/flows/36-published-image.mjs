@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 export default {
   name: "published-image",
   asAgent: true,
-  about: "Signed in, on a pedigree of your own the export dialog's Publish image puts a de-identified PNG at a short link anyone can open; Update image redraws it as SVG at the same link, the dialog shows it again when reopened, and Unpublish takes the link away",
+  about: "Signed in, on a pedigree of your own the export dialog's Publish image puts a de-identified PNG at a short link anyone can open; Publish as SVG redraws it as SVG at the same link, the dialog shows it again when reopened, and Unpublish takes the link away",
   async run(t) {
     await t.open("/");
     const token = await t.eval(() => localStorage.getItem("access_token"));
@@ -23,7 +23,8 @@ export default {
       await t.waitFor('button[title="Add male"]');
       await t.click('button[title="Export as SVG, PNG or PDF"]');
       await t.waitFor('[data-testid="image-publish"]');
-      t.equal(await t.count('[data-testid="image-link-href"]'), 0, "not yet published: no link, a Publish image button");
+      await t.waitFor('[data-testid="image-link-href"]');
+      t.match(await t.eval(() => document.querySelector('[data-testid="image-link-href"]').href), /render-svg\/\?data=/, "not yet published, an SVG has its data link and a Publish button");
 
       await t.click('[role="dialog"] input[value="png"]');
       await t.click('[role="dialog"] input[name="pngDpi"][value="150"]');
@@ -38,10 +39,10 @@ export default {
       t.equal([...(await png.body()).subarray(1, 4)].map(c => String.fromCharCode(c)).join(""), "PNG", "and is a PNG");
 
       await t.click('[role="dialog"] input[value="svg"]');
-      await t.click('[role="dialog"] button:has-text("Update image")');
+      await t.click('[role="dialog"] button:has-text("Publish as SVG")');
       await t.waitFor('[data-testid="image-published"]:has-text("Published as SVG")');
       const svgUrl = await t.eval(() => document.querySelector('[data-testid="image-link-href"]').href);
-      t.equal(svgUrl, pngUrl.replace(/\.png$/, ".svg"), "Update image redraws it as SVG at the same link");
+      t.equal(svgUrl, pngUrl.replace(/\.png$/, ".svg"), "Publish as SVG redraws it as SVG at the same link");
       const svg = await (await t.page.request.get(svgUrl)).text();
       t.match(svg, /Hosted on /, "with the credit line");
       const labels = new Set([...svg.matchAll(/>([^<>]+)</g)].map(m => m[1].trim()));
@@ -52,6 +53,10 @@ export default {
       await t.click('button[title="Export as SVG, PNG or PDF"]');
       await t.waitFor('[data-testid="image-published"]');
       t.equal(await t.eval(() => document.querySelector('[data-testid="image-link-href"]').href), svgUrl, "reopened, the dialog shows the published link");
+
+      await t.click('[role="dialog"] button:has-text("Update image")');
+      await t.waitFor('[data-testid="image-published"]');
+      t.equal(await t.eval(() => document.querySelector('[data-testid="image-link-href"]').href), svgUrl, "Update image redraws it at the same link");
 
       await t.click('[role="dialog"] button:has-text("Unpublish")');
       await t.waitFor('[data-testid="image-publish"]');

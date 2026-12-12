@@ -31,11 +31,12 @@ interface Props {
 type Published = { state: "loading" } | { state: "none" } | { state: "published"; info: PublishedImageInfo } | { state: "not-owned" } | { state: "error" };
 
 /**
- * The export dialog's "Image link" (#38, #280). A signed-in user's own saved
- * pedigree is published: the server draws the figure the dialog shows, as
- * SVG or PNG, and keeps it at a short link, one per pedigree, which
- * "Update image" redraws. Anyone else gets a `render-svg?data=` link, which
- * carries the pedigree itself and is drawn on every view.
+ * The export dialog's "Image link" (#38, #280), for the format picked. An
+ * SVG has a `render-svg?data=` link, which carries the pedigree itself and is
+ * drawn on every view; a signed-in user's own saved pedigree can instead be
+ * published there. A PNG needs the server to keep the image, so it is only
+ * published: the server draws the figure the dialog shows and keeps it at a
+ * short link, one per pedigree, which "Update image" redraws. A PDF has none.
  */
 export function ImageLinkSection({ request, unavailable, format, pngDpi, deidentified }: Props) {
   const isAuthenticated = useAppStore(s => s.isAuthenticated);
@@ -64,13 +65,14 @@ export function ImageLinkSection({ request, unavailable, format, pngDpi, deident
 
   // The data link, made for a request and shown while that request is current.
   const [made, setMade] = useState<{ request: FigureRequest; link: string } | null>(null);
+  const wantsDataLink = format === "svg" && !(publishes && (published.state === "published" || published.state === "loading"));
   useEffect(() => {
-    if (!request || publishes) return;
+    if (!request || !wantsDataLink) return;
     let current = true;
     imageLink(window.location.origin, request.pedigree, request.title, request.options)
       .then(l => { if (current) setMade({ request, link: l }); }, () => {});
     return () => { current = false; };
-  }, [request, publishes]);
+  }, [request, wantsDataLink]);
   const dataLink = request && made?.request === request ? made.link : null;
 
   const [copied, setCopied] = useState<string | null>(null);
@@ -84,7 +86,7 @@ export function ImageLinkSection({ request, unavailable, format, pngDpi, deident
   }
 
   async function publish() {
-    if (!request || format === "pdf") return;
+    if (!request || format === "pdf" || !publishes) return;
     setBusy(true);
     setError(null);
     try {
@@ -132,66 +134,96 @@ export function ImageLinkSection({ request, unavailable, format, pngDpi, deident
     ? "The pedigree in it is de-identified as chosen above."
     : "It is not de-identified: names and everything else drawn are in it.";
 
+  if (format === "pdf") return null;
+  const FORMAT = format.toUpperCase();
+  const asFormat = format === "png" ? `a PNG at ${pngDpi} dpi` : "an SVG";
+  const publishButton = (
+    <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy} onClick={publish} data-testid="image-publish">
+      {busy ? "Publishing…" : `Publish ${FORMAT}`}
+    </Button>
+  );
+  // Why there is no publishing, for anyone who cannot publish this pedigree.
+  const cannotPublish = !isAuthenticated
+    ? `Sign in to publish the ${FORMAT} at a short link.`
+    : "Publishing needs a pedigree saved to your account.";
+
   let body;
   if (publishes && published.state === "loading") {
     body = null;
   } else if (publishes && published.state === "published") {
     const info = published.info;
+    const same = info.format === format;
     body = (
       <>
         {linkRow(info.url)}
         <p className="text-muted-foreground" data-testid="image-published">
           Published as {info.format.toUpperCase()}{info.dpi ? ` at ${info.dpi} dpi` : ""}, {new Date(info.updated).toLocaleString()}.
-          Anyone with the link can see it. Update image redraws it as shown above, at the same link. {guide}
+          Anyone with the link can see it.{" "}
+          {same
+            ? "Update image redraws it as shown above, at the same link."
+            : `Publish as ${FORMAT} replaces it with ${asFormat} of the figure above; the link then ends in .${format}.`}{" "}
+          {guide}
         </p>
         <div className="flex flex-wrap gap-1">
-          <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy || !request || format === "pdf"} onClick={publish}>Update image</Button>
+          <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy || !request} onClick={publish}>
+            {same ? "Update image" : `Publish as ${FORMAT}`}
+          </Button>
           <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy} onClick={unpublish}>Unpublish</Button>
         </div>
-        {!request ? <p className="text-muted-foreground">{unavailable}</p> : format === "pdf" && <p className="text-muted-foreground">Pick SVG or PNG to update it.</p>}
+        {!request && <p className="text-muted-foreground">{unavailable}</p>}
       </>
     );
   } else if (!request) {
     body = <p className="text-muted-foreground">{unavailable}</p>;
-  } else if (publishes) {
-    body = (
+  } else if (format === "png") {
+    body = publishes ? (
       <>
         <p className="text-muted-foreground">
-          Put the figure above at a short link, as {format === "png" ? `a PNG at ${pngDpi} dpi` : "an SVG"}, to show in a web page, a wiki, a document or an email.
+          Publish the PNG above, at {pngDpi} dpi, at a short link to show in a web page, a wiki, a document or an email.
           Anyone with the link can see it. {contents} {guide}
         </p>
-        {format === "pdf"
-          ? <p className="text-muted-foreground">Pick SVG or PNG to publish it.</p>
-          : <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy} onClick={publish} data-testid="image-publish">{busy ? "Publishing…" : "Publish image"}</Button>}
+        {publishButton}
       </>
-    );
-  } else if (dataLink && dataLink.length > IMAGE_LINK_MAX) {
-    body = (
-      <p className="text-muted-foreground" data-testid="image-link-too-long">
-        This pedigree is too large for a link ({Math.round(dataLink.length / 1000)} KB, the most is 8 KB). Download the SVG and put that where the image goes.
+    ) : (
+      <p className="text-muted-foreground" data-testid="image-link-png">
+        A PNG link needs PedEdit to keep the image. {cannotPublish} Or pick SVG for a link that carries the pedigree itself. {guide}
       </p>
     );
-  } else if (dataLink) {
+  } else {
+    const tooLong = !!dataLink && dataLink.length > IMAGE_LINK_MAX;
     body = (
       <>
-        {linkRow(dataLink)}
-        <p className="text-muted-foreground">
-          The figure above as an SVG, drawn from the link alone, to put where an image goes.{" "}
-          {deidentified
-            ? "The pedigree in it is de-identified as chosen above."
-            : "The whole pedigree is in it, names included: anyone with the link can read them, and the server's logs keep it."}{" "}
-          {canPublish
-            ? "Publishing needs a pedigree saved to your account."
-            : "Sign in to publish it at a short link instead, as SVG or PNG."}{" "}
-          {guide}
-        </p>
+        {tooLong ? (
+          <p className="text-muted-foreground" data-testid="image-link-too-long">
+            This pedigree is too large for a link ({Math.round(dataLink.length / 1000)} KB, the most is 8 KB).{" "}
+            {publishes ? "Publish it at a short link instead, or download" : "Download"} the SVG and put that where the image goes.
+          </p>
+        ) : dataLink && (
+          <>
+            {linkRow(dataLink)}
+            <p className="text-muted-foreground">
+              The figure above as an SVG, drawn from the link alone, to put where an image goes.{" "}
+              {deidentified
+                ? "The pedigree in it is de-identified as chosen above."
+                : "The whole pedigree is in it, names included: anyone with the link can read them, and the server's logs keep it."}{" "}
+              {publishes ? "" : `${cannotPublish} `}
+              {guide}
+            </p>
+          </>
+        )}
+        {publishes && (
+          <>
+            {!tooLong && <p className="text-muted-foreground">Or publish it at a short link, which keeps the pedigree out of the link.</p>}
+            {publishButton}
+          </>
+        )}
       </>
     );
   }
 
   return (
     <div className="space-y-1 border-t pt-3 text-xs min-w-0" data-testid="image-link">
-      <div className="font-medium text-gray-700">Image link</div>
+      <div className="font-medium text-gray-700">{FORMAT} image link</div>
       {body}
       {error && <p className="text-red-700" role="alert">{error}</p>}
     </div>

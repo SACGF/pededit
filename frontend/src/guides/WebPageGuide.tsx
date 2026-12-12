@@ -58,8 +58,8 @@ export function WebPageGuide() {
 
       <H2 id="image-link">An image link</H2>
       <P>
-        In the editor, click <strong>Export</strong>, then <strong>SVG, PNG or PDF</strong>. Under the options
-        is <strong>Image link</strong>: a link to the figure the dialog shows, de-identified, compact or with the
+        In the editor, click <strong>Export</strong>, then <strong>SVG, PNG or PDF</strong>, with SVG picked. Under the options
+        is <strong>SVG image link</strong>: a link to the figure the dialog shows, de-identified, compact or with the
         key in another corner if you chose those. Click it to open the image in a new tab, or click{" "}
         <strong>Copy</strong>. It looks like this:
       </P>
@@ -92,14 +92,14 @@ export function WebPageGuide() {
 
       <H2 id="publish">Publishing an image (signed in)</H2>
       <P>
-        Signed in, on a pedigree of your own, the same place in the dialog has{" "}
-        <strong>Publish image</strong> instead. PedEdit keeps the figure at a short link, such as{" "}
+        Signed in, on a pedigree of your own, the same place in the dialog has <strong>Publish SVG</strong>, or{" "}
+        <strong>Publish PNG</strong> with PNG picked. A PNG has no link without it. PedEdit keeps the figure at a short link, such as{" "}
         <C>https://pededit.com/api/images/…png</C>, as an SVG or as a PNG at the resolution chosen, so it shows in
         email, Word, Google Docs and chat as well as web pages. The pedigree is not in the link and is not kept,
         only the figure.
       </P>
       <P>
-        <strong>Update image</strong> redraws it from the pedigree as it is now, at the same link, so a page that
+        Each pedigree has one published image. <strong>Update image</strong> redraws it from the pedigree as it is now, at the same link, so a page that
         shows it shows the new version within a few minutes. <strong>Unpublish</strong> takes it away, as deleting
         the pedigree or your account does.
       </P>

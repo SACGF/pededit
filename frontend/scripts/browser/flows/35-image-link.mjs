@@ -5,7 +5,7 @@ const texts = svg => [...svg.matchAll(/>([^<>]+)</g)].map(m => m[1].trim()).filt
 
 export default {
   name: "image-link",
-  about: "The export dialog's Image link opens in a new tab and is the figure the dialog downloads, with the credit line; de-identified it is the de-identified figure and the link has no name in it; there is none for the U shape",
+  about: "The export dialog's Image link opens in a new tab and is the figure the dialog downloads, with the credit line; de-identified it is the de-identified figure and the link has no name in it; a PNG is only published, signed in, and a PDF has none; there is none for the U shape",
   async run(t) {
     await t.openFixture("fixture:collapsed");
     const names = (await t.pedigree()).individuals.map(i => i.name).filter(n => n && n.length > 2);
@@ -23,7 +23,14 @@ export default {
     await t.click('button[title="Export as SVG, PNG or PDF"]');
     await t.waitFor('[data-testid="image-link-href"]');
     t.equal(await t.eval(() => document.querySelector('[data-testid="image-link-href"]').target), "_blank", "the link opens in a new tab");
-    t.match(await t.text('[data-testid="image-link"]'), /Sign in to publish it at a short link instead, as SVG or PNG/, "signed out, it says what signing in adds");
+    t.match(await t.text('[data-testid="image-link"]'), /Sign in to publish the SVG at a short link/, "signed out, it says what signing in adds");
+    await t.click('[role="dialog"] input[value="png"]');
+    t.match(await t.text('[data-testid="image-link"]'), /A PNG link needs PedEdit to keep the image\. Sign in to publish the PNG/, "a PNG has no link signed out, only publishing once signed in");
+    t.equal(await t.count('[data-testid="image-link-href"]'), 0, "and no link is shown for it");
+    await t.click('[role="dialog"] input[value="pdf"]');
+    t.equal(await t.count('[data-testid="image-link"]'), 0, "a PDF has no image link");
+    await t.click('[role="dialog"] input[value="svg"]');
+    await t.waitFor('[data-testid="image-link-href"]');
     let { href, downloaded } = await linkAndDownload();
     t.match(href, /\/api\/pedigrees\/render-svg\/\?data=/, "it is a render-svg link");
     let got = await fetchSvg(href);
