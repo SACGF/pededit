@@ -328,6 +328,19 @@ For PED, send the text as the body with `"Content-Type": "text/plain"`. The figu
 
 `render-svg` answers pages on any site (CORS); the rest of the API answers only the site's own pages.
 
+### Published images
+
+A signed-in user can publish the figure of a pedigree they own at a short link, as the editor's export dialog does with "Publish image". Each pedigree has at most one, which publishing again redraws at the same link. Every call needs the `Authorization` header and answers `403` for a pedigree saved without signing in.
+
+| Call | What it does |
+| --- | --- |
+| `GET /api/pedigrees/<id>/image/` | The published image: `{"url", "format", "dpi", "options", "bytes", "updated"}`, or `404` when there is none. |
+| `PUT /api/pedigrees/<id>/image/` | Draw and publish. The JSON body has `pedigree` (PedEdit JSON, the envelope or a bare `Pedigree`), `format` (`svg` or `png`), and may have `dpi` for PNG (96, 150, 300 or 600; default 300, lowered for a figure over 25 megapixels), `title`, `deidentified`, `compact` and `keyPosition` (as the query parameters above). The server draws the pedigree sent, never an image sent, and keeps nothing of the pedigree but the figure. Answers `201` the first time, `200` after, with the same body as `GET`. |
+| `DELETE /api/pedigrees/<id>/image/` | Unpublish: the link stops working. Deleting the pedigree or the account does the same. |
+| `GET /api/images/<token>.<svg\|png>` | The image, for anyone with the link. Answered with `Cache-Control: public, max-age=300`, so an update shows within five minutes. |
+
+A published figure carries the "Hosted on pededit.com" line too. On pededit.com one user may have 50 published images (`published_images_per_user`) of up to 5 MB each (`published_image_max_bytes`); over either the answer is `403` or `413`.
+
 ### Errors and limits
 
 - `400`: the input was refused (reasons as above), `data` is missing or cannot be read (cut short, as chat apps do to long links), or a query parameter has an unknown value.

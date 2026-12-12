@@ -11,11 +11,12 @@ from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
-from django.db.models import F
+from django.db.models import Count, F, Sum
+from django.db.models.functions import Length
 from django.utils import timezone
 
 from api.management.commands.agent_token import AGENT_USERNAMES
-from api.models import Pedigree
+from api.models import Pedigree, PublishedImage
 
 
 def usage_stats(days: int = 7) -> dict:
@@ -37,8 +38,19 @@ def usage_stats(days: int = 7) -> dict:
     active_owners = (
         owned.filter(updated__gte=since).values("owner").distinct().count()
     )
+    images = PublishedImage.objects.exclude(owner__username__in=AGENT_USERNAMES)
+    # Published images (#280), with the user who has most, to spot misuse.
+    top = images.values("owner__username").annotate(n=Count("id")).order_by("-n").first()
     return {
         "days": days,
+        "images": {
+            "total": images.count(),
+            "published": images.filter(created__gte=since).count(),
+            "updated": images.filter(updated__gte=since, created__lt=since).count(),
+            "users": images.values("owner").distinct().count(),
+            "bytes": images.aggregate(b=Sum(Length("content")))["b"] or 0,
+            "most_by_one_user": top["n"] if top else 0,
+        },
         "users": {
             "total": users.count(),
             "new": users.filter(date_joined__gte=since).count(),
@@ -74,5 +86,10 @@ class Command(BaseCommand):
             lines.append(
                 f"  {label + ' pedigrees':<20} {c['total']:>6} total, {c['created']} created, {c['edited']} older ones edited"
             )
+        i = s["images"]
+        lines.append(
+            f"  {'published images':<20} {i['total']:>6} total, {i['published']} published, {i['updated']} older ones updated,"
+            f" by {i['users']} users (most by one: {i['most_by_one_user']}), {i['bytes'] / 1e6:.1f} MB"
+        )
         self.stdout.write("\n".join(lines))
 

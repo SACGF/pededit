@@ -16,7 +16,7 @@ import { render, RENDER_MODES, type RenderMode, type RenderOptions } from "./ren
 declare const process: {
   argv: string[];
   stdin: AsyncIterable<Uint8Array>;
-  stdout: { write(text: string): boolean };
+  stdout: { write(data: string | Uint8Array): boolean };
   stderr: { write(text: string): boolean };
   exitCode?: number;
 };

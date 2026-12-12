@@ -160,6 +160,35 @@ export const pedigreeApi = {
   delete: (id: string) => apiClient.delete(`/pedigrees/${id}/`),
 };
 
+// ── Published images (#280) ──────────────────────────────────────────────────
+
+export interface PublishedImageInfo {
+  url: string;
+  format: "svg" | "png";
+  /** A PNG's resolution as drawn, lowered from the one asked for when the figure is very large. */
+  dpi: number | null;
+  options: { deidentified?: boolean; compact?: boolean; keyPosition?: string };
+  bytes: number;
+  updated: string;
+}
+
+export interface PublishImageRequest {
+  pedigree: unknown;
+  title?: string;
+  format: "svg" | "png";
+  dpi?: number;
+  deidentified?: boolean;
+  compact?: boolean;
+  keyPosition?: string;
+}
+
+/** A pedigree's published image: signed in, on a pedigree the user owns. */
+export const imageApi = {
+  get: (id: string) => apiClient.get<PublishedImageInfo>(`/pedigrees/${id}/image/`),
+  publish: (id: string, body: PublishImageRequest) => apiClient.put<PublishedImageInfo>(`/pedigrees/${id}/image/`, body),
+  unpublish: (id: string) => apiClient.delete(`/pedigrees/${id}/image/`),
+};
+
 // ── Tag presets (the signed-in user's personal tag library) ──────────────────
 
 export interface TagPresetPayload {

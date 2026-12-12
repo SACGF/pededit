@@ -1,4 +1,5 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+import { cpSync } from "fs";
 import path from "path";
 
 /**
@@ -7,8 +8,25 @@ import path from "path";
  * runs (`backend/api/render.py`, site config `render_script`). Built by
  * `npm -w frontend run build` after the app, and on its own by
  * `npm -w frontend run build:render`. It is not part of the app's bundle.
+ * PNG (`src/io/render/png.ts`) needs `@resvg/resvg-js`, a native module, so
+ * that one stays outside the file and is loaded from node_modules, and the
+ * fonts it draws with are copied to `dist-render/fonts/`.
  */
 const RENDER_OUT_DIR = path.resolve(__dirname, "dist-render");
+
+/** The fonts beside render.mjs, wherever the build writes it (the tests build into a directory of their own). */
+function copyFonts(): Plugin {
+  let outDir = RENDER_OUT_DIR;
+  return {
+    name: "pededit-render-fonts",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    writeBundle() {
+      cpSync(path.resolve(__dirname, "src/io/render/fonts"), path.join(outDir, "fonts"), { recursive: true });
+    },
+  };
+}
 
 export default defineConfig({
   // JSX by esbuild, never the development runtime, which React's production
@@ -24,14 +42,15 @@ export default defineConfig({
   },
   // React's production build: the development one is slower and draws the same markup.
   define: { "process.env.NODE_ENV": JSON.stringify("production") },
-  // Everything in the one file, so it needs no node_modules beside it.
-  ssr: { noExternal: true, target: "node" },
+  // Everything in the one file but resvg, a native module.
+  ssr: { noExternal: true, external: ["@resvg/resvg-js"], target: "node" },
+  plugins: [copyFonts()],
   build: {
     ssr: path.resolve(__dirname, "src/io/render/cli.ts"),
     outDir: RENDER_OUT_DIR,
     emptyOutDir: true,
     target: "node20",
-    rollupOptions: { output: { format: "es", entryFileNames: "render.mjs", inlineDynamicImports: true } },
+    rollupOptions: { external: ["@resvg/resvg-js"], output: { format: "es", entryFileNames: "render.mjs", inlineDynamicImports: true } },
   },
   publicDir: false,
   logLevel: "warn",

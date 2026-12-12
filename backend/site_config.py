@@ -105,6 +105,10 @@ RENDER_MAX_INPUT_BYTES   = _cfg.get("render_max_input_bytes", 1_000_000)
 # The small line under the figures the GET calls serve, which end up in other
 # people's pages. Left out: "Hosted on <the site's host name>".
 RENDER_CREDIT            = _cfg.get("render_credit")
+# Published images (api/models.py PublishedImage, #280): how many one user
+# may have, and the largest one, in bytes.
+PUBLISHED_IMAGES_PER_USER = _cfg.get("published_images_per_user", 50)
+PUBLISHED_IMAGE_MAX_BYTES = _cfg.get("published_image_max_bytes", 5_000_000)
 
 # ── Error reporting (peded/error_reporting.py, #49) ──────────────────────────
 # Off without a token, and whenever debug is on. rollbar_access_token is the

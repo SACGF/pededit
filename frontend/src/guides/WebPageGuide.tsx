@@ -90,6 +90,20 @@ export function WebPageGuide() {
         pededit.com takes links up to about 8 KB, and the dialog says when a pedigree is too large for one.
       </P>
 
+      <H2 id="publish">Publishing an image (signed in)</H2>
+      <P>
+        Signed in, on a pedigree of your own, the same place in the dialog has{" "}
+        <strong>Publish image</strong> instead. PedEdit keeps the figure at a short link, such as{" "}
+        <C>https://pededit.com/api/images/…png</C>, as an SVG or as a PNG at the resolution chosen, so it shows in
+        email, Word, Google Docs and chat as well as web pages. The pedigree is not in the link and is not kept,
+        only the figure.
+      </P>
+      <P>
+        <strong>Update image</strong> redraws it from the pedigree as it is now, at the same link, so a page that
+        shows it shows the new version within a few minutes. <strong>Unpublish</strong> takes it away, as deleting
+        the pedigree or your account does.
+      </P>
+
       <H2 id="web-page">In a web page, without the pedigree in a link</H2>
       <P>
         A web page can send the pedigree to PedEdit and show the image it gets back. Download the pedigree from the

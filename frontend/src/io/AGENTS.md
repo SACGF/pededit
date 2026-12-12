@@ -222,6 +222,11 @@ in `io/__tests__/` (parser, validator, converter, exporter, roundtrip).
   IDs can be names, and `deidentified=true` so nothing more is dropped.
   `render/__tests__/cli.test.ts` checks the link draws the dialog's figure
   for every feature fixture.
+- `png.ts` (#280): `json-png` draws the figure's SVG to PNG with resvg
+  (`@resvg/resvg-js`, native, so kept out of the bundle and loaded from
+  node_modules) and the Liberation Sans in `fonts/`, which the build copies
+  to `dist-render/fonts/`; system fonts are never loaded, so a PNG is the
+  same on every server.
 - `cli.ts` is the program Django runs (`backend/api/render.py`): mode and
   options in argv, input on stdin, answer on stdout, exit 3 with
   `{error, issues}` for input refused. It never writes an error's message,

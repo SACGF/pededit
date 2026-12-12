@@ -19,6 +19,7 @@ keeps its own names. Old issues and commit messages stay as written.
 | The chart's key in SVG/PNG/PDF exports | "key" (NSGC's word) | `<g class="pedigree-key">`, `pedigree/exportKey.tsx`, rows from `keyRows(pedigree, "export")` | "legend" |
 | Drawing conditions and tags in colour or black and white | Settings "Conditions and tags drawn in": Colour / Black and white patterns | `canvasSettings.tagFills`, `"monochrome"` | "Tag fills" |
 | A signed-in user's saved conditions and tags | "My library", in the Conditions and tags dialog | `TagPreset`, `/api/tag-presets/` | "tag library" |
+| A pedigree's figure kept by the server at a short link (#280) | "published image"; "Publish image", "Update image", "Unpublish" in the export dialog's "Image link" | `PublishedImage`, `/api/pedigrees/<id>/image/`, `/api/images/<token>.<ext>` | "upload", "hosted image" |
 | A person on the chart | "person", "people" | `Individual` | "individual" in UI text |
 | The side panel's tabs (#135) | "Person tab" (the selected person, their couples, or the batch panel for several, when the tab's label reads "People (3)", with how many), "Pedigree tab" (chart title, clinical details, legend), "Text tab" (the pedigree as PED text, from 1024px up, #218) | `EditPanel.tsx`, `PanelTab` | "edit panel" |
 | The menu on a person or couple line (the ⋯ button or right-click) | "More options" | `MoreMenu.tsx`; "the more menu" in docs | |

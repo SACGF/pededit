@@ -42,6 +42,9 @@ export const GUIDES: GuideInfo[] = [
 
 export const guidePath = (slug: string) => `/guides/${slug}`;
 
+/** The guide the export dialog's image link points to. */
+export const WEB_PAGE_GUIDE_PATH = guidePath("pedigree-in-a-web-page");
+
 export function guideBySlug(slug: string | undefined): GuideInfo | undefined {
   return GUIDES.find(g => g.slug === slug);
 }

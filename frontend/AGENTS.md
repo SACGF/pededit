@@ -121,8 +121,10 @@ lazy chunk loaded.
   localStorage `recentPedigrees`, recorded by `openPedigree`, renamed by
   `renamePedigree`, dropped by `deletePedigree` and by a 404 on open. It is
   per browser and never sent to the server. Signing in (Google or GitHub)
-  only adds the "Your pedigrees" list and "My library" of conditions and
-  tags.
+  only adds the "Your pedigrees" list, "My library" of conditions and
+  tags, and publishing images (#280, `components/ImageLinkSection.tsx`):
+  the export dialog's "Publish image" on a pedigree the user owns. Signed
+  out, that section gives a `render-svg?data=` link instead.
 - **On this device only** (#256, `store/devicePedigrees.ts`): a pedigree
   made with "Keep on this device only" (landing page, for Create blank,
   type PED and Import) is stored in the browser and opened at

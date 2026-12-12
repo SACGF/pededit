@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { execFile } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { build as viteBuild } from "vite";
 import type { Pedigree } from "@pedigree-editor/layout-engine";
@@ -13,6 +12,7 @@ import { exportPed, importPed } from "../../ped";
 import { encodeShareFragment } from "../../share/encode";
 import { JSON_FORMAT, JSON_VERSION } from "../../json/types";
 import { withCredit } from "../render";
+import { readPngDpi } from "../../svg/pngDpi";
 import { deidentifyWhole } from "../../svg/deidentify";
 import { imageLink, decodeShareFragment } from "../../share/encode";
 import type { SvgExportOptions } from "../../svg/types";
@@ -28,7 +28,10 @@ let outDir = "";
 let script = "";
 
 beforeAll(async () => {
-  outDir = mkdtempSync(join(tmpdir(), "pededit-render-"));
+  // Inside the checkout, so render.mjs finds @resvg/resvg-js in node_modules as it does on the server.
+  const cache = join(FRONTEND, "../node_modules/.cache");
+  mkdirSync(cache, { recursive: true });
+  outDir = mkdtempSync(join(cache, "pededit-render-"));
   await viteBuild({ configFile: join(FRONTEND, "vite.render.config.ts"), root: FRONTEND, build: { outDir }, logLevel: "error" });
   script = join(outDir, "render.mjs");
 }, 60_000);
@@ -144,6 +147,25 @@ describe("the render program (#38)", () => {
     expect(out.stdout).toContain(`viewBox="0 0 ${w} ${h! + 16}"`);
     expect(out.stdout).toContain(`<rect width="${w}" height="${h! + 16}" fill="white"/>`);
     expect(out.stdout).toMatch(/<text class="credit"[^>]*>Hosted on &lt;pededit\.com&gt;<\/text>\n<\/svg>$/);
+  });
+
+  it("draws PNG from PedEdit JSON with the bundled fonts, at the resolution asked or lower to fit", async () => {
+    const p = example("three-generations").data;
+    const envelope = JSON.stringify({ format: JSON_FORMAT, version: JSON_VERSION, title: "Png family", pedigree: p });
+    const out = await new Promise<{ code: number; stdout: Buffer }>(done => {
+      const child = execFile(process.execPath, [script, "json-png", JSON.stringify({ dpi: 150 })], { encoding: "buffer", maxBuffer: 64 * 1024 * 1024 }, (err, stdout) => {
+        done({ code: err ? 1 : 0, stdout });
+      });
+      child.stdin!.end(envelope);
+    });
+    expect(out.code).toBe(0);
+    const png = new Uint8Array(out.stdout);
+    expect(String.fromCharCode(...png.subarray(1, 4))).toBe("PNG");
+    expect(readPngDpi(png)).toEqual({ x: 150, y: 150 });
+    // The PNG is the SVG's size at 150 / 96.
+    const svg = appSvg(p, "Png family");
+    const width = Number(/width="([\d.]+)"/.exec(svg)![1]);
+    expect(new DataView(png.buffer).getUint32(16)).toBe(Math.round(width * 150 / 96));
   });
 
   it("draws a PED family, de-identified when asked, as the app draws the import", async () => {

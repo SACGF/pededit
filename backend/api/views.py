@@ -5,7 +5,9 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models import Q
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404
+from django.views.decorators.http import require_GET
 from rest_framework import generics, mixins, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import AuthenticationFailed, Throttled, ValidationError
@@ -15,7 +17,7 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.views import TokenRefreshView
 from peded.version import VERSION
-from .models import Pedigree, TagPreset
+from .models import Pedigree, PublishedImage, TagPreset
 from . import render
 from .throttling import AnonCreateBurstThrottle, AnonCreateSustainedThrottle, RenderThrottle
 from .serializers import (
@@ -153,11 +155,83 @@ def _run(mode, data, options):
     return out.body, None
 
 
+def _png_dpi(png):
+    """The resolution a PNG records (its pHYs chunk, pixels per metre), or None."""
+    at = png.find(b"pHYs")
+    if at < 0:
+        return None
+    return round(int.from_bytes(png[at + 4:at + 8], "big") * 0.0254)
+
+
 def _svg(body, cache_control):
     response = HttpResponse(body, content_type="image/svg+xml; charset=utf-8")
     response["Cache-Control"] = cache_control
     # Opened on its own the figure is a page on this site: no scripts and no
     # requests, whatever a pedigree's text holds.
+    response["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'"
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+IMAGE_CONTENT_TYPES = {"svg": "image/svg+xml; charset=utf-8", "png": "image/png"}
+IMAGE_DPI_CHOICES = (96, 150, 300, 600)
+
+
+def _image_url(request, image):
+    return request.build_absolute_uri(f"/api/images/{image.token}.{image.format}")
+
+
+def _image_info(request, image):
+    return {
+        "url": _image_url(request, image),
+        "format": image.format,
+        "dpi": image.dpi,
+        "options": image.options,
+        "bytes": len(image.content),
+        "updated": image.updated.isoformat(),
+    }
+
+
+def _publish_request(data):
+    """The PUT body's pedigree, title and options, or a ValidationError."""
+    if not isinstance(data, dict) or not isinstance(data.get("pedigree"), dict):
+        raise ValidationError({"pedigree": ["Send the pedigree, as PedEdit JSON."]})
+    fmt = data.get("format")
+    if fmt not in IMAGE_CONTENT_TYPES:
+        raise ValidationError({"format": ["Must be svg or png."]})
+    options = {}
+    for flag in ("deidentified", "compact"):
+        value = data.get(flag, False)
+        if not isinstance(value, bool):
+            raise ValidationError({flag: ["Must be true or false."]})
+        if value:
+            options[flag] = True
+    position = data.get("keyPosition")
+    if position is not None:
+        if position not in KEY_POSITIONS:
+            raise ValidationError({"keyPosition": [f"Must be one of {', '.join(KEY_POSITIONS)}."]})
+        options["keyPosition"] = position
+    dpi = None
+    if fmt == "png":
+        dpi = data.get("dpi", 300)
+        if dpi not in IMAGE_DPI_CHOICES:
+            raise ValidationError({"dpi": [f"Must be one of {', '.join(map(str, IMAGE_DPI_CHOICES))}."]})
+    title = data.get("title")
+    if title is not None and not isinstance(title, str):
+        raise ValidationError({"title": ["Must be text."]})
+    return data["pedigree"], title, fmt, dpi, options
+
+
+@require_GET
+def published_image(request, token, ext):
+    """GET /api/images/<token>.<svg|png>: a published image (#280), for
+    anyone with the link. Answers for five minutes from caches, so an update
+    shows soon at the same link."""
+    image = get_object_or_404(PublishedImage, token=token)
+    if image.format != ext:
+        raise Http404()
+    response = HttpResponse(bytes(image.content), content_type=IMAGE_CONTENT_TYPES[image.format])
+    response["Cache-Control"] = "public, max-age=300"
     response["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'"
     response["X-Content-Type-Options"] = "nosniff"
     return response
@@ -176,11 +250,18 @@ class PedigreeViewSet(viewsets.ModelViewSet):
     render_svg:     GET  /api/pedigrees/render-svg/?data= → a read-only link's data drawn
                     POST /api/pedigrees/render-svg/       → PED or PedEdit JSON drawn, nothing stored
     from_ped:       POST /api/pedigrees/from-ped/         → one pedigree per family, by create's rules
+
+    Published images (#280), signed in, on a pedigree the user owns:
+    image:          GET    /api/pedigrees/{id}/image/ → its published image's link, or 404
+                    PUT    /api/pedigrees/{id}/image/ → draw the pedigree sent and publish it
+                    DELETE /api/pedigrees/{id}/image/ → unpublish
     """
 
     def get_throttles(self):
         if self.action in ("svg", "render_svg"):
             return [RenderThrottle()]
+        if self.action == "image":
+            return [RenderThrottle()] if self.request.method == "PUT" else []
         # Only an anonymous create is counted (api/throttling.py).
         create = [AnonCreateBurstThrottle(), AnonCreateSustainedThrottle()]
         if self.action == "from_ped":
@@ -188,7 +269,7 @@ class PedigreeViewSet(viewsets.ModelViewSet):
         return create
 
     def get_permissions(self):
-        if self.action == "list":
+        if self.action in ("list", "image"):
             return [permissions.IsAuthenticated()]
         return [permissions.AllowAny()]
 
@@ -255,6 +336,58 @@ class PedigreeViewSet(viewsets.ModelViewSet):
                 options[name] = request.query_params[name]
         body, error = _run("json-svg" if is_json else "ped-svg", data, options)
         return error or _svg(body, "no-store")
+
+    @action(detail=True, methods=["get", "put", "delete"], **_RENDER_ACTION)
+    def image(self, request, pk=None):
+        """The pedigree's published image (#280). Only its owner, signed in."""
+        pedigree = self.get_object()
+        if pedigree.owner_id != request.user.id:
+            return Response(
+                {"detail": "Only a pedigree saved to your account can be published."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        image = PublishedImage.objects.filter(pedigree=pedigree).first()
+        if request.method == "GET":
+            if not image:
+                return Response({"detail": "Not published."}, status=status.HTTP_404_NOT_FOUND)
+            return Response(_image_info(request, image))
+        if request.method == "DELETE":
+            if image:
+                image.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        declared = int(request.META.get("CONTENT_LENGTH") or 0)
+        if declared > settings.RENDER_MAX_INPUT_BYTES:
+            return _too_large()
+        data, title, fmt, dpi, options = _publish_request(request.data)
+        if not image and PublishedImage.objects.filter(owner=request.user).count() >= settings.PUBLISHED_IMAGES_PER_USER:
+            return Response(
+                {"detail": f"You have {settings.PUBLISHED_IMAGES_PER_USER} published images, the most there can be. Unpublish one first."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        render_options = {**options, "credit": _credit(request)}
+        if title is not None and not options.get("deidentified"):
+            render_options["title"] = title
+        if dpi:
+            render_options["dpi"] = dpi
+        body, error = _run(f"json-{fmt}", json.dumps(data).encode(), render_options)
+        if error:
+            return error
+        if len(body) > settings.PUBLISHED_IMAGE_MAX_BYTES:
+            return Response(
+                {"detail": f"The image is {len(body)} bytes, over the {settings.PUBLISHED_IMAGE_MAX_BYTES} a published image may be. Try a lower resolution, or SVG."},
+                status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            )
+        drawn_dpi = _png_dpi(body) if fmt == "png" else None
+        if image:
+            image.format, image.content, image.dpi, image.options = fmt, body, drawn_dpi, options
+            image.save()
+            created = False
+        else:
+            image = PublishedImage.objects.create(
+                pedigree=pedigree, owner=request.user, format=fmt, content=body, dpi=drawn_dpi, options=options,
+            )
+            created = True
+        return Response(_image_info(request, image), status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
 
     @action(detail=False, methods=["post"], url_path="from-ped", **_RENDER_ACTION)
     def from_ped(self, request):

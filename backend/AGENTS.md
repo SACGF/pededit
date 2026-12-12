@@ -24,7 +24,7 @@ github_client_secret, and the production keys https, hsts_seconds,
 hsts_include_subdomains, throttle_rates, num_proxies, health_disk_paths,
 health_disk_min_free_mb, rollbar_access_token, rollbar_environment,
 render_node, render_script, render_timeout_seconds, render_max_input_bytes,
-render_credit;
+render_credit, published_images_per_user, published_image_max_bytes;
 `deploy.sh` reads rollbar_client_access_token for the frontend build). The
 file must exist or Django will not start. A SQLite `database_url` is fine for
 local dev. With no `DJANGO_SECRET_KEY` and no secret_key the secret key is
@@ -168,6 +168,14 @@ pedigree refused.
   first). The docs' `?data=` example and Python recipe are run there too.
 - The two GET figures carry a credit line (`_credit` in `views.py`,
   `render_credit` or "Hosted on <host>"); POST figures do not.
+- Published images (#280): `PublishedImage`, one per pedigree, owner only
+  (`image` on `PedigreeViewSet`), served by `published_image` at
+  `/api/images/<token>.<ext>`, under `/api/` so Nginx needs no location
+  of its own. The bytes are in the database, so its backups cover them. The
+  server draws what it stores from the pedigree the browser sends
+  (`json-svg` / `json-png`), never from an uploaded image, so nobody can
+  host arbitrary pictures. `usage_stats` counts them, with the most by one
+  user, to spot misuse.
 - `render-svg` answers any origin (CORS), through django-cors-headers'
   `check_request_enabled` signal in `api/apps.py`, so a page on any site
   can post a pedigree to it. The rest of the API keeps to

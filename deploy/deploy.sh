@@ -248,6 +248,14 @@ if [[ -f "$REPO/frontend/vite.render.config.ts" ]]; then
     else
         echo "    Warning: $RENDER_NODE $RENDER_SCRIPT did not draw a test pedigree, so the render API will fail" >&2
     fi
+    # Published PNGs (#280) need resvg's native module from npm ci and the
+    # fonts the build copies to dist-render/fonts/.
+    TEST_JSON='{"individuals":[{"id":"a","sex":"male","affected":true,"sibOrder":0}],"partnerships":[],"parentOf":{},"siblingOrder":{"mode":"insertion","affectedFirst":false}}'
+    if printf '%s' "$TEST_JSON" | sudo -u pededit "$RENDER_NODE" "$RENDER_SCRIPT" json-png '{"dpi":96}' 2>/dev/null | head -c 4 | grep -q 'PNG'; then
+        echo "    and draws PNG"
+    else
+        echo "    Warning: $RENDER_SCRIPT did not draw a test PNG, so publishing a PNG will fail" >&2
+    fi
 fi
 
 echo "==> Updating backend"

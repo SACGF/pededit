@@ -8,6 +8,8 @@ import { escapeXml } from "../svg/ushape/constants";
 import type { KeyPosition } from "../svg/types";
 import { chartTitle } from "../../pedigree/labels";
 import { restoreSavedLayout } from "../../pedigree/savedLayout";
+import { svgToPng } from "./png";
+import { DEFAULT_PNG_DPI } from "../svg/pngDpi";
 
 /**
  * What the server's render API does (#38), with no Node or process code, so
@@ -22,6 +24,8 @@ export type RenderMode =
   | "ped-svg"
   /** PedEdit JSON in (a downloaded file's envelope or a bare pedigree), the figure out. */
   | "json-svg"
+  /** As json-svg, the figure as a PNG at `RenderOptions.dpi` (#280). */
+  | "json-png"
   /** The value of a read-only link's `data=` (`io/share/encode.ts`) in, the figure out. */
   | "data-svg"
   /** A stored pedigree as `{title, data, layout}` in, the figure out. */
@@ -29,7 +33,7 @@ export type RenderMode =
   /** PED text in, `{pedigrees: [{family, pedigree}], warnings}` out. */
   | "ped-json";
 
-export const RENDER_MODES: readonly RenderMode[] = ["ped-svg", "json-svg", "data-svg", "stored-svg", "ped-json"];
+export const RENDER_MODES: readonly RenderMode[] = ["ped-svg", "json-svg", "json-png", "data-svg", "stored-svg", "ped-json"];
 
 /** The figure's options, as the API's query parameters give them. */
 export interface RenderOptions {
@@ -49,6 +53,8 @@ export interface RenderOptions {
    * POST call have none.
    */
   credit?: string;
+  /** json-png: the resolution. Lowered for a figure too large at it (`MAX_SERVER_PNG_AREA`). */
+  dpi?: number;
 }
 
 /** An issue to hand back to the caller: its own data, never logged. */
@@ -62,6 +68,7 @@ export interface RenderIssue {
 
 export type RenderOutcome =
   | { ok: true; contentType: "image/svg+xml" | "application/json"; body: string }
+  | { ok: true; contentType: "image/png"; body: Uint8Array }
   | { ok: false; error: string; issues?: RenderIssue[] };
 
 /** The credit line's font size, its band's height under the figure, and its colour. */
@@ -131,7 +138,8 @@ export async function render(mode: RenderMode, input: string, options: RenderOpt
       };
       return { ok: true, contentType: "application/json", body: JSON.stringify(body) };
     }
-    case "json-svg": {
+    case "json-svg":
+    case "json-png": {
       const result = importJson(input);
       if (result.hasErrors || !result.pedigree) {
         return {
@@ -140,7 +148,9 @@ export async function render(mode: RenderMode, input: string, options: RenderOpt
           issues: result.issues.filter(i => i.severity === "error").map(i => ({ severity: i.severity, code: i.code, message: i.message, ...(i.path ? { path: i.path } : {}) })),
         };
       }
-      return figure(result.pedigree, options.title ?? result.title, options);
+      const drawn = figure(result.pedigree, options.title ?? result.title, options);
+      if (mode === "json-svg" || !drawn.ok || drawn.contentType !== "image/svg+xml") return drawn;
+      return { ok: true, contentType: "image/png", body: svgToPng(drawn.body, options.dpi ?? DEFAULT_PNG_DPI).png };
     }
     case "data-svg": {
       const decoded = await decodeShareFragment(`data=${input.trim()}`);

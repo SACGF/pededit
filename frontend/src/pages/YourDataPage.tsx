@@ -36,7 +36,9 @@ export const YOUR_DATA_DESCRIPTION = "What PedEdit stores, where the server is, 
  * - logs: `deploy/pededit-nginx.conf`, `deploy/pededit.service` (access logs
  *   on, health check left out) and `manage.py usage_stats`; the render API's
  *   `GET render-svg/?data=` (#38, `backend/api/views.py`) has the pedigree in
- *   its address.
+ *   its address; published images (#280, `PublishedImage` in
+ *   `backend/api/models.py`) are kept until unpublished or their pedigree
+ *   or account is deleted (`on_delete=CASCADE`).
  *
  * Still to revisit: #47 (hardening, rate limiting), check the sentence
  * about request logs.
@@ -170,9 +172,11 @@ function YourData() {
       term: "Signing in",
       text: (
         <>
-          Optional. The server stores your Google or GitHub name and email, and anything you save to{" "}
-          <span className={name}>My library</span>. <span className={name}>Delete account</span>, on the home
-          page, deletes the account, its pedigrees and My library. Pedigrees made while signed out stay.
+          Optional. The server stores your Google or GitHub name and email, anything you save to{" "}
+          <span className={name}>My library</span>, and the images you publish: <span className={name}>Publish image</span>{" "}
+          in the export dialog keeps the figure, as drawn, at a link anyone who has it can open, until you{" "}
+          <span className={name}>Unpublish</span> it or delete the pedigree. <span className={name}>Delete account</span>, on the home
+          page, deletes the account, its pedigrees, their images and My library. Pedigrees made while signed out stay.
         </>
       ),
     },

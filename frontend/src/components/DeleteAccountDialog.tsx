@@ -67,6 +67,7 @@ export function DeleteAccountDialog({ open, onClose }: { open: boolean; onClose:
             <li>
               {counts ? plural(counts.library, "entry", "entries") : "the entries"} in My library
             </li>
+            <li>the images you published, whose links stop working</li>
           </ul>
           <p>
             It cannot be undone. Export any pedigree you want to keep first. Pedigrees created while signed out

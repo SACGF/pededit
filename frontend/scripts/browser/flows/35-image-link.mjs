@@ -23,6 +23,7 @@ export default {
     await t.click('button[title="Export as SVG, PNG or PDF"]');
     await t.waitFor('[data-testid="image-link-href"]');
     t.equal(await t.eval(() => document.querySelector('[data-testid="image-link-href"]').target), "_blank", "the link opens in a new tab");
+    t.match(await t.text('[data-testid="image-link"]'), /Sign in to publish it at a short link instead, as SVG or PNG/, "signed out, it says what signing in adds");
     let { href, downloaded } = await linkAndDownload();
     t.match(href, /\/api\/pedigrees\/render-svg\/\?data=/, "it is a render-svg link");
     let got = await fetchSvg(href);

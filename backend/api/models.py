@@ -1,3 +1,4 @@
+import secrets
 import uuid
 from django.db import models
 from django.contrib.auth.models import User
@@ -69,3 +70,38 @@ class TagPreset(models.Model):
 
     def __str__(self):
         return f"{self.label} ({self.owner.username})"
+
+
+def _image_token():
+    return secrets.token_urlsafe(16)
+
+
+class PublishedImage(models.Model):
+    """
+    A pedigree's figure published at a short link (#280),
+    /api/images/<token>.<format>, for a web page, a wiki or an email. Only a
+    signed-in user publishes, from a pedigree they own, and only one image
+    per pedigree: publishing again redraws it at the same link. The server
+    draws it from the pedigree the browser sends (de-identified or not, as
+    the export dialog chose), never from an uploaded image, so only pedigree
+    figures can be published. Deleting the pedigree or the account deletes
+    the image. The bytes are in the database, so its backups cover them.
+    """
+
+    FORMATS = (("svg", "SVG"), ("png", "PNG"))
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    token = models.CharField(max_length=32, unique=True, default=_image_token, editable=False)
+    pedigree = models.OneToOneField(Pedigree, on_delete=models.CASCADE, related_name="published_image")
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="published_images")
+    format = models.CharField(max_length=3, choices=FORMATS)
+    content = models.BinaryField()
+    # The PNG's resolution as drawn, which a figure too large at the chosen one lowers.
+    dpi = models.PositiveIntegerField(null=True, blank=True, default=None)
+    # The figure options it was drawn with: deidentified, compact, keyPosition.
+    options = models.JSONField(default=dict, blank=True)
+    created = models.DateTimeField(auto_now_add=True)
+    updated = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.token}.{self.format} ({self.owner.username})"

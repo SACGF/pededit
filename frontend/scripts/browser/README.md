@@ -347,6 +347,7 @@ the flow. They run in CI.
 | `saved-layout` | a 101-person pedigree: an edit saves its layout beside the data, reopened it is drawn with no layout computed, a change of structure saves the new one, a layout of another structure or engine version or with a person missing is ignored (#257) |
 | `nsgc-details` | the Person tab's NSGC fields (#112, #277): a pregnancy's gestational age, LMP and how its sex was found, a karyotype, VSC, a group symbol's number or n, a twin set's proven zygosity, adoption by a relative, each drawn, saved and reloaded |
 | `image-link` | the export dialog's Image link (#38): opens in a new tab, the server draws the dialog's figure with the credit line, de-identified it has no name in the link, none for the U shape. Needs Django |
+| `published-image` | signed in (#280): Publish image puts a de-identified PNG at a short link anyone can open, Update image redraws it as SVG at the same link, the dialog shows it when reopened, Unpublish takes the link away. Needs Django |
 | `touch-pill` | a tablet-sized touch screen: a tap on a person selects them and opens the hover pill, a tap on the empty canvas closes it, and selecting them again without a tap leaves it shut (#239) |
 
 **Adding a flow.** A file in `flows/`, numbered for order:

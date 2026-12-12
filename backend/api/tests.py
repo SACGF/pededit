@@ -819,6 +819,20 @@ class UsageStatsCommandTests(APITestCase):
         s30 = self._stats("--days", "40")
         self.assertEqual(s30["pedigrees"]["signed_in"], {"total": 3, "created": 3, "edited": 0})
 
+    def test_counts_published_images_and_the_most_by_one_user(self):
+        from api.models import PublishedImage
+
+        alice = User.objects.create_user("alice")
+        bob = User.objects.create_user("bob")
+        agent = User.objects.create_user("claude_agent")
+        for owner, n in ((alice, 3), (bob, 1), (agent, 5)):
+            for _ in range(n):
+                PublishedImage.objects.create(pedigree=self._pedigree(owner), owner=owner, format="svg", content=b"<svg/>")
+        self.assertEqual(
+            self._stats()["images"],
+            {"total": 4, "published": 4, "updated": 0, "users": 2, "bytes": 24, "most_by_one_user": 3},
+        )
+
     def test_text_output(self):
         from io import StringIO
         from django.core.management import call_command
@@ -829,6 +843,7 @@ class UsageStatsCommandTests(APITestCase):
         text = out.getvalue()
         self.assertIn("last 7 days", text)
         self.assertIn("anonymous pedigrees", text)
+        self.assertIn("published images", text)
 
 
 class PedigreeDataSetTests(APITestCase):

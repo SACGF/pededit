@@ -21,7 +21,7 @@ from django.core.cache import caches
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
-from .models import Pedigree
+from .models import Pedigree, PublishedImage
 from .tests import _num_proxies, _rates
 
 DOC = Path(__file__).resolve().parents[2] / "docs" / "pedigree-json-format.md"
@@ -248,6 +248,84 @@ class RenderCorsTests(FakeRendererCase):
             self.assertNotIn("Access-Control-Allow-Origin", resp, path)
 
 
+class PublishedImageTests(FakeRendererCase):
+    """Published images (#280): signed in, on an owned pedigree, one per pedigree."""
+
+    def publish(self, pid, **fields):
+        body = {"pedigree": DATA, "format": "svg", **fields}
+        return self.client.put(f"/api/pedigrees/{pid}/image/", body, format="json")
+
+    def test_signed_in_owner_only(self):
+        anonymous = self.stored()
+        self.assertEqual(self.publish(anonymous).status_code, 401)
+        self.client.force_authenticate(self.owner)
+        resp = self.publish(anonymous)
+        self.assertEqual(resp.status_code, 403)
+        self.assertIn("saved to your account", resp.json()["detail"])
+        theirs = self.stored(self.other)
+        self.assertEqual(self.publish(theirs).status_code, 404)
+        self.assertFalse(PublishedImage.objects.exists())
+
+    def test_publish_serve_update_and_unpublish(self):
+        pid = self.stored(self.owner)
+        self.client.force_authenticate(self.owner)
+        self.assertEqual(self.client.get(f"/api/pedigrees/{pid}/image/").status_code, 404)
+        resp = self.publish(pid, compact=True, title="Smith family")
+        self.assertEqual(resp.status_code, 201, resp.content)
+        url = resp.json()["url"]
+        self.assertRegex(url, r"^http://testserver/api/images/[A-Za-z0-9_-]{22}\.svg$")
+        self.assertEqual(resp.json()["options"], {"compact": True})
+        self.assertEqual(self.client.get(f"/api/pedigrees/{pid}/image/").json()["url"], url)
+        # Anyone with the link, signed in or not.
+        self.client.force_authenticate(None)
+        served = self.client.get(url)
+        self.assertEqual(served.status_code, 200)
+        self.assertEqual(served["Content-Type"], "image/svg+xml; charset=utf-8")
+        self.assertEqual(served["Cache-Control"], "public, max-age=300")
+        self.assertIn("default-src 'none'", served["Content-Security-Policy"])
+        self.assertIn(b'data-mode="json-svg"', served.content)
+        self.assertEqual(self.client.get(url.replace(".svg", ".png")).status_code, 404)
+        # Publishing again redraws it at the same link; a PNG changes only the extension.
+        self.client.force_authenticate(self.owner)
+        again = self.publish(pid, format="png", dpi=150)
+        self.assertEqual(again.status_code, 200)
+        self.assertEqual(again.json()["url"], url.replace(".svg", ".png"))
+        self.assertEqual(PublishedImage.objects.count(), 1)
+        self.assertEqual(self.client.delete(f"/api/pedigrees/{pid}/image/").status_code, 204)
+        self.assertEqual(self.client.get(url.replace(".svg", ".png")).status_code, 404)
+
+    def test_bad_requests(self):
+        pid = self.stored(self.owner)
+        self.client.force_authenticate(self.owner)
+        for fields in ({"format": "pdf"}, {"format": "png", "dpi": 72}, {"compact": "yes"}, {"keyPosition": "middle"}, {"pedigree": "x"}):
+            self.assertEqual(self.publish(pid, **fields).status_code, 400, fields)
+        self.behave("refuse")
+        self.assertEqual(self.publish(pid).status_code, 400)
+        self.assertFalse(PublishedImage.objects.exists())
+
+    def test_limits(self):
+        self.client.force_authenticate(self.owner)
+        first, second = self.stored(self.owner), self.stored(self.owner)
+        with override_settings(PUBLISHED_IMAGES_PER_USER=1):
+            self.assertEqual(self.publish(first).status_code, 201)
+            self.assertEqual(self.publish(first).status_code, 200, "updating is not a new image")
+            resp = self.publish(second)
+            self.assertEqual(resp.status_code, 403)
+            self.assertIn("Unpublish one first", resp.json()["detail"])
+        with override_settings(PUBLISHED_IMAGE_MAX_BYTES=10):
+            self.assertEqual(self.publish(second).status_code, 413)
+
+    def test_deleting_the_pedigree_or_the_account_deletes_the_image(self):
+        self.client.force_authenticate(self.owner)
+        first, second = self.stored(self.owner), self.stored(self.owner)
+        self.publish(first)
+        self.publish(second)
+        self.client.delete(f"/api/pedigrees/{first}/")
+        self.assertEqual(PublishedImage.objects.count(), 1)
+        self.client.delete("/api/auth/me/")
+        self.assertFalse(PublishedImage.objects.exists())
+
+
 class FromPedTests(FakeRendererCase):
     """POST /api/pedigrees/from-ped/ follows create's rules."""
 
@@ -400,6 +478,17 @@ class RealRendererTests(APITestCase):
         self.assertEqual(resp.status_code, 200, resp.content)
         self.assertIn("Stored family", resp.content.decode())
         self.assertIn('data-key-position="top-right"', resp.content.decode())
+
+    def test_a_published_png_is_drawn_at_its_resolution(self):
+        owner = User.objects.create_user("png@example.com", email="png@example.com")
+        self.client.force_authenticate(owner)
+        pid = self.client.post("/api/pedigrees/", {"title": "Stored family", "data": DATA}, format="json").json()["id"]
+        envelope = {"format": "pededit-pedigree", "version": 1, "title": "Smith family", "pedigree": DATA}
+        resp = self.client.put(f"/api/pedigrees/{pid}/image/", {"pedigree": envelope, "format": "png", "dpi": 150}, format="json")
+        self.assertEqual(resp.status_code, 201, resp.content)
+        self.assertEqual(resp.json()["dpi"], 150)
+        png = self.client.get(resp.json()["url"]).content
+        self.assertTrue(png.startswith(b"\x89PNG"))
 
     def test_ped_import_creates_each_family(self):
         resp = self.client.post("/api/pedigrees/from-ped/?title=Clinic", TWO_FAMILIES, content_type="text/plain")
