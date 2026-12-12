@@ -311,7 +311,7 @@ function PregnancyFields({ individual, problemsOn }: { individual: Individual; p
           <Input
             value={individual.lmp ?? ""}
             aria-label="Last menstrual period"
-            title="Date of the last menstrual period, written under the symbol as LMP: date (NSGC)"
+            title="Date of the mother's last menstrual period (the surrogate's, if one carries the pregnancy). Kept on the pregnancy and written under its symbol as LMP: date (NSGC)"
             onChange={e => setLmp(individual.id, e.target.value)}
             className="h-7 text-xs"
             placeholder="YYYY-MM-DD"
