@@ -202,6 +202,7 @@ const problemDates = build(
     F("d", { dob: "1974", dod: "2001" }),
     M("e", { dob: "2090" }),
     F("h", { dob: "1980", age: "20" }),
+    U("lmp", { lifeStatus: "pregnancy", lmp: "202-01-22" }),
     M("g", { dob: "1900" }), F("gw", { dob: "1990" }),
     // parents and children
     M("f1", { dob: "1990" }), F("m1", { dob: "1960" }), M("k1", { dob: "1985" }),
@@ -216,7 +217,7 @@ const problemDates = build(
     couple("p0", "f0", "m0"), couple("pg", "g", "gw"), couple("p1", "f1", "m1"), couple("p2", "f2", "m2"), couple("p3", "f3", "m3"),
     couple("p4", "f4", "m4"), couple("p5", "f5", "m5"), couple("p6", "f6", "m6"), couple("p7", "f7", "m7"),
   ],
-  { p0: ["a", "b", "c", "d", "e", "h"], p1: ["k1"], p2: ["k2"], p3: ["k3"], p4: ["k4"], p5: ["k5"], p6: ["t1", "t2"], p7: ["s1", "s2"] },
+  { p0: ["a", "b", "c", "d", "e", "h", "lmp"], p1: ["k1"], p2: ["k2"], p3: ["k3"], p4: ["k4"], p5: ["k5"], p6: ["t1", "t2"], p7: ["s1", "s2"] },
 );
 problemDates.partnerships.find(p => p.id === "p6")!.twins = [{ members: ["t1", "t2"], zygosity: "dizygotic" }];
 

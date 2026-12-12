@@ -610,7 +610,12 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   dialog, and display notes such as "carrier mark not drawn on an
   affected fill" (a plain carrier who is also affected gets the
   `affected-and-carrier` warning instead). Ages and dates are checked only
-  where they parse.
+  where they parse. **A new date field goes in `dateFields.ts`**
+  (`PERSON_DATE_FIELDS`, or a clinical detail with `date: true`), which
+  gives it the "<field>-unparseable" warning and the shared reading
+  (`readDate`: a real calendar day, a year alone only where `partial`);
+  `__tests__/dateFields.test.tsx` fails when the JSON schema describes a
+  date that is not listed, or a listed one's warning is not on the Person tab.
   Dates are partial ("1950", "1950-03"), so date checks ask what is
   certain over every day a date could be (`dateRanges.ts`: `certainlyBefore`,
   `ageRange`, `minDaysApart`); a year of birth leaves an age a year either

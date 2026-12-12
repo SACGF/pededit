@@ -607,7 +607,7 @@
       "import": [],
       "valid": true,
       "server": "accepted",
-      "people": 33,
+      "people": 34,
       "problems": [
         "age-disagrees:h",
         "born-after-mother-died:k4",
@@ -618,6 +618,7 @@
         "dod-not-deceased:d",
         "dod-unparseable:b",
         "living-over-110:g",
+        "lmp-unparseable:lmp",
         "mother-too-old:e",
         "mother-too-old:k3",
         "parent-born-after-child:k1",

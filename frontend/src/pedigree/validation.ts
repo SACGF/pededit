@@ -25,6 +25,7 @@ import type {
 } from "@pedigree-editor/layout-engine";
 import { affectedConditions, affectedControlOn, carrierLabel, conditionMode, conditionTags, isAffected, plainAffected, plainCarrier, resolvePlainAffected, type ConditionState } from "./conditions";
 import { addYears, ageRange, certainlyBefore, minDaysApart, parsePartialDate, partialDateOf, type PartialDate } from "./dateRanges";
+import { PERSON_DATE_FIELDS, unreadDateMessage } from "./dateFields";
 import { childrenOf, couplesOf, parentCoupleOf } from "./graph";
 import { capitalised } from "../utils/text";
 
@@ -36,7 +37,7 @@ export type Severity = "warning" | "error";
  * focuses. Add a value here and wrap its field when a rule needs a new one.
  */
 export type ProblemField =
-  | "dob" | "dod" | "age" | "lifeStatus" | "affected" | "conditions" | "carrier" | "presymptomatic"
+  | "dob" | "dod" | "lmp" | "age" | "lifeStatus" | "affected" | "conditions" | "carrier" | "presymptomatic"
   | "evaluations" | "reproductiveRole" | "carriedBy" | "consultand" | "groupSize";
 
 /** The pedigree store setters a fix edit is made with. `usePedigreeStore.getState()` satisfies it. */
@@ -148,11 +149,6 @@ export interface Rule {
 function parsed(text: string | undefined): PartialDate | undefined {
   const t = text?.trim();
   return t ? parsePartialDate(t) : undefined;
-}
-
-function unparseable(text: string | undefined): boolean {
-  const t = text?.trim();
-  return !!t && !parsePartialDate(t);
 }
 
 /** "their mother, Mary" or "their father": how a message names a parent. */
@@ -285,22 +281,14 @@ const MAX_MOTHER_AGE = 55;
 const MAX_LIVING_AGE = 110;
 
 export const RULES: Rule[] = [
-  {
-    id: "dob-unparseable",
-    individual: ind => unparseable(ind.dob) && {
-      severity: "warning",
-      field: "dob",
-      message: "Not read as a date, so drawn as typed. Use a year (1935) or a date (1935-03-14).",
+  // One per date field, so a new date field is checked once it is listed there.
+  ...PERSON_DATE_FIELDS.map((f): Rule => ({
+    id: `${f.field}-unparseable`,
+    individual: ind => {
+      const message = unreadDateMessage(ind, f);
+      return message !== null && { severity: "warning", field: f.field, message };
     },
-  },
-  {
-    id: "dod-unparseable",
-    individual: ind => unparseable(ind.dod) && {
-      severity: "warning",
-      field: "dod",
-      message: "Not read as a date, so not drawn. Use a year (2007) or a date (2007-03-14).",
-    },
-  },
+  })),
   {
     id: "death-before-birth",
     individual: ind => {

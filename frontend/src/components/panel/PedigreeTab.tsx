@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Legend } from "@/components/Legend";
 import { chartTitle } from "@/pedigree/labels";
 import { CLINICAL_DETAIL_OPTIONS, clinicalDetailLines } from "@/pedigree/clinicalDetails";
+import { dateAdvice, unreadDate } from "@/pedigree/dateFields";
 import { Field, Hint } from "./fields";
 import { WhereKeptSection } from "./WhereKeptSection";
 
@@ -90,8 +91,6 @@ function ChartTitleField() {
   );
 }
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
 /**
  * Clinical key fields, under the chart title on the Pedigree tab.
  * Folded by default so a new pedigree's panel stays short; the header says
@@ -119,8 +118,8 @@ function ClinicalDetailsSection() {
         <div className="space-y-2 pl-4">
           {CLINICAL_DETAIL_OPTIONS.map(o => {
             const value = details[o.field] ?? "";
-            // A date typed elsewhere (an imported file) is kept as text rather than hidden by the picker.
-            const asDate = o.date && (value === "" || ISO_DATE.test(value));
+            // A date typed elsewhere (an imported file) that is not one is kept as text, with a warning, rather than hidden by the picker.
+            const asDate = !!o.date && (value === "" || !unreadDate(value, false));
             return (
               <Field key={o.field} label={o.label}>
                 {o.long ? (
@@ -139,6 +138,7 @@ function ClinicalDetailsSection() {
                   placeholder={o.placeholder}
                   aria-label={o.label}
                 />}
+                {o.date && !asDate && <Hint>Not read as a date, so written in the key as typed. {dateAdvice({ partial: false, example: "2026-11-12" })}</Hint>}
               </Field>
             );
           })}

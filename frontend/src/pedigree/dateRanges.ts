@@ -16,7 +16,8 @@ export function parsePartialDate(text: string): PartialDate | undefined {
   if (!m) return undefined;
   const y = +m[1]!, mo = m[2] ? +m[2] : undefined, d = m[3] ? +m[3] : undefined;
   if (mo !== undefined && (mo < 1 || mo > 12)) return undefined;
-  if (d !== undefined && (d < 1 || d > 31)) return undefined;
+  // Day 0 of the next month is the last day of this one, so 2026-02-29 and 2026-04-31 are refused.
+  if (d !== undefined && (d < 1 || d > new Date(Date.UTC(y, mo!, 0)).getUTCDate())) return undefined;
   return { y, ...(mo ? { m: mo } : {}), ...(d ? { d } : {}) };
 }
 

@@ -219,7 +219,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
             className={`${SELECT} disabled:opacity-50`}
           />
         </Field>
-        {individual.lifeStatus && <PregnancyFields individual={individual} />}
+        {individual.lifeStatus && <PregnancyFields individual={individual} problemsOn={problemsOn} />}
 
         <Field inline label="Karyotype" action="person.karyotype">
           <Input
@@ -291,7 +291,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
  * What NSGC writes under a pregnancy or loss: the gestational age, and the
  * LMP for a pregnancy. Shown only while the person is one.
  */
-function PregnancyFields({ individual }: { individual: Individual }) {
+function PregnancyFields({ individual, problemsOn }: { individual: Individual; problemsOn: ProblemsOn }) {
   const { setGestationalAge, setLmp, setFetalSexBy } = usePedigreeFields("setGestationalAge", "setLmp", "setFetalSexBy");
   const sexKnown = individual.sex === "male" || individual.sex === "female";
   return (
@@ -307,7 +307,7 @@ function PregnancyFields({ individual }: { individual: Individual }) {
         />
       </Field>
       {individual.lifeStatus === "pregnancy" && (
-        <Field inline label="LMP" action="person.lmp">
+        <Field inline label="LMP" action="person.lmp" {...problemsOn("lmp")}>
           <Input
             value={individual.lmp ?? ""}
             aria-label="Last menstrual period"

@@ -67,6 +67,14 @@
         "age": "20"
       },
       {
+        "id": "lmp",
+        "sex": "unknown",
+        "affected": false,
+        "sibOrder": 6,
+        "lifeStatus": "pregnancy",
+        "lmp": "202-01-22"
+      },
+      {
         "id": "g",
         "sex": "male",
         "affected": false,
@@ -311,7 +319,8 @@
         "c",
         "d",
         "e",
-        "h"
+        "h",
+        "lmp"
       ],
       "p1": [
         "k1"
