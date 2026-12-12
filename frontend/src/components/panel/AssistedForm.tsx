@@ -1,10 +1,8 @@
-import { useState } from "react";
 import type { Individual, ReproductiveRole } from "@pedigree-editor/layout-engine";
 import { usePedigreeFields } from "@/store/usePedigreeStore";
 import { REPRODUCTIVE_ROLE_OPTIONS, geneticParents, symbolLetter } from "@/pedigree/assisted";
 import { assistedCandidates, reproductiveRoleProblem } from "@/pedigree/assistedEdits";
 import { personLabel } from "@/pedigree/personLabel";
-import { parentCoupleOf } from "@/pedigree/graph";
 import { Field, Hint, OptionSelect, SELECT, type ProblemsOn } from "./fields";
 
 /**
@@ -23,11 +21,11 @@ export function AssistedForm({ individual, problemsOn }: { individual: Individua
     return ind?.name?.trim() || (letter ? `${letter === "D" ? "Donor" : "Surrogate"} (${ind!.sex})` : personLabel(pedigree, id, "unnamed", { start: true }));
   };
   const hasParents = geneticParents(pedigree, individual.id).length > 0;
-  const donorConceived = !!parentCoupleOf(pedigree, individual.id)?.donorConception;
   const adoptedOut = individual.adopted === "out";
-  const linked = !!individual.carriedBy || (!adoptedOut && !!individual.socialParents?.length) || donorConceived;
-  const [expanded, setExpanded] = useState(false);
   const social = individual.socialParents ?? [];
+  // A founder has no one else who carried them or raised them in their place,
+  // unless an import recorded one.
+  const relations = hasParents || !!individual.carriedBy || social.length > 0;
   const carriers = candidates.filter(c => c.sex !== "male" || c.id === individual.carriedBy);
   // An egg donor who also carried the child is a genetic parent, so not a candidate: keep her shown.
   const carrierInd = pedigree.individuals.find(i => i.id === individual.carriedBy);
@@ -68,7 +66,7 @@ export function AssistedForm({ individual, problemsOn }: { individual: Individua
   );
   return (
     <div className="space-y-2" data-testid="assisted-form">
-      {adoptedOut && (hasParents || social.length > 0) && socialField}
+      {adoptedOut && relations && socialField}
       <Field inline label="Donor / surrogate" {...problemsOn("reproductiveRole")}>
         <OptionSelect<ReproductiveRole> action="person.reproductiveRole"
           label="Donor or surrogate"
@@ -81,12 +79,7 @@ export function AssistedForm({ individual, problemsOn }: { individual: Individua
           onChange={v => setReproductiveRole(individual.id, v)}
         />
       </Field>
-      {hasParents && !linked && !expanded && (
-        <button className="pl-20 text-[11px] text-left text-gray-500 underline hover:text-black" data-chrome="" onClick={() => setExpanded(true)}>
-          {adoptedOut ? "Carried by..." : "Carried by, social parents..."}
-        </button>
-      )}
-      {(linked || expanded) && (
+      {relations && (
         <>
           <Field inline label="Carried by" {...problemsOn("carriedBy")}>
             <OptionSelect action="person.carriedBy"
