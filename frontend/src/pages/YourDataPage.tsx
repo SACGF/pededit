@@ -107,7 +107,7 @@ function YourData() {
       term: "Read-only links",
       text: (
         <>
-          <span className={name}>Copy read-only link</span>, on the Pedigree tab, puts the whole pedigree in the
+          The <span className={name}>Read-only link</span> in the editor's left sidebar puts the whole pedigree in the
           link, after a <span className={name}>#</span>, which browsers never send to a server: opening it sends{" "}
           {host} nothing of the pedigree. The link is the pedigree, so it stays wherever it is pasted (browser
           history, chat, email); share it as you would the chart.

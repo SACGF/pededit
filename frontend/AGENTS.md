@@ -139,7 +139,7 @@ lazy chunk loaded.
   (`panel/WhereKeptSection.tsx`) moves a pedigree online
   (`moveActiveOnline`: create on the server, then delete here) or here
   (`moveActiveToDevice`: store here, then delete the server copy; a failed
-  delete leaves both and says so), and copies a read-only link. Both moves
+  delete leaves both and says so). Both moves
   keep the editor mounted (same element for `/p/:id` and `/local/:localId`)
   and set the new id before navigating, so nothing is fetched again. The
   `on-device` flow checks that no request to `/api/pedigrees/` is made.
@@ -148,7 +148,10 @@ lazy chunk loaded.
   `/shared#data=...`, the pedigree as the JSON export's envelope, gzipped,
   base64url, after `#` so the server never receives it; read back through
   `importJson`. The page draws the export figure and offers "Keep a copy
-  on this device", "Save a copy online" and "Download JSON".
+  on this device", "Save a copy online" and "Download JSON". The editor's
+  left sidebar (`CanvasSidebar.tsx`) shows the open pedigree's link as a
+  plain "Read-only link", re-encoded as it is edited, with no copy button:
+  people open it to see what it gives, then copy it from the browser.
 - `Individual.sex` is biological sex and drives every genetic calculation;
   an optional `genderIdentity` can change only the symbol drawn (#26,
   `pedigree/gender.ts`, see `claude/nsgc_nomenclature.md`, "Where we differ on purpose").

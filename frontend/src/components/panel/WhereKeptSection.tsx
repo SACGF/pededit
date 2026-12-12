@@ -4,24 +4,19 @@ import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/store/useAppStore";
 import { usePedigreeStore } from "@/store/usePedigreeStore";
 import { requestErrorMessage } from "@/api/errors";
-import { shareLink } from "@/io/share/encode";
-import { DEFAULT_PEDIGREE_NAME } from "@/pedigree/labels";
 
 /**
  * Where the open pedigree is kept (#256), on the Pedigree tab: on the server
  * at its link, in this browser only, or in this tab only. It moves either
- * way, each move asked for twice since it deletes the copy it leaves, and
- * "Copy read-only link" puts the pedigree itself in a link (#40) that opens
- * at /shared. Not shown for an example before its first edit.
+ * way, each move asked for twice since it deletes the copy it leaves. Not shown for an example before its first edit.
  */
 export function WhereKeptSection() {
   const navigate = useNavigate();
-  const { activePedigreeId, device, activeTitle, moveActiveOnline, moveActiveToDevice } = useAppStore();
+  const { activePedigreeId, device, moveActiveOnline, moveActiveToDevice } = useAppStore();
   const setNotice = usePedigreeStore(s => s.setNotice);
   const [asking, setAsking] = useState<"device" | "online" | null>(null);
   const [tabOnly, setTabOnly] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState<{ length: number } | null>(null);
   if (!activePedigreeId && !device) return null;
 
   const where = device ? (device.tabOnly ? "In this tab only" : "In this browser only") : "On this server, at this page's link";
@@ -46,17 +41,6 @@ export function WhereKeptSection() {
     }
   }
 
-  async function copyLink() {
-    const pedigree = usePedigreeStore.getState().getPedigree();
-    const link = await shareLink(window.location.origin, pedigree, activeTitle ?? DEFAULT_PEDIGREE_NAME);
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied({ length: link.length });
-    } catch {
-      setNotice({ kind: "error", text: "The browser would not copy the link." });
-    }
-  }
-
   return (
     <div className="space-y-2 border-t pt-3 text-xs" data-testid="where-kept">
       <div>
@@ -68,9 +52,6 @@ export function WhereKeptSection() {
           {device
             ? <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setAsking("online")}>Save online…</Button>
             : <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setAsking("device")}>Keep on this device only…</Button>}
-          <Button size="sm" variant="outline" className="h-7 text-xs" onClick={copyLink} title="A link with the pedigree in it, for reading only">
-            Copy read-only link
-          </Button>
         </div>
       ) : (
         <div className="space-y-2 border p-2" data-testid="where-kept-confirm">
@@ -92,13 +73,6 @@ export function WhereKeptSection() {
             <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy} onClick={() => setAsking(null)}>Cancel</Button>
           </div>
         </div>
-      )}
-      {copied && (
-        <p className="text-gray-500" data-testid="share-link-copied">
-          Copied. The link holds the whole pedigree ({Math.ceil(copied.length / 1000)} KB) and opens read only; it is not stored on the server.
-          Anyone with the link can read it, and it stays in browser history, chat and email, so share it as you would the pedigree itself.
-          Some chat apps cut long links.
-        </p>
       )}
     </div>
   );

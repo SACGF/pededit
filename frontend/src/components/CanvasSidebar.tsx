@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/store/useAppStore";
-import { usePedigreeFields } from "@/store/usePedigreeStore";
+import { usePedigreeFields, usePedigreeStore } from "@/store/usePedigreeStore";
+import { shareLink } from "@/io/share/encode";
 import type { PedigreeMeta } from "@/api/client";
 import { requestErrorMessage } from "@/api/errors";
 import { DEFAULT_PEDIGREE_NAME } from "@/pedigree/labels";
@@ -31,10 +32,41 @@ const ISSUES_URL = "https://github.com/SACGF/pededit/issues";
  */
 const REPO_URL = "https://github.com/SACGF/pededit";
 
+/** How long the pedigree must stay unchanged before its read-only link is encoded again. */
+const LINK_DEBOUNCE_MS = 300;
+
+/**
+ * The open pedigree's read-only link (#40): a plain link, not a copy button,
+ * so people can open it to see what it gives before copying it. Its address
+ * follows the pedigree as it is edited.
+ */
+function ReadOnlyLink() {
+  const pedigree = usePedigreeStore(s => s.pedigree);
+  const title = useAppStore(s => s.activeTitle) ?? DEFAULT_PEDIGREE_NAME;
+  const [href, setHref] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    const timer = setTimeout(() => {
+      void shareLink(window.location.origin, pedigree, title).then(link => { if (live) setHref(link); });
+    }, LINK_DEBOUNCE_MS);
+    return () => { live = false; clearTimeout(timer); };
+  }, [pedigree, title]);
+  if (!href) return null;
+  return (
+    <p className="mb-2 text-[10px] text-gray-400 leading-relaxed" data-testid="read-only-link">
+      <a href={href} target="_blank" rel="noopener noreferrer" className="text-black underline underline-offset-1">
+        Read-only link
+      </a>
+      : the whole pedigree is in this link, not on the server. Anyone with it can read the pedigree, so share it as
+      you would the pedigree itself.
+    </p>
+  );
+}
+
 /**
  * The editor's left sidebar: sign in or out, the signed-in user's pedigrees
  * (new, import, rename by double-click), where an anonymous pedigree is
- * kept, how to use the canvas, feedback links and the Save button. Small
+ * kept, its read-only link, how to use the canvas, feedback links and the Save button. Small
  * screens hide it until `open`, and then it lies over the canvas.
  */
 export function CanvasSidebar({ open, onImportClick }: { open: boolean; onImportClick: () => void }) {
@@ -104,6 +136,7 @@ export function CanvasSidebar({ open, onImportClick }: { open: boolean; onImport
         )}
         {isAuthenticated ? (
           <>
+            {(activePedigreeId || device) && <ReadOnlyLink />}
             <Button size="sm" className="w-full mb-1 h-7 text-xs" onClick={handleNew}>
               New pedigree
             </Button>
@@ -156,6 +189,7 @@ export function CanvasSidebar({ open, onImportClick }: { open: boolean; onImport
                 : <>This pedigree is saved at this URL and nowhere else. Bookmark it or copy the link to come back to it.
                   The home page also lists it under "Recent on this device" in this browser.</>}
             </p>
+            {(activePedigreeId || device) && <ReadOnlyLink />}
             <p>
               <span
                 className="text-black underline underline-offset-1 cursor-pointer"

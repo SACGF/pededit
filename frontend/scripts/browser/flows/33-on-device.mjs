@@ -50,11 +50,9 @@ export default {
     await t.open(`/local/${id}`);
     await t.waitFor('[data-testid="where-kept"]');
     t.match(await t.text('[data-testid="where-kept-now"]'), /In this browser only/, "the Pedigree tab says where it is kept");
-    await t.page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-    await t.click('[data-testid="where-kept"] button:has-text("Copy read-only link")');
-    await t.waitFor('[data-testid="share-link-copied"]');
-    const link = await t.eval(() => navigator.clipboard.readText());
-    t.match(link, /\/shared#data=[A-Za-z0-9_-]+$/, "Copy read-only link puts a /shared#data= link on the clipboard");
+    await t.waitFor('[data-testid="read-only-link"] a');
+    const link = await t.eval(() => document.querySelector('[data-testid="read-only-link"] a').href);
+    t.match(link, /\/shared#data=[A-Za-z0-9_-]+$/, "the sidebar's Read-only link is a /shared#data= link");
     await t.open(new URL(link).pathname + new URL(link).hash);
     await t.waitFor('[data-testid="shared-figure"]');
     t.match(await t.text('[data-testid="shared-notice"]'), /read only/i, "the link opens read only");
