@@ -475,9 +475,12 @@ lazy chunk loaded.
   and free-text age, "Conditions and tags" (`ConditionsAndTags.tsx`, #136:
   every defined tag with its key swatch, conditions first with No /
   Affected / Carrier, the rest as checkboxes, and the "Add / edit"
-  button), Evaluations, notes, then the rarely set fields (pregnancy or
-  loss, adoption, gender identity, donor or surrogate, twin), folded to one
-  line while none is set for the person or warned about, then Relatedness
+  button), Evaluations, notes, then the rarely set fields in two groups,
+  each folded to one line while none of its fields is set for the person or
+  warned about: the body (pregnancy or loss, twin, karyotype, VSC, group)
+  and how the family is made (adoption, donor or surrogate, carried by,
+  social parents, gender identity). Someone adopted out gets their social
+  parents straight under Adoption, labelled "Adopted by". Then Relatedness
   (#32, with the double-line checkbox of #85) and Partners (ended and
   childless marks per couple). A section gets a heading only when it is a
   list or read-only; single-line fields use `Field inline`, the label in a

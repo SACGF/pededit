@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Individual, Pedigree, LifeStatus, Adoption, FetalSexMethod, GenderIdentity, GroupSize } from "@pedigree-editor/layout-engine";
 import { usePedigreeFields } from "@/store/usePedigreeStore";
 import { Input } from "@/components/ui/input";
@@ -36,12 +36,17 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
   const withConditions = conditionMode(pedigree) !== "plain";
   // Editor warnings on a field: highlighted, with the message under it.
   const problemsOn = (field: ProblemField) => ({ problemFor: individual.id, problemField: field, problems: fieldProblems(pedigree, individual.id, field) });
-  // The rarely set fields fold to one line while none is set for this person
-  // Opening them stays open across selections, since the form is
-  // not keyed by person. A warning on one of them opens them too.
-  const [detailsOpen, setDetailsOpen] = useState(false);
-  const showDetails = detailsOpen || hasDetails(pedigree, individual)
-    || (["lifeStatus", "reproductiveRole", "carriedBy"] as ProblemField[]).some(f => fieldProblems(pedigree, individual.id, f).length > 0);
+  // The rarely set fields fold into two lines, one for the body (pregnancy,
+  // twins, karyotype, VSC, group) and one for how the family is made up
+  // (adoption, gender identity, donors and surrogates). Each stays folded
+  // while none of its fields is set for this person. Opening one keeps it
+  // open across selections, since the form is not keyed by person. A
+  // warning on one of its fields opens it too.
+  const [bodyOpen, setBodyOpen] = useState(false);
+  const [familyOpen, setFamilyOpen] = useState(false);
+  const warned = (fields: ProblemField[]) => fields.some(f => fieldProblems(pedigree, individual.id, f).length > 0);
+  const showBody = bodyOpen || hasBodyDetails(pedigree, individual) || warned(["lifeStatus"]);
+  const showFamily = familyOpen || hasFamilyDetails(pedigree, individual) || warned(["reproductiveRole", "carriedBy"]);
 
   // One list, most used first: who and their status, then dates, then
   // conditions, then the rarer fields. Headings only where a section is a
@@ -196,89 +201,80 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           placeholder="Notes"
         />
 
-        {!showDetails ? (
-          <button
-            type="button"
-            data-testid="more-details"
-            data-chrome=""
-            onClick={() => setDetailsOpen(true)}
-            className="flex items-center gap-1 text-left text-xs text-gray-500 hover:text-black"
-          >
-            <ChevronRight size={12} className="shrink-0" />
-            Pregnancy, karyotype, group, adoption, gender identity, VSC, donor, twin
-          </button>
-        ) : (<>
-        <Field inline label="Pregnancy / loss" {...problemsOn("lifeStatus")}>
-          <OptionSelect<LifeStatus> action="person.lifeStatus"
-            label="Pregnancy / loss"
-            value={individual.lifeStatus}
-            options={LIFE_STATUS_OPTIONS}
-            disabled={isLifeStatusLocked}
-            title={isLifeStatusLocked ? LIFE_STATUS_LOCKED_TITLE : undefined}
-            onChange={v => setLifeStatus(individual.id, v)}
-            className={`${SELECT} disabled:opacity-50`}
-          />
-        </Field>
-        {individual.lifeStatus && <PregnancyFields individual={individual} problemsOn={problemsOn} />}
-
-        <Field inline label="Karyotype" action="person.karyotype">
-          <Input
-            value={individual.karyotype ?? ""}
-            aria-label="Karyotype"
-            title="Written under the symbol when known (NSGC), e.g. 47,XY,+21"
-            onChange={e => setKaryotype(individual.id, e.target.value)}
-            className="h-7 text-xs"
-            placeholder="e.g. 47,XY,+21"
-          />
-        </Field>
-
-        <Field inline label="Group" action="person.groupSize" {...problemsOn("groupSize")}>
-          <GroupSizeInput key={individual.id} individual={individual} />
-        </Field>
-
-        <Field inline label="Adoption">
-          <OptionSelect<Adoption> action="person.adoption" label="Adoption" value={individual.adopted} options={ADOPTION_OPTIONS} onChange={v => setAdopted(individual.id, v)} />
-          {individual.adopted === "in" && (
-            <Hint>Brackets round the symbol, dashed line to the adoptive parents.</Hint>
-          )}
-          {individual.adopted === "out" && (
-            <Hint>Brackets round the symbol, solid line to the biological parents. Adopted by a relative: add them as social parents (Carried by, social parents...) for a dashed line from them.</Hint>
-          )}
-        </Field>
-
-        {!individual.lifeStatus && (
-          <Field inline label="Gender identity">
-            <OptionSelect<GenderIdentity> action="person.genderIdentity"
-              name="genderIdentity"
-              label="Gender identity"
-              none="Not recorded"
-              value={individual.genderIdentity}
-              options={GENDER_IDENTITY_OPTIONS}
-              onChange={v => updateIndividual(individual.id, { genderIdentity: v })}
+        <FoldedDetails testId="more-details-body" open={showBody} onOpen={() => setBodyOpen(true)} label="Pregnancy, twin, karyotype, VSC, group">
+          <Field inline label="Pregnancy / loss" {...problemsOn("lifeStatus")}>
+            <OptionSelect<LifeStatus> action="person.lifeStatus"
+              label="Pregnancy / loss"
+              value={individual.lifeStatus}
+              options={LIFE_STATUS_OPTIONS}
+              disabled={isLifeStatusLocked}
+              title={isLifeStatusLocked ? LIFE_STATUS_LOCKED_TITLE : undefined}
+              onChange={v => setLifeStatus(individual.id, v)}
+              className={`${SELECT} disabled:opacity-50`}
             />
-            {individual.genderIdentity && (
-              <Hint data-testid="gender-identity-note">
-                {drawsGender(individual, pedigree)
-                  ? `The symbol shows gender identity${assignedAtBirthText(individual, pedigree) ? `, with ${assignedAtBirthText(individual, pedigree)} under it` : ""}.`
-                  : "Recorded only: symbols show biological sex (Settings)."}
-                {" "}Genetics always uses sex ({individual.sex}).
-              </Hint>
+          </Field>
+          {individual.lifeStatus && <PregnancyFields individual={individual} problemsOn={problemsOn} />}
+
+          <TwinsForm individual={individual} />
+
+          <Field inline label="Karyotype" action="person.karyotype">
+            <Input
+              value={individual.karyotype ?? ""}
+              aria-label="Karyotype"
+              title="Written under the symbol when known (NSGC), e.g. 47,XY,+21"
+              onChange={e => setKaryotype(individual.id, e.target.value)}
+              className="h-7 text-xs"
+              placeholder="e.g. 47,XY,+21"
+            />
+          </Field>
+
+          <CheckboxRow action="person.vsc"
+            name="vsc"
+            label="Variation in sex characteristics (VSC)"
+            title="Writes VSC under the symbol, which shows gender as for anyone (NSGC 2022). Record a karyotype or a condition too if known."
+            checked={!!individual.vsc}
+            onChange={on => setVsc(individual.id, on)}
+            className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer"
+          />
+
+          <Field inline label="Group" action="person.groupSize" {...problemsOn("groupSize")}>
+            <GroupSizeInput key={individual.id} individual={individual} />
+          </Field>
+        </FoldedDetails>
+
+        <FoldedDetails testId="more-details-family" ruled open={showFamily} onOpen={() => setFamilyOpen(true)} label="Adoption, gender identity, donor, surrogate">
+          <Field inline label="Adoption">
+            <OptionSelect<Adoption> action="person.adoption" label="Adoption" value={individual.adopted} options={ADOPTION_OPTIONS} onChange={v => setAdopted(individual.id, v)} />
+            {individual.adopted === "in" && (
+              <Hint>Brackets round the symbol, dashed line to the adoptive parents.</Hint>
+            )}
+            {individual.adopted === "out" && (
+              <Hint>Brackets round the symbol, solid line to the biological parents.</Hint>
             )}
           </Field>
-        )}
+          <AssistedForm key={individual.id} individual={individual} problemsOn={problemsOn} />
 
-        <CheckboxRow action="person.vsc"
-          name="vsc"
-          label="Variation in sex characteristics (VSC)"
-          title="Writes VSC under the symbol, which shows gender as for anyone (NSGC 2022). Record a karyotype or a condition too if known."
-          checked={!!individual.vsc}
-          onChange={on => setVsc(individual.id, on)}
-          className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer"
-        />
-
-        <AssistedForm key={individual.id} individual={individual} problemsOn={problemsOn} />
-        <TwinsForm individual={individual} />
-        </>)}
+          {!individual.lifeStatus && (
+            <Field inline label="Gender identity">
+              <OptionSelect<GenderIdentity> action="person.genderIdentity"
+                name="genderIdentity"
+                label="Gender identity"
+                none="Not recorded"
+                value={individual.genderIdentity}
+                options={GENDER_IDENTITY_OPTIONS}
+                onChange={v => updateIndividual(individual.id, { genderIdentity: v })}
+              />
+              {individual.genderIdentity && (
+                <Hint data-testid="gender-identity-note">
+                  {drawsGender(individual, pedigree)
+                    ? `The symbol shows gender identity${assignedAtBirthText(individual, pedigree) ? `, with ${assignedAtBirthText(individual, pedigree)} under it` : ""}.`
+                    : "Recorded only: symbols show biological sex (Settings)."}
+                  {" "}Genetics always uses sex ({individual.sex}).
+                </Hint>
+              )}
+            </Field>
+          )}
+        </FoldedDetails>
       </div>
 
       <RelatednessSection individual={individual} />
@@ -377,10 +373,35 @@ function GroupSizeInput({ individual }: { individual: Individual }) {
 }
 
 /** True when any of the folded fields is set for this person, so they show. */
-function hasDetails(pedigree: Pedigree, individual: Individual): boolean {
-  return !!(individual.lifeStatus || individual.karyotype || individual.vsc || individual.groupSize !== undefined || individual.adopted || individual.genderIdentity || individual.reproductiveRole
-    || individual.carriedBy || individual.socialParents?.length || twinSetOf(pedigree, individual.id)
+/** Whether any of the body's folded fields (pregnancy, twins, karyotype, VSC, group) is set. */
+function hasBodyDetails(pedigree: Pedigree, individual: Individual): boolean {
+  return !!(individual.lifeStatus || individual.karyotype || individual.vsc || individual.groupSize !== undefined || twinSetOf(pedigree, individual.id));
+}
+
+/** Whether any of the family's folded fields (adoption, gender identity, donors, surrogates, social parents) is set. */
+function hasFamilyDetails(pedigree: Pedigree, individual: Individual): boolean {
+  return !!(individual.adopted || individual.genderIdentity || individual.reproductiveRole || individual.carriedBy || individual.socialParents?.length
     || pedigree.partnerships.some(p => p.donorConception && childrenOf(pedigree, p.id).includes(individual.id)));
+}
+
+/**
+ * One line that opens a group of rarely set fields. Open, a group after the
+ * first has a rule above it, so the two groups read as two.
+ */
+function FoldedDetails({ testId, open, onOpen, label, ruled, children }: { testId: string; open: boolean; onOpen: () => void; label: string; ruled?: boolean; children: ReactNode }) {
+  if (open) return <div className={`space-y-2${ruled ? " border-t pt-2" : ""}`} data-testid={`${testId}-fields`}>{children}</div>;
+  return (
+    <button
+      type="button"
+      data-testid={testId}
+      data-chrome=""
+      onClick={onOpen}
+      className="flex items-center gap-1 text-left text-xs text-gray-500 hover:text-black"
+    >
+      <ChevronRight size={12} className="shrink-0" />
+      {label}
+    </button>
+  );
 }
 
 /**

@@ -9,7 +9,9 @@ import { Field, Hint, OptionSelect, SELECT, type ProblemsOn } from "./fields";
 
 /**
  * Assisted reproduction: the letter in this person's symbol, and for
- * a child, who carried them and who are their social parents. Donors and
+ * a child, who carried them and who are their social parents. For someone
+ * adopted out the social parents are who adopted them ("Adopted by"),
+ * shown first, under the Adoption field above this form. Donors and
  * surrogates are added from the more menu.
  */
 export function AssistedForm({ individual, problemsOn }: { individual: Individual; problemsOn: ProblemsOn }) {
@@ -22,7 +24,8 @@ export function AssistedForm({ individual, problemsOn }: { individual: Individua
   };
   const hasParents = geneticParents(pedigree, individual.id).length > 0;
   const donorConceived = !!parentCoupleOf(pedigree, individual.id)?.donorConception;
-  const linked = !!individual.carriedBy || !!individual.socialParents?.length || donorConceived;
+  const adoptedOut = individual.adopted === "out";
+  const linked = !!individual.carriedBy || (!adoptedOut && !!individual.socialParents?.length) || donorConceived;
   const [expanded, setExpanded] = useState(false);
   const social = individual.socialParents ?? [];
   const carriers = candidates.filter(c => c.sex !== "male" || c.id === individual.carriedBy);
@@ -30,8 +33,42 @@ export function AssistedForm({ individual, problemsOn }: { individual: Individua
   const carrierInd = pedigree.individuals.find(i => i.id === individual.carriedBy);
   if (carrierInd && !carriers.some(c => c.id === carrierInd.id)) carriers.unshift(carrierInd);
   const addable = candidates.filter(c => !social.includes(c.id) && c.id !== individual.carriedBy);
+  // Adopted out: the social parents are who adopted them, so that field leads, named for it.
+  const socialField = (
+    <Field inline label={adoptedOut ? "Adopted by" : "Social parents"} action="person.socialParents">
+      {social.map(id => (
+        <div key={id} className="flex items-center justify-between text-xs text-gray-600">
+          <span className="truncate">{label(id)}</span>
+          <button
+            className="px-1 text-gray-400 hover:text-black"
+            aria-label={`Remove ${label(id)} as social parent`}
+            onClick={() => setSocialParents(individual.id, social.filter(x => x !== id))}
+          >
+            ×
+          </button>
+        </div>
+      ))}
+      {addable.length > 0 && (
+        <select
+          value=""
+          aria-label="Add social parent"
+          onChange={e => e.target.value && setSocialParents(individual.id, [...social, e.target.value])}
+          className={`${SELECT} text-gray-500`}
+        >
+          <option value="">Add...</option>
+          {addable.map(c => <option key={c.id} value={c.id}>{label(c.id)}</option>)}
+        </select>
+      )}
+      {adoptedOut ? (
+        <Hint>A relative who adopted them: a dashed line from each. Leave empty when the adopters are not in the pedigree.</Hint>
+      ) : social.length > 0 && (
+        <Hint>Dashed line: a parent who is not a genetic parent, such as the intended father with donor sperm.</Hint>
+      )}
+    </Field>
+  );
   return (
     <div className="space-y-2" data-testid="assisted-form">
+      {adoptedOut && (hasParents || social.length > 0) && socialField}
       <Field inline label="Donor / surrogate" {...problemsOn("reproductiveRole")}>
         <OptionSelect<ReproductiveRole> action="person.reproductiveRole"
           label="Donor or surrogate"
@@ -46,7 +83,7 @@ export function AssistedForm({ individual, problemsOn }: { individual: Individua
       </Field>
       {hasParents && !linked && !expanded && (
         <button className="pl-20 text-[11px] text-left text-gray-500 underline hover:text-black" data-chrome="" onClick={() => setExpanded(true)}>
-          Carried by, social parents...
+          {adoptedOut ? "Carried by..." : "Carried by, social parents..."}
         </button>
       )}
       {(linked || expanded) && (
@@ -63,34 +100,7 @@ export function AssistedForm({ individual, problemsOn }: { individual: Individua
               <Hint>Solid line from her: she carried the pregnancy but is not the genetic mother, so not a parent for kinship.</Hint>
             )}
           </Field>
-          <Field inline label="Social parents" action="person.socialParents">
-            {social.map(id => (
-              <div key={id} className="flex items-center justify-between text-xs text-gray-600">
-                <span className="truncate">{label(id)}</span>
-                <button
-                  className="px-1 text-gray-400 hover:text-black"
-                  aria-label={`Remove ${label(id)} as social parent`}
-                  onClick={() => setSocialParents(individual.id, social.filter(x => x !== id))}
-                >
-                  ×
-                </button>
-              </div>
-            ))}
-            {addable.length > 0 && (
-              <select
-                value=""
-                aria-label="Add social parent"
-                onChange={e => e.target.value && setSocialParents(individual.id, [...social, e.target.value])}
-                className={`${SELECT} text-gray-500`}
-              >
-                <option value="">Add...</option>
-                {addable.map(c => <option key={c.id} value={c.id}>{label(c.id)}</option>)}
-              </select>
-            )}
-            {social.length > 0 && (
-              <Hint>Dashed line: a parent who is not a genetic parent, such as the intended father with donor sperm.</Hint>
-            )}
-          </Field>
+          {!adoptedOut && socialField}
         </>
       )}
     </div>

@@ -2,9 +2,14 @@
 // under the symbol, saved and reloaded.
 const PERSON = '[data-testid="panel-person"]';
 
-/** Open the Person tab's folded fields (pregnancy, karyotype, adoption...) when they are folded. */
+/**
+ * Open the Person tab's folded fields when they are folded: the body's
+ * (pregnancy, twin, karyotype...) and the family's (adoption, donor...).
+ */
 async function openDetails(t) {
-  if (await t.count('[data-testid="more-details"]')) await t.click('[data-testid="more-details"]');
+  for (const id of ["more-details-body", "more-details-family"]) {
+    if (await t.count(`[data-testid="${id}"]`)) await t.click(`[data-testid="${id}"]`);
+  }
 }
 
 export default {
@@ -38,7 +43,8 @@ export default {
     await t.click(t.person("k1"));
     await openDetails(t);
     await t.select(`${PERSON} select[aria-label="Adoption"]`, "out");
-    await t.click(`${PERSON} button:has-text("Carried by, social parents")`);
+    // Adopted out opens "Adopted by" under Adoption, with no link to click.
+    t.equal(await t.count(`${PERSON} label:has-text("Adopted by")`), 1, "adopted out: the social parents field is there, named Adopted by");
     await t.select(`${PERSON} select[aria-label="Add social parent"]`, "s2");
     const adoption = i => ({ adopted: i.adopted, socialParents: i.socialParents });
     const wantAdoption = { adopted: "out", socialParents: ["s2"] };
