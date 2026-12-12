@@ -69,12 +69,10 @@ export function exportSvg(pedigree: Pedigree, options: SvgExportOptions = {}): s
   const legend = options.key === false ? { width: 0, height: 0, markup: [] } : exportKeyMarkup(working, padding, 0, { duplicates: scene.duplicates.length > 0 });
   const { offsetX, offsetY, width, height } = computeBounds(scene, options, legend);
 
-  const lines: string[] = [];
-
   // The title is outside the drawing's groups: it is not a label.
-  if (options.title) lines.push(`<g class="chart-title">${svgMarkup(<ChartTitle title={options.title} x={width / 2} y={padding + TITLE_BASELINE} />)}</g>`);
+  const title = options.title ? [`<g class="chart-title">${svgMarkup(<ChartTitle title={options.title} x={width / 2} y={padding + TITLE_BASELINE} />)}</g>`] : [];
   // Names are always wrapped in a file, which cannot be hovered.
-  lines.push(`<g transform="translate(${offsetX} ${offsetY})">`, svgMarkup(<Chart scene={scene} figure />), `</g>`);
+  const lines = [`<g transform="translate(${offsetX} ${offsetY})">`, svgMarkup(<Chart scene={scene} figure />), `</g>`];
 
-  return withKey(lines, { width, height }, `<defs>${svgMarkup(<ProbandMarkerDef />)}</defs>`, legend, padding, options.keyPosition).svg;
+  return withKey(lines, title, { width, height }, `<defs>${svgMarkup(<ProbandMarkerDef />)}</defs>`, legend, padding, options.keyPosition).svg;
 }

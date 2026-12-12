@@ -12,6 +12,10 @@
  * chart had; otherwise the figure grows at that edge by the shortfall.
  * Only a clear run to the edge counts, so the key never goes into a pocket
  * enclosed by lines.
+ *
+ * The title stays the figure's top line: a top corner's key goes under it,
+ * between the title and the chart, and growing the figure there moves only
+ * the chart down.
  */
 import { LABEL_CHAR_WIDTH, LABEL_FONT_SIZE, NAME_CHAR_WIDTH, textWidth } from "../../pedigree/labels";
 import { IDENTITY, TEXT_ASCENT, TEXT_DESCENT, apply, attrsOf, circlePolyline, mul, num, parseTransform, pathPolylines, type M, type P } from "./svgGeometry";
@@ -114,7 +118,7 @@ export interface KeyPlace {
   /** The key's top left corner, in the grown figure. */
   x: number;
   y: number;
-  /** Added at the top: everything else moves down by this much. */
+  /** Added under the title: the chart moves down by this much. */
   growTop: number;
   /** Added at the bottom. */
   growBottom: number;
@@ -122,58 +126,60 @@ export interface KeyPlace {
 
 /**
  * The key, `key` wide and high, in the `position` corner of a figure
- * `figure` in size that draws `boxes`, `padding` from its edges.
+ * `figure` in size that draws `boxes`, `padding` from its edges. `top` is
+ * the highest the key may start: under the title when there is one.
  */
 export function placeKey(
   boxes: Box[], figure: { width: number; height: number }, key: { width: number; height: number },
-  padding: number, position: KeyPosition,
+  padding: number, position: KeyPosition, top = padding,
 ): KeyPlace {
   const x = position.endsWith("left") ? padding : figure.width - padding - key.width;
   const clear = padding / 2;
   const over = boxes.filter(b => b.x2 > x - clear && b.x1 < x + key.width + clear);
   if (position.startsWith("bottom")) {
     const lowest = Math.max(-Infinity, ...over.map(b => b.y2));
-    const free = figure.height - padding - (over.length ? lowest + clear : padding);
+    const free = figure.height - padding - (over.length ? lowest + clear : top);
     const grow = Math.max(0, Math.ceil(key.height - free));
     return { position, x, y: figure.height + grow - padding - key.height, growTop: 0, growBottom: grow };
   }
   const highest = Math.min(Infinity, ...over.map(b => b.y1));
-  const free = (over.length ? highest - clear : figure.height - padding) - padding;
+  const free = (over.length ? highest - clear : figure.height - padding) - top;
   const grow = Math.max(0, Math.ceil(key.height - free));
-  return { position, x, y: padding, growTop: grow, growBottom: 0 };
+  return { position, x, y: top, growTop: grow, growBottom: 0 };
 }
 
 /**
  * The corner that grows the figure least, or `position` when one is asked
- * for. A top corner that grows the figure puts the key above everything,
- * the title too, so it counts half the padding (the key's clearance) worse
- * than it is: it wins only on a real saving, not on where text boxes start.
+ * for. A top corner that grows the figure moves the whole chart down, so
+ * it counts half the padding (the key's clearance) worse than it is: it
+ * wins only on a real saving, not on where text boxes start.
  * `KEY_POSITIONS` order on a tie.
  */
 export function chooseKeyPlace(
   boxes: Box[], figure: { width: number; height: number }, key: { width: number; height: number },
-  padding: number, position?: KeyPosition,
+  padding: number, position?: KeyPosition, top = padding,
 ): KeyPlace {
-  if (position) return placeKey(boxes, figure, key, padding, position);
+  if (position) return placeKey(boxes, figure, key, padding, position, top);
   let best: KeyPlace | null = null;
+  const cost = (k: KeyPlace) => k.growBottom + (k.growTop > 0 ? k.growTop + padding / 2 : 0);
   for (const p of KEY_POSITIONS) {
-    const place = placeKey(boxes, figure, key, padding, p);
-    const cost = (k: KeyPlace) => k.growBottom + (k.growTop > 0 ? k.growTop + padding / 2 : 0);
+    const place = placeKey(boxes, figure, key, padding, p, top);
     if (!best || cost(place) < cost(best)) best = place;
   }
   return best!;
 }
 
 /**
- * A figure's SVG with the key put in: `body` is everything inside the
- * `<svg>` but the background, drawn for a figure `figure` in size, and
- * `keyMarkup` the key drawn with its left edge at x = `padding`, top at 0
+ * A figure's SVG with the key put in: `body` is the chart, everything inside
+ * the `<svg>` but the background and the title, drawn for a figure `figure`
+ * in size; `title` the title's markup, or empty; and `keyMarkup` the key
+ * drawn with its left edge at x = `padding`, top at 0
  * (`exportKeyMarkup(pedigree, padding, 0)`). The key's group says its
  * corner (`data-key-position`) for the export dialog, and its box
  * (`data-box`: x, y, width, height) for the lint.
  */
 export function withKey(
-  body: string[], figure: { width: number; height: number }, defs: string,
+  body: string[], title: string[], figure: { width: number; height: number }, defs: string,
   key: { markup: string[]; width: number; height: number }, padding: number, position?: KeyPosition,
 ): { svg: string; position?: KeyPosition } {
   const doc = (width: number, height: number, inner: string[]) => [
@@ -184,10 +190,13 @@ export function withKey(
     ...inner,
     `</svg>`,
   ].join("\n");
-  const boxes = drawnBoxes(doc(figure.width, figure.height, body));
-  figure = trimBottom(boxes, figure, padding);
-  if (key.height <= 0) return { svg: doc(figure.width, figure.height, body) };
-  const place = chooseKeyPlace(boxes, figure, key, padding, position);
+  const chart = drawnBoxes(doc(figure.width, figure.height, body));
+  const titleBoxes = title.length ? drawnBoxes(`<svg>${title.join("\n")}</svg>`) : [];
+  figure = trimBottom([...titleBoxes, ...chart], figure, padding);
+  if (key.height <= 0) return { svg: doc(figure.width, figure.height, [...title, ...body]) };
+  // A top corner's key starts under the title, with the key's clearance.
+  const top = titleBoxes.length ? Math.max(padding, Math.ceil(Math.max(...titleBoxes.map(b => b.y2)) + padding / 2)) : padding;
+  const place = chooseKeyPlace(chart, figure, key, padding, position, top);
   const height = figure.height + place.growTop + place.growBottom;
   const moved = place.growTop > 0 ? [`<g transform="translate(0 ${place.growTop})">`, ...body, `</g>`] : body;
   const keyGroup = [
@@ -195,7 +204,7 @@ export function withKey(
     ...key.markup,
     `</g>`,
   ];
-  return { svg: doc(figure.width, height, [...moved, ...keyGroup]), position: place.position };
+  return { svg: doc(figure.width, height, [...title, ...moved, ...keyGroup]), position: place.position };
 }
 
 /**

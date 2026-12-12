@@ -1,67 +1,69 @@
-<svg height="378" viewBox="0 0 376 378" width="376" xmlns="http://www.w3.org/2000/svg">
+<svg height="322" viewBox="0 0 376 322" width="376" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="proband-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
       <path d="M 0 0 L 6 3 L 0 6 Z" fill="black"/>
     </marker>
   </defs>
-  <rect fill="white" height="378" width="376"/>
+  <rect fill="white" height="322" width="376"/>
   <g class="chart-title">
     <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="188" y="34">Three or more partners</text>
   </g>
-  <g transform="translate(188 -64.1)">
-    <path d="M -80 200 L 0 200" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-40" x2="-40" y1="200" y2="234"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-40" x2="-40" y1="234" y2="246"/>
-    <path d="M 0 200 L 80 200" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="40" x2="40" y1="200" y2="234"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="40" x2="40" y1="234" y2="246"/>
-    <g transform="translate(-80 200) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+  <g transform="translate(0 60)">
+    <g transform="translate(188 -64.1)">
+      <path d="M -80 200 L 0 200" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-40" x2="-40" y1="200" y2="234"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-40" x2="-40" y1="234" y2="246"/>
+      <path d="M 0 200 L 80 200" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="40" x2="40" y1="200" y2="234"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="40" x2="40" y1="234" y2="246"/>
+      <g transform="translate(-80 200) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            <g>
+              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(0 200) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(0 200) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            <g>
+              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(80 200) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(80 200) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            <g>
+              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(40 266) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(40 266) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            <g>
+              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(-40 266) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(-40 266) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            <g>
+              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            </g>
           </g>
         </g>
       </g>
     </g>
   </g>
-  <g class="pedigree-key" data-box="40 242 172 96" data-key-position="bottom-left" transform="translate(0 242)">
+  <g class="pedigree-key" data-box="40 59 172 96" data-key-position="top-left" transform="translate(0 59)">
     <g transform="translate(56 12) scale(0.667) translate(-14 -14)">
       <svg height="28" viewBox="0 0 28 28" width="28">
         <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="14" y="17">AMAB</text>

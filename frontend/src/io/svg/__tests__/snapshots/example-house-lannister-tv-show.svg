@@ -1,14 +1,14 @@
-<svg height="677" viewBox="0 0 1273 677" width="1273" xmlns="http://www.w3.org/2000/svg">
+<svg height="718" viewBox="0 0 1273 718" width="1273" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="proband-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
       <path d="M 0 0 L 6 3 L 0 6 Z" fill="black"/>
     </marker>
   </defs>
-  <rect fill="white" height="677" width="1273"/>
-  <g transform="translate(0 9)">
-    <g class="chart-title">
-      <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="636.5" y="56">House Lannister (TV show)</text>
-    </g>
+  <rect fill="white" height="718" width="1273"/>
+  <g class="chart-title">
+    <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="636.5" y="56">House Lannister (TV show)</text>
+  </g>
+  <g transform="translate(0 50)">
     <g transform="translate(92 100)">
       <g class="couple-lines">
         <path d="M 580.59 0 L 620.59 0" fill="none" stroke="black" stroke-width="2"/>
@@ -802,7 +802,7 @@
       </g>
     </g>
   </g>
-  <g class="pedigree-key" data-box="40 40 180.8 264" data-key-position="top-left" transform="translate(0 40)">
+  <g class="pedigree-key" data-box="40 81 180.8 264" data-key-position="top-left" transform="translate(0 81)">
     <g transform="translate(57.4 12) scale(0.667) translate(-18 -18)">
       <svg height="36" viewBox="-6 -6 36 36" width="36">
         <rect fill="white" height="22" stroke="black" stroke-width="2" width="22" x="1" y="1"/>

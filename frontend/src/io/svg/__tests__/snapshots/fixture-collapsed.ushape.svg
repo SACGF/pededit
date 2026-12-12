@@ -1,308 +1,310 @@
-<svg height="654" viewBox="0 0 758 654" width="758" xmlns="http://www.w3.org/2000/svg">
+<svg height="590" viewBox="0 0 758 590" width="758" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="proband-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
       <path d="M 0 0 L 6 3 L 0 6 Z" fill="black"/>
     </marker>
   </defs>
-  <rect fill="white" height="654" width="758"/>
+  <rect fill="white" height="590" width="758"/>
   <g class="chart-title">
     <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="379" y="34">Hidden descendants</text>
   </g>
-  <g transform="translate(361 23.2)">
-    <path d="M -40 120 L 40 120" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="0" x2="0" y1="120" y2="167"/>
-    <path d="M -149.6 140.9 A 167 167 0 0 0 -60 167 L 60 167 A 167 167 0 0 0 110.3 159.3" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-149.6" x2="-156.1" y1="140.9" y2="151"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-85.3" x2="-87.2" y1="165.1" y2="176.9"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="110.3" x2="113.9" y1="159.3" y2="170.7"/>
-    <path d="M 119.9 189.8 A 199 199 0 0 0 189.4 151.2" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="156.6" x2="179.4" y1="174" y2="215.1"/>
-    <path d="M 71 245.8 A 246 246 0 0 0 262.7 139.4" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="71" x2="71.6" y1="245.8" y2="257.7"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="127" x2="130.2" y1="236.7" y2="248.3"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="179.4" x2="185.2" y1="215.1" y2="225.6"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="225.4" x2="233.5" y1="182.1" y2="190.9"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="262.7" x2="272.6" y1="139.4" y2="146.2"/>
-    <path d="M -90.2 196.7 A 199 199 0 0 0 -60 199 L -10.3 199" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-44.3" x2="-44.3" y1="199" y2="246"/>
-    <path d="M -126.5 236.8 A 246 246 0 0 0 -60 246 L -7.7 246" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-126.5" x2="-129.8" y1="236.8" y2="248.4"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-70.6" x2="-71.1" y1="245.8" y2="257.8"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-7.7" x2="-7.7" y1="246" y2="258"/>
-    <path d="M -224 112.7 A 199 199 0 0 0 -166.8 167.9" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-198.2" x2="-230.8" y1="143.2" y2="177"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-230.8" x2="-239.2" y1="177" y2="185.7"/>
-    <g transform="translate(-40 120) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+  <g transform="translate(0 196)">
+    <g transform="translate(361 23.2)">
+      <path d="M -40 120 L 40 120" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="0" x2="0" y1="120" y2="167"/>
+      <path d="M -149.6 140.9 A 167 167 0 0 0 -60 167 L 60 167 A 167 167 0 0 0 110.3 159.3" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-149.6" x2="-156.1" y1="140.9" y2="151"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-85.3" x2="-87.2" y1="165.1" y2="176.9"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="110.3" x2="113.9" y1="159.3" y2="170.7"/>
+      <path d="M 119.9 189.8 A 199 199 0 0 0 189.4 151.2" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="156.6" x2="179.4" y1="174" y2="215.1"/>
+      <path d="M 71 245.8 A 246 246 0 0 0 262.7 139.4" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="71" x2="71.6" y1="245.8" y2="257.7"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="127" x2="130.2" y1="236.7" y2="248.3"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="179.4" x2="185.2" y1="215.1" y2="225.6"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="225.4" x2="233.5" y1="182.1" y2="190.9"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="262.7" x2="272.6" y1="139.4" y2="146.2"/>
+      <path d="M -90.2 196.7 A 199 199 0 0 0 -60 199 L -10.3 199" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-44.3" x2="-44.3" y1="199" y2="246"/>
+      <path d="M -126.5 236.8 A 246 246 0 0 0 -60 246 L -7.7 246" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-126.5" x2="-129.8" y1="236.8" y2="248.4"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-70.6" x2="-71.1" y1="245.8" y2="257.8"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-7.7" x2="-7.7" y1="246" y2="258"/>
+      <path d="M -224 112.7 A 199 199 0 0 0 -166.8 167.9" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-198.2" x2="-230.8" y1="143.2" y2="177"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-230.8" x2="-239.2" y1="177" y2="185.7"/>
+      <g transform="translate(-40 120) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <clipPath id="symbol-clip-0">
-              <rect height="38" width="38" x="1" y="1"/>
-            </clipPath>
-            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
-            <g clip-path="url(#symbol-clip-0)">
-              <g>
-                <g data-tag-fill="solid">
-                  <path d="M 20 20 L 20 60 A 40 40 0 0 1 20 -20 Z" fill="#d62728"/>
+            <g>
+              <clipPath id="symbol-clip-0">
+                <rect height="38" width="38" x="1" y="1"/>
+              </clipPath>
+              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+              <g clip-path="url(#symbol-clip-0)">
+                <g>
+                  <g data-tag-fill="solid">
+                    <path d="M 20 20 L 20 60 A 40 40 0 0 1 20 -20 Z" fill="#d62728"/>
+                  </g>
                 </g>
               </g>
+              <rect fill="none" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
             </g>
-            <rect fill="none" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
           </g>
-        </g>
-        <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
-      </g>
-    </g>
-    <g transform="translate(40 120) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
-          <g>
-            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
-          </g>
+          <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
         </g>
       </g>
-    </g>
-    <g transform="translate(119.9 189.8) rotate(-17.5)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(40 120) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <clipPath id="symbol-clip-2">
-              <rect height="38" width="38" x="1" y="1"/>
-            </clipPath>
-            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
-            <g clip-path="url(#symbol-clip-2)">
-              <g>
-                <g data-tag-fill="solid">
-                  <path d="M 20 20 L 20 60 A 40 40 0 0 1 20 -20 Z" fill="#d62728"/>
+            <g>
+              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(119.9 189.8) rotate(-17.5)">
+        <g transform="translate(-20 -20)">
+          <g>
+            <g>
+              <clipPath id="symbol-clip-2">
+                <rect height="38" width="38" x="1" y="1"/>
+              </clipPath>
+              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+              <g clip-path="url(#symbol-clip-2)">
+                <g>
+                  <g data-tag-fill="solid">
+                    <path d="M 20 20 L 20 60 A 40 40 0 0 1 20 -20 Z" fill="#d62728"/>
+                  </g>
                 </g>
               </g>
+              <rect fill="none" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
             </g>
-            <rect fill="none" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(189.4 151.2) rotate(-40.5)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(189.4 151.2) rotate(-40.5)">
+        <g transform="translate(-20 -20)">
           <g>
-            <clipPath id="symbol-clip-3">
-              <circle cx="20" cy="20" r="19"/>
-            </clipPath>
-            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
-            <g clip-path="url(#symbol-clip-3)">
-              <g data-carrier-sector="hcm">
-                <g data-tag-fill="crosshatch">
-                  <clipPath id="symbol-clip-3-s0">
-                    <path d="M 20 20 L 20 60 A 40 40 0 0 1 20 -20 Z"/>
-                  </clipPath>
-                  <path d="M 20 20 L 20 60 A 40 40 0 0 1 20 -20 Z" fill="white"/>
-                  <path clip-path="url(#symbol-clip-3-s0)" d="M-35.757 40L4.243 0M-27.272 40L12.728 0M-18.787 40L21.213 0M-10.302 40L29.698 0M-1.816 40L38.184 0M6.669 40L46.669 0M15.154 40L55.154 0M23.64 40L63.64 0M32.125 40L72.125 0M-35.757 0L4.243 40M-27.272 0L12.728 40M-18.787 0L21.213 40M-10.302 0L29.698 40M-1.816 0L38.184 40M6.669 0L46.669 40M15.154 0L55.154 40M23.64 0L63.64 40M32.125 0L72.125 40" fill="none" stroke="#d62728" stroke-width="1"/>
+            <g>
+              <clipPath id="symbol-clip-3">
+                <circle cx="20" cy="20" r="19"/>
+              </clipPath>
+              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+              <g clip-path="url(#symbol-clip-3)">
+                <g data-carrier-sector="hcm">
+                  <g data-tag-fill="crosshatch">
+                    <clipPath id="symbol-clip-3-s0">
+                      <path d="M 20 20 L 20 60 A 40 40 0 0 1 20 -20 Z"/>
+                    </clipPath>
+                    <path d="M 20 20 L 20 60 A 40 40 0 0 1 20 -20 Z" fill="white"/>
+                    <path clip-path="url(#symbol-clip-3-s0)" d="M-35.757 40L4.243 0M-27.272 40L12.728 0M-18.787 40L21.213 0M-10.302 40L29.698 0M-1.816 40L38.184 0M6.669 40L46.669 0M15.154 40L55.154 0M23.64 40L63.64 0M32.125 40L72.125 0M-35.757 0L4.243 40M-27.272 0L12.728 40M-18.787 0L21.213 40M-10.302 0L29.698 40M-1.816 0L38.184 40M6.669 0L46.669 40M15.154 0L55.154 40M23.64 0L63.64 40M32.125 0L72.125 40" fill="none" stroke="#d62728" stroke-width="1"/>
+                  </g>
                 </g>
               </g>
+              <circle cx="20" cy="20" fill="none" r="19" stroke="black" stroke-width="2"/>
             </g>
-            <circle cx="20" cy="20" fill="none" r="19" stroke="black" stroke-width="2"/>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(289.1 157.5) rotate(-55.5)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(289.1 157.5) rotate(-55.5)">
+        <g transform="translate(-20 -20)">
           <g>
-            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            <g>
+              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            </g>
           </g>
+          <text data-branch-count="n" fill="black" font-family="sans-serif" font-size="14" font-style="italic" style="user-select:none" text-anchor="middle" x="20" y="25">n</text>
         </g>
-        <text data-branch-count="n" fill="black" font-family="sans-serif" font-size="14" font-style="italic" style="user-select:none" text-anchor="middle" x="20" y="25">n</text>
       </g>
-    </g>
-    <g transform="translate(247 205.7) rotate(-42.3)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(247 205.7) rotate(-42.3)">
+        <g transform="translate(-20 -20)">
           <g>
-            <clipPath id="symbol-clip-5">
-              <rect height="38" width="38" x="1" y="1"/>
-            </clipPath>
-            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
-            <g clip-path="url(#symbol-clip-5)">
-              <g>
-                <g data-tag-fill="solid">
-                  <path d="M 20 20 L 20 -20 A 40 40 0 0 1 20 60 Z" fill="#1f77b4"/>
+            <g>
+              <clipPath id="symbol-clip-5">
+                <rect height="38" width="38" x="1" y="1"/>
+              </clipPath>
+              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+              <g clip-path="url(#symbol-clip-5)">
+                <g>
+                  <g data-tag-fill="solid">
+                    <path d="M 20 20 L 20 -20 A 40 40 0 0 1 20 60 Z" fill="#1f77b4"/>
+                  </g>
                 </g>
               </g>
+              <rect fill="none" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
             </g>
-            <rect fill="none" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(194.9 243.1) rotate(-29)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(194.9 243.1) rotate(-29)">
+        <g transform="translate(-20 -20)">
           <g>
-            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            <g>
+              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(135.7 267.5) rotate(-15.8)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(135.7 267.5) rotate(-15.8)">
+        <g transform="translate(-20 -20)">
           <g>
-            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            <g>
+              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(72.5 277.7) rotate(-2.6)">
-      <g transform="translate(-20 -20)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="38">Proband</text>
+      <g transform="translate(72.5 277.7) rotate(-2.6)">
+        <g transform="translate(-20 -20)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-name-label="true" pointer-events="none">
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="38">Proband</text>
+            </g>
           </g>
-        </g>
-        <g>
           <g>
-            <clipPath id="symbol-clip-8">
-              <circle cx="20" cy="20" r="19"/>
-            </clipPath>
-            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
-            <g clip-path="url(#symbol-clip-8)">
-              <g>
-                <g data-tag-fill="solid">
-                  <path d="M 20 20 L 20 60 A 40 40 0 0 1 20 -20 Z" fill="#d62728"/>
+            <g>
+              <clipPath id="symbol-clip-8">
+                <circle cx="20" cy="20" r="19"/>
+              </clipPath>
+              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+              <g clip-path="url(#symbol-clip-8)">
+                <g>
+                  <g data-tag-fill="solid">
+                    <path d="M 20 20 L 20 60 A 40 40 0 0 1 20 -20 Z" fill="#d62728"/>
+                  </g>
                 </g>
               </g>
+              <circle cx="20" cy="20" fill="none" r="19" stroke="black" stroke-width="2"/>
             </g>
-            <circle cx="20" cy="20" fill="none" r="19" stroke="black" stroke-width="2"/>
+          </g>
+          <g data-arrow="proband">
+            <line marker-end="url(#proband-arrowhead)" stroke="black" stroke-width="2" x1="-18" x2="0" y1="58" y2="40"/>
+            <rect fill="white" height="10" transform="rotate(2.6 -22 62)" width="8.5" x="-30" y="58"/>
+            <text data-proband-letter="true" fill="black" font-family="sans-serif" font-size="10" font-weight="bold" style="user-select:none" text-anchor="end" transform="rotate(2.6 -22 62)" x="-22" y="67">P</text>
           </g>
         </g>
-        <g data-arrow="proband">
-          <line marker-end="url(#proband-arrowhead)" stroke="black" stroke-width="2" x1="-18" x2="0" y1="58" y2="40"/>
-          <rect fill="white" height="10" transform="rotate(2.6 -22 62)" width="8.5" x="-30" y="58"/>
-          <text data-proband-letter="true" fill="black" font-family="sans-serif" font-size="10" font-weight="bold" style="user-select:none" text-anchor="end" transform="rotate(2.6 -22 62)" x="-22" y="67">P</text>
-        </g>
       </g>
-    </g>
-    <g transform="translate(-90.2 196.7) rotate(8.7)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(-90.2 196.7) rotate(8.7)">
+        <g transform="translate(-20 -20)">
           <g>
-            <clipPath id="symbol-clip-9">
-              <rect height="38" width="38" x="1" y="1"/>
-            </clipPath>
-            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
-            <g clip-path="url(#symbol-clip-9)">
-              <g>
-                <g data-tag-fill="solid">
-                  <path d="M 20 20 L 20 -20 A 40 40 0 0 1 20 60 Z" fill="#1f77b4"/>
+            <g>
+              <clipPath id="symbol-clip-9">
+                <rect height="38" width="38" x="1" y="1"/>
+              </clipPath>
+              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+              <g clip-path="url(#symbol-clip-9)">
+                <g>
+                  <g data-tag-fill="solid">
+                    <path d="M 20 20 L 20 -20 A 40 40 0 0 1 20 60 Z" fill="#1f77b4"/>
+                  </g>
                 </g>
               </g>
+              <rect fill="none" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
             </g>
-            <rect fill="none" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(-10.3 199) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(-10.3 199) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            <g>
+              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(-7.7 278) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(-7.7 278) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <clipPath id="symbol-clip-11">
-              <circle cx="20" cy="20" r="19"/>
-            </clipPath>
-            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
-            <g clip-path="url(#symbol-clip-11)">
-              <g data-carrier-sector="hcm">
-                <g data-tag-fill="crosshatch">
-                  <clipPath id="symbol-clip-11-s0">
-                    <path d="M 20 20 L 20 60 A 40 40 0 0 1 20 -20 Z"/>
-                  </clipPath>
-                  <path d="M 20 20 L 20 60 A 40 40 0 0 1 20 -20 Z" fill="white"/>
-                  <path clip-path="url(#symbol-clip-11-s0)" d="M-35.757 40L4.243 0M-27.272 40L12.728 0M-18.787 40L21.213 0M-10.302 40L29.698 0M-1.816 40L38.184 0M6.669 40L46.669 0M15.154 40L55.154 0M23.64 40L63.64 0M32.125 40L72.125 0M-35.757 0L4.243 40M-27.272 0L12.728 40M-18.787 0L21.213 40M-10.302 0L29.698 40M-1.816 0L38.184 40M6.669 0L46.669 40M15.154 0L55.154 40M23.64 0L63.64 40M32.125 0L72.125 40" fill="none" stroke="#d62728" stroke-width="1"/>
+            <g>
+              <clipPath id="symbol-clip-11">
+                <circle cx="20" cy="20" r="19"/>
+              </clipPath>
+              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+              <g clip-path="url(#symbol-clip-11)">
+                <g data-carrier-sector="hcm">
+                  <g data-tag-fill="crosshatch">
+                    <clipPath id="symbol-clip-11-s0">
+                      <path d="M 20 20 L 20 60 A 40 40 0 0 1 20 -20 Z"/>
+                    </clipPath>
+                    <path d="M 20 20 L 20 60 A 40 40 0 0 1 20 -20 Z" fill="white"/>
+                    <path clip-path="url(#symbol-clip-11-s0)" d="M-35.757 40L4.243 0M-27.272 40L12.728 0M-18.787 40L21.213 0M-10.302 40L29.698 0M-1.816 40L38.184 0M6.669 40L46.669 0M15.154 40L55.154 0M23.64 40L63.64 0M32.125 40L72.125 0M-35.757 0L4.243 40M-27.272 0L12.728 40M-18.787 0L21.213 40M-10.302 0L29.698 40M-1.816 0L38.184 40M6.669 0L46.669 40M15.154 0L55.154 40M23.64 0L63.64 40M32.125 0L72.125 40" fill="none" stroke="#d62728" stroke-width="1"/>
+                  </g>
                 </g>
               </g>
+              <circle cx="20" cy="20" fill="none" r="19" stroke="black" stroke-width="2"/>
             </g>
-            <circle cx="20" cy="20" fill="none" r="19" stroke="black" stroke-width="2"/>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(-71.9 277.7) rotate(2.5)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(-71.9 277.7) rotate(2.5)">
+        <g transform="translate(-20 -20)">
           <g>
-            <clipPath id="symbol-clip-12">
-              <rect height="38" width="38" x="1" y="1"/>
-            </clipPath>
-            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
-            <g clip-path="url(#symbol-clip-12)">
-              <g>
-                <g data-tag-fill="solid">
-                  <path d="M 20 20 L 20 -20 A 40 40 0 0 1 20 60 Z" fill="#1f77b4"/>
+            <g>
+              <clipPath id="symbol-clip-12">
+                <rect height="38" width="38" x="1" y="1"/>
+              </clipPath>
+              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+              <g clip-path="url(#symbol-clip-12)">
+                <g>
+                  <g data-tag-fill="solid">
+                    <path d="M 20 20 L 20 -20 A 40 40 0 0 1 20 60 Z" fill="#1f77b4"/>
+                  </g>
                 </g>
               </g>
+              <rect fill="none" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
             </g>
-            <rect fill="none" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(-135.2 267.6) rotate(15.7)">
-      <g transform="translate(-20 -20)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-detail-label="true" pointer-events="none">
-            <rect fill="white" height="13" width="56.2" x="-28.1" y="22"/>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">AMAB/AFAB</text>
+      <g transform="translate(-135.2 267.6) rotate(15.7)">
+        <g transform="translate(-20 -20)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-detail-label="true" pointer-events="none">
+              <rect fill="white" height="13" width="56.2" x="-28.1" y="22"/>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">AMAB/AFAB</text>
+            </g>
           </g>
-        </g>
-        <g>
           <g>
-            <polygon fill="white" points="20,1 39,20 20,39 1,20" stroke="black" stroke-width="2"/>
+            <g>
+              <polygon fill="white" points="20,1 39,20 20,39 1,20" stroke="black" stroke-width="2"/>
+            </g>
           </g>
-        </g>
-        <text data-branch-count="2" fill="black" font-family="sans-serif" font-size="14" style="user-select:none" text-anchor="middle" x="20" y="25">2</text>
-      </g>
-    </g>
-    <g transform="translate(-224 112.7) rotate(55.5)">
-      <g transform="translate(-20 -20)">
-        <g>
-          <g>
-            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
-          </g>
+          <text data-branch-count="2" fill="black" font-family="sans-serif" font-size="14" style="user-select:none" text-anchor="middle" x="20" y="25">2</text>
         </g>
       </g>
-    </g>
-    <g transform="translate(-166.8 167.9) rotate(32.5)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(-224 112.7) rotate(55.5)">
+        <g transform="translate(-20 -20)">
           <g>
-            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            <g>
+              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(-253 200) rotate(44)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(-166.8 167.9) rotate(32.5)">
+        <g transform="translate(-20 -20)">
           <g>
-            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            <g>
+              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            </g>
           </g>
         </g>
-        <text data-branch-count="3" fill="black" font-family="sans-serif" font-size="14" style="user-select:none" text-anchor="middle" x="20" y="25">3</text>
+      </g>
+      <g transform="translate(-253 200) rotate(44)">
+        <g transform="translate(-20 -20)">
+          <g>
+            <g>
+              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            </g>
+          </g>
+          <text data-branch-count="3" fill="black" font-family="sans-serif" font-size="14" style="user-select:none" text-anchor="middle" x="20" y="25">3</text>
+        </g>
       </g>
     </g>
   </g>
-  <g class="pedigree-key" data-box="40 374 346 240" data-key-position="bottom-left" transform="translate(0 374)">
+  <g class="pedigree-key" data-box="372 59 346 240" data-key-position="top-right" transform="translate(332 59)">
     <g transform="translate(56 12) scale(0.667) translate(-14 -14)">
       <svg height="28" viewBox="-2 -2 28 28" width="28">
         <rect fill="black" height="22" stroke="black" stroke-width="2" width="22" x="1" y="1"/>

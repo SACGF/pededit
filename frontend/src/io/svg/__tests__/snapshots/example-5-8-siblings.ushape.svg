@@ -1,113 +1,115 @@
-<svg height="396" viewBox="0 0 453 396" width="453" xmlns="http://www.w3.org/2000/svg">
+<svg height="340" viewBox="0 0 453 340" width="453" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="proband-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
       <path d="M 0 0 L 6 3 L 0 6 Z" fill="black"/>
     </marker>
   </defs>
-  <rect fill="white" height="396" width="453"/>
+  <rect fill="white" height="340" width="453"/>
   <g class="chart-title">
     <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="226.5" y="34">5/8 siblings</text>
   </g>
-  <g transform="translate(225 -64.1)">
-    <path d="M -80 200 L 0 200" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-40" x2="-40" y1="200" y2="234"/>
-    <path d="M -117 234 L -40 234" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-117" x2="-117" y1="234" y2="246"/>
-    <path d="M 0 200 L 80 200" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="40" x2="40" y1="200" y2="234"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="40" x2="40" y1="234" y2="246"/>
-    <path d="M 40 266 L 120 266" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="80" x2="80" y1="266" y2="300"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="80" x2="80" y1="300" y2="312"/>
-    <path d="M -117 266 L -37 266" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-77" x2="-77" y1="266" y2="300"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-77" x2="-77" y1="300" y2="312"/>
-    <line fill="none" stroke="black" stroke-dasharray="4 3" stroke-width="1" x1="120" x2="120" y1="240" y2="246"/>
-    <path d="M -37 240 L 120 240" fill="none" stroke="black" stroke-dasharray="4 3" stroke-width="1"/>
-    <line fill="none" stroke="black" stroke-dasharray="4 3" stroke-width="1" x1="-37" x2="-37" y1="240" y2="246"/>
-    <g transform="translate(-80 200) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+  <g transform="translate(0 12)">
+    <g transform="translate(225 -64.1)">
+      <path d="M -80 200 L 0 200" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-40" x2="-40" y1="200" y2="234"/>
+      <path d="M -117 234 L -40 234" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-117" x2="-117" y1="234" y2="246"/>
+      <path d="M 0 200 L 80 200" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="40" x2="40" y1="200" y2="234"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="40" x2="40" y1="234" y2="246"/>
+      <path d="M 40 266 L 120 266" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="80" x2="80" y1="266" y2="300"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="80" x2="80" y1="300" y2="312"/>
+      <path d="M -117 266 L -37 266" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-77" x2="-77" y1="266" y2="300"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-77" x2="-77" y1="300" y2="312"/>
+      <line fill="none" stroke="black" stroke-dasharray="4 3" stroke-width="1" x1="120" x2="120" y1="240" y2="246"/>
+      <path d="M -37 240 L 120 240" fill="none" stroke="black" stroke-dasharray="4 3" stroke-width="1"/>
+      <line fill="none" stroke="black" stroke-dasharray="4 3" stroke-width="1" x1="-37" x2="-37" y1="240" y2="246"/>
+      <g transform="translate(-80 200) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            <g>
+              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(0 200) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(0 200) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            <g>
+              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(80 200) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(80 200) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            <g>
+              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(40 266) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(40 266) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            <g>
+              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(120 266) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(120 266) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            <g>
+              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(80 332) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(80 332) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <circle cx="20" cy="20" fill="black" r="19" stroke="black" stroke-width="2"/>
+            <g>
+              <circle cx="20" cy="20" fill="black" r="19" stroke="black" stroke-width="2"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(-117 266) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(-117 266) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            <g>
+              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(-37 266) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(-37 266) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            <g>
+              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(-77 332) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(-77 332) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <rect fill="black" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            <g>
+              <rect fill="black" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            </g>
           </g>
         </g>
       </g>
     </g>
   </g>
-  <g class="pedigree-key" data-box="40 308 232 48" data-key-position="bottom-left" transform="translate(0 308)">
+  <g class="pedigree-key" data-box="40 59 232 48" data-key-position="top-left" transform="translate(0 59)">
     <g transform="translate(56 12) scale(0.667) translate(-14 -14)">
       <svg height="28" viewBox="-2 -2 28 28" width="28">
         <rect fill="black" height="22" stroke="black" stroke-width="2" width="22" x="1" y="1"/>

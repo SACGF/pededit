@@ -143,13 +143,13 @@ export function renderUShape(pedigree: Pedigree, options: SvgExportOptions = {})
   // only by what its free space lacks.
   const height = Math.ceil(maxY - minY + 2 * margin + titleH);
 
+  const title = options.title ? [`<g class="chart-title">${svgMarkup(<ChartTitle title={options.title} x={width / 2} y={padding / 2 + TITLE_BASELINE} />)}</g>`] : [];
   const out: string[] = [];
-  if (options.title) out.push(`<g class="chart-title">${svgMarkup(<ChartTitle title={options.title} x={width / 2} y={padding / 2 + TITLE_BASELINE} />)}</g>`);
   out.push(`<g transform="translate(${r(margin - minX + shiftX)} ${r(margin - minY + titleH)})">`);
   if (options.debugSpine) out.push(...renderDebugTracks(b, layout));
   out.push(...renderConnectors(b, layout, working));
   out.push(...renderSymbols(working, b, options.personIds));
   out.push(`<g class="consanguinity-labels">`, ...renderCoupleLabels(layout.coupleLabels), `</g>`);
   out.push(`</g>`);
-  return { svg: withKey(out, { width, height }, `<defs>${svgMarkup(<ProbandMarkerDef />)}</defs>`, legend, padding, options.keyPosition).svg, layout };
+  return { svg: withKey(out, title, { width, height }, `<defs>${svgMarkup(<ProbandMarkerDef />)}</defs>`, legend, padding, options.keyPosition).svg, layout };
 }

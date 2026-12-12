@@ -1,14 +1,14 @@
-<svg height="875" viewBox="0 0 1252 875" width="1252" xmlns="http://www.w3.org/2000/svg">
+<svg height="894" viewBox="0 0 1252 894" width="1252" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="proband-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
       <path d="M 0 0 L 6 3 L 0 6 Z" fill="black"/>
     </marker>
   </defs>
-  <rect fill="white" height="875" width="1252"/>
-  <g transform="translate(0 205)">
-    <g class="chart-title">
-      <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="626" y="34">Text under the symbol, NSGC 2008</text>
-    </g>
+  <rect fill="white" height="894" width="1252"/>
+  <g class="chart-title">
+    <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="626" y="34">Text under the symbol, NSGC 2008</text>
+  </g>
+  <g transform="translate(0 224)">
     <g transform="translate(692 -45.2)">
       <path d="M -40 256.2 L 40 256.2" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
       <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="0" x2="0" y1="256.2" y2="407.2"/>
@@ -343,7 +343,7 @@
       </g>
     </g>
   </g>
-  <g class="pedigree-key" data-box="40 40 346 432" data-key-position="top-left" transform="translate(0 40)">
+  <g class="pedigree-key" data-box="40 59 346 432" data-key-position="top-left" transform="translate(0 59)">
     <g transform="translate(56 12) scale(0.667) translate(-14 -14)">
       <svg height="28" viewBox="-2 -2 28 28" width="28">
         <circle cx="12" cy="12" fill="black" r="11" stroke="black" stroke-width="2"/>

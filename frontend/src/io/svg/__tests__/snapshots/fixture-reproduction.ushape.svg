@@ -1,168 +1,170 @@
-<svg height="665" viewBox="0 0 777 665" width="777" xmlns="http://www.w3.org/2000/svg">
+<svg height="622" viewBox="0 0 777 622" width="777" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="proband-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
       <path d="M 0 0 L 6 3 L 0 6 Z" fill="black"/>
     </marker>
   </defs>
-  <rect fill="white" height="665" width="777"/>
+  <rect fill="white" height="622" width="777"/>
   <g class="chart-title">
     <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="388.5" y="34">Pregnancies, losses and assisted reproduction</text>
   </g>
-  <g transform="translate(364.1 75.7)">
-    <path d="M -40 147 L 40 147" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="0" x2="0" y1="147" y2="220"/>
-    <path d="M -231.1 138.3 A 220 220 0 0 0 -60 220 L 60 220 A 220 220 0 0 0 273.6 52.5" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-231.1" x2="-240.4" y1="138.3" y2="145.9"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-156.1" x2="-161.3" y1="197.9" y2="208.7"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-62.9" x2="-63.1" y1="220" y2="240"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="62.9" x2="63.1" y1="220" y2="240"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="156.1" x2="161.3" y1="197.9" y2="208.7"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="231.1" x2="246.6" y1="138.3" y2="150.9"/>
-    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="273.6" x2="293.1" y1="52.5" y2="57.3"/>
-    <g transform="translate(-40 147) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+  <g transform="translate(0 192)">
+    <g transform="translate(364.1 75.7)">
+      <path d="M -40 147 L 40 147" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="0" x2="0" y1="147" y2="220"/>
+      <path d="M -231.1 138.3 A 220 220 0 0 0 -60 220 L 60 220 A 220 220 0 0 0 273.6 52.5" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-231.1" x2="-240.4" y1="138.3" y2="145.9"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-156.1" x2="-161.3" y1="197.9" y2="208.7"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-62.9" x2="-63.1" y1="220" y2="240"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="62.9" x2="63.1" y1="220" y2="240"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="156.1" x2="161.3" y1="197.9" y2="208.7"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="231.1" x2="246.6" y1="138.3" y2="150.9"/>
+      <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="273.6" x2="293.1" y1="52.5" y2="57.3"/>
+      <g transform="translate(-40 147) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            <g>
+              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(40 147) rotate(0)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(40 147) rotate(0)">
+        <g transform="translate(-20 -20)">
           <g>
-            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            <g>
+              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(304.7 60.2) rotate(-76.2)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(304.7 60.2) rotate(-76.2)">
+        <g transform="translate(-20 -20)">
           <g>
-            <clipPath id="symbol-clip-2">
-              <polygon points="20,8 32,32 8,32"/>
-            </clipPath>
-            <polygon fill="white" points="20,8 32,32 8,32" stroke="black" stroke-width="2"/>
-            <g clip-path="url(#symbol-clip-2)">
-              <g data-carrier-sector="__plain-carrier">
-                <g data-tag-fill="dots">
-                  <clipPath id="symbol-clip-2-s0">
-                    <path d="M 20 24.971 L 20 -15.029 A 40 40 0 0 1 20 64.971 Z"/>
-                  </clipPath>
-                  <path d="M 20 24.971 L 20 -15.029 A 40 40 0 0 1 20 64.971 Z" fill="white"/>
-                  <path clip-path="url(#symbol-clip-2-s0)" d="M1 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M5 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M9 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M13 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M17 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M21 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M25 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M29 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M33 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M37 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M3 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M7 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M11 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M19 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M23 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M27 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M31 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M35 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M1 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M5 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M9 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M13 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M17 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M21 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M25 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M29 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M33 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M37 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M3 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M7 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M11 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M19 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M23 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M27 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M31 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M35 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M1 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M5 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M9 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M13 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M17 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M21 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M25 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M29 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M33 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M37 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M3 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M7 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M11 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M19 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M23 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M27 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M31 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M35 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M1 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M5 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M9 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M13 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M17 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M21 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M25 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M29 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M33 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M37 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M3 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M7 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M11 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M19 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M23 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M27 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M31 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M35 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M1 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M5 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M9 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M13 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M17 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M21 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M25 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M29 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M33 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M37 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M3 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M7 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M11 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M19 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M23 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M27 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M31 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M35 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" fill="#000000"/>
+            <g>
+              <clipPath id="symbol-clip-2">
+                <polygon points="20,8 32,32 8,32"/>
+              </clipPath>
+              <polygon fill="white" points="20,8 32,32 8,32" stroke="black" stroke-width="2"/>
+              <g clip-path="url(#symbol-clip-2)">
+                <g data-carrier-sector="__plain-carrier">
+                  <g data-tag-fill="dots">
+                    <clipPath id="symbol-clip-2-s0">
+                      <path d="M 20 24.971 L 20 -15.029 A 40 40 0 0 1 20 64.971 Z"/>
+                    </clipPath>
+                    <path d="M 20 24.971 L 20 -15.029 A 40 40 0 0 1 20 64.971 Z" fill="white"/>
+                    <path clip-path="url(#symbol-clip-2-s0)" d="M1 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M5 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M9 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M13 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M17 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M21 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M25 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M29 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M33 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M37 2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M3 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M7 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M11 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M19 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M23 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M27 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M31 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M35 6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M1 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M5 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M9 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M13 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M17 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M21 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M25 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M29 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M33 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M37 10a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M3 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M7 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M11 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M19 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M23 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M27 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M31 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M35 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M1 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M5 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M9 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M13 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M17 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M21 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M25 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M29 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M33 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M37 18a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M3 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M7 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M11 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M19 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M23 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M27 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M31 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M35 22a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M1 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M5 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M9 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M13 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M17 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M21 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M25 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M29 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M33 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M37 26a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M3 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M7 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M11 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M19 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M23 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M27 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M31 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M35 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M1 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M5 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M9 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M13 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M17 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M21 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M25 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M29 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M33 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M37 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M3 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M7 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M11 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M19 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M23 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M27 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M31 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M35 38a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" fill="#000000"/>
+                  </g>
                 </g>
               </g>
+              <polygon fill="none" points="20,8 32,32 8,32" stroke="black" stroke-width="2"/>
             </g>
-            <polygon fill="none" points="20,8 32,32 8,32" stroke="black" stroke-width="2"/>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(256 158.4) rotate(-51)">
-      <g transform="translate(-20 -20)">
-        <g>
+      <g transform="translate(256 158.4) rotate(-51)">
+        <g transform="translate(-20 -20)">
           <g>
-            <polygon fill="white" points="20,8 32,32 8,32" stroke="black" stroke-width="2"/>
-          </g>
-          <text fill="black" font-family="sans-serif" font-size="9" style="pointer-events:none;user-select:none" text-anchor="middle" x="20" y="52">ECT</text>
-        </g>
-      </g>
-    </g>
-    <g transform="translate(170.1 226.7) rotate(-25.9)">
-      <g transform="translate(-20 -20)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-detail-label="true" pointer-events="none">
-            <rect fill="white" height="26" width="91" x="-45.5" y="36"/>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="46">32 wk</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="59">female by cfDNA</text>
-          </g>
-        </g>
-        <g>
-          <g>
-            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
-          </g>
-          <g>
-            <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
-          </g>
-          <text fill="black" font-family="sans-serif" font-size="9" style="pointer-events:none;user-select:none" text-anchor="middle" x="20" y="52">SB</text>
-        </g>
-      </g>
-    </g>
-    <g transform="translate(63.3 252) rotate(-0.8)">
-      <g transform="translate(-20 -20)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-detail-label="true" pointer-events="none">
-            <rect fill="white" height="39" width="102.6" x="-51.3" y="22"/>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">18 wk</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">male by karyotype</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">47,XY,+18</text>
-          </g>
-        </g>
-        <g>
-          <g>
-            <clipPath id="symbol-clip-5">
-              <polygon points="20,8 32,32 8,32"/>
-            </clipPath>
-            <polygon fill="black" points="20,8 32,32 8,32" stroke="black" stroke-width="2"/>
             <g>
-              <line stroke="black" stroke-width="2" x1="5" x2="35" y1="5" y2="35"/>
-              <line clip-path="url(#symbol-clip-5)" stroke="white" stroke-width="2" x1="5" x2="35" y1="5" y2="35"/>
+              <polygon fill="white" points="20,8 32,32 8,32" stroke="black" stroke-width="2"/>
+            </g>
+            <text fill="black" font-family="sans-serif" font-size="9" style="pointer-events:none;user-select:none" text-anchor="middle" x="20" y="52">ECT</text>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(170.1 226.7) rotate(-25.9)">
+        <g transform="translate(-20 -20)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-detail-label="true" pointer-events="none">
+              <rect fill="white" height="26" width="91" x="-45.5" y="36"/>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="46">32 wk</text>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="59">female by cfDNA</text>
+            </g>
+          </g>
+          <g>
+            <g>
+              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+            </g>
+            <g>
+              <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
+            </g>
+            <text fill="black" font-family="sans-serif" font-size="9" style="pointer-events:none;user-select:none" text-anchor="middle" x="20" y="52">SB</text>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(63.3 252) rotate(-0.8)">
+        <g transform="translate(-20 -20)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-detail-label="true" pointer-events="none">
+              <rect fill="white" height="39" width="102.6" x="-51.3" y="22"/>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">18 wk</text>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">male by karyotype</text>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">47,XY,+18</text>
+            </g>
+          </g>
+          <g>
+            <g>
+              <clipPath id="symbol-clip-5">
+                <polygon points="20,8 32,32 8,32"/>
+              </clipPath>
+              <polygon fill="black" points="20,8 32,32 8,32" stroke="black" stroke-width="2"/>
+              <g>
+                <line stroke="black" stroke-width="2" x1="5" x2="35" y1="5" y2="35"/>
+                <line clip-path="url(#symbol-clip-5)" stroke="white" stroke-width="2" x1="5" x2="35" y1="5" y2="35"/>
+              </g>
             </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(-63.3 252) rotate(0.8)">
-      <g transform="translate(-20 -20)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-detail-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">&lt; 10 wk</text>
+      <g transform="translate(-63.3 252) rotate(0.8)">
+        <g transform="translate(-20 -20)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-detail-label="true" pointer-events="none">
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">&lt; 10 wk</text>
+            </g>
           </g>
-        </g>
-        <g>
           <g>
-            <polygon fill="white" points="20,8 32,32 8,32" stroke="black" stroke-width="2"/>
+            <g>
+              <polygon fill="white" points="20,8 32,32 8,32" stroke="black" stroke-width="2"/>
+            </g>
           </g>
         </g>
       </g>
-    </g>
-    <g transform="translate(-170.1 226.7) rotate(25.9)">
-      <g transform="translate(-20 -20)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-detail-label="true" pointer-events="none">
-            <rect fill="white" height="26" width="91" x="-45.5" y="22"/>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">female by US</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">LMP: 2026-07-01</text>
+      <g transform="translate(-170.1 226.7) rotate(25.9)">
+        <g transform="translate(-20 -20)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-detail-label="true" pointer-events="none">
+              <rect fill="white" height="26" width="91" x="-45.5" y="22"/>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">female by US</text>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">LMP: 2026-07-01</text>
+            </g>
           </g>
-        </g>
-        <g>
           <g>
-            <circle cx="20" cy="20" fill="black" r="19" stroke="black" stroke-width="2"/>
+            <g>
+              <circle cx="20" cy="20" fill="black" r="19" stroke="black" stroke-width="2"/>
+            </g>
+            <text fill="white" font-family="sans-serif" font-size="20" font-weight="bold" style="pointer-events:none;user-select:none" text-anchor="middle" x="20" y="27">P</text>
           </g>
-          <text fill="white" font-family="sans-serif" font-size="20" font-weight="bold" style="pointer-events:none;user-select:none" text-anchor="middle" x="20" y="27">P</text>
         </g>
       </g>
-    </g>
-    <g transform="translate(-256 158.4) rotate(51)">
-      <g transform="translate(-20 -20)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-detail-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">20 wk</text>
+      <g transform="translate(-256 158.4) rotate(51)">
+        <g transform="translate(-20 -20)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-detail-label="true" pointer-events="none">
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">20 wk</text>
+            </g>
           </g>
-        </g>
-        <g>
           <g>
-            <polygon fill="white" points="20,1 39,20 20,39 1,20" stroke="black" stroke-width="2"/>
+            <g>
+              <polygon fill="white" points="20,1 39,20 20,39 1,20" stroke="black" stroke-width="2"/>
+            </g>
+            <text fill="black" font-family="sans-serif" font-size="20" font-weight="bold" style="pointer-events:none;user-select:none" text-anchor="middle" x="20" y="27">P</text>
           </g>
-          <text fill="black" font-family="sans-serif" font-size="20" font-weight="bold" style="pointer-events:none;user-select:none" text-anchor="middle" x="20" y="27">P</text>
         </g>
       </g>
     </g>
   </g>
-  <g class="pedigree-key" data-box="40 385 310 240" data-key-position="bottom-left" transform="translate(0 385)">
+  <g class="pedigree-key" data-box="40 59 310 240" data-key-position="top-left" transform="translate(0 59)">
     <g transform="translate(56 12) scale(0.667) translate(-14 -14)">
       <svg height="28" viewBox="-2 -2 28 28" width="28">
         <circle cx="12" cy="12" fill="black" r="11" stroke="black" stroke-width="2"/>

@@ -28,6 +28,12 @@ describe("placeKey", () => {
     expect(placeKey([{ x1: 40, y1: 40, x2: 200, y2: 250 }], figure, key, 40, "bottom-right")).toMatchObject({ x: 260, growBottom: 0 });
   });
 
+  it("starts a top corner's key at `top`, under the title, measuring the free space from there", () => {
+    const boxes = [{ x1: 40, y1: 150, x2: 360, y2: 260 }];
+    // 150 - 20 - 80 = 50 free under a title ending at 60: 10 short.
+    expect(placeKey(boxes, figure, key, 40, "top-left", 80)).toMatchObject({ y: 80, growTop: 10 });
+  });
+
   it("grows the top for a top corner, and picks the corner that grows least, bottom left on a tie", () => {
     const boxes = [{ x1: 40, y1: 40, x2: 360, y2: 260 }];
     expect(placeKey(boxes, figure, key, 40, "top-left")).toMatchObject({ y: 40, growTop: 80 });
@@ -58,6 +64,26 @@ describe("the key in every example (#241)", () => {
       }
     });
   }
+
+  it("the title stays the top line: a top corner's key goes under it, and the title does not move down", () => {
+    const titleOf = (svg: string) => /<g class="chart-title">(.*?)<\/g>/.exec(svg)![1]!;
+    const titleY = (svg: string) => /\by="([\d.]+)"/.exec(titleOf(svg))![1];
+    const titleBottom = (svg: string) => Math.max(...drawnBoxes(`<svg><g>${titleOf(svg)}</g></svg>`).map(b => b.y2));
+    for (const [name, exp] of exporters) {
+      for (const ex of EXAMPLES) {
+        const title = "A title for the figure";
+        const bare = exp(ex.data, { title, key: false });
+        for (const keyPosition of KEY_POSITIONS) {
+          const svg = exp(ex.data, { title, keyPosition });
+          if (!keyBox(svg)) continue;
+          const label = `${name} ${ex.label} ${keyPosition}`;
+          expect(titleY(svg), label).toBe(titleY(bare));
+          expect(keyBox(svg)![1], label).toBeGreaterThan(titleBottom(svg));
+          expect(keyPlacementProblems(svg), label).toEqual([]);
+        }
+      }
+    }
+  });
 
   it("House Targaryen: any corner costs no height", () => {
     const p = example("House Targaryen");
