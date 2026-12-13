@@ -1,13 +1,13 @@
 # frontend/ — agent notes
 
-React 18 + TypeScript + Vite app. React Flow (`@xyflow/react`) draws the canvas,
+React 19 + TypeScript + Vite app. React Flow (`@xyflow/react`) draws the canvas,
 Zustand holds state, Tailwind + shadcn/ui for chrome. Workspace package
 `@pedigree-editor/frontend`.
 
 ## Running
 
 ```
-npm -w frontend run dev    # Vite on 5173, proxies /api to Django on 8000 (Node 20+)
+npm -w frontend run dev    # Vite on 5173, proxies /api to Django on 8000 (Node 20.19+; the tests need 22.12+)
 npm -w frontend run test   # vitest
 npm -w frontend run typecheck   # tsc -b, the same check the production build runs
 ```

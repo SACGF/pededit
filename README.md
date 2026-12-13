@@ -12,7 +12,7 @@ We ported kinship2's layout engine to TypeScript, giving us publication-quality 
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 22.12+ (Vitest needs it; the production build alone runs on 20.19+)
 - Python 3.10+
 - [uv](https://docs.astral.sh/uv/)
 - PostgreSQL 14+ (optional for local development, SQLite works too)

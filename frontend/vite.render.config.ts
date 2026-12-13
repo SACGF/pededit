@@ -12,7 +12,7 @@ import path from "path";
  * that one stays outside the file and is loaded from node_modules, and the
  * fonts it draws with are copied to `dist-render/fonts/`.
  */
-const RENDER_OUT_DIR = path.resolve(__dirname, "dist-render");
+const RENDER_OUT_DIR = path.resolve(import.meta.dirname, "dist-render");
 
 /** The fonts beside render.mjs, wherever the build writes it (the tests build into a directory of their own). */
 function copyFonts(): Plugin {
@@ -23,21 +23,21 @@ function copyFonts(): Plugin {
       outDir = path.resolve(config.root, config.build.outDir);
     },
     writeBundle() {
-      cpSync(path.resolve(__dirname, "src/io/render/fonts"), path.join(outDir, "fonts"), { recursive: true });
+      cpSync(path.resolve(import.meta.dirname, "src/io/render/fonts"), path.join(outDir, "fonts"), { recursive: true });
     },
   };
 }
 
 export default defineConfig({
-  // JSX by esbuild, never the development runtime, which React's production
+  // JSX by oxc, never the development runtime, which React's production
   // build (below) lacks: the React plugin picks the runtime from NODE_ENV,
   // which is "test" when the tests build this.
-  esbuild: { jsx: "automatic", jsxDev: false },
+  oxc: { jsx: { runtime: "automatic", development: false } },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
       // From source, as in vite.config.ts.
-      "@pedigree-editor/layout-engine": path.resolve(__dirname, "../layout-engine/src/index.ts"),
+      "@pedigree-editor/layout-engine": path.resolve(import.meta.dirname, "../layout-engine/src/index.ts"),
     },
   },
   // React's production build: the development one is slower and draws the same markup.
@@ -46,11 +46,11 @@ export default defineConfig({
   ssr: { noExternal: true, external: ["@resvg/resvg-js"], target: "node" },
   plugins: [copyFonts()],
   build: {
-    ssr: path.resolve(__dirname, "src/io/render/cli.ts"),
+    ssr: path.resolve(import.meta.dirname, "src/io/render/cli.ts"),
     outDir: RENDER_OUT_DIR,
     emptyOutDir: true,
     target: "node20",
-    rollupOptions: { external: ["@resvg/resvg-js"], output: { format: "es", entryFileNames: "render.mjs", inlineDynamicImports: true } },
+    rolldownOptions: { external: ["@resvg/resvg-js"], output: { format: "es", entryFileNames: "render.mjs", codeSplitting: false } },
   },
   publicDir: false,
   logLevel: "warn",

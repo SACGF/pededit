@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { NodeToolbar, Position, useStore } from "@xyflow/react";
+import { NodeToolbar, Position, useNodesStore, useViewportStore } from "@xyflow/react";
 import { Lock, Unlock } from "lucide-react";
 import { usePedigreeFields, usePedigreeStore } from "../../store/usePedigreeStore";
 import { MoreMenu } from "./MoreMenu";
@@ -120,9 +120,9 @@ const CANVAS_EDGE_MARGIN = 4;
 function KeepOnCanvas({ nodeId, children }: { nodeId: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   // What moves the person on the screen: pan, zoom, a drag, the canvas resizing.
-  useStore(s => s.transform);
-  useStore(s => s.nodeLookup.get(nodeId)?.internals.positionAbsolute);
-  useStore(s => s.width);
+  useViewportStore(s => s.transform);
+  useNodesStore(s => s.nodeLookup.get(nodeId)?.internals.positionAbsolute);
+  useViewportStore(s => s.width);
   useLayoutEffect(() => {
     const el = ref.current;
     const flow = el?.closest(".react-flow");

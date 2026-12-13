@@ -603,7 +603,10 @@ async function target(page, selector, { timeout, first, mayBeHidden = false }) {
     throw new StepError(`matched ${n} visible elements; make the selector specific (or pass --first to take the first)`);
   }
   const el = visible.first();
-  if (await el.isDisabled().catch(() => false)) throw new StepError("found but disabled");
+  // A control can show disabled for a moment, e.g. the toolbar while a new pedigree loads.
+  const handle = await el.elementHandle();
+  const enabled = await page.waitForFunction(e => !e.disabled, handle, { timeout }).then(() => true, () => false);
+  if (!enabled) throw new StepError(`found but disabled for ${timeout} ms`);
   return el;
 }
 

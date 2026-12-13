@@ -17,17 +17,17 @@ function isInstalled(pkg: string): boolean {
   }
 }
 
-const googleOAuthAlias = isInstalled("@react-oauth/google")
+const googleOAuthAlias: Record<string, string> = isInstalled("@react-oauth/google")
   ? {}
-  : { "@react-oauth/google": path.resolve(__dirname, "./src/lib/google-oauth-noop.tsx") };
+  : { "@react-oauth/google": path.resolve(import.meta.dirname, "./src/lib/google-oauth-noop.tsx") };
 
 const aliases = {
-  "@": path.resolve(__dirname, "./src"),
+  "@": path.resolve(import.meta.dirname, "./src"),
   // The layout engine is read from source, so nothing here needs it
   // built: its package.json points at dist/, which only exists in the
   // published package (#22). Same alias in vitest.config.ts and
   // tsconfig.app.json.
-  "@pedigree-editor/layout-engine": path.resolve(__dirname, "../layout-engine/src/index.ts"),
+  "@pedigree-editor/layout-engine": path.resolve(import.meta.dirname, "../layout-engine/src/index.ts"),
   ...googleOAuthAlias,
 };
 
@@ -38,7 +38,7 @@ const aliases = {
  * change under a running server; the define is the state at server start.
  */
 function servedCommit() {
-  const root = path.resolve(__dirname, "..");
+  const root = path.resolve(import.meta.dirname, "..");
   const git = (...args: string[]) =>
     execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
   try {
@@ -101,7 +101,7 @@ const PUBLISHED_DOCS: Record<string, { file: string; type: string }> = {
   "docs/pedigree-json-format.md": { file: "pedigree-json-format.md", type: "text/markdown; charset=utf-8" },
   "docs/pedigree-json-schema.json": { file: "pedigree-json-schema.json", type: "application/json" },
 };
-const DOCS_DIR = path.resolve(__dirname, "../docs");
+const DOCS_DIR = path.resolve(import.meta.dirname, "../docs");
 
 function publishedDocsPlugin(): Plugin {
   return {
@@ -141,7 +141,7 @@ function prerenderPlugin(): Plugin {
     async closeBundle() {
       const server = await createServer({
         configFile: false,
-        root: __dirname,
+        root: import.meta.dirname,
         logLevel: "error",
         server: { middlewareMode: true, hmr: false },
         appType: "custom",

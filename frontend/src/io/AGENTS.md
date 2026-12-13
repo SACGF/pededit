@@ -235,7 +235,7 @@ in `io/__tests__/` (parser, validator, converter, exporter, roundtrip).
 - `frontend/vite.render.config.ts` bundles it, React and the layout engine
   included, into one file, `frontend/dist-render/render.mjs` (gitignored),
   as part of `npm -w frontend run build` (`build:render` alone). JSX goes
-  through esbuild with `jsxDev: false`, not the React plugin, which picks
+  through oxc with `development: false`, not the React plugin, which picks
   the development runtime when NODE_ENV is `test`. Nothing in the app
   imports `render/`, so it is not in the browser's bundle; knip knows
   `cli.ts` as an entry.

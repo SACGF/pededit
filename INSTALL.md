@@ -4,7 +4,7 @@
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 22.12+ (Vitest needs it; the production build alone runs on 20.19+)
 - Python 3.10+
 - PostgreSQL 14+
 - [uv](https://docs.astral.sh/uv/)
@@ -136,7 +136,7 @@ curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
 sudo apt install -y nodejs
 ```
 
-Verify: `node -v` should print `v20.x.x`.
+Verify: `node -v` should print `v20.19.0` or later (Vite needs 20.19).
 
 ### Install uv (Python package manager)
 

@@ -1,4 +1,4 @@
-import { useStore } from "@xyflow/react";
+import { useEqualSelector, useNodesStore } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
 import type { RFNodeData } from "../sceneToFlow";
 
@@ -14,10 +14,10 @@ const sameNodes = (a: (LiveNode | undefined)[], b: (LiveNode | undefined)[]) =>
  * and search the whole list for each end.
  */
 export function useLiveNodes(ids: readonly string[]): (id: string) => LiveNode | undefined {
-  const nodes = useStore(
+  const nodes = useNodesStore(useEqualSelector(
     s => ids.map(id => s.nodeLookup.get(id)?.internals.userNode as LiveNode | undefined),
     sameNodes,
-  );
+  ));
   return id => {
     const k = ids.indexOf(id);
     return k < 0 ? undefined : nodes[k];

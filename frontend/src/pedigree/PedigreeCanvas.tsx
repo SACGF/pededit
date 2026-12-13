@@ -8,21 +8,21 @@ import {
   Panel,
   MiniMap,
   type MiniMapNodeProps,
-  applyNodeChanges,
+  NodeChangeset,
   type NodeTypes,
   type EdgeTypes,
   type NodeOrigin,
   ConnectionMode,
   type Edge,
   type Node,
-  type NodeChange,
   type OnNodeDrag,
   type Rect,
   useReactFlow,
   useNodes,
   useEdges,
-  useStore as useFlowStore,
-  useStoreApi,
+  useNodesStore,
+  useViewportStore,
+  useReactFlowStoreApi,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useDismissableLayerSurface } from "@radix-ui/react-dismissable-layer";
@@ -146,21 +146,21 @@ function MinimapEdges() {
 
 /** A person on the minimap: the outline of their symbol in the node's box (NODE_SIZE square). */
 function MinimapNode(props: MiniMapNodeProps) {
-  const firstId = useFlowStore(s => s.nodes.find(n => !n.hidden)?.id);
+  const firstId = useNodesStore(s => s.nodes.find(n => !n.hidden)?.id);
   const shape = <MinimapShape {...props} />;
   return props.id === firstId ? <>{<MinimapEdges />}{shape}</> : shape;
 }
 
 function MinimapShape({ x, y, width, height, className, color, strokeColor, strokeWidth }: MiniMapNodeProps) {
   const paint = { fill: color, stroke: strokeColor, strokeWidth };
-  if (className.includes("minimap-circle")) {
+  if (className?.includes("minimap-circle")) {
     return <ellipse cx={x + width / 2} cy={y + height / 2} rx={width / 2} ry={height / 2} {...paint} />;
   }
-  if (className.includes("minimap-diamond")) {
+  if (className?.includes("minimap-diamond")) {
     const cx = x + width / 2, cy = y + height / 2;
     return <polygon points={`${cx},${y} ${x + width},${cy} ${cx},${y + height} ${x},${cy}`} {...paint} />;
   }
-  if (className.includes("minimap-square")) return <rect x={x} y={y} width={width} height={height} {...paint} />;
+  if (className?.includes("minimap-square")) return <rect x={x} y={y} width={width} height={height} {...paint} />;
   return null; // the chart title
 }
 
@@ -260,7 +260,7 @@ function FitOnLayoutChange({ compact, expected, box }: { compact: boolean; expec
   const { fitView, fitBounds } = useReactFlow();
   const fitBox = useRef(box);
   fitBox.current = box;
-  const flowStore = useStoreApi();
+  const { nodesStore } = useReactFlowStoreApi();
   const resetCount = usePedigreeStore(s => s.layoutResetCount);
   // Switching a view filter changes the drawing's size a lot.
   const filtered = usePedigreeStore(s => JSON.stringify(s.pedigree.filters ?? {}));
@@ -278,7 +278,7 @@ function FitOnLayoutChange({ compact, expected, box }: { compact: boolean; expec
   useEffect(() => {
     const tryFit = () => {
       if (!pending.current) return;
-      const { nodeLookup } = flowStore.getState();
+      const { nodeLookup } = nodesStore.getState();
       const ready = want.current.length > 0 && want.current.every(e => {
         const n = nodeLookup.get(e.id);
         return !!n?.measured?.width && !!n.measured.height
@@ -289,8 +289,8 @@ function FitOnLayoutChange({ compact, expected, box }: { compact: boolean; expec
       void (fitBox.current ? fitBounds(fitBox.current, { padding: FIT_PADDING }) : fitView());
     };
     tryFit();
-    return flowStore.subscribe(tryFit);
-  }, [key, expected, flowStore, fitView, fitBounds]);
+    return nodesStore.subscribe(tryFit);
+  }, [key, expected, nodesStore, fitView, fitBounds]);
   return null;
 }
 
@@ -303,8 +303,8 @@ function FitOnLayoutChange({ compact, expected, box }: { compact: boolean; expec
 function RevealOnRequest() {
   const { getNodes, getViewport, setViewport } = useReactFlow();
   const request = usePedigreeStore(s => s.revealRequest);
-  const width = useFlowStore(s => s.width);
-  const height = useFlowStore(s => s.height);
+  const width = useViewportStore(s => s.width);
+  const height = useViewportStore(s => s.height);
   const size = useRef({ width, height });
   size.current = { width, height };
   useEffect(() => {
@@ -341,8 +341,8 @@ function RevealOnRequest() {
  */
 function KeepSelectedInView() {
   const { getNodes, getViewport, setViewport } = useReactFlow();
-  const width = useFlowStore(s => s.width);
-  const height = useFlowStore(s => s.height);
+  const width = useViewportStore(s => s.width);
+  const height = useViewportStore(s => s.height);
   const before = useRef({ width, height });
   useEffect(() => {
     const shrank = width < before.current.width || height < before.current.height;
@@ -372,13 +372,14 @@ function KeepSelectedInView() {
  * neighbour the band only grazed.
  */
 function BandNodes({ onChange }: { onChange: (nodeIds: Set<string>) => void }) {
-  const flowStore = useStoreApi();
+  const { selectionStore, viewportStore, nodesStore } = useReactFlowStoreApi();
   const report = useRef(onChange);
   report.current = onChange;
   useEffect(() => {
     let seen: unknown = null;
-    return flowStore.subscribe(() => {
-      const { userSelectionRect: band, transform: [tx, ty, zoom], nodeLookup } = flowStore.getState();
+    return selectionStore.subscribe(({ userSelectionRect: band }) => {
+      const { transform: [tx, ty, zoom] } = viewportStore.getState();
+      const { nodeLookup } = nodesStore.getState();
       if (!band || band === seen) return;
       seen = band;
       // The band is in screen pixels; node positions are in chart units.
@@ -393,7 +394,7 @@ function BandNodes({ onChange }: { onChange: (nodeIds: Set<string>) => void }) {
       }
       report.current(inside);
     });
-  }, [flowStore]);
+  }, [selectionStore, viewportStore, nodesStore]);
   return null;
 }
 
@@ -464,12 +465,12 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
   }
 
   const onNodesChange = useCallback(
-    (changes: NodeChange<Node<RFNodeData>>[]) => {
+    (changes: NodeChangeset<Node<RFNodeData>>) => {
       // The store owns the selection: node clicks go through
       // PedigreeSymbolNode and a rubber band through `BandNodes`, so React
       // Flow's own select changes are dropped. Deleting is the store's job too.
-      const kept = changes.filter(c => c.type !== "remove" && c.type !== "select");
-      if (kept.length > 0) setRfNodes(prev => applyNodeChanges(kept, prev));
+      const kept = changes.toArray().filter(c => c.type !== "remove" && c.type !== "select");
+      if (kept.length > 0) setRfNodes(prev => new NodeChangeset(kept).applyTo(prev));
     },
     [],
   );

@@ -8,12 +8,12 @@ import { defineConfig } from "vitest/config";
 // machine, so the default is raised for every test.
 export default defineConfig({
   test: { globals: true, testTimeout: 30_000 },
-  esbuild: { jsx: "automatic" },
+  oxc: { jsx: { runtime: "automatic" } },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
       // As in vite.config.ts: the layout engine from source, no build (#22).
-      "@pedigree-editor/layout-engine": path.resolve(__dirname, "../layout-engine/src/index.ts"),
+      "@pedigree-editor/layout-engine": path.resolve(import.meta.dirname, "../layout-engine/src/index.ts"),
     },
   },
 });

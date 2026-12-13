@@ -8,8 +8,7 @@
         "scripts/*.mjs!",
         "scripts/browser/*.mjs!",
         "scripts/browser/flows/*.mjs!",
-        "src/lib/google-oauth-noop.tsx!",
-        "src/io/render/cli.ts!"
+        "src/lib/google-oauth-noop.tsx!"
       ],
       "project": [
         "src/**/*.{ts,tsx,css}!",
@@ -19,9 +18,6 @@
       ],
       "ignore": [
         "src/components/ui/**"
-      ],
-      "ignoreUnresolved": [
-        "^/src/"
       ]
     },
     "layout-engine": {

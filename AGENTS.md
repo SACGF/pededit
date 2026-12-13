@@ -11,7 +11,7 @@ for genetic counsellors, clinical genetics teams and researchers. It is
 live at https://pededit.com and the code is public at
 https://github.com/SACGF/pededit. Its layout is a TypeScript port of the
 kinship2 R package (`layout-engine/`), with a Django 5 + DRF + PostgreSQL
-backend (`backend/`) and a React 18 + TypeScript + Vite + React Flow +
+backend (`backend/`) and a React 19 + TypeScript + Vite + React Flow +
 Zustand editor (`frontend/`). The `Pedigree` interface in
 `layout-engine/src/types.ts` is the canonical data model: the backend's
 JSON field and the frontend store mirror it.

@@ -742,7 +742,7 @@ fixtures, viewport, login and reporting match the CLI.
   fixed it. Edits under `frontend/src/` hot-reload as usual.
 - `networkidle` is not "rendered": React Flow lays out on animation frames,
   so the tools wait `--wait` ms (default 1500) after idle.
-- React 18 dev reports an event-handler error twice and StrictMode renders
+- React's dev build can report an event-handler error twice and StrictMode renders
   twice, so repeated messages are collapsed with a count.
 - Console messages that appear on every page (React Flow's attribution
   warning) are listed in `KNOWN_NOISE` in `harness.mjs` and counted in the
