@@ -135,15 +135,15 @@ export function renderUShape(pedigree: Pedigree, options: SvgExportOptions = {})
   }
   const legend = options.key === false ? { width: 0, height: 0, markup: [] } : exportKeyMarkup(working, padding, 0, { duplicates: layout.duplicates.length > 0 });
   const titleW = options.title ? titleWidth(options.title) + 2 * padding : 0;
-  const drawingW = Math.max(maxX - minX + 2 * margin, legend.width + 2 * padding);
+  // The key goes in afterwards (`withKey`), growing the figure only by what
+  // its free space lacks, in width too.
+  const drawingW = maxX - minX + 2 * margin;
   const width = Math.ceil(Math.max(drawingW, titleW));
   // A title wider than the drawing widens the figure; the drawing is centred under it.
   const shiftX = (width - drawingW) / 2;
-  // The key goes in a corner afterwards (`withKey`), growing the figure
-  // only by what its free space lacks.
   const height = Math.ceil(maxY - minY + 2 * margin + titleH);
 
-  const title = options.title ? [`<g class="chart-title">${svgMarkup(<ChartTitle title={options.title} x={width / 2} y={padding / 2 + TITLE_BASELINE} />)}</g>`] : [];
+  const title = (figureWidth: number) => options.title ? [`<g class="chart-title">${svgMarkup(<ChartTitle title={options.title} x={figureWidth / 2} y={padding / 2 + TITLE_BASELINE} />)}</g>`] : [];
   const out: string[] = [];
   out.push(`<g transform="translate(${r(margin - minX + shiftX)} ${r(margin - minY + titleH)})">`);
   if (options.debugSpine) out.push(...renderDebugTracks(b, layout));

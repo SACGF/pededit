@@ -32,7 +32,7 @@ interface ExportDialogProps {
   title: string;
   /** Initial state of the compact toggle, normally the canvas setting. */
   defaultCompact?: boolean;
-  /** "Key position in exports" from Settings: the corner picked when the dialog opens, or "auto". */
+  /** "Key position in exports" from Settings: the position picked when the dialog opens, or "auto". */
   defaultKeyPosition?: KeyPositionSetting;
 }
 
@@ -56,9 +56,9 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
   const [uPartners, setUPartners]   = useState(true);
   const [compact, setCompact]       = useState(defaultCompact);
   const [onlySelected, setOnlySelected] = useState(false);
-  // The key's corner for this export: null follows the best corner, which
+  // The key's position for this export: null follows the best position, which
   // changes with what is drawn; a click picks one until the dialog closes.
-  const [keyCorner, setKeyCorner] = useState<KeyPosition | null>(defaultKeyPosition === "auto" ? null : defaultKeyPosition);
+  const [keyPick, setKeyPick] = useState<KeyPosition | null>(defaultKeyPosition === "auto" ? null : defaultKeyPosition);
 
   // Each time the dialog opens: follow the canvas setting, and draw
   // everyone, whatever was ticked last time. Set during render, so the
@@ -70,7 +70,7 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
       setCompact(defaultCompact);
       setError(null);
       setOnlySelected(false);
-      setKeyCorner(defaultKeyPosition === "auto" ? null : defaultKeyPosition);
+      setKeyPick(defaultKeyPosition === "auto" ? null : defaultKeyPosition);
       // Notes are the free text most likely to name someone: including
       // them is chosen afresh for each export, not carried over.
       setKept("notes", false);
@@ -116,9 +116,9 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
       title: deident ? undefined : chartTitle(pedigree, title) || undefined,
       uShapePartners: uPartners,
       compact,
-      ...(keyCorner ? { keyPosition: keyCorner } : {}),
+      ...(keyPick ? { keyPosition: keyPick } : {}),
     });
-  }, [open, useU, pedigree, deident, ageBuckets, keep, keepClinical, title, uPartners, compact, keyCorner]);
+  }, [open, useU, pedigree, deident, ageBuckets, keep, keepClinical, title, uPartners, compact, keyPick]);
   // The image link (#38, #280): the figure the server draws, from a link or
   // as a published image. De-identified, it carries the de-identified
   // pedigree, so no name, date or imported ID reaches it, and the choices
@@ -130,12 +130,12 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
     return {
       pedigree: deident ? deidentifyWhole(pedigree, options) : pedigree,
       title: deident ? "" : title,
-      options: { deidentified: deident, compact, ...(keyCorner ? { keyPosition: keyCorner } : {}) },
+      options: { deidentified: deident, compact, ...(keyPick ? { keyPosition: keyPick } : {}) },
     };
-  }, [open, useU, useSubset, pedigree, deident, ageBuckets, keep, keepClinical, title, compact, keyCorner]);
+  }, [open, useU, useSubset, pedigree, deident, ageBuckets, keep, keepClinical, title, compact, keyPick]);
 
-  // The corner the key is in: the one picked, or the best one, read from the figure.
-  const shownCorner = svgString ? keyPositionOf(svgString) : undefined;
+  // Where the key is: the position picked, or the best one, read from the figure.
+  const shownPosition = svgString ? keyPositionOf(svgString) : undefined;
   // Beside the options on a computer, so the picture adds no height; above them, small, on a phone.
   const thumbnailHeight = useSmallScreen() ? 96 : 380;
 
@@ -192,13 +192,13 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
         </DialogHeader>
 
         <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[1fr_20rem] lg:gap-6 lg:items-start min-w-0">
-          {/* The figure as it will download; its corners place the key (#241, #249). */}
+          {/* The figure as it will download; its squares place the key (#241, #249, #284). */}
           {svgString && (
             <div className="space-y-1.5 min-w-0">
-              <ExportThumbnail svg={svgString} corner={shownCorner} onPick={setKeyCorner} maxHeight={thumbnailHeight} />
-              {shownCorner && (
+              <ExportThumbnail svg={svgString} position={shownPosition} onPick={setKeyPick} maxHeight={thumbnailHeight} />
+              {shownPosition && (
                 <p className="text-xs text-muted-foreground" data-testid="key-corner-hint">
-                  {keyCorner ? "Key position picked for this export." : "The key is in the corner with most room."} Click a corner of the picture to move it.
+                  {keyPick ? "Key position picked for this export." : "The key is where there is most room."} Click a square on the picture to move it.
                 </p>
               )}
             </div>

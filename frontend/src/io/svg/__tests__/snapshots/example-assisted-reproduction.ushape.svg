@@ -9,7 +9,7 @@
     <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="195" y="34">Assisted reproduction</text>
   </g>
   <g transform="translate(0 84)">
-    <g transform="translate(187.9 15.9)">
+    <g transform="translate(188 15.9)">
       <path d="M -40 120 L 40 120" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
       <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="0" x2="0" y1="120" y2="154"/>
       <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="0" x2="0" y1="154" y2="166"/>

@@ -252,7 +252,7 @@ The SVG calls take these query parameters, as the editor's export dialog offers 
 - `deidentify=true`: names, dates, ages, notes and the chart title left out, and people labelled by pedigree number (I-1, II-3), with the export dialog's defaults for what else is dropped.
 - `deidentified=true`: the pedigree sent is de-identified already, as in the editor's image link: drawn as a de-identified figure (no title, names in regular weight) with nothing more left out.
 - `compact=true`: rows and people closer together.
-- `keyPosition=top-left`, `top-right`, `bottom-left` or `bottom-right`: the corner for the key. Left out, the corner that makes the figure grow least.
+- `keyPosition=top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom` or `bottom-right`: where the key goes, a corner or the middle of an edge. Left out, the position that makes the figure grow least.
 
 The figures the two `GET` calls serve end with a small grey line, "Hosted on pededit.com", in a band added under the drawing: those are the figures that end up in other people's pages, in exchange for drawing them. The editor's exports and `POST render-svg` have no such line.
 

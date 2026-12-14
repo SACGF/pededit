@@ -169,7 +169,7 @@ export function lintUShape(pedigree: Pedigree, options: SvgExportOptions = {}): 
   const svg = exportUShapeSvg(pedigree, { ...options, uShape: true });
   return [
     ...lintUShapeSvg(svg),
-    // The key, in its corner, clear of everything drawn (#241).
+    // The key, wherever it is, clear of everything drawn (#241).
     ...keyPlacementProblems(svg).map(message => ({ code: "key-collides" as const, message, individuals: [] })),
   ];
 }

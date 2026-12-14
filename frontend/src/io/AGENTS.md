@@ -269,33 +269,42 @@ in `io/__tests__/` (parser, validator, converter, exporter, roundtrip).
   Tests find symbols by `<g transform="translate(..)">` followed by a shape,
   so the key group needs that class to stay out of their way. Shares geometry with the canvas via `pedigree/tags.ts` and the layout
   constants.
-- The key's corner (#241, `keyPlacement.ts`): both exporters draw the
-  figure without the key, then `withKey` reads back the box of everything
-  drawn (`drawnBoxes`, parsing the SVG with its transforms through
-  `svgGeometry.ts`, so the U-shape's turned text is boxed where it lands),
-  ends the figure the padding under the lowest thing drawn (the scene's
-  bounds allow for more text under the lowest row than it may have), and
-  puts the key in a corner, its left or right edge on the padding.
-  Over the key's width (plus half the padding either side) the drawn thing
-  nearest that edge decides: the key goes against the edge when the gap
-  holds it plus half the padding, otherwise the figure grows at that edge
-  by the shortfall (a top corner moves everything else down). Only a clear
-  run to the edge counts, never a pocket enclosed by lines. With no
-  `keyPosition` the corner that grows the figure least is used, bottom left
-  first on a tie; a top corner that grows the figure (the key above the
-  title) must save more than half the padding to win. A figure is never
-  taller than with the old band under the chart.
-  The key's group says its corner (`data-key-position`, which the export
+- The key's position (#241, #284, `keyPlacement.ts`): both exporters draw
+  the figure without the key, as wide as the chart and title only, then
+  `withKey` reads back the box of everything drawn (`drawnBoxes`, parsing
+  the SVG with its transforms through `svgGeometry.ts`, so the U-shape's
+  turned text is boxed where it lands), ends the figure the padding under
+  the lowest thing drawn (the scene's bounds allow for more text under the
+  lowest row than it may have), and puts the key at one of eight
+  positions: a corner, the middle of the top or bottom, or a side. At the
+  top or bottom its left or right edge is on the padding, or it is
+  centred; over the key's width (plus half the padding either side) the
+  drawn thing nearest that edge decides: the key goes against the edge
+  when the gap holds it plus half the padding, otherwise the figure grows
+  at that edge by the shortfall (a top key moves everything else down). A
+  side key is centred on the chart's height and the same rule runs
+  sideways, over its height (a left key moves everything else right). Only
+  a clear run to the edge counts, never a pocket enclosed by lines. A key
+  above or below a chart narrower than itself widens the figure away from
+  its edge; the exporters draw the title for the final width (`withKey`'s
+  `titleFor`), so it stays centred. With no `keyPosition`, Auto grows the
+  figure's longer side least, then its area, so a wide chart keeps its key
+  above or below and a tall one has it beside; it never picks the middle
+  of the top or bottom, whose free space is between the chart's branches.
+  Bottom left wins a tie; a top key that grows the figure (the key above
+  the title) must save more than half the padding to win. A figure is
+  never taller than with the old band under the chart.
+  The key's group says its position (`data-key-position`, which the export
   dialog reads to show it) and its box (`data-box`, for
   `keyPlacementProblems`, run by `lintExport` and `lintUShape` as
   `key-collides`, and for the dialog's outline round the key). The dialog
   draws the file it will download as a thumbnail
   (`components/ExportThumbnail.tsx`, an `<img>` of a data URL so the
   figure's ids cannot clash with the page's), beside the options from
-  `lg` up and above them on a phone; each corner of the picture is a button
-  for the key. It redraws 150 ms after the last change. The standing choice is Settings, "Key position in
+  `lg` up and above them on a phone; each corner of the picture and the
+  middle of each edge is a button for the key. It redraws 150 ms after the last change. The standing choice is Settings, "Key position in
   exports" (`utils/keyPositionSetting.ts`, localStorage, per browser, Auto
-  by default); a click on a corner of the dialog's thumbnail overrides it for one export.
+  by default); a click on a square of the dialog's thumbnail overrides it for one export.
 - One renderer (#139): `svgExporter.tsx` and the U-shape draw people,
   lines and text with the canvas's components (`pedigree/chart/`),
   rendered to markup with `renderToStaticMarkup` inside an `<svg>` root

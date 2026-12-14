@@ -33,20 +33,19 @@ interface CanvasBounds {
 }
 
 /** Where the drawing sits in the figure, and the figure's size, from the scene's bounds. */
-function computeBounds(scene: Scene, options: SvgExportOptions, legend: { width: number; height: number }): CanvasBounds {
+function computeBounds(scene: Scene, options: SvgExportOptions): CanvasBounds {
   const padding = options.padding ?? DEFAULT_PADDING;
   // The title's baseline is TITLE_GAP above the top row of symbols plus room
   // for a deceased slash, which reaches DECEASED_OVERHANG above the row.
   const titleHeight = options.title ? TITLE_BASELINE + TITLE_GAP + DECEASED_OVERHANG : 0;
   const b = scene.bounds!;
 
-  // The key goes in a corner afterwards (`withKey`), growing the figure
-  // only by what its free space lacks; the figure is at least as wide.
-  // A title wider than the drawing widens the figure; the drawing is then
-  // centred under it.
-  const innerW = Math.max(b.width, legend.width, options.title ? titleWidth(options.title) : 0);
+  // The key goes in afterwards (`withKey`), growing the figure only by what
+  // its free space lacks, in width too. A title wider than the drawing
+  // widens the figure; the drawing is then centred under it.
+  const innerW = Math.max(b.width, options.title ? titleWidth(options.title) : 0);
   return {
-    offsetX: padding + (innerW - Math.max(b.width, legend.width)) / 2 - b.left,
+    offsetX: padding + (innerW - b.width) / 2 - b.left,
     offsetY: padding + titleHeight - b.top,
     width:  Math.ceil(innerW + 2 * padding),
     height: Math.ceil(b.height + 2 * padding + titleHeight),
@@ -67,10 +66,10 @@ export function exportSvg(pedigree: Pedigree, options: SvgExportOptions = {}): s
   const scene = buildScene(working, { compact: options.compact, nameWeight: options.deidentify || options.deidentified ? "regular" : undefined });
   const padding = options.padding ?? DEFAULT_PADDING;
   const legend = options.key === false ? { width: 0, height: 0, markup: [] } : exportKeyMarkup(working, padding, 0, { duplicates: scene.duplicates.length > 0 });
-  const { offsetX, offsetY, width, height } = computeBounds(scene, options, legend);
+  const { offsetX, offsetY, width, height } = computeBounds(scene, options);
 
   // The title is outside the drawing's groups: it is not a label.
-  const title = options.title ? [`<g class="chart-title">${svgMarkup(<ChartTitle title={options.title} x={width / 2} y={padding + TITLE_BASELINE} />)}</g>`] : [];
+  const title = (figureWidth: number) => options.title ? [`<g class="chart-title">${svgMarkup(<ChartTitle title={options.title} x={figureWidth / 2} y={padding + TITLE_BASELINE} />)}</g>`] : [];
   // Names are always wrapped in a file, which cannot be hovered.
   const lines = [`<g transform="translate(${offsetX} ${offsetY})">`, svgMarkup(<Chart scene={scene} figure />), `</g>`];
 

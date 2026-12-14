@@ -87,7 +87,7 @@ class _IgnoreAccept(BaseContentNegotiation):
 # The render API's actions take these instead of the viewset's own.
 _RENDER_ACTION = {"content_negotiation_class": _IgnoreAccept, "renderer_classes": [JSONRenderer]}
 
-KEY_POSITIONS = ("top-left", "top-right", "bottom-left", "bottom-right")
+KEY_POSITIONS = ("top-left", "top", "top-right", "left", "right", "bottom-left", "bottom", "bottom-right")
 DEFAULT_IMPORT_TITLE = "Imported pedigree"
 TITLE_MAX = Pedigree._meta.get_field("title").max_length
 

@@ -163,9 +163,11 @@ describe("the label in exports and over the title (#97)", () => {
     expect(svg).toContain(">first cousins</text>");
     expect(lintExport(p, { title: "Title" })).toEqual([]);
     expect(lintExport(p, { compact: true })).toEqual([]);
-    // The title baseline sits well above the founders' label.
-    const titleY = Number(/class="chart-title"><text[^>]* y="([\d.]+)"/.exec(svg)![1]);
-    const translateY = Number(/<g transform="translate\([\d.e+-]+ ([\d.e+-]+)\)">/.exec(svg)![1]);
+    // The title baseline sits well above the founders' label. Without the
+    // key, so the first group placed is the chart's (a key beside it moves it).
+    const bare = exportSvg(p, { title: "Title", key: false });
+    const titleY = Number(/class="chart-title"><text[^>]* y="([\d.]+)"/.exec(bare)![1]);
+    const translateY = Number(/<g transform="translate\([\d.e+-]+ ([\d.e+-]+)\)">/.exec(bare)![1]);
     const top = highestConsanguinityLabel(buildScene(p)) + translateY;
     expect(titleY).toBeLessThan(top - 10);
   });

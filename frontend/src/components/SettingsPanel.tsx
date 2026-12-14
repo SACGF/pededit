@@ -9,7 +9,7 @@ import { nameLabelMode, showsNotes } from "../pedigree/labels";
 import { symbolsShowMode } from "../pedigree/gender";
 import { NOTATION_OPTIONS, notationOf } from "../pedigree/notation";
 import { SettingSelect, SettingToggle } from "./SettingControls";
-import type { KeyPositionSetting } from "../utils/keyPositionSetting";
+import { KEY_POSITION_LABELS, KEY_POSITIONS_READING_ORDER, type KeyPositionSetting } from "../utils/keyPositionSetting";
 
 const NOTES_LENGTH_OPTIONS: { value: NotesLength; label: string }[] = [
   { value: "full", label: "Full text" },
@@ -17,11 +17,8 @@ const NOTES_LENGTH_OPTIONS: { value: NotesLength; label: string }[] = [
 ];
 
 const KEY_POSITION_OPTIONS: { value: KeyPositionSetting; label: string }[] = [
-  { value: "auto", label: "Auto (the corner with most room)" },
-  { value: "top-left", label: "Top left" },
-  { value: "top-right", label: "Top right" },
-  { value: "bottom-left", label: "Bottom left" },
-  { value: "bottom-right", label: "Bottom right" },
+  { value: "auto", label: "Auto (where there is most room)" },
+  ...KEY_POSITIONS_READING_ORDER.map(p => ({ value: p, label: KEY_POSITION_LABELS[p] })),
 ];
 
 const SYMBOLS_SHOW_OPTIONS: { value: SymbolsShowMode; label: string }[] = [

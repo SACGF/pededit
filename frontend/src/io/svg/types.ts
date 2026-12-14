@@ -53,15 +53,15 @@ export interface SvgExportOptions {
   compact?: boolean;
 
   /**
-   * Draw the key, in a corner (`keyPosition`). Default: true. The guide pages' figures
+   * Draw the key, at `keyPosition`. Default: true. The guide pages' figures
    * (`src/guides/`) leave it out, as their text says what each symbol is,
    * and so does the editor's U-shape view, whose legend is on the Pedigree tab.
    */
   key?: boolean;
 
   /**
-   * The corner the key goes in (#241). Left out, the corner that makes the
-   * figure grow least (`KEY_POSITIONS` in `keyPlacement.ts`). Either way the
+   * Where the key goes (#241, #284). Left out, the position that makes the
+   * figure grow least (`chooseKeyPlace` in `keyPlacement.ts`). Either way the
    * key goes into the chart's free space when there is room.
    */
   keyPosition?: KeyPosition;
@@ -130,5 +130,5 @@ export const DEIDENTIFY_KEEP_DEFAULTS: DeidentifyKeep = {
   notes: false,
 };
 
-/** A corner of an exported figure, for the key (#241). */
-export type KeyPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right";
+/** Where the key goes in an exported figure (#241, #284): a corner, or the middle of an edge. */
+export type KeyPosition = "top-left" | "top" | "top-right" | "left" | "right" | "bottom-left" | "bottom" | "bottom-right";

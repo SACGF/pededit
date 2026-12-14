@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { svgPixelSize } from "../io/svg/index";
-import { KEY_POSITIONS, keyBoxOf } from "../io/svg/keyPlacement";
+import { keyBoxOf } from "../io/svg/keyPlacement";
 import type { KeyPosition } from "../io/svg/types";
+import { KEY_POSITION_LABELS, KEY_POSITIONS_READING_ORDER } from "../utils/keyPositionSetting";
 
-const CORNER_LABELS: Record<KeyPosition, string> = {
-  "top-left": "Top left", "top-right": "Top right", "bottom-left": "Bottom left", "bottom-right": "Bottom right",
-};
+/** The picker's squares, in CSS pixels. */
+const SQUARE = 14;
+const INSET = 2;
 
 /**
  * Wait this long after the last option change before drawing the figure
@@ -16,15 +17,15 @@ const REDRAW_DELAY_MS = 150;
 
 /**
  * The figure the export will download, drawn small. With a key, each corner
- * of the picture is a button that moves the key there; the key's own box is
- * outlined in the corner it is in. An `<img>` of the file as a data URL, not inline SVG,
+ * of the picture and the middle of each edge is a button that moves the key
+ * there; the key's own box is outlined where it is. An `<img>` of the file as a data URL, not inline SVG,
  * so the figure's pattern and clip-path ids cannot clash with the page's.
  */
-export function ExportThumbnail({ svg, corner, onPick, maxHeight }: {
+export function ExportThumbnail({ svg, position, onPick, maxHeight }: {
   svg: string;
-  /** The corner the key is in, or undefined when the figure has no key. */
-  corner: KeyPosition | undefined;
-  onPick: (corner: KeyPosition) => void;
+  /** Where the key is, or undefined when the figure has no key. */
+  position: KeyPosition | undefined;
+  onPick: (position: KeyPosition) => void;
   /** CSS pixels: the picture is scaled to fit this height and the dialog's width. */
   maxHeight: number;
 }) {
@@ -39,7 +40,7 @@ export function ExportThumbnail({ svg, corner, onPick, maxHeight }: {
 
   const size = svgPixelSize(shown);
   if (!size) return null;
-  const key = corner ? keyBoxOf(shown) : undefined;
+  const key = position ? keyBoxOf(shown) : undefined;
   const pct = (n: number, of: number) => `${(n / of) * 100}%`;
   // Never drawn larger than the file itself, so a family of three is not blown up.
   const width = `min(100%, ${(maxHeight * size.width) / size.height}px, ${size.width}px)`;
@@ -51,25 +52,26 @@ export function ExportThumbnail({ svg, corner, onPick, maxHeight }: {
       data-testid="export-thumbnail"
     >
       <img src={url} alt="The figure as it will be exported" className="absolute inset-0 w-full h-full" draggable={false} />
-      {corner && (
+      {position && (
         <div role="radiogroup" aria-label="Key position" className="absolute inset-0" data-testid="key-corner-picker">
-          {KEY_POSITIONS.map(p => {
-            const picked = p === corner;
-            const top = p.startsWith("top");
-            const left = p.endsWith("left");
-            // The key's corner is its own box, outlined; the others are small
-            // squares at the picture's corners.
+          {KEY_POSITIONS_READING_ORDER.map(p => {
+            const picked = p === position;
+            const label = KEY_POSITION_LABELS[p].toLowerCase();
+            // Where the key is, its own box, outlined; the others are small
+            // squares at the picture's corners and the middles of its edges.
+            const across = p.endsWith("left") ? { left: INSET } : p.endsWith("right") ? { right: INSET } : { left: `calc(50% - ${SQUARE / 2}px)` };
+            const down = p.startsWith("top") ? { top: INSET } : p.startsWith("bottom") ? { bottom: INSET } : { top: `calc(50% - ${SQUARE / 2}px)` };
             const box = picked && key
               ? { left: pct(key.x, size.width), top: pct(key.y, size.height), width: pct(key.width, size.width), height: pct(key.height, size.height) }
-              : { [left ? "left" : "right"]: 2, [top ? "top" : "bottom"]: 2, width: 14, height: 14 };
+              : { ...across, ...down, width: SQUARE, height: SQUARE };
             return (
               <button
                 key={p}
                 type="button"
                 role="radio"
                 aria-checked={picked}
-                aria-label={`Key ${CORNER_LABELS[p].toLowerCase()}`}
-                title={picked ? `Key: ${CORNER_LABELS[p].toLowerCase()}` : `Move the key to the ${CORNER_LABELS[p].toLowerCase()}`}
+                aria-label={`Key ${label}`}
+                title={picked ? `Key: ${label}` : `Move the key to the ${label}`}
                 data-key-corner={p}
                 onClick={() => onPick(p)}
                 style={box}

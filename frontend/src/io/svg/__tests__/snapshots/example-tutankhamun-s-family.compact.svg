@@ -1,211 +1,213 @@
-<svg height="627" viewBox="0 0 254 627" width="254" xmlns="http://www.w3.org/2000/svg">
+<svg height="511" viewBox="0 0 417 511" width="417" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="proband-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
       <path d="M 0 0 L 6 3 L 0 6 Z" fill="black"/>
     </marker>
   </defs>
-  <rect fill="white" height="627" width="254"/>
+  <rect fill="white" height="511" width="417"/>
   <g class="chart-title">
-    <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="127" y="56">Tutankhamun&#x27;s family</text>
+    <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="208.5" y="56">Tutankhamun&#x27;s family</text>
   </g>
-  <g transform="translate(92 100)">
-    <g class="couple-lines">
-      <path d="M 54 0 L 82 0" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 20 84 L 48 84" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 20 166 L 48 166" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 20 170 L 48 170" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 54 252 L 82 252" fill="none" stroke="black" stroke-width="2"/>
-    </g>
-    <g class="sibship-lines">
-      <path d="M 68 0 L 68 42 M 68 42 L 68 42 M 68 42 L 68 64" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 34 84 L 34 134 M 0 134 L 68 134 M 0 134 L 0 148 M 68 134 L 68 148" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 34 168 L 34 210 M 34 210 L 34 210 M 34 210 L 34 232" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 68 252 L 68 308 M 34 308 L 102 308 M 34 308 L 34 316 M 102 308 L 102 316" fill="none" stroke="black" stroke-width="2"/>
-    </g>
-    <g class="symbols">
-      <g transform="translate(34 0)">
-        <g transform="translate(-20 -20)">
-          <g>
+  <g transform="translate(163 0)">
+    <g transform="translate(92 100)">
+      <g class="couple-lines">
+        <path d="M 54 0 L 82 0" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 20 84 L 48 84" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 20 166 L 48 166" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 20 170 L 48 170" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 54 252 L 82 252" fill="none" stroke="black" stroke-width="2"/>
+      </g>
+      <g class="sibship-lines">
+        <path d="M 68 0 L 68 42 M 68 42 L 68 42 M 68 42 L 68 64" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 34 84 L 34 134 M 0 134 L 68 134 M 0 134 L 0 148 M 68 134 L 68 148" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 34 168 L 34 210 M 34 210 L 34 210 M 34 210 L 34 232" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 68 252 L 68 308 M 34 308 L 102 308 M 34 308 L 34 316 M 102 308 L 102 316" fill="none" stroke="black" stroke-width="2"/>
+      </g>
+      <g class="symbols">
+        <g transform="translate(34 0)">
+          <g transform="translate(-20 -20)">
             <g>
-              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+              <g>
+                <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+              </g>
+            </g>
+            <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
+          </g>
+        </g>
+        <g transform="translate(102 0)">
+          <g transform="translate(-20 -20)">
+            <g>
+              <g>
+                <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+              </g>
+            </g>
+            <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
+          </g>
+        </g>
+        <g transform="translate(0 84)">
+          <g transform="translate(-20 -20)">
+            <g>
+              <g>
+                <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+              </g>
+            </g>
+            <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
+          </g>
+        </g>
+        <g transform="translate(68 84)">
+          <g transform="translate(-20 -20)">
+            <g>
+              <g>
+                <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+              </g>
+            </g>
+            <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
+          </g>
+        </g>
+        <g transform="translate(0 168)">
+          <g transform="translate(-20 -20)">
+            <g>
+              <g>
+                <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+              </g>
+            </g>
+            <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
+          </g>
+        </g>
+        <g transform="translate(68 168)">
+          <g transform="translate(-20 -20)">
+            <g>
+              <g>
+                <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+              </g>
+            </g>
+            <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
+          </g>
+        </g>
+        <g transform="translate(34 252)">
+          <g transform="translate(-20 -20)">
+            <g>
+              <g>
+                <rect fill="black" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+              </g>
+            </g>
+            <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
+            <g data-arrow="proband">
+              <line marker-end="url(#proband-arrowhead)" stroke="black" stroke-width="2" x1="-18" x2="0" y1="58" y2="40"/>
+              <rect fill="white" height="10" width="8.5" x="-30" y="58"/>
+              <text data-proband-letter="true" fill="black" font-family="sans-serif" font-size="10" font-weight="bold" style="user-select:none" text-anchor="end" x="-22" y="67">P</text>
             </g>
           </g>
-          <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
+        </g>
+        <g transform="translate(102 252)">
+          <g transform="translate(-20 -20)">
+            <g>
+              <g>
+                <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+              </g>
+            </g>
+            <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
+          </g>
+        </g>
+        <g transform="translate(34 336)">
+          <g transform="translate(-20 -20)">
+            <g>
+              <g>
+                <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+              </g>
+            </g>
+            <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
+          </g>
+        </g>
+        <g transform="translate(102 336)">
+          <g transform="translate(-20 -20)">
+            <g>
+              <g>
+                <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+              </g>
+            </g>
+            <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
+          </g>
         </g>
       </g>
-      <g transform="translate(102 0)">
-        <g transform="translate(-20 -20)">
-          <g>
-            <g>
-              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+      <g class="labels">
+        <g transform="translate(14 -20)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-name-label="true" pointer-events="none">
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Yuya</text>
             </g>
           </g>
-          <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
         </g>
-      </g>
-      <g transform="translate(0 84)">
-        <g transform="translate(-20 -20)">
-          <g>
-            <g>
-              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+        <g transform="translate(82 -20)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-name-label="true" pointer-events="none">
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Thuya</text>
             </g>
           </g>
-          <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
         </g>
-      </g>
-      <g transform="translate(68 84)">
-        <g transform="translate(-20 -20)">
-          <g>
-            <g>
-              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+        <g transform="translate(-20 64)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-name-label="true" pointer-events="none">
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Amenhotep III</title>Amenhotep</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">III</text>
             </g>
           </g>
-          <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
         </g>
-      </g>
-      <g transform="translate(0 168)">
-        <g transform="translate(-20 -20)">
-          <g>
-            <g>
-              <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+        <g transform="translate(48 64)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-name-label="true" pointer-events="none">
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Tiye (KV35EL)</title>Tiye</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">(KV35EL)</text>
             </g>
           </g>
-          <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
         </g>
-      </g>
-      <g transform="translate(68 168)">
-        <g transform="translate(-20 -20)">
-          <g>
-            <g>
-              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+        <g transform="translate(-20 148)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-name-label="true" pointer-events="none">
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">KV55</text>
             </g>
           </g>
-          <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
         </g>
-      </g>
-      <g transform="translate(34 252)">
-        <g transform="translate(-20 -20)">
-          <g>
-            <g>
-              <rect fill="black" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+        <g transform="translate(48 148)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-name-label="true" pointer-events="none">
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">KV35YL</text>
             </g>
           </g>
-          <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
-          <g data-arrow="proband">
-            <line marker-end="url(#proband-arrowhead)" stroke="black" stroke-width="2" x1="-18" x2="0" y1="58" y2="40"/>
-            <rect fill="white" height="10" width="8.5" x="-30" y="58"/>
-            <text data-proband-letter="true" fill="black" font-family="sans-serif" font-size="10" font-weight="bold" style="user-select:none" text-anchor="end" x="-22" y="67">P</text>
-          </g>
         </g>
-      </g>
-      <g transform="translate(102 252)">
-        <g transform="translate(-20 -20)">
-          <g>
-            <g>
-              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+        <g transform="translate(14 232)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-name-label="true" pointer-events="none">
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="38"><title>Tutankhamun</title>Tutankhamu</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="51">n</text>
             </g>
           </g>
-          <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
         </g>
-      </g>
-      <g transform="translate(34 336)">
-        <g transform="translate(-20 -20)">
-          <g>
-            <g>
-              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+        <g transform="translate(82 232)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-name-label="true" pointer-events="none">
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">KV21A</text>
             </g>
           </g>
-          <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
         </g>
-      </g>
-      <g transform="translate(102 336)">
-        <g transform="translate(-20 -20)">
-          <g>
-            <g>
-              <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+        <g transform="translate(14 316)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-name-label="true" pointer-events="none">
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Fetus 1</text>
             </g>
           </g>
-          <line stroke="black" stroke-width="2" x1="-4" x2="44" y1="-4" y2="44"/>
         </g>
-      </g>
-    </g>
-    <g class="labels">
-      <g transform="translate(14 -20)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Yuya</text>
-          </g>
-        </g>
-      </g>
-      <g transform="translate(82 -20)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Thuya</text>
-          </g>
-        </g>
-      </g>
-      <g transform="translate(-20 64)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Amenhotep III</title>Amenhotep</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">III</text>
-          </g>
-        </g>
-      </g>
-      <g transform="translate(48 64)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Tiye (KV35EL)</title>Tiye</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">(KV35EL)</text>
-          </g>
-        </g>
-      </g>
-      <g transform="translate(-20 148)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">KV55</text>
-          </g>
-        </g>
-      </g>
-      <g transform="translate(48 148)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">KV35YL</text>
-          </g>
-        </g>
-      </g>
-      <g transform="translate(14 232)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="38"><title>Tutankhamun</title>Tutankhamu</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="51">n</text>
-          </g>
-        </g>
-      </g>
-      <g transform="translate(82 232)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">KV21A</text>
-          </g>
-        </g>
-      </g>
-      <g transform="translate(14 316)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Fetus 1</text>
-          </g>
-        </g>
-      </g>
-      <g transform="translate(82 316)">
-        <g style="user-select:none" transform="translate(20 20)">
-          <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Fetus 2</text>
+        <g transform="translate(82 316)">
+          <g style="user-select:none" transform="translate(20 20)">
+            <g data-name-label="true" pointer-events="none">
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Fetus 2</text>
+            </g>
           </g>
         </g>
       </g>
     </g>
   </g>
-  <g class="pedigree-key" data-box="40 491 166 96" data-key-position="bottom-left" transform="translate(0 491)">
+  <g class="pedigree-key" data-box="40 225 166 96" data-key-position="left" transform="translate(0 225)">
     <g transform="translate(56 12) scale(0.667) translate(-14 -14)">
       <svg height="28" viewBox="-2 -2 28 28" width="28">
         <rect fill="black" height="22" stroke="black" stroke-width="2" width="22" x="1" y="1"/>

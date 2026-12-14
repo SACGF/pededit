@@ -13,7 +13,7 @@
  *   title-collides         the chart title, which the export places in its own
  *                          band, is drawn through a symbol, a dashed arc between two
  *                          copies or a consanguinity label
- *   key-collides           the key, in its corner, overlaps something drawn or
+ *   key-collides           the key overlaps something drawn or
  *                          reaches outside the figure (`keyPlacementProblems`)
  *   outside-figure         something drawn lies outside the figure's width and height
  *
@@ -297,7 +297,7 @@ export function lintExportSvg(pedigree: Pedigree, scene: Scene, svg: string): Ex
     }
   }
 
-  // The key, in its corner, clear of everything drawn (#241).
+  // The key, wherever it is, clear of everything drawn (#241).
   for (const message of keyPlacementProblems(svg)) out.push({ code: "key-collides", message, individuals: [] });
   // Everything inside the figure.
   const [w, h] = parsed.size;

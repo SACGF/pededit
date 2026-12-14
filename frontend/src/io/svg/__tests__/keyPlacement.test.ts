@@ -4,10 +4,30 @@ import { exportSvg } from "../svgExporter";
 import { exportUShapeSvg } from "../uShapeExporter";
 import { KEY_POSITIONS, keyPlacementProblems, keyPositionOf, placeKey, chooseKeyPlace, drawnBoxes } from "../keyPlacement";
 import type { SvgExportOptions } from "../types";
+import type { Individual, Pedigree } from "@pedigree-editor/layout-engine";
 
-// #241: the key in a corner of the figure, in the chart's free space.
+// #241, #284: the key at a corner or the middle of an edge of the figure, in the chart's free space.
 
 const height = (svg: string) => Number(/height="(\d+)"/.exec(svg)![1]);
+const width = (svg: string) => Number(/width="(\d+)"/.exec(svg)![1]);
+const CORNERS = ["bottom-left", "bottom-right", "top-left", "top-right"] as const;
+
+/** A direct line of descent: `gens` generations, one child each, every child with a partner but the last: tall and narrow. */
+function line(gens: number): Pedigree {
+  const ind = (id: string, sex: "male" | "female", extra: Partial<Individual> = {}): Individual => ({ id, sex, affected: false, sibOrder: 0, name: id, notes: "", ...extra });
+  const individuals = [ind("g0a", "male", { affected: true, deceased: true }), ind("g0b", "female", { carrier: true })];
+  const partnerships = [{ id: "p0", individual1: "g0a", individual2: "g0b" }];
+  const parentOf: Record<string, string[]> = {};
+  for (let g = 1; g < gens; g++) {
+    const child = ind(`g${g}a`, g % 2 ? "female" : "male", g === gens - 1 ? { affected: true, proband: true } : {});
+    individuals.push(child);
+    parentOf[partnerships[partnerships.length - 1]!.id] = [child.id];
+    if (g === gens - 1) break;
+    individuals.push(ind(`g${g}b`, g % 2 ? "male" : "female"));
+    partnerships.push({ id: `p${g}`, individual1: child.id, individual2: `g${g}b` });
+  }
+  return { individuals, partnerships, parentOf, siblingOrder: { mode: "insertion", affectedFirst: false } };
+}
 const keyBox = (svg: string) => /data-box="([^"]*)"/.exec(svg)?.[1]!.split(" ").map(Number) as [number, number, number, number] | undefined;
 const example = (label: string) => EXAMPLES.find(e => e.label === label)!.data;
 type Exporter = (p: Parameters<typeof exportSvg>[0], o?: SvgExportOptions) => string;
@@ -40,6 +60,38 @@ describe("placeKey", () => {
     expect(chooseKeyPlace(boxes, figure, key, 40).position).toBe("bottom-left");
     const freeTopRight = [{ x1: 40, y1: 40, x2: 200, y2: 260 }, { x1: 200, y1: 150, x2: 360, y2: 260 }];
     expect(chooseKeyPlace(freeTopRight, figure, key, 40).position).toBe("top-right");
+  });
+
+  it("puts a side key centred on the chart's height, and grows that side by the shortfall", () => {
+    // The chart from y 40 to 260; something drawn out to x 100 on the left over the key's height.
+    const boxes = [{ x1: 100, y1: 40, x2: 360, y2: 260 }];
+    // Centred: (40 + 260 - 60) / 2 = 120. Free on the left: 100 - 20 - 40 = 40, 60 short.
+    expect(placeKey(boxes, figure, key, 40, "left")).toMatchObject({ x: 40, y: 120, growLeft: 60, growRight: 0, growTop: 0, growBottom: 0 });
+    // On the right: 400 - 40 - (360 + 20) = -20 free, 120 short; the key on the padding of the grown figure.
+    expect(placeKey(boxes, figure, key, 40, "right")).toMatchObject({ x: 400 + 120 - 40 - 100, growRight: 120 });
+    // Only what is beside the key counts: a box above it leaves the side clear.
+    expect(placeKey([{ x1: 0, y1: 40, x2: 400, y2: 100 }, { x1: 200, y1: 100, x2: 360, y2: 260 }], figure, key, 40, "left")).toMatchObject({ growLeft: 0 });
+    // Never above `top`; a key taller than the room under it grows the bottom.
+    expect(placeKey(boxes, figure, { width: 100, height: 260 }, 40, "left", 80)).toMatchObject({ y: 80, growBottom: 80 });
+  });
+
+  it("centres a top or bottom centre key, and widens a chart narrower than the key away from the key's edge", () => {
+    expect(placeKey([], figure, key, 40, "bottom")).toMatchObject({ x: 150, growLeft: 0, growRight: 0 });
+    const narrow = { width: 120, height: 300 };
+    // 100 + 80 - 120 = 60 to add.
+    expect(placeKey([], narrow, key, 40, "bottom-left")).toMatchObject({ x: 40, growLeft: 0, growRight: 60 });
+    expect(placeKey([], narrow, key, 40, "top-right")).toMatchObject({ x: 40, growLeft: 60, growRight: 0 });
+    expect(placeKey([], narrow, key, 40, "top")).toMatchObject({ x: 40, growLeft: 30, growRight: 30 });
+  });
+
+  it("Auto grows the longer side least: below a wide chart, beside a tall one, never at a centre", () => {
+    const tall = { width: 200, height: 600 };
+    // Filling the figure: below grows the longer side by 80, beside it does not grow it at all.
+    expect(chooseKeyPlace([{ x1: 40, y1: 40, x2: 160, y2: 560 }], tall, key, 40).position).toBe("left");
+    // Free at the bottom centre only: a corner still, growing.
+    const freeCentre = [{ x1: 40, y1: 40, x2: 360, y2: 150 }, { x1: 40, y1: 150, x2: 120, y2: 260 }, { x1: 280, y1: 150, x2: 360, y2: 260 }];
+    expect(placeKey(freeCentre, figure, key, 40, "bottom")).toMatchObject({ growBottom: 0 });
+    expect(chooseKeyPlace(freeCentre, figure, key, 40).position).toBe("bottom-left");
   });
 
   it("boxes turned text where it lands", () => {
@@ -88,7 +140,31 @@ describe("the key in every example (#241)", () => {
   it("House Targaryen: any corner costs no height", () => {
     const p = example("House Targaryen");
     const bare = height(exportSvg(p, { key: false }));
-    for (const keyPosition of KEY_POSITIONS) expect(height(exportSvg(p, { keyPosition })), keyPosition).toBe(bare);
+    for (const keyPosition of CORNERS) expect(height(exportSvg(p, { keyPosition })), keyPosition).toBe(bare);
+  });
+
+  it("a tall, narrow pedigree: Auto puts the key beside it, the figure no longer than without the key, and the title centred", () => {
+    for (const [name, exp] of exporters) {
+      const p = line(5);
+      const bare = exp(p, { key: false });
+      expect(height(bare), name).toBeGreaterThan(width(bare));
+      const svg = exp(p, { title: "Five generations" });
+      expect(["left", "right"], name).toContain(keyPositionOf(svg));
+      expect(Math.max(width(svg), height(svg)), name).toBe(height(exp(p, { title: "Five generations", key: false })));
+      expect(keyPlacementProblems(svg), name).toEqual([]);
+      const titleX = Number(/<g class="chart-title">[^]*?\bx="([\d.]+)"/.exec(svg)![1]);
+      expect(titleX, name).toBeCloseTo(width(svg) / 2, 0);
+    }
+  });
+
+  it("a key wider than the chart widens the figure only when it goes above or below", () => {
+    const p: Pedigree = { individuals: [{ id: "a", sex: "female", affected: true, deceased: true, proband: true, sibOrder: 0, name: "", notes: "" }], partnerships: [], parentOf: {}, siblingOrder: { mode: "insertion", affectedFirst: false } };
+    const bare = width(exportSvg(p, { key: false }));
+    const [, , keyW] = keyBox(exportSvg(p, { keyPosition: "bottom" }))!;
+    expect(keyW + 80).toBeGreaterThan(bare);
+    for (const keyPosition of ["bottom-left", "bottom", "top-right"] as const) expect(width(exportSvg(p, { keyPosition })), keyPosition).toBe(Math.ceil(keyW + 80));
+    // Beside it, by the key's width and its clearance at most.
+    expect(width(exportSvg(p, { keyPosition: "left" }))).toBeLessThanOrEqual(bare + keyW + 40);
   });
 
   it("Queen Victoria: the best corner costs much less than the band under the chart", () => {
@@ -97,14 +173,17 @@ describe("the key in every example (#241)", () => {
     expect(height(svg) - height(exportSvg(p, { key: false }))).toBeLessThan((bandHeight(exportSvg, p, svg) - height(exportSvg(p, { key: false }))) / 2);
   });
 
-  it("the key sits on the chosen side and edge", () => {
+  it("the key sits on the chosen edge, at its end or its middle", () => {
     const p = example("House Targaryen");
     for (const keyPosition of KEY_POSITIONS) {
       const svg = exportSvg(p, { keyPosition });
       const [x, y, w, h] = keyBox(svg)!;
-      const width = Number(/width="(\d+)"/.exec(svg)![1]);
-      expect(keyPosition.endsWith("left") ? x : width - x - w).toBeCloseTo(40, 0);
-      expect(keyPosition.startsWith("top") ? y : height(svg) - y - h).toBeCloseTo(40, 0);
+      if (keyPosition.endsWith("left")) expect(x, keyPosition).toBeCloseTo(40, 0);
+      else if (keyPosition.endsWith("right")) expect(width(svg) - x - w, keyPosition).toBeCloseTo(40, 0);
+      else expect(x + w / 2, keyPosition).toBeCloseTo(width(svg) / 2, 0);
+      if (keyPosition.startsWith("top")) expect(y, keyPosition).toBeCloseTo(40, 0);
+      else if (keyPosition.startsWith("bottom")) expect(height(svg) - y - h, keyPosition).toBeCloseTo(40, 0);
+      else expect(y, keyPosition).toBeGreaterThan(40);
     }
   });
 });

@@ -145,7 +145,7 @@ export default {
     t.notMatch(readFileSync(await dialogDownload(["SVG", "De-identify"]), "utf8"), /azoospermia/, "childless reason: dropped when de-identified");
     t.match(readFileSync(await dialogDownload(["Include the reason under"]), "utf8"), /azoospermia/, "childless reason: kept when ticked");
 
-    // #241: the key's corner. The dialog shows the corner the figure uses,
+    // #241: the key's position. The dialog shows the position the figure uses,
     // a click picks another for this export, and Settings sets the default.
     await t.openFixture("fixture:text");
     const pressed = () => t.eval(() => document.querySelector('[data-testid="key-corner-picker"] [aria-checked="true"]')?.getAttribute("data-key-corner"));
@@ -158,7 +158,8 @@ export default {
     if (await t.visible('[role="dialog"]')) await t.click('[role="dialog"] button:has-text("Cancel")');
     t.equal(keyAt(bestSvg), best, "the file has the key in that corner");
     t.equal(await keyProblems(bestSvg), [], "clear of everything drawn");
-    const other = ["bottom-left", "bottom-right", "top-left", "top-right"].find(c => c !== best);
+    // #284: a side, so a position that is not a corner goes through the dialog to the file.
+    const other = ["left", "right"].find(c => c !== best);
     await t.click('button[title="Export as SVG, PNG or PDF"]');
     await t.click(`[data-key-corner="${other}"]`);
     t.equal(await pressed(), other, "a click picks another corner");
