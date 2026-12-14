@@ -4,33 +4,10 @@ import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/store/useAppStore";
 import { usePedigreeFields, usePedigreeStore } from "@/store/usePedigreeStore";
 import { shareLink } from "@/io/share/encode";
-import type { PedigreeMeta } from "@/api/client";
-import { requestErrorMessage } from "@/api/errors";
 import { DEFAULT_PEDIGREE_NAME } from "@/pedigree/labels";
-
-const MINUTE_MS = 60_000;
-const HOUR_MS = 60 * MINUTE_MS;
-const DAY_MS = 24 * HOUR_MS;
-
-function relativeTime(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
-  if (diff < MINUTE_MS) return "just now";
-  if (diff < HOUR_MS) return `${Math.floor(diff / MINUTE_MS)}m ago`;
-  if (diff < DAY_MS) return `${Math.floor(diff / HOUR_MS)}h ago`;
-  return `${Math.floor(diff / DAY_MS)}d ago`;
-}
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString();
-}
 
 /** The issue tracker, not the new-issue form, so people can search for an existing report first. */
 const ISSUES_URL = "https://github.com/SACGF/pededit/issues";
-/**
- * The repository, for self-hosting with clinical data. Clinicians
- * hand this to whoever runs their servers, who finds INSTALL.md from there.
- */
-const REPO_URL = "https://github.com/SACGF/pededit";
 
 /** How long the pedigree must stay unchanged before its read-only link is encoded again. */
 const LINK_DEBOUNCE_MS = 300;
@@ -64,46 +41,20 @@ function ReadOnlyLink() {
 }
 
 /**
- * The editor's left sidebar: sign in or out, the signed-in user's pedigrees
- * (new, import, rename by double-click), where an anonymous pedigree is
- * kept, its read-only link, how to use the canvas, feedback links and the Save button. Small
- * screens hide it until `open`, and then it lies over the canvas.
+ * The editor's left sidebar: sign in or out, where a signed-out pedigree is
+ * kept, its read-only link, how to use the canvas, the feedback link and the
+ * Save button. It is about the open pedigree only: starting, importing and
+ * listing pedigrees are on the home page, so other families' names are not on
+ * screen while one is being edited. Small screens hide it until `open`, and
+ * then it lies over the canvas.
  */
-export function CanvasSidebar({ open, onImportClick }: { open: boolean; onImportClick: () => void }) {
+export function CanvasSidebar({ open }: { open: boolean }) {
   const navigate = useNavigate();
   const {
-    isAuthenticated, pedigrees, activePedigreeId, example: openExampleInfo, device,
-    createPedigree, logout, saveActivePedigree, renamePedigree,
+    isAuthenticated, activePedigreeId, example: openExampleInfo, device,
+    logout, saveActivePedigree,
   } = useAppStore();
-  const { isDirty, setNotice, uShapeView } = usePedigreeFields("isDirty", "setNotice", "uShapeView");
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editingName, setEditingName] = useState("");
-
-  const handleNew = async () => {
-    let newId: string;
-    try {
-      newId = await createPedigree(DEFAULT_PEDIGREE_NAME);
-    } catch (err) {
-      setNotice({ kind: "error", text: requestErrorMessage(err, "Could not create the pedigree. Check your connection and try again.") });
-      return;
-    }
-    navigate(`/p/${newId}`);
-    setEditingId(newId);
-    setEditingName(DEFAULT_PEDIGREE_NAME);
-  };
-
-  const startEditing = (p: PedigreeMeta) => {
-    setEditingId(p.id);
-    setEditingName(p.title);
-  };
-
-  const commitRename = async () => {
-    if (!editingId) return;
-    const trimmed = editingName.trim() || DEFAULT_PEDIGREE_NAME;
-    await renamePedigree(editingId, trimmed);
-    setEditingId(null);
-  };
-
+  const { isDirty, uShapeView } = usePedigreeFields("isDirty", "uShapeView");
   return (
     <div
       className={`${open ? "flex absolute inset-y-0 left-0 z-30" : "hidden"} lg:flex lg:static w-56 border-r bg-white flex-col shrink-0`}
@@ -134,73 +85,15 @@ export function CanvasSidebar({ open, onImportClick }: { open: boolean; onImport
             {" "}Where it is kept can be changed on the Pedigree tab.
           </p>
         )}
-        {isAuthenticated ? (
-          <>
-            {(activePedigreeId || device) && <ReadOnlyLink />}
-            <Button size="sm" className="w-full mb-1 h-7 text-xs" onClick={handleNew}>
-              New pedigree
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              className="w-full mb-2 h-7 text-xs"
-              onClick={onImportClick}
-            >
-              Import PED/JSON…
-            </Button>
-            <ul className="space-y-0.5">
-              {pedigrees.map((p) => (
-                <li key={p.id}>
-                  {editingId === p.id ? (
-                    <input
-                      autoFocus
-                      value={editingName}
-                      onChange={e => setEditingName(e.target.value)}
-                      onBlur={commitRename}
-                      onKeyDown={e => {
-                        if (e.key === "Enter") { e.preventDefault(); commitRename(); }
-                        if (e.key === "Escape") setEditingId(null);
-                      }}
-                      className="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-hidden focus:ring-1 focus:ring-black"
-                    />
-                  ) : (
-                    <button
-                      className={`
-                        w-full text-left px-2 py-1.5 rounded text-xs hover:bg-gray-100
-                        ${activePedigreeId === p.id ? "bg-gray-100 font-medium" : ""}
-                      `}
-                      onClick={() => navigate(`/p/${p.id}`)}
-                      onDoubleClick={(e) => { e.preventDefault(); startEditing(p); }}
-                      title={`Created: ${formatDate(p.created)}\nModified: ${formatDate(p.updated)}`}
-                    >
-                      <span className="block truncate">{p.title}</span>
-                      <span className="text-[9px] text-gray-400 font-normal">{relativeTime(p.updated)}</span>
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <div className="text-[10px] text-gray-400 leading-relaxed">
-            <p className="mb-2">
-              {device ? <>The home page lists it under "In this browser only".</> : openExampleInfo
-                ? "This example is not saved. Change anything and it is saved as your own copy, at a new URL that you can bookmark or share."
-                : <>This pedigree is saved at this URL and nowhere else. Bookmark it or copy the link to come back to it.
-                  The home page also lists it under "Recent on this device" in this browser.</>}
-            </p>
-            {(activePedigreeId || device) && <ReadOnlyLink />}
-            <p>
-              <span
-                className="text-black underline underline-offset-1 cursor-pointer"
-                onClick={() => navigate("/login")}
-              >
-                Sign in
-              </span>
-              {" "}to see all your pedigrees in one place.
-            </p>
-          </div>
+        {!isAuthenticated && (
+          <p className="mb-2 text-[10px] text-gray-400 leading-relaxed">
+            {device ? <>The home page lists it under "In this browser only".</> : openExampleInfo
+              ? "This example is not saved. Change anything and it is saved as your own copy, at a new URL that you can bookmark or share."
+              : <>This pedigree is saved at this URL and nowhere else. Bookmark it or copy the link to come back to it.
+                The home page also lists it under "Recent on this device" in this browser.</>}
+          </p>
         )}
+        {(activePedigreeId || device) && <ReadOnlyLink />}
       </div>
 
       {/* How to select and move around: there is no select mode (#122), so it is said here, always in view. */}
@@ -231,7 +124,7 @@ export function CanvasSidebar({ open, onImportClick }: { open: boolean; onImport
         )}
       </div>
 
-      {/* Feedback and self-hosting */}
+      {/* Feedback */}
       <div className="px-3 py-2 border-t text-[10px] text-gray-400 leading-relaxed" data-testid="feedback-links">
         <p>
           Found a bug or want a feature?{" "}
@@ -243,18 +136,6 @@ export function CanvasSidebar({ open, onImportClick }: { open: boolean; onImport
           >
             Tell us on GitHub
           </a>
-        </p>
-        <p className="mt-1">
-          PedEdit is open source. For patient data, you can{" "}
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-black underline underline-offset-1"
-          >
-            host your own copy
-          </a>{" "}
-          so it stays on your network.
         </p>
       </div>
 

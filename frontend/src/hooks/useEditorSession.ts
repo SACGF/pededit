@@ -127,7 +127,7 @@ export function useEditorSession({ id, slug, example, localId }: { id?: string; 
     return () => clearTimeout(timer);
   }, [pedigree, isDirty, activePedigreeId, openExampleInfo, device, copyRetries, saveActivePedigree, setNotice]);
 
-  // Load pedigree list for authenticated users
+  // The account's pedigrees, for signing out while offline: logout takes them off "Recent on this device".
   useEffect(() => {
     if (isAuthenticated) loadPedigrees();
   }, [isAuthenticated, loadPedigrees]);

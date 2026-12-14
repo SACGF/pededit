@@ -1,9 +1,10 @@
 // Signed in (as the agent user): a new pedigree is listed under "Your
-// pedigrees", can be renamed and deleted.
+// pedigrees", can be renamed and deleted. The editor's sidebar lists no
+// pedigrees: the list is on the home page only.
 export default {
   name: "signed-in",
   asAgent: true,
-  about: "Signed in, a new pedigree is listed under Your pedigrees, renamed from the sidebar and deleted from Settings, and signing out takes owned pedigrees off Recent",
+  about: "Signed in, a new pedigree is listed under Your pedigrees, renamed on the Pedigree tab and deleted from Settings, and signing out takes owned pedigrees off Recent",
   async run(t) {
     await t.open("/");
     t.ok(!!(await t.eval(() => localStorage.getItem("access_token"))), "the agent user is signed in");
@@ -13,13 +14,14 @@ export default {
     const listed = async () => (await (await api("/api/pedigrees/")).json()).map(p => [p.id, p.title]).filter(([pid]) => pid === id);
     t.equal((await listed()).length, 1, "the new pedigree belongs to the signed-in user");
 
-    // The name is being edited straight after creating; type a new one.
+    t.equal(await t.count('[data-testid="sidebar"] button:has-text("Untitled pedigree")'), 0, "the sidebar does not list the account's pedigrees");
     const name = `Flow test ${id.slice(0, 8)}`;
-    if (!(await t.visible("aside input, nav input"))) await t.dblclick(`button:has-text("Untitled pedigree") >> nth=0`);
+    await t.click('input[aria-label="Pedigree name"]');
     await t.page.keyboard.press("Control+a");
     await t.page.keyboard.type(name);
     await t.press("Enter");
-    t.equal(await listed(), [[id, name]], "renaming in the sidebar renames it on the server");
+    await t.sleep(500);
+    t.equal(await listed(), [[id, name]], "renaming on the Pedigree tab renames it on the server");
 
     await t.newTab();
     await t.open("/");

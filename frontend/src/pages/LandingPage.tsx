@@ -179,7 +179,8 @@ export default function LandingPage() {
       <main className="flex-1 flex flex-col items-center justify-center px-8 py-16">
         <div className="w-full max-w-4xl">
           <p className="text-base text-gray-500 mb-3">
-            Automatic layout from <a href="https://cran.r-project.org/package=kinship2" target="_blank" rel="noopener noreferrer" className="text-black underline underline-offset-2">kinship2</a>, handling consanguinity and complex families. Drag-and-drop repositioning. <a href="https://github.com/SACGF/pededit" target="_blank" rel="noopener noreferrer" className="text-black underline underline-offset-2">Open source</a>.
+            Automatic layout from <a href="https://cran.r-project.org/package=kinship2" target="_blank" rel="noopener noreferrer" className="text-black underline underline-offset-2">kinship2</a>, handling consanguinity and complex families. Drag-and-drop repositioning. <a href="https://github.com/SACGF/pededit" target="_blank" rel="noopener noreferrer" className="text-black underline underline-offset-2">Open source</a>, so for patient data you can{" "}
+            <a href="https://github.com/SACGF/pededit/blob/main/INSTALL.md" target="_blank" rel="noopener noreferrer" className="text-black underline underline-offset-2">host your own copy</a> so it stays on your network.
           </p>
           {!isAuthenticated && (
             <p className="text-base text-gray-500 mb-8">

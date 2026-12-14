@@ -157,6 +157,10 @@ lazy chunk loaded.
   left sidebar (`CanvasSidebar.tsx`) shows the open pedigree's link as a
   plain "Read-only link", re-encoded as it is edited, with no copy button:
   people open it to see what it gives, then copy it from the browser.
+- The editor's sidebar is about the open pedigree only. Starting, importing
+  and listing pedigrees are on the home page, never in the editor, so other
+  families' names (often a pedigree's title) are not on screen while one is
+  being edited, shared on a screen or projected.
 - `Individual.sex` is biological sex and drives every genetic calculation;
   an optional `genderIdentity` can change only the symbol drawn (#26,
   `pedigree/gender.ts`, see `claude/nsgc_nomenclature.md`, "Where we differ on purpose").

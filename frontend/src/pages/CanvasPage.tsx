@@ -9,18 +9,14 @@ import { Toolbar } from "../components/Toolbar";
 import { CanvasSidebar } from "../components/CanvasSidebar";
 import { EditPanel, type PanelSize } from "../components/EditPanel";
 import { SettingsPanel } from "../components/SettingsPanel";
-import { ImportPedDialog } from "../components/ImportPedDialog";
 import { ExportDialog } from "../components/ExportDialog";
 import { readKeyPositionSetting, writeKeyPositionSetting } from "../utils/keyPositionSetting";
 import { TagsDialog } from "../components/TagsDialog";
 import { useKeyboardShortcuts } from "../hooks/useKeyboardShortcuts";
 import { useEditorSession } from "../hooks/useEditorSession";
 import { useSmallScreen } from "../hooks/useSmallScreen";
-import type { Pedigree } from "@pedigree-editor/layout-engine";
-import { requestErrorMessage } from "../api/errors";
 import { exampleBySlug } from "../data/examples";
 import { PageZoomNotice } from "../components/PageZoomNotice";
-import { DEFAULT_PEDIGREE_NAME } from "../pedigree/labels";
 
 /**
  * Shown on small screens until dismissed: viewing works by touch, editing is built for a mouse and keyboard.
@@ -40,10 +36,10 @@ const SMALL_SCREEN_NOTICE_KEY = "smallScreenNoticeDismissed";
 export default function CanvasPage() {
   const { id, slug, localId } = useParams<{ id: string; slug: string; localId: string }>();
   const navigate = useNavigate();
-  const { activePedigreeId, example: openExampleInfo, device, createPedigree, createPedigreeFromData } = useAppStore();
+  const { activePedigreeId, example: openExampleInfo, device } = useAppStore();
   const example = slug === undefined ? undefined : exampleBySlug(slug);
   const editorOpen = activePedigreeId !== null || openExampleInfo !== null || device !== null;
-  const { pedigree, notice, setNotice, undo, uShapeView, wantTextTab } = usePedigreeFields("pedigree", "notice", "setNotice", "undo", "uShapeView", "wantTextTab");
+  const { pedigree, notice, setNotice, undo, uShapeView } = usePedigreeFields("pedigree", "notice", "setNotice", "undo", "uShapeView");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [showMinimap, setShowMinimap] = useState(() => {
     try { return localStorage.getItem("showMinimap") !== "false"; } catch { return true; }
@@ -52,7 +48,6 @@ export default function CanvasPage() {
     try { return localStorage.getItem("compactLayout") === "true"; } catch { return false; }
   });
   const [keyPosition, setKeyPosition] = useState(readKeyPositionSetting);
-  const [importOpen, setImportOpen] = useState(false);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const [tagsOpen, setTagsOpen] = useState(false);
   // Small screens: the sidebar opens over the canvas from the
@@ -103,7 +98,7 @@ export default function CanvasPage() {
       {sidebarOpen && (
         <div className="absolute inset-0 z-20 bg-black/20 lg:hidden" data-testid="sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
       )}
-      <CanvasSidebar open={sidebarOpen} onImportClick={() => setImportOpen(true)} />
+      <CanvasSidebar open={sidebarOpen} />
 
       {/* Right column: toolbar + editing area */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
@@ -188,31 +183,6 @@ export default function CanvasPage() {
         onKeyPosition={v => { setKeyPosition(v); writeKeyPositionSetting(v); }}
       />
 
-      <ImportPedDialog
-        open={importOpen}
-        onClose={() => setImportOpen(false)}
-        onStartText={async () => {
-          try {
-            const newId = await createPedigree(DEFAULT_PEDIGREE_NAME);
-            wantTextTab(true);
-            navigate(`/p/${newId}`);
-          } catch (err) {
-            setNotice({ kind: "error", text: requestErrorMessage(err, "Could not create the pedigree. Check your connection and try again.") });
-          }
-        }}
-        onImport={async (pending: { title: string; pedigree: Pedigree }[]) => {
-          let lastId: string | null = null;
-          try {
-            for (const { title, pedigree: importedPedigree } of pending) {
-              lastId = await createPedigreeFromData(title, importedPedigree);
-            }
-          } catch (err) {
-            setNotice({ kind: "error", text: requestErrorMessage(err, "Could not save the imported pedigree. Check your connection and try again.") });
-            return;
-          }
-          if (lastId) navigate(`/p/${lastId}`);
-        }}
-      />
 
       {editorOpen && (
         <ExportDialog
