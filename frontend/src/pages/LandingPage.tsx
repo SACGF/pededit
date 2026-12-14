@@ -24,7 +24,7 @@ const KEEP_OPTIONS: { value: KeepWhere; label: string; gist: string; hint: strin
     value: "server",
     label: "On the server",
     gist: "opens at its link on any computer",
-    hint: "Anyone who has the link can open it, and it is not lost if this browser's data is cleared.",
+    hint: "Its link is not listed anywhere, but anyone who has it can open it, and it is not lost if this browser's data is cleared.",
   },
   {
     value: "browser",
@@ -184,11 +184,11 @@ export default function LandingPage() {
           {!isAuthenticated && (
             <p className="text-base text-gray-500 mb-8">
               <span className="text-black font-medium">No account required.</span>{" "}
-              Click a button below to start drawing. Each pedigree is saved at its own link, which is not listed anywhere: bookmark it to come back, or send it to a colleague. Anyone who has the link can open the pedigree.{" "}
+              Choose where to keep it, then start drawing. Bookmark a pedigree&apos;s link to come back to it, or{" "}
               <span
                 className="text-black underline underline-offset-2 cursor-pointer"
                 onClick={() => navigate("/login")}
-              >Sign in</span> to manage all your pedigrees in one place.
+              >sign in</span> to see all your pedigrees in one place.
             </p>
           )}
           {isAuthenticated && <div className="mb-8" />}
