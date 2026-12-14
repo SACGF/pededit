@@ -193,6 +193,23 @@ export default function LandingPage() {
           )}
           {isAuthenticated && <div className="mb-8" />}
 
+          {/* Where the next pedigree is kept (#256) */}
+          <fieldset className="mb-4 space-y-1 text-sm" data-testid="keep-where">
+            <legend className="mb-1 font-medium">Where to keep it</legend>
+            {KEEP_OPTIONS.map(o => (
+              <label key={o.value} className="flex items-center gap-2 cursor-pointer w-fit">
+                <input type="radio" name="keep-where" value={o.value} checked={keep === o.value}
+                  onChange={() => setKeep(o.value)} data-testid={`keep-${o.value}`} />
+                <span>{o.label}<span className="text-gray-500">: {o.gist}</span></span>
+              </label>
+            ))}
+            <p className="pt-1 text-xs text-gray-500 max-w-xl" data-testid="keep-hint">
+              {KEEP_OPTIONS.find(o => o.value === keep)!.hint}{" "}
+              <Link to={YOUR_DATA_PATH} className="underline underline-offset-2 hover:text-gray-700">
+                What is stored and who can read it
+              </Link>
+            </p>
+          </fieldset>
           {/* Primary actions */}
           <div className="flex flex-wrap gap-2 mb-10">
             <Button
@@ -214,23 +231,6 @@ export default function LandingPage() {
           {createError && (
             <p role="alert" data-testid="create-error" className="-mt-8 mb-10 text-sm text-red-600 max-w-xl">{createError}</p>
           )}
-          {/* Where the next pedigree is kept (#256) */}
-          <fieldset className="-mt-6 mb-10 space-y-1 text-sm" data-testid="keep-where">
-            <legend className="mb-1 font-medium">Where to keep it</legend>
-            {KEEP_OPTIONS.map(o => (
-              <label key={o.value} className="flex items-center gap-2 cursor-pointer w-fit">
-                <input type="radio" name="keep-where" value={o.value} checked={keep === o.value}
-                  onChange={() => setKeep(o.value)} data-testid={`keep-${o.value}`} />
-                <span>{o.label}<span className="text-gray-500">: {o.gist}</span></span>
-              </label>
-            ))}
-            <p className="pt-1 text-xs text-gray-500 max-w-xl" data-testid="keep-hint">
-              {KEEP_OPTIONS.find(o => o.value === keep)!.hint}{" "}
-              <Link to={YOUR_DATA_PATH} className="underline underline-offset-2 hover:text-gray-700">
-                What is stored and who can read it
-              </Link>
-            </p>
-          </fieldset>
 
           {listsReady && <MyPedigrees pedigrees={owned} />}
 
