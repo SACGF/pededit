@@ -615,6 +615,9 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
       </svg>
 
       <ReactFlow
+        // React Flow's stylesheet otherwise follows the system's dark mode
+        // and paints the canvas near black on a phone set to dark.
+        forceColorMode="light"
         nodes={flowNodes}
         edges={edges}
         nodeTypes={nodeTypes}
