@@ -16,14 +16,38 @@ import type { PedigreeMeta } from "../api/client";
 import { DEFAULT_PEDIGREE_NAME } from "../pedigree/labels";
 import { deviceStore, type DevicePedigreeMeta } from "../store/devicePedigrees";
 
+type KeepWhere = "server" | "browser" | "tab";
+
+/** The home page's choice of where a new or imported pedigree is kept: a short gist beside each, and a hint for the chosen one. */
+const KEEP_OPTIONS: { value: KeepWhere; label: string; gist: string; hint: string }[] = [
+  {
+    value: "server",
+    label: "On the server",
+    gist: "opens at its link on any computer",
+    hint: "Anyone who has the link can open it, and it is not lost if this browser's data is cleared.",
+  },
+  {
+    value: "browser",
+    label: "In this browser only",
+    gist: "never sent to the server",
+    hint: "It won't open on another computer or in another browser, and it can be lost: browsers delete site data (Safari after 7 days without a visit), so export it to a file now and then to keep a backup.",
+  },
+  {
+    value: "tab",
+    label: "In this tab only",
+    gist: "never sent to the server, deleted when the tab closes",
+    hint: "For a shared or public computer. Reopening a closed tab can bring it back, so delete it from the home page when you finish. Export it first to keep it.",
+  },
+];
+
 export default function LandingPage() {
   const { isAuthenticated, user, fetchMe, createPedigree, createPedigreeFromData, createDevicePedigree, logout, pedigrees, loadPedigrees } = useAppStore();
   // Where a new or imported pedigree is kept (#256): on the server by
-  // default, or in this browser only, and then perhaps only for this tab.
-  const [onDevice, setOnDevice] = useState(false);
-  const [tabOnly, setTabOnly] = useState(false);
-  const deviceOptions = { tabOnly };
-  const deviceFailed = "This browser refused to store the pedigree. A private window or blocked site data can do this; untick \"Don't save to the server\" to save it there.";
+  // default, in this browser only, or in this tab only.
+  const [keep, setKeep] = useState<KeepWhere>("server");
+  const onDevice = keep !== "server";
+  const deviceOptions = { tabOnly: keep === "tab" };
+  const deviceFailed = "This browser refused to store the pedigree. A private window or blocked site data can do this; choose \"On the server\" to save it there.";
   const navigate = useNavigate();
   const [importOpen, setImportOpen] = useState(false);
   const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
@@ -191,32 +215,22 @@ export default function LandingPage() {
             <p role="alert" data-testid="create-error" className="-mt-8 mb-10 text-sm text-red-600 max-w-xl">{createError}</p>
           )}
           {/* Where the next pedigree is kept (#256) */}
-          <div className="-mt-8 mb-10 space-y-1 text-sm" data-testid="keep-on-device">
-            <label className="flex items-center gap-2 cursor-pointer w-fit">
-              <input type="checkbox" checked={onDevice} onChange={e => setOnDevice(e.target.checked)} data-testid="keep-on-device-box" />
-              <span>Don't save to the server</span>
-            </label>
-            {onDevice && (
-              <>
-                <label className="flex items-center gap-2 cursor-pointer w-fit ml-6">
-                  <input type="checkbox" checked={tabOnly} onChange={e => setTabOnly(e.target.checked)} data-testid="tab-only-box" />
-                  <span>Delete when this tab closes</span>
-                </label>
-                <p className="ml-6 text-xs text-gray-500 max-w-xl">
-                  {tabOnly
-                    ? "Kept in this tab only and never sent to the server, for a shared or public computer. Closing the tab deletes it, but reopening a closed tab can bring it back, so delete it from the home page when you finish. Export it first to keep it."
-                    : "Kept in this browser only and never sent to the server. Unlike a pedigree on the server, it won't open on another computer or in another browser, and it can be lost: browsers delete site data (Safari after 7 days without a visit), so export it to a file now and then to keep a backup."}
-                </p>
-              </>
-            )}
-          </div>
-          {/* Pointer to /your-data */}
-          <p className="-mt-7 mb-10 text-xs text-gray-400">
-            {onDevice ? "This pedigree will stay in this browser." : "Pedigrees are saved on this server, so each opens at its link on any computer and is not lost if this browser's data is cleared."}{" "}
-            <Link to={YOUR_DATA_PATH} className="underline underline-offset-2 hover:text-gray-600">
-              What is stored and who can read it
-            </Link>
-          </p>
+          <fieldset className="-mt-6 mb-10 space-y-1 text-sm" data-testid="keep-where">
+            <legend className="mb-1 font-medium">Where to keep it</legend>
+            {KEEP_OPTIONS.map(o => (
+              <label key={o.value} className="flex items-center gap-2 cursor-pointer w-fit">
+                <input type="radio" name="keep-where" value={o.value} checked={keep === o.value}
+                  onChange={() => setKeep(o.value)} data-testid={`keep-${o.value}`} />
+                <span>{o.label}<span className="text-gray-500">: {o.gist}</span></span>
+              </label>
+            ))}
+            <p className="pt-1 text-xs text-gray-500 max-w-xl" data-testid="keep-hint">
+              {KEEP_OPTIONS.find(o => o.value === keep)!.hint}{" "}
+              <Link to={YOUR_DATA_PATH} className="underline underline-offset-2 hover:text-gray-700">
+                What is stored and who can read it
+              </Link>
+            </p>
+          </fieldset>
 
           {listsReady && <MyPedigrees pedigrees={owned} />}
 

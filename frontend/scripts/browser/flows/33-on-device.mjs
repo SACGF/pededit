@@ -12,7 +12,8 @@ export default {
 
     await t.open("/");
     watch(t.page);
-    await t.click('[data-testid="keep-on-device-box"]');
+    t.ok(await t.page.isChecked('[data-testid="keep-server"]'), "the home page keeps a new pedigree on the server by default");
+    await t.click('[data-testid="keep-browser"]');
     await t.click('button:has-text("Create blank pedigree")');
     await t.waitFor('button[title="Add female"]');
     const id = localId();
@@ -87,8 +88,7 @@ export default {
 
     // For this tab only: another tab cannot open it.
     await t.open("/");
-    await t.click('[data-testid="keep-on-device-box"]');
-    await t.click('[data-testid="tab-only-box"]');
+    await t.click('[data-testid="keep-tab"]');
     await t.click('button:has-text("Create blank pedigree")');
     await t.waitFor('button[title="Add female"]');
     const tabId = localId();

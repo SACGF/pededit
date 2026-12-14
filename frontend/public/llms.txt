@@ -4,7 +4,7 @@
 
 No account is needed. Creating a pedigree while signed out saves it on the server at its own link, https://pededit.com/p/<id>, and that link is the only key: anyone who has it can open and change the pedigree, so it should be bookmarked and shared with care. Signing in with Google or GitHub is optional and only adds a list of your pedigrees and a saved library of conditions and tags.
 
-A pedigree can instead be kept in the user's browser only ("Don't save to the server" on the home page, or "Remove from the server" on the Pedigree tab): stored in that browser and never sent to the server. A read-only link, https://pededit.com/shared#data=<...>, carries a whole pedigree after the `#`, which browsers never send to a server: the PedEdit JSON envelope (format below, without `exportedAt`), gzipped and base64url-encoded without padding. Opening it shows the chart and offers to keep a copy.
+A pedigree can instead be kept in the user's browser only ("In this browser only" or "In this tab only" under "Where to keep it" on the home page, or "Remove from the server" on the Pedigree tab): stored in that browser and never sent to the server. A read-only link, https://pededit.com/shared#data=<...>, carries a whole pedigree after the `#`, which browsers never send to a server: the PedEdit JSON envelope (format below, without `exportedAt`), gzipped and base64url-encoded without padding. Opening it shows the chart and offers to keep a copy.
 
 What it does:
 

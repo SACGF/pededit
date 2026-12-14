@@ -10,7 +10,7 @@ import type { Pedigree } from "@pedigree-editor/layout-engine";
  *   unload) also writes the pedigree synchronously to a localStorage journal
  *   (`pededitDeviceJournal:<id>`), cleared once IndexedDB has the same save.
  *   Reading prefers a journal entry, which is never older than the store.
- * - This tab only ("Delete when this tab closes"): sessionStorage
+ * - This tab only ("In this tab only"): sessionStorage
  *   (`pededitTabPedigree:<id>`), which the browser empties when the tab
  *   closes and which survives a reload of that tab. Never in IndexedDB.
  *

@@ -126,13 +126,13 @@ lazy chunk loaded.
   the export dialog's "Publish image" on a pedigree the user owns. Signed
   out, that section gives a `render-svg?data=` link instead.
 - **In this browser only** (#256, `store/devicePedigrees.ts`; "device" in
-  code): a pedigree made with "Don't save to the server" (landing page,
+  code): a pedigree made with "In this browser only" (landing page,
   for Create blank, type PED and Import) is stored in the browser and
   opened at `/local/<id>`; no request carries it. `useAppStore.device` is set and
   `activePedigreeId` is null, so every save path branches on it:
   `saveActivePedigree` writes IndexedDB, `flushActivePedigree` writes a
   synchronous localStorage journal (returns "stored"), rename and delete go
-  to the device store. "Delete when this tab closes" keeps it in
+  to the device store. "In this tab only" keeps it in
   sessionStorage instead, which browsers restore with a reopened tab. The landing page lists every one under "In this
   browser only" (not Recent on this device, which drops old entries: the
   list is the only way back). The Pedigree tab's "Where it is kept"
