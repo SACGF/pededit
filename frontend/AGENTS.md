@@ -125,16 +125,16 @@ lazy chunk loaded.
   tags, and publishing images (#280, `components/ImageLinkSection.tsx`):
   the export dialog's "Publish image" on a pedigree the user owns. Signed
   out, that section gives a `render-svg?data=` link instead.
-- **On this device only** (#256, `store/devicePedigrees.ts`): a pedigree
-  made with "Keep on this device only" (landing page, for Create blank,
-  type PED and Import) is stored in the browser and opened at
-  `/local/<id>`; no request carries it. `useAppStore.device` is set and
+- **In this browser only** (#256, `store/devicePedigrees.ts`; "device" in
+  code): a pedigree made with "Don't save to the server" (landing page,
+  for Create blank, type PED and Import) is stored in the browser and
+  opened at `/local/<id>`; no request carries it. `useAppStore.device` is set and
   `activePedigreeId` is null, so every save path branches on it:
   `saveActivePedigree` writes IndexedDB, `flushActivePedigree` writes a
   synchronous localStorage journal (returns "stored"), rename and delete go
   to the device store. "Don't keep after this tab closes" keeps it in
-  sessionStorage instead. The landing page lists every one under "On this
-  device only" (not Recent on this device, which drops old entries: the
+  sessionStorage instead. The landing page lists every one under "In this
+  browser only" (not Recent on this device, which drops old entries: the
   list is the only way back). The Pedigree tab's "Where it is kept"
   (`panel/WhereKeptSection.tsx`) moves a pedigree online
   (`moveActiveOnline`: create on the server, then delete here) or here
@@ -148,7 +148,7 @@ lazy chunk loaded.
   `/shared#data=...`, the pedigree as the JSON export's envelope, gzipped,
   base64url, after `#` so the server never receives it; read back through
   `importJson`. The page draws the export figure and offers "Keep a copy
-  on this device", "Save a copy online" and "Download JSON". The editor's
+  in this browser", "Save a copy to the server" and "Download JSON". The editor's
   left sidebar (`CanvasSidebar.tsx`) shows the open pedigree's link as a
   plain "Read-only link", re-encoded as it is edited, with no copy button:
   people open it to see what it gives, then copy it from the browser.

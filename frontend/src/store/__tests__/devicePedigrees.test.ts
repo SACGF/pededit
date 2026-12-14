@@ -99,6 +99,6 @@ describe("pedigrees kept on this device (#256)", () => {
     await store.delete(made.id);
     expect(backend.map.size + local.map.size).toBe(0);
     expect(await store.get(made.id)).toBeUndefined();
-    await expect(store.save(made.id, { title: "x" })).rejects.toThrow(/no longer on this device/);
+    await expect(store.save(made.id, { title: "x" })).rejects.toThrow(/no longer in this browser/);
   });
 });

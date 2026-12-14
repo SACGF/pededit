@@ -1,4 +1,4 @@
-// Pedigrees kept on this device only (#256) and read-only links (#40):
+// Pedigrees kept in this browser only (#256) and read-only links (#40):
 // made, edited, reloaded and closed mid-edit without one request carrying
 // the pedigree; a link that holds the pedigree opens read only and keeps a
 // copy; moving a pedigree online and back; a pedigree kept for one tab.
@@ -43,7 +43,7 @@ export default {
 
     await t.open("/");
     await t.waitFor('[data-testid="on-this-device-only"]');
-    t.match(await t.text('[data-testid="on-this-device-only"]'), /Untitled|Linnea|pedigree/i, "the home page lists it under On this device only");
+    t.match(await t.text('[data-testid="on-this-device-only"]'), /Untitled|Linnea|pedigree/i, "the home page lists it under In this browser only");
     t.equal(pedigreeRequests, [], "no request to /api/pedigrees/ was made for it");
 
     // A read-only link with the pedigree in it.
@@ -58,10 +58,10 @@ export default {
     t.match(await t.text('[data-testid="shared-notice"]'), /read only/i, "the link opens read only");
     t.equal(await t.eval(() => document.querySelector('[data-testid="shared-figure"]').naturalWidth > 0), true, "and draws the pedigree");
     t.equal(pedigreeRequests, [], "opening the link sends the server nothing");
-    await t.click('button:has-text("Keep a copy on this device")');
+    await t.click('button:has-text("Keep a copy in this browser")');
     await t.waitFor('button[title="Add female"]');
     const copyId = localId();
-    t.ok(!!copyId && copyId !== id, "Keep a copy on this device opens a new pedigree kept here");
+    t.ok(!!copyId && copyId !== id, "Keep a copy in this browser opens a new pedigree kept here");
     t.equal((await t.pedigree()).individuals.map(i => i.name), ["Linnea Ek"], "with the pedigree from the link");
     await t.open("/shared#data=H4sIAAAA");
     await t.waitFor('[data-testid="shared-error"]');
@@ -69,18 +69,18 @@ export default {
 
     // Online and back.
     await t.open(`/local/${copyId}`);
-    await t.click('[data-testid="where-kept"] button:has-text("Save online")');
-    await t.click('[data-testid="where-kept-confirm"] button:has-text("Save online")');
+    await t.click('[data-testid="where-kept"] button:has-text("Save to the server")');
+    await t.click('[data-testid="where-kept-confirm"] button:has-text("Save to the server")');
     await t.page.waitForURL(/\/p\/[0-9a-f-]{36}$/, { timeout: 5000 });
     const onlineId = t.currentId();
-    t.equal((await t.stored(onlineId)).data?.individuals?.map(i => i.name), ["Linnea Ek"], "Save online puts it on the server at a new link");
+    t.equal((await t.stored(onlineId)).data?.individuals?.map(i => i.name), ["Linnea Ek"], "Save to the server puts it on the server at a new link");
     t.equal(await t.eval(async id => !!(await (await import("/src/store/devicePedigrees.ts")).deviceStore().get(id)), copyId), false, "and removes it from this browser");
-    await t.click('[data-testid="where-kept"] button:has-text("Keep on this device only")');
-    await t.click('[data-testid="where-kept-confirm"] button:has-text("Keep on this device")');
+    await t.click('[data-testid="where-kept"] button:has-text("Remove from the server")');
+    await t.click('[data-testid="where-kept-confirm"] button:has-text("Remove from the server")');
     await t.page.waitForURL(/\/local\/[0-9a-f-]{36}$/, { timeout: 5000 });
     const backId = localId();
-    await t.status(await t.api(`/api/pedigrees/${onlineId}/`), 404, "Keep on this device only deletes the server copy");
-    t.equal((await t.pedigree()).individuals.map(i => i.name), ["Linnea Ek"], "and keeps the pedigree open, now on this device");
+    await t.status(await t.api(`/api/pedigrees/${onlineId}/`), 404, "Remove from the server deletes the server copy");
+    t.equal((await t.pedigree()).individuals.map(i => i.name), ["Linnea Ek"], "and keeps the pedigree open, now in this browser");
     await t.reload();
     await t.waitFor('button[title="Add female"]');
     t.equal((await t.pedigree()).individuals.map(i => i.name), ["Linnea Ek"], "where a reload finds it");

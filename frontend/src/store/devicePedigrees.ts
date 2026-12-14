@@ -178,7 +178,7 @@ export function makeDeviceStore(
     get: read,
     async save(id, change) {
       const current = await read(id);
-      if (!current) throw new Error("This pedigree is no longer on this device");
+      if (!current) throw new Error("This pedigree is no longer in this browser");
       const next: DevicePedigree = { ...current, ...change, updated: now() };
       if ("layout" in change && change.layout === undefined) delete next.layout;
       await write(next);

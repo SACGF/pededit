@@ -184,7 +184,7 @@ export function CanvasSidebar({ open, onImportClick }: { open: boolean; onImport
         ) : (
           <div className="text-[10px] text-gray-400 leading-relaxed">
             <p className="mb-2">
-              {device ? <>The home page lists it under "On this device only" in this browser.</> : openExampleInfo
+              {device ? <>The home page lists it under "In this browser only".</> : openExampleInfo
                 ? "This example is not saved. Change anything and it is saved as your own copy, at a new URL that you can bookmark or share."
                 : <>This pedigree is saved at this URL and nowhere else. Bookmark it or copy the link to come back to it.
                   The home page also lists it under "Recent on this device" in this browser.</>}

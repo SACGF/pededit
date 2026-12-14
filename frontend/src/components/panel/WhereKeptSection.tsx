@@ -33,7 +33,7 @@ export function WhereKeptSection() {
         kind: "error",
         text: moved
           ? "Kept on this device, but the server copy could not be deleted. Delete it from Settings once you are online, or it stays at the old link."
-          : requestErrorMessage(err, asking === "online" ? "Could not save it online. Check your connection and try again." : "This browser refused to store the pedigree."),
+          : requestErrorMessage(err, asking === "online" ? "Could not save it to the server. Check your connection and try again." : "This browser refused to store the pedigree."),
       });
       if (moved) navigate(`/local/${useAppStore.getState().device!.id}`, { replace: true });
     } finally {
@@ -50,8 +50,8 @@ export function WhereKeptSection() {
       {asking === null ? (
         <div className="flex flex-wrap gap-1">
           {device
-            ? <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setAsking("online")}>Save online…</Button>
-            : <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setAsking("device")}>Keep on this device only…</Button>}
+            ? <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setAsking("online")}>Save to the server…</Button>
+            : <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setAsking("device")}>Remove from the server…</Button>}
         </div>
       ) : (
         <div className="space-y-2 border p-2" data-testid="where-kept-confirm">
@@ -68,7 +68,7 @@ export function WhereKeptSection() {
           )}
           <div className="flex flex-wrap gap-1">
             <Button size="sm" className="h-7 text-xs" disabled={busy} onClick={move}>
-              {asking === "online" ? "Save online" : "Keep on this device"}
+              {asking === "online" ? "Save to the server" : "Remove from the server"}
             </Button>
             <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy} onClick={() => setAsking(null)}>Cancel</Button>
           </div>

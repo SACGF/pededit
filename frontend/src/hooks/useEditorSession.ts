@@ -57,7 +57,7 @@ export function useEditorSession({ id, slug, example, localId }: { id?: string; 
   }, [id, openPedigree]);
 
   // A pedigree kept on this device. Already in the editor: just moved here
-  // from the server ("Keep on this device only").
+  // from the server ("Remove from the server").
   useEffect(() => {
     if (!localId) return;
     if (useAppStore.getState().device?.id === localId) return;

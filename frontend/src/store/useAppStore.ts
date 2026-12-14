@@ -178,7 +178,7 @@ async function createExampleCopy() {
 
 /** No pedigree with this id is kept on this device. */
 export class DeviceNotFound extends Error {
-  constructor() { super("This pedigree is not on this device"); }
+  constructor() { super("This pedigree is not in this browser"); }
 }
 
 /** After a save of `saved`: clean only when nothing was edited while it ran. */

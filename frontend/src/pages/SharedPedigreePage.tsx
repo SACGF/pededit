@@ -81,10 +81,10 @@ export default function SharedPedigreePage() {
               </p>
               <div className="flex flex-wrap gap-2 mb-2">
                 <Button className="h-8 text-sm" disabled={busy} onClick={() => keep("device", shared.pedigree, shared.title)}>
-                  Keep a copy on this device
+                  Keep a copy in this browser
                 </Button>
                 <Button variant="outline" className="h-8 text-sm" disabled={busy} onClick={() => keep("online", shared.pedigree, shared.title)}>
-                  Save a copy online
+                  Save a copy to the server
                 </Button>
                 <Button variant="outline" className="h-8 text-sm" disabled={busy}
                   onClick={() => downloadText(exportJson(shared.pedigree, { title: shared.title }), "application/json", `${shared.title}.json`)}>
@@ -92,7 +92,7 @@ export default function SharedPedigreePage() {
                 </Button>
               </div>
               <p className="text-xs text-gray-400 mb-6 max-w-2xl">
-                On this device: kept in this browser only, never sent to the server. Online: saved on this server at a new link.
+                In this browser: kept here only, never sent to the server. To the server: saved there at a new link.
               </p>
               {error && <p className="text-sm text-red-600 mb-4" role="alert">{error}</p>}
               {figure && <img src={figure} alt={`Pedigree: ${shared.title}`} className="max-w-full h-auto border" data-testid="shared-figure" />}

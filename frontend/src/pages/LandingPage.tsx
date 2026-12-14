@@ -23,7 +23,7 @@ export default function LandingPage() {
   const [onDevice, setOnDevice] = useState(false);
   const [tabOnly, setTabOnly] = useState(false);
   const deviceOptions = { tabOnly };
-  const deviceFailed = "This browser refused to store the pedigree. A private window or blocked site data can do this; untick \"Keep on this device only\" to save it online.";
+  const deviceFailed = "This browser refused to store the pedigree. A private window or blocked site data can do this; untick \"Don't save to the server\" to save it there.";
   const navigate = useNavigate();
   const [importOpen, setImportOpen] = useState(false);
   const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
@@ -194,7 +194,7 @@ export default function LandingPage() {
           <div className="-mt-8 mb-10 space-y-1 text-sm" data-testid="keep-on-device">
             <label className="flex items-center gap-2 cursor-pointer w-fit">
               <input type="checkbox" checked={onDevice} onChange={e => setOnDevice(e.target.checked)} data-testid="keep-on-device-box" />
-              <span>Keep on this device only</span>
+              <span>Don't save to the server</span>
             </label>
             {onDevice && (
               <>
@@ -204,8 +204,8 @@ export default function LandingPage() {
                 </label>
                 <p className="ml-6 text-xs text-gray-500 max-w-xl">
                   {tabOnly
-                    ? "The pedigree is stored in this tab only and never sent to the server. Closing the tab deletes it: export it first to keep it. For a shared or public computer."
-                    : "The pedigree is stored in this browser only and never sent to the server. It opens only here, and browsers can delete site data (Safari after 7 days without a visit), so export it to a file now and then to keep a backup."}
+                    ? "Kept in this tab only and never sent to the server. Closing the tab deletes it: export it first to keep it. For a shared or public computer."
+                    : "Kept in this browser only and never sent to the server. It won't open on another computer or in another browser, and browsers can delete site data (Safari after 7 days without a visit), so export it to a file now and then to keep a backup."}
                 </p>
               </>
             )}
@@ -330,7 +330,7 @@ function OnThisDeviceOnly({ disabled }: { disabled: boolean }) {
   return (
     <div className="mb-10" data-testid="on-this-device-only">
       <p className="text-sm text-gray-400 uppercase tracking-wider mb-1">
-        On this device only
+        In this browser only
       </p>
       <p className="text-xs text-gray-400 mb-3">
         Kept in this browser and never sent to the server. Export them to a file to keep a backup: browsers can delete site data.

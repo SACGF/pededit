@@ -88,7 +88,7 @@ export default function CanvasPage() {
     return (
       <div className="flex h-screen items-center justify-center flex-col gap-3">
         <p className="text-sm text-gray-500">
-          {localId ? "No pedigree with this link is kept in this browser. A pedigree kept on a device opens only in the browser it was made in, and is gone once that browser's site data is cleared." : "Pedigree not found."}
+          {localId ? "No pedigree with this link is kept in this browser. A pedigree not saved to the server opens only in the browser it was made in, and is gone once that browser's site data is cleared." : "Pedigree not found."}
         </p>
         <Button variant="outline" size="sm" onClick={() => navigate("/")}>
           Go to home

@@ -85,12 +85,12 @@ function YourData() {
         <>
           Each pedigree is saved on the server at {host} as you edit it, with everything typed into it: names,
           dates and notes. Imported files and edited examples are saved too, unless you choose{" "}
-          <span className={name}>Keep on this device only</span>.
+          <span className={name}>Don&apos;t save to the server</span>.
         </>
       ),
     },
     {
-      term: "On this device only",
+      term: "In this browser only",
       text: (
         <>
           Chosen when you create or import a pedigree, or later on its Pedigree tab: the pedigree is stored in
@@ -162,7 +162,7 @@ function YourData() {
       text: (
         <>
           <span className={name}>Recent on this device</span> (links and titles of the last {RECENT_PEDIGREES_LIMIT} pedigrees opened
-          here), two display settings, pedigrees kept on this device only and, while signed in, your sign-in
+          here), two display settings, pedigrees kept in this browser only and, while signed in, your sign-in
           tokens. Anyone using this browser can see that list and open those pedigrees; signing out removes your
           account&apos;s pedigrees from the list.
         </>
