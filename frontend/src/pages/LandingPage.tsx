@@ -178,11 +178,11 @@ export default function LandingPage() {
       {/* Main */}
       <main className="flex-1 flex flex-col items-center justify-center px-8 py-16">
         <div className="w-full max-w-4xl">
-          <p className="text-base text-gray-500 mb-3 max-w-xl">
+          <p className="text-base text-gray-500 mb-3">
             Automatic layout from <a href="https://cran.r-project.org/package=kinship2" target="_blank" rel="noopener noreferrer" className="text-black underline underline-offset-2">kinship2</a>, handling consanguinity and complex families. Drag-and-drop repositioning. <a href="https://github.com/SACGF/pededit" target="_blank" rel="noopener noreferrer" className="text-black underline underline-offset-2">Open source</a>.
           </p>
           {!isAuthenticated && (
-            <p className="text-base text-gray-500 mb-8 max-w-xl">
+            <p className="text-base text-gray-500 mb-8">
               <span className="text-black font-medium">No account required.</span>{" "}
               Click a button below to start drawing. Each pedigree is saved at its own link, which is not listed anywhere: bookmark it to come back, or send it to a colleague. Anyone who has the link can open the pedigree.{" "}
               <span
@@ -203,7 +203,7 @@ export default function LandingPage() {
                 <span>{o.label}<span className="text-gray-500">: {o.gist}</span></span>
               </label>
             ))}
-            <p className="pt-1 text-xs text-gray-500 max-w-xl" data-testid="keep-hint">
+            <p className="pt-1 text-xs text-gray-500" data-testid="keep-hint">
               {KEEP_OPTIONS.find(o => o.value === keep)!.hint}{" "}
               <Link to={YOUR_DATA_PATH} className="underline underline-offset-2 hover:text-gray-700">
                 What is stored and who can read it
