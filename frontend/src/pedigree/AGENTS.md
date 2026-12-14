@@ -983,7 +983,11 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   only child under the woman carrying it (`shiftUnderCarrier`), so her
   line runs straight down through her labels: `labelsOverLines` marks such
   nodes `labelsBacked`, and the canvas and the export give their labels a
-  white backing. The other lines are per child (`assistedLinks`): "genetic"
+  white backing. It does the same for anyone whose name or detail lines
+  (`textLineBoxes`) a donor pair's or an assisted line passes on its way,
+  such as a parent standing between a surrogate and the children, and the
+  render lint's `line-through-text` reports such a line through text with
+  no backing. Ordinary sibship lines are not checked for this yet (#295). The other lines are per child (`assistedLinks`): "genetic"
   (solid, a genetic parent the child is not drawn under, the egg donor of
   scenario 2), "carrier" (solid, the woman who carried it, when she is not
   a parent it hangs from) and "social" (dashed). A social parent whose

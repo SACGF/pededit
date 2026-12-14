@@ -13,8 +13,8 @@ import { activeChildless } from "./childless";
 import { middleTaken } from "./ended";
 import { consanguinityLabelLimits, consanguinityLabelRoom, consanguinityLabelText, placeConsanguinityLabel, wrapConsanguinityLabel } from "./consanguinityLabel";
 import { highestConsanguinityLabel, type ConsanguinityLabelOffset } from "./consanguinityLabel";
-import type { TextBlock, LinePoint } from "./geometryTypes";
-import { marksDrop, copyNumberBlock, textBlockUnder, TEXT_OFFSET_Y, ANNOTATION_SHIFT, CAPTION_SHIFT } from "./labelBlock";
+import type { TextBlock, LinePoint, Segment } from "./geometryTypes";
+import { marksDrop, copyNumberBlock, textBlockUnder, textLineBoxes, TEXT_OFFSET_Y, ANNOTATION_SHIFT, CAPTION_SHIFT } from "./labelBlock";
 import { drawnPedigree, branchOf } from "./collapse";
 import type { CollapsedBranch } from "./collapse";
 import { twinMembership } from "./twins";
@@ -26,6 +26,8 @@ import { numberFromLayout, showsNumbers } from "./numbering";
 import { symbolSex } from "./gender";
 import { assistedLinks, type AssistedLink } from "./assisted";
 import { assistedEdgeSegment } from "./assistedLines";
+import { sibshipLineGeometry } from "./lineGeometry";
+import { segmentInBox } from "./segmentBox";
 import { hasParents, pairKey } from "./graph";
 
 /**
@@ -452,10 +454,12 @@ function clearLabelsOfBars(nodes: ScenePerson[], sibshipEdges: SceneLine<Sibship
 }
 
 /**
- * Nodes with a line running straight down from the bottom of the symbol,
- * through the labels under it: a parent of a donor pair's only child
- * drawn below them (`converge`), or the source of a line of assisted
- * reproduction that leaves the symbol at the bottom middle.
+ * Nodes whose text a line of descent from parents who are not a couple
+ * (`apart`, `converge`) or a line of assisted reproduction runs through:
+ * their own, when the line leaves the symbol at the bottom middle (whether
+ * or not there is a name, so the canvas's dev-mode id is backed too), or
+ * the name or detail lines of someone the line passes on its way. That text
+ * gets a white backing.
  */
 export function labelsOverLines(
   nodes: ScenePerson[],
@@ -463,21 +467,23 @@ export function labelsOverLines(
   assistedEdges: SceneLine<AssistedLineData>[],
 ): Set<string> {
   const out = new Set<string>();
-  if (assistedEdges.length === 0 && !sibshipEdges.some(e => e.data.converge)) return out;
+  const apart = sibshipEdges.filter(e => e.data.apart);
+  if (assistedEdges.length === 0 && apart.length === 0) return out;
   const byId = new Map(nodes.map(n => [n.id, n]));
-  const below = (from: string, x: number, y: number) => {
-    const n = byId.get(from);
-    if (n && Math.abs(n.position.x - x) < NODE_SIZE / 2 && y > n.position.y + NODE_SIZE) out.add(from);
-  };
-  for (const e of sibshipEdges) {
-    const d = e.data;
-    if (!d?.converge) continue;
-    below(d.leftParentId, d.childXs[0]!, d.childYs[0]!);
-    below(d.rightParentId, d.childXs[0]!, d.childYs[0]!);
+  const nodeAt = (id: string) => byId.get(id) && { position: byId.get(id)!.position, glyph: byId.get(id)!.glyph };
+  const lines: Segment[] = [
+    ...apart.flatMap(e => sibshipLineGeometry(e.data, nodeAt)?.solid ?? []),
+    ...assistedEdges.flatMap(e => { const seg = assistedEdgeSegment(e, nodeAt); return seg ? [seg] : []; }),
+  ];
+  for (const [x1, y1, x2] of lines) {
+    // Straight down from the bottom middle of a symbol.
+    if (Math.abs(x2 - x1) > 1e-6) continue;
+    for (const n of nodes) if (Math.abs(n.position.x - x1) < 1e-6 && Math.abs(n.position.y + NODE_SIZE / 2 - y1) < 1e-6) out.add(n.id);
   }
-  for (const e of assistedEdges) {
-    const seg = assistedEdgeSegment(e, id => byId.get(id) && { position: byId.get(id)!.position, glyph: byId.get(id)!.glyph });
-    if (seg) below(e.source, seg[2], seg[3]);
+  for (const n of nodes) {
+    const { x, y } = n.position;
+    const boxes = textLineBoxes(n.glyph);
+    if (boxes.some(([l, t, r, b]) => lines.some(([x1, y1, x2, y2]) => segmentInBox(x1, y1, x2, y2, x + l, y + t, x + r, y + b)))) out.add(n.id);
   }
   return out;
 }

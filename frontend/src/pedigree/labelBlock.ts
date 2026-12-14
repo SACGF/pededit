@@ -122,6 +122,21 @@ export function textBlockUnder(glyph: PersonGlyph, x: number, y: number): TextBl
   };
 }
 
+/**
+ * Each line of the name and detail text under a symbol, as a box [left, top,
+ * right, bottom] from the symbol's centre: cap height above its baseline to
+ * the descenders below. For a line drawn across the text (`labelsOverLines`
+ * and the U-shape's `crossLinks`), which only the text itself should stop.
+ */
+export function textLineBoxes(glyph: PersonGlyph): [number, number, number, number][] {
+  const at = textUnder(glyph, glyph.figureNameLines);
+  const box = (y: number, w: number): [number, number, number, number] => [-w / 2, y - LABEL_CAP, w / 2, y + DESCENDER_DROP];
+  return [
+    ...glyph.figureNameLines.map((l, k) => box(at.nameY[k]!, textWidth(l, nameCharWidth(glyph.nameWeight)))),
+    ...glyph.detailLines.map((l, k) => box(at.detailY[k]!, textWidth(l))),
+  ];
+}
+
 /** Font size (px) of the copy number beside someone drawn more than once. */
 export const COPY_NUMBER_FONT_SIZE = 10;
 /** The copy number starts this far (px) right of the symbol's top right corner, its baseline as far below the top. */

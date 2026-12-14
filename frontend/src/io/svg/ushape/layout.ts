@@ -4,6 +4,7 @@
  * the public `UShapeLayout` of positions and rotations. No SVG in here, so it
  * could move beside the layout engine.
  */
+import { segmentInBox } from "../../../pedigree/segmentBox";
 import { type Pedigree, type Individual } from "@pedigree-editor/layout-engine";
 import { personGlyph, type PersonGlyph } from "../../../pedigree/personGlyph";
 import { labelMaxWidth, nameCharWidth, LABEL_CHAR_WIDTH, type NameWeight } from "../../../pedigree/labels";
@@ -654,7 +655,7 @@ export function coupleLabels(b: Built, layout: Pick<UShapeLayout, "nodes" | "dup
         const a = (-l.rotation * Math.PI) / 180, cos = Math.cos(a), sin = Math.sin(a);
         const local = (x: number, y: number): [number, number] => [(x - l.x) * cos - (y - l.y) * sin, (x - l.x) * sin + (y - l.y) * cos];
         const box: [number, number, number, number] = [-half - CLABEL_CLEAR_SIDE, Math.min(...l.baselines) - CLABEL_CAP, half + CLABEL_CLEAR_SIDE, Math.max(...l.baselines) + CLABEL_CLEAR_BELOW];
-        return chords.every(([x1, y1, x2, y2]) => !segmentMeetsBox(local(x1, y1), local(x2, y2), box));
+        return chords.every(([x1, y1, x2, y2]) => !segmentInBox(...local(x1, y1), ...local(x2, y2), ...box));
       };
       // Half way, then further and further either side while the label
       // stays clear of both symbols.
@@ -670,18 +671,6 @@ export function coupleLabels(b: Built, layout: Pick<UShapeLayout, "nodes" | "dup
     }
   });
   return placed;
-}
-
-/** Does the segment a-b cross the box [x1, y1, x2, y2]? (Liang-Barsky) */
-export function segmentMeetsBox(a: [number, number], b: [number, number], box: [number, number, number, number]): boolean {
-  let t0 = 0, t1 = 1;
-  const dx = b[0] - a[0], dy = b[1] - a[1];
-  for (const [p, q] of [[-dx, a[0] - box[0]], [dx, box[2] - a[0]], [-dy, a[1] - box[1]], [dy, box[3] - a[1]]] as const) {
-    if (p === 0) { if (q < 0) return false; continue; }
-    const t = q / p;
-    if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
-  }
-  return true;
 }
 
 /** Positions only, no SVG. Origin is the centre of the curve, y grows downward. */

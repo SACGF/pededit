@@ -15,6 +15,9 @@
  *   child-wrong-parents    a sibship line comes from a couple who are not the parents
  *   assisted-not-drawn     a carrier or social parent has no line to the child
  *   line-through-symbol    a sibship or assisted line passes through a symbol it does not end at
+ *   line-through-text      a line from parents who are not a couple, or a line of assisted
+ *                          reproduction, runs through the name or detail lines under a
+ *                          symbol that have no white backing
  *   line-ends-nowhere      a couple line misses its partner's side, or a sibship or
  *                          assisted line ends where no symbol or line is drawn
  *   sibship-bars-overlap   two couples' sibship bars run along the same line, so they read as one sibship
@@ -52,7 +55,8 @@ import { DECEASED_OVERHANG, NODE_SIZE } from "./constants";
 import { chartTitlePlace, DESCENDER_DROP, linesWidth, nameCharWidth, textWidth, titleWidth } from "./labels";
 import { CONSANGUINITY_LABEL_CAP, consanguinityLabelBaseline, consanguinityLabelPlacements, consanguinityLabelTop, consanguinityLabelWidth } from "./consanguinityLabel";
 import { duplicateArcPoints, FINE_ARC_STEPS } from "./duplicateArc";
-import { LABEL_CAP, textBlockUnder, textUnder } from "./labelBlock";
+import { LABEL_CAP, textBlockUnder, textLineBoxes, textUnder } from "./labelBlock";
+import { segmentInBox } from "./segmentBox";
 import { arrowOutline } from "./proband";
 import { arcCollisions } from "./duplicateArc";
 import { pairKey } from "./graph";
@@ -72,6 +76,7 @@ export type LintCode =
   | "child-wrong-parents"
   | "assisted-not-drawn"
   | "line-through-symbol"
+  | "line-through-text"
   | "line-ends-nowhere"
   | "sibship-bars-overlap"
   | "symbols-overlap"
@@ -508,6 +513,19 @@ function lintLines(drawing: SceneDrawing, scene: Scene, label: (id: string) => s
     }
     throughSymbol(s, [...fromSyms, ...toSyms], "line of assisted reproduction");
   }
+  // Text under a symbol, line by line (`textLineBoxes`), unless backed.
+  const texts = scene.people.filter(n => !n.glyph.labelsBacked).flatMap(n =>
+    textLineBoxes(n.glyph).map(([l, t, r, b]) => ({ n, box: [n.position.x + l, n.position.y + t, n.position.x + r, n.position.y + b] as const })));
+  const throughText = (s: Segment, what: string) => {
+    for (const { n, box } of texts) {
+      if (!segmentInBox(...s, ...box)) continue;
+      once(`ltt-${what}-${n.id}`, { code: "line-through-text", message: `a ${what} runs through the text under ${label(n.individual.id)}`, individuals: [n.individual.id] });
+    }
+  };
+  // Lines from parents who are not a couple (gamete donation) only:
+  // `labelsOverLines` backs the text they cross.
+  for (const d of drawing.sibships) if (d.edge.data.apart) for (const s of d.segments) throughText(s, "line from a donor pair");
+  for (const { segment: s } of drawing.assisted) throughText(s, "line of assisted reproduction");
   return out;
 }
 

@@ -370,8 +370,11 @@ in `io/__tests__/` (parser, validator, converter, exporter, roundtrip).
   line of descent leaves the couple line halfway between them. The slot
   between siblings is still measured from the unwrapped text, and the ring
   gap from the lines as drawn. Text that a dashed link between two copies
-  of someone crosses gets a white backing (`crossLinks` in `render.tsx`),
-  as a consanguinity label does. `uShapeLint.ts`'s `text-crossed` checks
+  of someone, or a donor's or carrier's diagonal, crosses gets a white
+  backing (`crossLines` in `render.tsx`; `renderConnectors` collects the
+  diagonals), as a consanguinity label does. Those diagonals leave the
+  symbol where the standard chart's do (`symbolExitPoint`, in track
+  coordinates), at the lower corner on the child's side. `uShapeLint.ts`'s `text-crossed` checks
   each name and detail line (the `data-name-label` and `data-detail-label`
   groups, at the real cap height) against every line drawn.
 - Names in both SVG exporters wrap like the canvas (`pedigree/labels.ts`,

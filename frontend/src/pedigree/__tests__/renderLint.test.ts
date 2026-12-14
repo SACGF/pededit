@@ -3,6 +3,11 @@ import { EXAMPLES } from "../../data/examples";
 import { buildScene, highestAboveSymbols } from "../scene";
 import { lintScene } from "../renderLint";
 import type { Pedigree } from "@pedigree-editor/layout-engine";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { importJson } from "../../io/json";
+import { exportUShapeSvg } from "../../io/svg/uShapeExporter";
+import { lintUShapeSvg } from "../../io/svg/uShapeLint";
 
 /**
  * Examples the canvas currently draws wrong, by label, with the lint codes
@@ -191,5 +196,27 @@ describe("lintScene", () => {
     f.glyph = { ...f.glyph, nameLines: ["Alexander M…"], figureNameLines: ["Alexander Montgomery-Smythe", "the Third"] };
     m.glyph = { ...m.glyph, nameLines: ["Mo"], figureNameLines: ["Mo"] };
     expect(codesOf(flow)).toEqual(["labels-overlap"]);
+  });
+});
+
+describe("lines from a donor or surrogate clear of names (#294)", () => {
+  const twoFathers = () => importJson(readFileSync(join(__dirname, "../../../../test-data/pedigrees/reproduction/two-fathers.json"), "utf8")).pedigree!;
+
+  it("the surrogate's line passes Birch's name on a white backing, and the lint finds it without one", () => {
+    const p = twoFathers();
+    const scene = buildScene(p);
+    expect(scene.people.filter(n => n.glyph.labelsBacked).map(n => n.individual.name)).toEqual(["Birch"]);
+    expect(lintScene(p, scene).filter(f => f.code === "line-through-text")).toEqual([]);
+    for (const n of scene.people) n.glyph.labelsBacked = false;
+    expect(lintScene(p, scene).filter(f => f.code === "line-through-text").map(f => f.individuals)).toEqual([["b"]]);
+  });
+
+  it("in the U-shape, each donor line leaves its symbol clear of the name, and the lint finds a line that does not", () => {
+    const svg = exportUShapeSvg(twoFathers());
+    expect(lintUShapeSvg(svg)).toEqual([]);
+    // A line down from the bottom middle of Ash's symbol, in his own frame.
+    const at = svg.lastIndexOf('<g transform="translate(20 20)"', svg.indexOf(">Ash<"));
+    const crossed = svg.slice(0, at) + `<line x1="20" y1="40" x2="20" y2="70" stroke="black" stroke-width="2"/>` + svg.slice(at);
+    expect(lintUShapeSvg(crossed).map(f => f.code)).toEqual(["text-crossed"]);
   });
 });

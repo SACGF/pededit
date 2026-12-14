@@ -13,7 +13,8 @@ import { activeChildless, CHILDLESS_DROP, CHILDLESS_BAR, CHILDLESS_BAR_GAP, CHIL
 import { CONSANGUINEOUS_GAP, LINE_WIDTH, NODE_SIZE } from "../../../pedigree/constants";
 import { HALF, BAR_CLEARANCE, DUP_LINK_INSET, groupBy, r, escapeXml } from "./constants";
 import { walk, type TNode } from "./tree";
-import { trackPoint, memberU, descentU, type Geom, type UShapeLayout, type Built } from "./layout";
+import { trackPoint, memberU, descentU, glyphOf, type Geom, type UShapeLayout, type Built } from "./layout";
+import { symbolExitPoint } from "../../../pedigree/assistedLines";
 
 /**
  * Where a line of descent meets the child: the top of the symbol box, lowered
@@ -87,14 +88,28 @@ export const ADOPTED_IN_ATTRS = `${LINE_ATTRS} stroke-dasharray="${ADOPTION_DASH
  * across the tracks when the two points are far apart along the U).
  */
 export function diagonalPath(u1: number, o1: number, u2: number, o2: number, g: Geom, attrs = LINE_ATTRS): string {
+  return `<path d="M ${diagonalPoints(u1, o1, u2, o2, g).map(([x, y]) => `${r(x)} ${r(y)}`).join(" L ")}" ${attrs}/>`;
+}
+
+/** The points of `diagonalPath`. */
+export function diagonalPoints(u1: number, o1: number, u2: number, o2: number, g: Geom): [number, number][] {
   const steps = Math.max(1, Math.ceil(Math.abs(u2 - u1) / DIAGONAL_STEP_PX));
-  const pts: string[] = [];
+  const pts: [number, number][] = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const pt = trackPoint(u1 + t * (u2 - u1), o1 + t * (o2 - o1), g);
-    pts.push(`${r(pt.x)} ${r(pt.y)}`);
+    pts.push([pt.x, pt.y]);
   }
-  return `<path d="M ${pts.join(" L ")}" ${attrs}/>`;
+  return pts;
+}
+
+/**
+ * Where a diagonal leaves the symbol of `ind` at `u` on track offset `track`,
+ * on its way to `toU`: `symbolExitPoint` of the standard chart, in track
+ * coordinates, so it clears the text under the symbol in the same way.
+ */
+function exitPoint(ind: Individual | undefined, u: number, track: number, toU: number, pedigree: Pedigree): [number, number] {
+  return symbolExitPoint({ x: u, y: track, sex: ind ? glyphOf(ind, pedigree).shape : undefined }, toU, NODE_SIZE);
 }
 
 /** The point half way along such a diagonal. */
@@ -107,7 +122,13 @@ export const DUP_STROKE_WIDTH = 1;
 export const DUP_DASH = "4 3";
 export const DUP_ATTRS = `fill="none" stroke="black" stroke-width="${DUP_STROKE_WIDTH}" stroke-dasharray="${DUP_DASH}"`;
 
-export function renderConnectors(b: Built, layout: UShapeLayout, pedigree: Pedigree): string[] {
+/**
+ * The lines, then: `diagonals`, when given, collects the plane points of each
+ * diagonal line from a parent who is not a couple's partner (gamete
+ * donation) or a carrier or social parent, so `renderSymbols` can back the
+ * text they cross.
+ */
+export function renderConnectors(b: Built, layout: UShapeLayout, pedigree: Pedigree, diagonals: [number, number][][] = []): string[] {
   const g = b.geom;
   const byId = new Map(pedigree.individuals.map(i => [i.id, i]));
   const partnershipById = new Map(pedigree.partnerships.map(p => [p.id, p]));
@@ -164,7 +185,12 @@ export function renderConnectors(b: Built, layout: UShapeLayout, pedigree: Pedig
       if (donor) {
         const uA = memberU(n, w.a, g);
         const uB = w.kind === "join" ? w.joinNode!.u : memberU(n, w.b!, g);
-        out.push(diagonalPath(uA, track + HALF, uP, bar, g), diagonalPath(uB, track + HALF, uP, bar, g));
+        const ends = [[uA, n.members[w.a]!.id], [uB, w.kind === "join" ? w.joinNode!.blood : n.members[w.b!]!.id]] as const;
+        for (const [u, id] of ends) {
+          const [eu, eo] = exitPoint(byId.get(id), u, track, uP, pedigree);
+          diagonals.push(diagonalPoints(eu, eo, uP, bar, g));
+          out.push(diagonalPath(eu, eo, uP, bar, g));
+        }
       } else {
         out.push(normalSeg(uP, track + (w.kind === "solo" ? HALF : 0), bar, g));
       }
@@ -232,9 +258,10 @@ export function renderConnectors(b: Built, layout: UShapeLayout, pedigree: Pedig
     const from = layout.nodes.get(link.from), child = layout.nodes.get(link.child);
     if (!from || !child || linkDone.has(linkKey(link))) continue;
     const below = child.depth > from.depth;
-    const o1 = from.depth * g.ringGap + (below ? HALF : -HALF);
+    const [u1, o1] = below ? exitPoint(byId.get(link.from), from.u, from.depth * g.ringGap, child.u, pedigree) : [from.u, from.depth * g.ringGap - HALF];
     const o2 = child.depth * g.ringGap + (below ? childDropEndOffset(byId.get(link.child)) : HALF);
-    out.push(diagonalPath(from.u, o1, child.u, o2, g, linkAttrs(link.kind)));
+    diagonals.push(diagonalPoints(u1, o1, child.u, o2, g));
+    out.push(diagonalPath(u1, o1, child.u, o2, g, linkAttrs(link.kind)));
   }
 
   // Somebody drawn twice: a dashed link between the copies. On one track it

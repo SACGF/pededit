@@ -4,6 +4,7 @@
  * lint), and the choice of a route round it when the usual curve passes
  * through a symbol or the text under one.
  */
+import { segmentInBox } from "./segmentBox";
 import type { TextBlock } from "./geometryTypes";
 import { CURVE_STEPS, pathPoints } from "./couplePath";
 
@@ -107,20 +108,6 @@ export interface ArcObstacle { id: string; x: number; y: number; text: TextBlock
 
 /** A drawn line, as [x1, y1, x2, y2]. */
 export type ArcLine = [number, number, number, number];
-
-/** Does the segment from (x1, y1) to (x2, y2) pass inside the box? (Liang-Barsky clip.) */
-function segmentInBox(x1: number, y1: number, x2: number, y2: number, left: number, top: number, right: number, bottom: number): boolean {
-  const dx = x2 - x1, dy = y2 - y1;
-  let t0 = 0, t1 = 1;
-  const clip = (p: number, q: number) => {
-    if (p === 0) return q > 0;
-    const r = q / p;
-    if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
-    else { if (r < t0) return false; if (r < t1) t1 = r; }
-    return true;
-  };
-  return clip(-dx, x1 - left) && clip(dx, right - x1) && clip(-dy, y1 - top) && clip(dy, bottom - y1) && t1 - t0 > 1e-6;
-}
 
 /** Lowest a routed arc runs above the lower row's symbol tops (px), and the step between two heights. */
 const ARC_RUN_MIN = 8, ARC_RUN_STEP = 7;
