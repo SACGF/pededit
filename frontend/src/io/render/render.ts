@@ -4,6 +4,7 @@ import { importJson } from "../json/importer";
 import { readStoredPedigree } from "../json/stored";
 import { decodeShareFragment } from "../share/encode";
 import { exportSvg } from "../svg/svgExporter";
+import { exportUShapeSvg } from "../svg/ushape/render";
 import { escapeXml } from "../svg/ushape/constants";
 import type { KeyPosition } from "../svg/types";
 import { chartTitle } from "../../pedigree/labels";
@@ -14,8 +15,8 @@ import { DEFAULT_PNG_DPI } from "../svg/pngDpi";
 /**
  * What the server's render API does (#38), with no Node or process code, so
  * the tests call it directly. `cli.ts` is the program Django runs. Every
- * figure is `exportSvg` with the options the export dialog passes, so the
- * server draws what the app exports.
+ * figure is `exportSvg`, or `exportUShapeSvg` for the U shape, with the
+ * options the export dialog passes, so the server draws what the app exports.
  */
 
 /** What each mode reads on stdin and writes on stdout. */
@@ -42,6 +43,10 @@ export interface RenderOptions {
   deidentified?: boolean;
   compact?: boolean;
   keyPosition?: KeyPosition;
+  /** Drawn in the U shape (`exportUShapeSvg`), as the export dialog's "Render in U shape". */
+  uShape?: boolean;
+  /** U shape only: false draws the founders' descendants by blood only. Default: true. */
+  uShapePartners?: boolean;
   /** The title for PED input, which has none, and the base name of each pedigree `ped-json` makes. */
   title?: string;
   /** PED only: the family (FID) to draw. Default: the first in the file. */
@@ -97,12 +102,14 @@ export function withCredit(svg: string, credit: string): string {
 
 /** The figure, drawn as the export dialog draws it. A de-identified figure has no title. */
 function figure(pedigree: Pedigree, name: string | null | undefined, options: RenderOptions): RenderOutcome {
-  const drawn = exportSvg(pedigree, {
+  const draw = options.uShape ? exportUShapeSvg : exportSvg;
+  const drawn = draw(pedigree, {
     deidentify: options.deidentify,
     deidentified: options.deidentified,
     compact: options.compact,
     title: options.deidentify || options.deidentified ? undefined : chartTitle(pedigree, name) || undefined,
     ...(options.keyPosition ? { keyPosition: options.keyPosition } : {}),
+    ...(options.uShape ? { uShapePartners: options.uShapePartners ?? true } : {}),
   });
   const svg = options.credit ? withCredit(drawn, options.credit) : drawn;
   return { ok: true, contentType: "image/svg+xml", body: svg };

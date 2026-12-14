@@ -92,17 +92,25 @@ DEFAULT_IMPORT_TITLE = "Imported pedigree"
 TITLE_MAX = Pedigree._meta.get_field("title").max_length
 
 
+# The figure's on/off options, each kept only where it differs from its default.
+FIGURE_FLAG_DEFAULTS = {"deidentify": False, "deidentified": False, "compact": False, "uShape": False, "uShapePartners": True}
+
+
 def _figure_options(request):
-    """The figure's options from the query: deidentify, deidentified, compact, keyPosition."""
+    """The figure's options from the query: the flags above and keyPosition."""
     options = {}
-    for flag in ("deidentify", "deidentified", "compact"):
+    for flag, default in FIGURE_FLAG_DEFAULTS.items():
         value = request.query_params.get(flag)
         if value is None:
             continue
         if value.lower() in ("1", "true", "yes"):
-            options[flag] = True
-        elif value.lower() not in ("0", "false", "no"):
+            on = True
+        elif value.lower() in ("0", "false", "no"):
+            on = False
+        else:
             raise ValidationError({flag: ["Must be true or false."]})
+        if on != default:
+            options[flag] = on
     position = request.query_params.get("keyPosition")
     if position:
         if position not in KEY_POSITIONS:
@@ -200,12 +208,13 @@ def _publish_request(data):
     if fmt not in IMAGE_CONTENT_TYPES:
         raise ValidationError({"format": ["Must be svg or png."]})
     options = {}
-    for flag in ("deidentified", "compact"):
-        value = data.get(flag, False)
+    for flag in ("deidentified", "compact", "uShape", "uShapePartners"):
+        default = FIGURE_FLAG_DEFAULTS[flag]
+        value = data.get(flag, default)
         if not isinstance(value, bool):
             raise ValidationError({flag: ["Must be true or false."]})
-        if value:
-            options[flag] = True
+        if value != default:
+            options[flag] = value
     # A published image is public to anyone with the link: one with names in
     # it needs the user to say the family agreed to that.
     consent = data.get("identifiedConsent", False)

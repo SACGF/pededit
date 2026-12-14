@@ -5,7 +5,7 @@ const texts = svg => [...svg.matchAll(/>([^<>]+)</g)].map(m => m[1].trim()).filt
 
 export default {
   name: "image-link",
-  about: "The export dialog's Image link opens in a new tab and is the figure the dialog downloads, with the credit line; de-identified it is the de-identified figure and the link has no name in it; a PNG is only published, signed in, and a PDF has none; there is none for the U shape",
+  about: "The export dialog's Image link opens in a new tab and is the figure the dialog downloads, with the credit line; de-identified it is the de-identified figure and the link has no name in it; a PNG is only published, signed in, and a PDF has none; in the U shape it is the U-shape figure, with or without the married-in partners",
   async run(t) {
     await t.openFixture("fixture:collapsed");
     const names = (await t.pedigree()).individuals.map(i => i.name).filter(n => n && n.length > 2);
@@ -53,7 +53,17 @@ export default {
 
     await t.click('button[title="Export as SVG, PNG or PDF"]');
     await t.click('[role="dialog"] label:has-text("Render in U shape")');
-    t.match(await t.text('[data-testid="image-link"]'), /Not available for the U shape/, "there is no link for the U shape");
-    await t.click('[role="dialog"] button:has-text("Cancel")');
+    await t.waitFor('[data-testid="image-link-href"][href*="uShape=true"]');
+    ({ href, downloaded } = await linkAndDownload());
+    t.ok(!href.includes("uShapePartners"), "the U shape's link leaves the partners at their default");
+    got = await fetchSvg(href);
+    t.equal(texts(got.svg), [...texts(downloaded), `Hosted on ${new URL(href).hostname}`], "in the U shape, the link draws the U-shape figure");
+
+    await t.click('button[title="Export as SVG, PNG or PDF"]');
+    await t.click('[role="dialog"] label:has-text("Include married-in partners")');
+    await t.waitFor('[data-testid="image-link-href"][href*="uShapePartners=false"]');
+    ({ href, downloaded } = await linkAndDownload());
+    got = await fetchSvg(href);
+    t.equal(texts(got.svg), [...texts(downloaded), `Hosted on ${new URL(href).hostname}`], "and without the married-in partners, the figure without them");
   },
 };

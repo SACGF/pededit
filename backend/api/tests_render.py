@@ -169,6 +169,8 @@ class RenderEndpointTests(FakeRendererCase):
         self.assertEqual(self.client.get("/api/pedigrees/render-svg/").status_code, 400)
         self.assertEqual(self.client.get("/api/pedigrees/render-svg/?data=abc&deidentify=maybe").status_code, 400)
         self.assertEqual(self.client.get("/api/pedigrees/render-svg/?data=abc&deidentified=maybe").status_code, 400)
+        self.assertEqual(self.client.get("/api/pedigrees/render-svg/?data=abc&uShape=maybe").status_code, 400)
+        self.assertEqual(self.client.get("/api/pedigrees/render-svg/?data=abc&uShapePartners=maybe").status_code, 400)
 
     def test_refused_input_is_400_with_the_reasons(self):
         self.behave("refuse")
@@ -295,6 +297,15 @@ class PublishedImageTests(FakeRendererCase):
         self.assertEqual(self.client.delete(f"/api/pedigrees/{pid}/image/").status_code, 204)
         self.assertEqual(self.client.get(url.replace(".svg", ".png")).status_code, 404)
 
+    def test_the_u_shape_options_are_kept_where_they_differ_from_the_defaults(self):
+        pid = self.stored(self.owner)
+        self.client.force_authenticate(self.owner)
+        resp = self.publish(pid, uShape=True, uShapePartners=False, compact=False)
+        self.assertEqual(resp.status_code, 201, resp.content)
+        self.assertEqual(resp.json()["options"], {"uShape": True, "uShapePartners": False})
+        resp = self.publish(pid, uShape=True, uShapePartners=True)
+        self.assertEqual(resp.json()["options"], {"uShape": True})
+
     def test_names_need_de_identification_or_consent(self):
         pid = self.stored(self.owner)
         self.client.force_authenticate(self.owner)
@@ -308,7 +319,7 @@ class PublishedImageTests(FakeRendererCase):
     def test_bad_requests(self):
         pid = self.stored(self.owner)
         self.client.force_authenticate(self.owner)
-        for fields in ({"format": "pdf"}, {"format": "png", "dpi": 72}, {"compact": "yes"}, {"keyPosition": "middle"}, {"pedigree": "x"}, {"identifiedConsent": "yes"}):
+        for fields in ({"format": "pdf"}, {"format": "png", "dpi": 72}, {"compact": "yes"}, {"uShape": "yes"}, {"uShapePartners": 0}, {"keyPosition": "middle"}, {"pedigree": "x"}, {"identifiedConsent": "yes"}):
             self.assertEqual(self.publish(pid, **fields).status_code, 400, fields)
         self.behave("refuse")
         self.assertEqual(self.publish(pid).status_code, 400)
@@ -461,6 +472,29 @@ class RealRendererTests(APITestCase):
         self.assertNotIn("Smith family", resp.content.decode())
         self.assertNotIn(NAME, resp.content.decode())
         self.assertIn("I-1", resp.content.decode())
+
+    def test_the_u_shape_is_drawn_with_or_without_the_married_in_partners(self):
+        married_in = "Ignatius Married-In"
+        data = {
+            **DATA,
+            "individuals": [
+                *DATA["individuals"],
+                {"id": "i4", "sex": "male", "affected": False, "sibOrder": 0, "name": married_in},
+                {"id": "i5", "sex": "male", "affected": False, "sibOrder": 0, "name": "Grandchild"},
+            ],
+            "partnerships": [*DATA["partnerships"], {"id": "p2", "individual1": "i4", "individual2": "i3"}],
+            "parentOf": {**DATA["parentOf"], "p2": ["i5"]},
+        }
+        envelope = {"format": "pededit-pedigree", "version": 1, "title": "Smith family", "pedigree": data}
+        figures = {}
+        for query in ("", "?uShape=true", "?uShape=true&uShapePartners=false"):
+            resp = self.client.post("/api/pedigrees/render-svg/" + query, envelope, format="json")
+            self.assertEqual(resp.status_code, 200, resp.content)
+            figures[query] = resp.content.decode()
+        self.assertNotEqual(figures["?uShape=true"], figures[""])
+        self.assertIn(married_in, figures["?uShape=true"])
+        self.assertIn("Grandchild", figures["?uShape=true&uShapePartners=false"])
+        self.assertNotIn(married_in, figures["?uShape=true&uShapePartners=false"])
 
     def test_the_documented_data_example_is_drawn(self):
         resp = self.client.get("/api/pedigrees/render-svg/?data=" + _doc_data())

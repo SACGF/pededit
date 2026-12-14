@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 export default {
   name: "published-image",
   asAgent: true,
-  about: "Signed in, on a pedigree of your own Publish waits for de-identification or the family's consent; the export dialog's Publish image puts a de-identified PNG at a short link anyone can open and search engines do not list; Publish as SVG redraws it as SVG at the same link, the dialog shows it again when reopened, and Unpublish takes the link away",
+  about: "Signed in, on a pedigree of your own Publish waits for de-identification or the family's consent; the export dialog's Publish image puts a de-identified PNG at a short link anyone can open and search engines do not list; Publish as SVG redraws it as SVG at the same link, the dialog shows it again when reopened, and Unpublish takes the link away; in the U shape it publishes a PNG of the U-shape figure",
   async run(t) {
     await t.open("/");
     const token = await t.eval(() => localStorage.getItem("access_token"));
@@ -69,6 +69,17 @@ export default {
       await t.click('[role="dialog"] button:has-text("Unpublish")');
       await t.waitFor('[data-testid="image-publish"]');
       t.equal((await t.page.request.get(svgUrl)).status(), 404, "Unpublish takes the link away");
+
+      await t.click('[role="dialog"] input[value="png"]');
+      await t.click('[role="dialog"] label:has-text("Render in U shape")');
+      await t.click('[data-testid="image-publish"]');
+      await t.waitFor('[data-testid="image-published"]');
+      const info = await (await api(`/api/pedigrees/${created.id}/image/`)).json();
+      t.equal([info.format, info.options.uShape], ["png", true], "in the U shape, Publish PNG publishes the U-shape figure");
+      const uPng = await t.page.request.get(info.url);
+      t.equal([uPng.status(), uPng.headers()["content-type"]], [200, "image/png"], "which anyone can open");
+      await t.click('[role="dialog"] button:has-text("Unpublish")');
+      await t.waitFor('[data-testid="image-publish"]');
       await t.click('[role="dialog"] button:has-text("Cancel")');
     } finally {
       await api(`/api/pedigrees/${created.id}/`, { method: "DELETE" });

@@ -122,17 +122,22 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
   // The image link (#38, #280): the figure the server draws, from a link or
   // as a published image. De-identified, it carries the de-identified
   // pedigree, so no name, date or imported ID reaches it, and the choices
-  // above carry over as they are. The server has no U shape, and a figure
-  // of part of the chart would lose its group symbols on the way.
+  // above carry over as they are. A figure of part of the chart would lose
+  // its group symbols on the way.
   const figureRequest = useMemo((): FigureRequest | null => {
-    if (!open || useU || useSubset) return null;
+    if (!open || useSubset) return null;
     const options = { ageBuckets: deident && ageBuckets, deidentifyKeep: keep, deidentifyKeepClinical: keepClinical };
     return {
       pedigree: deident ? deidentifyWhole(pedigree, options) : pedigree,
       title: deident ? "" : title,
-      options: { deidentified: deident, compact, ...(keyPick ? { keyPosition: keyPick } : {}) },
+      options: {
+        deidentified: deident,
+        ...(keyPick ? { keyPosition: keyPick } : {}),
+        // The U shape has no compact layout, so its checkbox is hidden then.
+        ...(useU ? { uShape: true, uShapePartners: uPartners } : { compact }),
+      },
     };
-  }, [open, useU, useSubset, pedigree, deident, ageBuckets, keep, keepClinical, title, compact, keyPick]);
+  }, [open, useU, uPartners, useSubset, pedigree, deident, ageBuckets, keep, keepClinical, title, compact, keyPick]);
 
   // Where the key is: the position picked, or the best one, read from the figure.
   const shownPosition = svgString ? keyPositionOf(svgString) : undefined;
@@ -395,7 +400,7 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
         {open && (
           <ImageLinkSection
             request={figureRequest}
-            unavailable={useU ? "Not available for the U shape." : useSubset ? "Not available for part of the chart." : null}
+            unavailable={useSubset ? "Not available for part of the chart." : null}
             format={format}
             pngDpi={pngDpi}
             deidentified={deident}

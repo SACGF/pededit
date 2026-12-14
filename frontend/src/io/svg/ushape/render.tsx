@@ -113,7 +113,7 @@ export function exportUShapeSvg(pedigree: Pedigree, options: SvgExportOptions = 
 export function renderUShape(pedigree: Pedigree, options: SvgExportOptions = {}): { svg: string; layout: UShapeLayout | null } {
   const working = options.deidentify ? deidentify(pedigree, options) : drawnPedigree(pedigree);
   // De-identified, the names are pedigree numbers, written in regular weight.
-  const b = build(working, { partners: options.uShapePartners, nameWeight: options.deidentify ? "regular" : "bold" });
+  const b = build(working, { partners: options.uShapePartners, nameWeight: options.deidentify || options.deidentified ? "regular" : "bold" });
   if (!b) {
     return { layout: null, svg: EMPTY_FIGURE_SVG };
   }

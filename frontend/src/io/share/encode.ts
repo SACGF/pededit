@@ -53,6 +53,10 @@ export interface ImageLinkOptions {
   deidentified?: boolean;
   compact?: boolean;
   keyPosition?: string;
+  /** The U shape, as `RenderOptions.uShape` (`io/render/render.ts`). */
+  uShape?: boolean;
+  /** U shape only: false leaves out the married-in partners. Default: true. */
+  uShapePartners?: boolean;
 }
 
 /** The render API's path for a link's data: the figure as an image (#38). */
@@ -69,6 +73,8 @@ export async function imageLink(origin: string, pedigree: Pedigree, title: strin
   if (options.deidentified) query.push("deidentified=true");
   if (options.compact) query.push("compact=true");
   if (options.keyPosition) query.push(`keyPosition=${options.keyPosition}`);
+  if (options.uShape) query.push("uShape=true");
+  if (options.uShape && options.uShapePartners === false) query.push("uShapePartners=false");
   return `${origin}${IMAGE_PATH}?${query.join("&")}`;
 }
 

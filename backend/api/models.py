@@ -98,7 +98,7 @@ class PublishedImage(models.Model):
     content = models.BinaryField()
     # The PNG's resolution as drawn, which a figure too large at the chosen one lowers.
     dpi = models.PositiveIntegerField(null=True, blank=True, default=None)
-    # The figure options it was drawn with: deidentified, compact, keyPosition.
+    # The figure options it was drawn with: deidentified, compact, keyPosition, uShape, uShapePartners.
     options = models.JSONField(default=dict, blank=True)
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)

@@ -8,6 +8,7 @@ import { EXAMPLES } from "../../../data/examples";
 import { FEATURE_FIXTURES } from "../../../fixtures/features";
 import { chartTitle } from "../../../pedigree/labels";
 import { exportSvg } from "../../svg/svgExporter";
+import { exportUShapeSvg } from "../../svg/ushape/render";
 import { exportPed, importPed } from "../../ped";
 import { encodeShareFragment } from "../../share/encode";
 import { JSON_FORMAT, JSON_VERSION } from "../../json/types";
@@ -16,6 +17,7 @@ import { readPngDpi } from "../../svg/pngDpi";
 import { deidentifyWhole } from "../../svg/deidentify";
 import { imageLink, decodeShareFragment } from "../../share/encode";
 import type { SvgExportOptions } from "../../svg/types";
+import { EMPTY_FIGURE_SVG } from "../../svg/keyPlacement";
 
 /*
  * The render API's program (#38) is built here, as `npm -w frontend run
@@ -84,7 +86,7 @@ describe("the render program (#38)", () => {
     expect(fromFile.stdout).toBe(appSvg(p, "Filed family", { compact: true }));
   });
 
-  it("draws the export dialog's image link as its preview, de-identified choices included", async () => {
+  it("draws the export dialog's image link as its preview, de-identified choices and the U shape included", async () => {
     const keepAll: SvgExportOptions = {
       deidentify: true, ageBuckets: true,
       deidentifyKeep: { evaluationDetail: true, evaluationMarks: true, onset: true, consanguinityLabels: true, textTags: true, karyotypes: true, childlessReason: true, notes: true },
@@ -92,22 +94,31 @@ describe("the render program (#38)", () => {
     const pedigrees = [...FEATURE_FIXTURES.map(f => f.data), example("three-generations").data];
     const cases: Array<{ p: Pedigree; options: SvgExportOptions }> = pedigrees.flatMap(p => [
       { p, options: { deidentify: true } }, { p, options: keepAll }, { p, options: { compact: true, keyPosition: "top-left" } },
+      { p, options: { uShape: true, keyPosition: "bottom" } }, { p, options: { ...keepAll, uShape: true, uShapePartners: false } },
     ]);
     const outs = await Promise.all(cases.map(async ({ p, options }) => {
       const carried = options.deidentify ? deidentifyWhole(p, options) : p;
       const link = await imageLink("https://x", carried, options.deidentify ? "" : "Linked", {
         deidentified: options.deidentify, compact: options.compact, keyPosition: options.keyPosition,
+        uShape: options.uShape, uShapePartners: options.uShapePartners,
       });
       const query = new URL(link).searchParams;
-      const flags = { deidentified: query.has("deidentified"), compact: query.has("compact"), ...(query.get("keyPosition") ? { keyPosition: query.get("keyPosition") } : {}) };
+      const flags = {
+        deidentified: query.has("deidentified"), compact: query.has("compact"), uShape: query.has("uShape"),
+        ...(query.get("uShapePartners") === "false" ? { uShapePartners: false } : {}),
+        ...(query.get("keyPosition") ? { keyPosition: query.get("keyPosition") } : {}),
+      };
       return run("data-svg", query.get("data")!, flags);
     }));
     outs.forEach((out, i) => {
       const { p, options } = cases[i]!;
       expect(out.code, out.stderr).toBe(0);
-      const preview = exportSvg(structuredClone(p), { ...options, title: options.deidentify ? undefined : chartTitle(p, "Linked") || undefined });
+      const draw = options.uShape ? exportUShapeSvg : exportSvg;
+      const preview = draw(structuredClone(p), { ...options, title: options.deidentify ? undefined : chartTitle(p, "Linked") || undefined });
       expect(out.stdout, `case ${i}`).toBe(preview);
     });
+    // The U-shape cases draw a U, not only the empty figure of a pedigree with nobody to descend from.
+    expect(outs.filter((out, i) => cases[i]!.options.uShape && out.stdout !== EMPTY_FIGURE_SVG).length).toBeGreaterThan(4);
   });
 
   it("puts no name or date in a de-identified image link", async () => {
