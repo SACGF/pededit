@@ -8,7 +8,9 @@ import { deidentify } from "../deidentify";
 import { drawnPedigree } from "../../../pedigree/collapse";
 import { exportKeyMarkup } from "../../../pedigree/exportKey";
 import { DEFAULT_PADDING, type SvgExportOptions } from "../types";
-import { titleWidth } from "../../../pedigree/labels";
+import { nameCharWidth, textWidth, titleWidth } from "../../../pedigree/labels";
+import { textUnder } from "../../../pedigree/labelBlock";
+import type { PersonGlyph } from "../../../pedigree/personGlyph";
 import { CONSANGUINITY_LABEL_FONT_SIZE } from "../../../pedigree/consanguinityLabel";
 import { PersonMarks } from "../../../pedigree/chart/PersonSymbol";
 import { TextUnderSymbol, ProbandMarkerDef } from "../../../pedigree/chart/symbols";
@@ -26,6 +28,8 @@ import { EMPTY_FIGURE_SVG, withKey } from "../keyPlacement";
 const BACKING_CAP = 8;
 const BACKING_DESCENT = 2.5;
 const BACKING_SIDE_PAD = 1;
+/** How near (px) a dashed link may pass a line of a person's text before the text gets a white backing. */
+const LINK_TEXT_PAD = 1;
 /** Past the last line of a label that the figure's bounds allow for it. */
 const LABEL_REACH_MARGIN = 6;
 // The chart title: the height added to the figure for it, and its baseline
@@ -55,9 +59,12 @@ export function renderCoupleLabels(labels: UShapeCoupleLabel[]): string[] {
  * marks laid over the chart. The title and the key stand upright too, since
  * they are not on the track. For anyone with a sibship hanging from the
  * symbol itself (by partners who are not drawn), the line runs down through
- * the text, so it gets a white backing.
+ * the text, so it gets a white backing; so does text that a dashed link
+ * between two copies of someone crosses on its way across the figure
+ * (`crossLinks`), as a consanguinity label does.
  */
-export function renderSymbols(pedigree: Pedigree, b: Built, personIds = false): string[] {
+export function renderSymbols(pedigree: Pedigree, b: Built, layout: UShapeLayout, personIds = false): string[] {
+  const links = crossLinks(layout);
   const byId = new Map(pedigree.individuals.map(i => [i.id, i]));
   const out: string[] = [];
   let seq = 0;
@@ -69,8 +76,8 @@ export function renderSymbols(pedigree: Pedigree, b: Built, personIds = false): 
       const pos = nodeAt(n, i, b.geom);
       const clipId = `symbol-clip-${seq++}`;
       // What is drawn for the person, as the standard figure and the canvas have it.
-      const glyph = glyphOf(ind, pedigree, b.nameWeight);
-      const backed = solo && m.id === n.blood;
+      const glyph = glyphOf(ind, pedigree, b.nameWeight, n.members.length > 1);
+      const backed = (solo && m.id === n.blood) || links.some(l => crossesText(l, pos, glyph));
       const id = personIds ? ` ${m.dup ? "data-dup-of" : "data-id"}="${escapeXml(m.id)}"` : "";
       out.push(
         `<g${id} transform="translate(${r(pos.x)} ${r(pos.y)}) rotate(${r(pos.rotation)})">` +
@@ -88,6 +95,42 @@ export function renderSymbols(pedigree: Pedigree, b: Built, personIds = false): 
     });
   });
   return out;
+}
+
+type Seg = [number, number, number, number];
+
+/** The straight dashed links between two copies of someone on different tracks (`renderConnectors`). */
+function crossLinks(layout: UShapeLayout): Seg[] {
+  return layout.duplicates.flatMap(dup => {
+    const orig = layout.nodes.get(dup.id);
+    return orig && orig.depth !== dup.depth ? [[dup.x, dup.y, orig.x, orig.y] as Seg] : [];
+  });
+}
+
+/** Does the segment run through a line of the text beside the person at `pos` (with its turn)? */
+function crossesText([x1, y1, x2, y2]: Seg, pos: { x: number; y: number; rotation: number }, glyph: PersonGlyph): boolean {
+  // Into the person's own frame: their centre at the origin, the text below.
+  const t = -pos.rotation * Math.PI / 180, cos = Math.cos(t), sin = Math.sin(t);
+  const local = (x: number, y: number): [number, number] => [(x - pos.x) * cos - (y - pos.y) * sin, (x - pos.x) * sin + (y - pos.y) * cos];
+  const [ax, ay] = local(x1, y1), [bx, by] = local(x2, y2);
+  const at = textUnder(glyph, glyph.figureNameLines);
+  const lines = [
+    ...glyph.figureNameLines.map((l, k) => ({ y: at.nameY[k]!, w: textWidth(l, nameCharWidth(glyph.nameWeight)) })),
+    ...glyph.detailLines.map((l, k) => ({ y: at.detailY[k]!, w: textWidth(l) })),
+  ];
+  return lines.some(({ y, w }) => segmentMeetsBox(ax, ay, bx, by, -w / 2 - LINK_TEXT_PAD, y - BACKING_CAP - LINK_TEXT_PAD, w / 2 + LINK_TEXT_PAD, y + BACKING_DESCENT + LINK_TEXT_PAD));
+}
+
+/** Segment against an axis-aligned box (Liang-Barsky clipping). */
+function segmentMeetsBox(ax: number, ay: number, bx: number, by: number, x1: number, y1: number, x2: number, y2: number): boolean {
+  let t0 = 0, t1 = 1;
+  const dx = bx - ax, dy = by - ay;
+  for (const [p, q] of [[-dx, ax - x1], [dx, x2 - ax], [-dy, ay - y1], [dy, y2 - ay]] as const) {
+    if (p === 0) { if (q < 0) return false; continue; }
+    const r = q / p;
+    if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; }
+  }
+  return true;
 }
 
 export function renderDebugTracks(b: Built, layout: UShapeLayout): string[] {
@@ -148,7 +191,7 @@ export function renderUShape(pedigree: Pedigree, options: SvgExportOptions = {})
   out.push(`<g transform="translate(${r(margin - minX + shiftX)} ${r(margin - minY + titleH)})">`);
   if (options.debugSpine) out.push(...renderDebugTracks(b, layout));
   out.push(...renderConnectors(b, layout, working));
-  out.push(...renderSymbols(working, b, options.personIds));
+  out.push(...renderSymbols(working, b, layout, options.personIds));
   out.push(`<g class="consanguinity-labels">`, ...renderCoupleLabels(layout.coupleLabels), `</g>`);
   out.push(`</g>`);
   return { svg: withKey(out, title, { width, height }, `<defs>${svgMarkup(<ProbandMarkerDef />)}</defs>`, legend, padding, options.keyPosition).svg, layout };

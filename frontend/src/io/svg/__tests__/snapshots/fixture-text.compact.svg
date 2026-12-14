@@ -183,13 +183,13 @@
       <g transform="translate(252 -20)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Bartholomew Featherstonehaugh-Wetherby</title>Bartholome</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">w…</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Bartholomew Featherstonehaugh-Wetherby</title>Bartholome</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">w…</text>
           </g>
           <g data-detail-label="true" pointer-events="none">
-            <rect fill="white" height="26" width="38.8" x="-19.4" y="48"/>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">d. 78y</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="71">I-1</text>
+            <rect fill="white" height="26" width="38.8" x="-19.4" y="51"/>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="61">d. 78y</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="74">I-1</text>
           </g>
         </g>
       </g>
@@ -209,13 +209,13 @@
       <g transform="translate(48 64)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Rupert</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Rupert</text>
           </g>
           <g data-detail-label="true" pointer-events="none">
-            <rect fill="white" height="39" width="56.2" x="-28.1" y="35"/>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">d. 60s</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">onset 40s</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="71">II-1</text>
+            <rect fill="white" height="39" width="56.2" x="-28.1" y="36"/>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="46">d. 60s</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="59">onset 40s</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="72">II-1</text>
           </g>
         </g>
       </g>

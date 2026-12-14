@@ -14,6 +14,7 @@ export const MIN_SLOT = 58;            // min centre-to-centre spacing between s
 export const MAX_SLOT = 130;           // long names stop widening the layout here
 export const FAMILY_GAP = 16;          // extra spacing between cousins (different parents)
 export const COUPLE_GAP = 80;          // couple centre-to-centre spacing
+export const DESCENT_CLEARANCE = 4;    // a partner's text stops this far short of the line of descent halfway between them
 export const BAR_CLEARANCE = 12;       // gap between a sibship bar and the child symbols
 export const DUP_LINK_INSET = 6;       // "same person" link runs this far inside the symbols
 export const DUP_LINK_CLEARANCE = 1.5; // a lifted consanguinity label stays this far from that link

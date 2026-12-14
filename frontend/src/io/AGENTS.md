@@ -364,6 +364,16 @@ in `io/__tests__/` (parser, validator, converter, exporter, roundtrip).
   with its group transforms and tests every line, arc, shape and text
   against each label box in the label's rotated frame; it relies on the
   `consanguinity-labels` group with one `<g transform>` per label.
+- U-shape text beside a person (#293): someone drawn beside a partner has
+  their text wrapped at the couple's spacing less 4px a side (`glyphOf`
+  with `inCouple`), as the standard figure wraps at its slot, because the
+  line of descent leaves the couple line halfway between them. The slot
+  between siblings is still measured from the unwrapped text, and the ring
+  gap from the lines as drawn. Text that a dashed link between two copies
+  of someone crosses gets a white backing (`crossLinks` in `render.tsx`),
+  as a consanguinity label does. `uShapeLint.ts`'s `text-crossed` checks
+  each name and detail line (the `data-name-label` and `data-detail-label`
+  groups, at the real cap height) against every line drawn.
 - Names in both SVG exporters wrap like the canvas (`pedigree/labels.ts`,
   #68); `computeBounds` allows for the most lines any name takes. They wrap
   even when the pedigree's `canvasSettings.nameLabels` is "truncate": that

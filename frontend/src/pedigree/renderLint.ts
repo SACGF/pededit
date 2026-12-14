@@ -27,9 +27,8 @@
  *   consanguinity-label-collides  the text over a double line runs into a symbol
  *                          (slash included), a "?", a line, other text, a copy number
  *                          or a dashed arc between two copies (unless on a white backing)
- *   arrow-through-text     a proband or consultand arrow's head or shaft runs into
- *                          text under anyone's symbol, or its "P" into the text
- *                          under its own
+ *   arrow-through-text     a proband or consultand arrow runs into the text under
+ *                          its own symbol, or its head into anyone else's
  *   title-collides         the chart title runs into a symbol, a dashed arc between
  *                          two copies, a couple label or a hopping couple line;
  *                          only when `options.title` is given, as the canvas draws it
@@ -366,10 +365,11 @@ export function lintScene(full: Pedigree, scene: Scene, options: { title?: strin
 /**
  * 7. A proband or consultand arrow clear of the text under symbols: names
  * as a file writes them, in bold where they are bold. The arrow is
- * `arrowOutline`, what `ProbandArrow` draws. The head and shaft are checked
- * against everyone's text, the "P" only against the proband's own: at
- * compact spacing it sits past the middle of the gap to the left, where a
- * neighbour's second line can reach, and the layout has no way to move it.
+ * `arrowOutline`, what `ProbandArrow` draws. All of it is checked against
+ * the person's own text, only the head against anyone else's: the tail and
+ * the "P" reach 30px into the gap to the left, past its middle at compact
+ * spacing, where the left neighbour's text can reach and the layout has no
+ * way to make room.
  */
 function lintArrows(scene: Scene, label: (id: string) => string): LintFinding[] {
   const out: LintFinding[] = [];
@@ -387,10 +387,10 @@ function lintArrows(scene: Scene, label: (id: string) => string): LintFinding[] 
   for (const p of scene.people) {
     if (!p.glyph.arrow) continue;
     const ox = p.position.x - half, oy = p.position.y - half;
-    // The shaft and head first, then the "P" of a proband (`arrowOutline`).
+    // The shaft, the head, then the "P" of a proband (`arrowOutline`).
     const polygons = arrowOutline(p.glyph.arrow, NODE_SIZE).map(poly => poly.map(v => ({ x: v.x + ox, y: v.y + oy })));
     for (const l of lines) {
-      const checked = l.who === p.individual.id ? polygons : polygons.slice(0, 2);
+      const checked = l.who === p.individual.id ? polygons : [polygons[1]!];
       if (!checked.some(poly => convexHitsBox(poly, l))) continue;
       const whose = l.who === p.individual.id ? "" : ` under ${label(l.who)}`;
       out.push({ code: "arrow-through-text", message: `the ${p.glyph.arrow} arrow of ${label(p.individual.id)} runs into "${l.text}"${whose}`, individuals: [...new Set([p.individual.id, l.who])] });

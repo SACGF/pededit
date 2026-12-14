@@ -194,8 +194,13 @@ between the partners instead, which is otherwise empty on the inward side.
   themselves. The label slides along the line to clear it; where no place
   is clear it is drawn on a white backing and the link passes behind it.
 
+A partner's text wraps at the couple's spacing, short of the line of
+descent between them, and text that a dashed link between copies crosses
+is drawn on a white backing (#293).
+
 `uShapeLint.ts` checks every label against everything drawn, in the label's
-rotated frame (`lint.mjs --u-shape`, `uShapeLint.test.ts` over every
+rotated frame, and every line of text beside a person against every line
+drawn (`text-crossed`) (`lint.mjs --u-shape`, `uShapeLint.test.ts` over every
 example, `test-data/ped/consanguineous` and random matings with long
 labels).
 
@@ -211,7 +216,8 @@ omitted (and counted as omitted) rather than drawn under the wrong couple.
 
 `node frontend/scripts/browser/lint.mjs --all-examples --u-shape` (and
 `--all-fixtures`, `--all-test-data`) lints each U-shape export: its labels
-against every line, symbol and text (`src/io/svg/uShapeLint.ts`).
+against every line, symbol and text, and each person's text against every
+line (`src/io/svg/uShapeLint.ts`).
 `svgSnapshots.test.ts` compares the U-shape of every example and feature
 fixture with a committed file, so a change in how one is drawn shows.
 

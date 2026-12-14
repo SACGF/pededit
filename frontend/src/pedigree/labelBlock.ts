@@ -5,6 +5,7 @@ import { CAPTION_ROW_HEIGHT, captionBaselineY } from "./lifeStatus";
 import type { TextBlock } from "./geometryTypes";
 import type { PersonGlyph } from "./personGlyph";
 import { arrowOutline, lowestInStrip } from "./proband";
+import { deceasedSlashOutline } from "./deceased";
 
 /**
  * Where the text under a symbol goes: one geometry for the canvas
@@ -21,8 +22,8 @@ export const ANNOTATION_SHIFT = ANNOTATION_ROW_HEIGHT + 8;
 export const CAPTION_SHIFT = CAPTION_ROW_HEIGHT + 3;
 /** Cap height (px) taken for the text under a symbol and a copy number, for the top of their boxes. */
 export const LABEL_CAP = 8;
-/** Clear space (px) kept between a proband or consultand arrow and the text under the symbol. */
-export const ARROW_TEXT_GAP = 2;
+/** Clear space (px) kept between the text under a symbol and an arrow or slash end reaching below it. */
+const MARK_TEXT_GAP = 2;
 /** Width (px) a white backing, and the hit box of a cut name, adds to its text, both sides together. */
 export const BACKING_PAD = 4;
 
@@ -50,12 +51,12 @@ export interface TextUnder {
  * the glyph's `nameLines` on the canvas, `figureNameLines` in a file.
  */
 export function textUnder(
-  glyph: Pick<PersonGlyph, "arrow" | "caption" | "annotations" | "nameWeight" | "detailLines" | "detailsBacked" | "labelsBacked">,
+  glyph: Pick<PersonGlyph, "arrow" | "deceased" | "caption" | "annotations" | "nameWeight" | "detailLines" | "detailsBacked" | "labelsBacked">,
   nameLines: string[],
 ): TextUnder {
   const details = glyph.detailLines;
   const usual = TEXT_OFFSET_Y + (glyph.caption ? CAPTION_SHIFT : 0) + (glyph.annotations.length > 0 ? ANNOTATION_SHIFT : 0);
-  const first = usual + arrowDrop(glyph, nameLines, usual);
+  const first = usual + marksDrop(glyph, nameLines, usual);
   const backing = (lines: string[], baseline: number, charWidth?: number): TextBacking => {
     const width = linesWidth(lines, charWidth) + BACKING_PAD;
     return { x: -width / 2, y: baseline - LABEL_FONT_SIZE, width, height: lines.length * LABEL_LINE_HEIGHT };
@@ -72,17 +73,21 @@ export function textUnder(
 }
 
 /**
- * How far the text under a proband or consultand drops from its usual place
- * (first baseline `usual` below the symbol's centre) so that no line of it
- * comes within ARROW_TEXT_GAP of the arrow: its head, its shaft, or the "P"
- * at its tail (`arrowOutline`). Nothing for a name no wider than the symbol;
- * more the further a line reaches left under the arrow.
+ * How far the text under a symbol drops from its usual place (first
+ * baseline `usual` below the symbol's centre) so that no line of it comes
+ * within MARK_TEXT_GAP of what reaches below the symbol: a proband or
+ * consultand arrow (its head, its shaft, the "P" at its tail:
+ * `arrowOutline`) and the lower end of the deceased slash. Nothing for text
+ * no wider than the symbol; more the further a line reaches under them.
  */
-export function arrowDrop(
-  glyph: Pick<PersonGlyph, "arrow" | "nameWeight" | "detailLines">, nameLines: string[], usual: number,
+export function marksDrop(
+  glyph: Pick<PersonGlyph, "arrow" | "deceased" | "nameWeight" | "detailLines">, nameLines: string[], usual: number,
 ): number {
-  if (!glyph.arrow) return 0;
-  const outline = arrowOutline(glyph.arrow, NODE_SIZE);
+  const outline = [
+    ...(glyph.arrow ? arrowOutline(glyph.arrow, NODE_SIZE) : []),
+    ...(glyph.deceased ? [deceasedSlashOutline(NODE_SIZE)] : []),
+  ];
+  if (outline.length === 0) return 0;
   const lines = [
     ...nameLines.map(l => textWidth(l, nameCharWidth(glyph.nameWeight))),
     ...glyph.detailLines.map(l => textWidth(l)),
@@ -91,10 +96,10 @@ export function arrowDrop(
   lines.forEach((width, k) => {
     // In the symbol box's coordinates, where the outline is.
     const centre = NODE_SIZE / 2;
-    const lowest = lowestInStrip(outline, centre - width / 2 - ARROW_TEXT_GAP, centre + width / 2 + ARROW_TEXT_GAP);
+    const lowest = lowestInStrip(outline, centre - width / 2 - MARK_TEXT_GAP, centre + width / 2 + MARK_TEXT_GAP);
     if (lowest === null) return;
     const top = centre + usual + k * LABEL_LINE_HEIGHT - LABEL_CAP;
-    drop = Math.max(drop, Math.ceil(lowest + ARROW_TEXT_GAP - top));
+    drop = Math.max(drop, Math.ceil(lowest + MARK_TEXT_GAP - top));
   });
   return drop;
 }

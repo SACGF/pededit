@@ -1,10 +1,10 @@
-<svg height="718" viewBox="0 0 1273 718" width="1273" xmlns="http://www.w3.org/2000/svg">
+<svg height="721" viewBox="0 0 1273 721" width="1273" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="proband-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
       <path d="M 0 0 L 6 3 L 0 6 Z" fill="black"/>
     </marker>
   </defs>
-  <rect fill="white" height="718" width="1273"/>
+  <rect fill="white" height="721" width="1273"/>
   <g class="chart-title">
     <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="636.5" y="56">House Lannister (TV show)</text>
   </g>
@@ -506,22 +506,22 @@
         <g transform="translate(540.59 -20)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Gerold</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Gerold</text>
             </g>
           </g>
         </g>
         <g transform="translate(620.59 -20)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Rohanne Webber</title>Rohanne</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Webber</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Rohanne Webber</title>Rohanne</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Webber</text>
             </g>
           </g>
         </g>
         <g transform="translate(404.6 100)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Tywald</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Tywald</text>
             </g>
           </g>
         </g>
@@ -593,7 +593,7 @@
         <g transform="translate(519.48 220)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Tygett</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Tygett</text>
             </g>
           </g>
         </g>
@@ -608,7 +608,7 @@
         <g transform="translate(679.48 220)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Gerion</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Gerion</text>
             </g>
           </g>
         </g>
@@ -633,35 +633,35 @@
         <g transform="translate(919.48 220)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Joanna</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Joanna</text>
             </g>
           </g>
         </g>
         <g transform="translate(999.48 220)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Stafford</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Stafford</text>
             </g>
           </g>
         </g>
         <g transform="translate(-20 340)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Lancel</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Lancel</text>
             </g>
           </g>
         </g>
         <g transform="translate(60 340)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Willem</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Willem</text>
             </g>
           </g>
         </g>
         <g transform="translate(140 340)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Martyn</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Martyn</text>
             </g>
           </g>
         </g>
@@ -675,7 +675,7 @@
         <g transform="translate(300 340)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Cleos Frey</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Cleos Frey</text>
             </g>
           </g>
         </g>
@@ -689,7 +689,7 @@
         <g transform="translate(460 340)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Tion Frey</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Tion Frey</text>
             </g>
           </g>
         </g>
@@ -739,56 +739,56 @@
         <g transform="translate(940.8 340)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Cersei</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Cersei</text>
             </g>
           </g>
         </g>
         <g transform="translate(1020.8 340)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Robert Baratheon</title>Robert</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Baratheon</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33"><title>Robert Baratheon</title>Robert</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="46">Baratheon</text>
             </g>
             <g data-detail-label="true" pointer-events="none">
-              <rect fill="white" height="13" width="38.8" x="-19.4" y="48"/>
-              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58"><tspan fill="#000000">Throne</tspan></text>
+              <rect fill="white" height="13" width="38.8" x="-19.4" y="49"/>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="59"><tspan fill="#000000">Throne</tspan></text>
             </g>
           </g>
         </g>
         <g transform="translate(1100.8 340)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Gendry&#x27;s mother</title>Gendry&#x27;s</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">mother</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Gendry&#x27;s mother</title>Gendry&#x27;s</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">mother</text>
             </g>
           </g>
         </g>
         <g transform="translate(820.8 460)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Joffrey</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Joffrey</text>
             </g>
             <g data-detail-label="true" pointer-events="none">
-              <rect fill="white" height="13" width="38.8" x="-19.4" y="35"/>
-              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45"><tspan fill="#000000">Throne</tspan></text>
+              <rect fill="white" height="13" width="38.8" x="-19.4" y="38"/>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="48"><tspan fill="#000000">Throne</tspan></text>
             </g>
           </g>
         </g>
         <g transform="translate(900.8 460)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Myrcella</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Myrcella</text>
             </g>
           </g>
         </g>
         <g transform="translate(980.8 460)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Tommen</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Tommen</text>
             </g>
             <g data-detail-label="true" pointer-events="none">
-              <rect fill="white" height="13" width="38.8" x="-19.4" y="35"/>
-              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45"><tspan fill="#000000">Throne</tspan></text>
+              <rect fill="white" height="13" width="38.8" x="-19.4" y="36"/>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="46"><tspan fill="#000000">Throne</tspan></text>
             </g>
           </g>
         </g>

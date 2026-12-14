@@ -1,5 +1,6 @@
 /**
- * Render lint for the consanguinity labels of the U-shape export.
+ * Render lint for the text of the U-shape export: the consanguinity labels,
+ * the text beside each person and the chart title.
  * The standard export's drawing is checked on its scene (`renderLint.ts`); the
  * U-shape draws everything rotated with its track, so this one works on the
  * drawing itself: every line, arc, shape and piece of text in the SVG,
@@ -8,6 +9,10 @@
  * label's own rotated frame.
  *
  *   consanguinity-label-collides  a label runs into a line, a symbol or text
+ *   text-crossed                  a line runs through a line of text written
+ *                                 beside a person (a sibship or couple line, a
+ *                                 deceased slash, an arrow), unless the text is
+ *                                 on a white backing the line passes behind
  *   title-collides                the chart title runs into anything drawn:
  *                                 a line or dashed arc, a symbol, a label
  *
@@ -33,11 +38,17 @@ import { DUP_DASH, DUP_STROKE_WIDTH } from "./ushape/connectors";
 // height above the top baseline to below the descenders of the bottom one.
 const CLABEL_CAP_HEIGHT = 0.78;
 const CLABEL_DESCENT = 0.25;
+/**
+ * Cap height of the text beside a person, as a fraction of its font size
+ * (sans-serif capitals): a line crossing it touches ink, where the looser
+ * TEXT_ASCENT box would also catch a slash end passing just above a name.
+ */
+const TEXT_CAP_HEIGHT = 0.72;
 /** Clear space the label's box keeps at its sides and above. */
 const CLABEL_BOX_PAD = 1;
 
 export interface UShapeLintFinding {
-  code: "consanguinity-label-collides" | "title-collides" | "key-collides";
+  code: "consanguinity-label-collides" | "text-crossed" | "title-collides" | "key-collides";
   message: string;
   individuals: string[];
 }
@@ -57,11 +68,27 @@ function segHitsBox(a: P, b: P, box: [number, number, number, number], pad: numb
   return true;
 }
 
-/** Lint the consanguinity labels in a U-shape export SVG. */
+/** Point in a convex polygon given in order (either way round). */
+function inside([x, y]: P, poly: P[]): boolean {
+  let sign = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const [ax, ay] = poly[i]!, [bx, by] = poly[(i + 1) % poly.length]!;
+    const cross = (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+    if (cross === 0) continue;
+    if (sign === 0) sign = Math.sign(cross);
+    else if (Math.sign(cross) !== sign) return false;
+  }
+  return true;
+}
+
+/** Lint the text in a U-shape export SVG. */
 export function lintUShapeSvg(svg: string): UShapeLintFinding[] {
-  const shapes: { what: string; pts: P[]; pad: number; dupLink?: boolean }[] = [];
+  const shapes: { what: string; pts: P[]; pad: number; dupLink?: boolean; text?: boolean }[] = [];
   const labels: Label[] = [];
   const titles: { text: string; box: [number, number, number, number] }[] = [];
+  // Each line of text beside a person, in its own frame, and the white backings drawn behind text.
+  const personTexts: { text: string; m: M; box: [number, number, number, number] }[] = [];
+  const backings: P[][] = [];
   const stack: { m: M; kind: string }[] = [{ m: IDENTITY, kind: "" }];
   const top = () => stack[stack.length - 1]!;
   const skipping = () => stack.some(s => s.kind === "skip");
@@ -81,7 +108,10 @@ export function lintUShapeSvg(svg: string): UShapeLintFinding[] {
       const kind = tag !== "g" || a.class === "pedigree-key" || a["clip-path"] ? "skip"
         : a.class === "chart-title" ? "title"
         : a.class === "consanguinity-labels" ? "labels"
-        : parent.kind === "labels" ? "label" : parent.kind === "label" ? "label" : parent.kind;
+        : parent.kind === "labels" ? "label" : parent.kind === "label" ? "label"
+        // The name and detail lines under a symbol (`TextUnderSymbol`).
+        : a["data-name-label"] !== undefined || a["data-detail-label"] !== undefined ? "person-text"
+        : parent.kind;
       stack.push({ m: mul(parent.m, parseTransform(a.transform)), kind });
       if (kind === "label" && parent.kind === "labels") labels.push({ m: top().m, lines: [], backed: false });
       continue;
@@ -111,13 +141,22 @@ export function lintUShapeSvg(svg: string): UShapeLintFinding[] {
       const left = a["text-anchor"] === "end" ? x - w : a["text-anchor"] === "middle" ? x - w / 2 : x;
       const boxTop = y - TEXT_ASCENT * size, boxBottom = y + TEXT_DESCENT * size;
       const box: P[] = [[left, boxTop], [left + w, boxTop], [left + w, boxBottom], [left, boxBottom], [left, boxTop]];
-      shapes.push({ what: `the text "${text}"`, pts: at(box), pad: 0 });
+      shapes.push({ what: `the text "${text}"`, pts: at(box), pad: 0, text: true });
+      if (top().kind === "person-text") personTexts.push({ text, m, box: [left, y - TEXT_CAP_HEIGHT * size, left + w, boxBottom] });
       continue;
     }
     if (inLabel) { if (tag === "rect" && a.fill === "white") labels[labels.length - 1]!.backed = true; continue; }
     const stroke = a.stroke && a.stroke !== "none" ? num(a, "stroke-width") || 1 : 0;
     const filled = a.fill && a.fill !== "none" && a.fill !== "white";
-    if (!stroke && !filled) continue; // white backings and the background
+    if (!stroke && !filled) {
+      // A white box with no outline behind text: a line may pass behind it.
+      // (The page's background is a white rect too, with no position.)
+      if (tag === "rect" && a.fill === "white" && a.x !== undefined) {
+        const x = num(a, "x"), y = num(a, "y"), w = num(a, "width"), h = num(a, "height");
+        backings.push(at([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]));
+      }
+      continue; // white backings and the background
+    }
     const pad = stroke / 2;
     const what = a["stroke-dasharray"] ? "a dashed line" : "a line or symbol";
     // The thin dashed link between two copies of someone (DUP_ATTRS).
@@ -153,6 +192,16 @@ export function lintUShapeSvg(svg: string): UShapeLintFinding[] {
     if (hit) out.push({ code: "consanguinity-label-collides", message: `in the U-shape export the label "${text}" runs into ${hit.what}`, individuals: [] });
     const c: P[] = [[box[0], box[1]], [box[2], box[1]], [box[2], box[3]], [box[0], box[3]], [box[0], box[1]]];
     shapes.push({ what: `the label "${text}"`, pts: c.map(p => apply(l.m, p)), pad: 0 });
+  }
+  // Text beside a person: no line through it. Text against text is the
+  // layout's spacing, not checked here; text on a white backing is drawn
+  // over whatever runs behind it.
+  for (const t of personTexts) {
+    const inv = invert(t.m);
+    const [x1, y1, x2, y2] = t.box;
+    if (backings.some(b => inside(apply(t.m, [(x1 + x2) / 2, (y1 + y2) / 2]), b))) continue;
+    const hit = shapes.find(s => !s.text && s.pts.some((p, i) => i > 0 && segHitsBox(apply(inv, s.pts[i - 1]!), apply(inv, p), t.box, s.pad)));
+    if (hit) out.push({ code: "text-crossed", message: `in the U-shape export ${hit.what} runs through the text "${t.text}"`, individuals: [] });
   }
   // The chart title: nothing drawn may reach it, the dashed links between copies included.
   for (const t of titles) {

@@ -14,7 +14,7 @@
       <path d="M 100 120 L 140 120" fill="none" stroke="black" stroke-width="2"/>
     </g>
     <g class="sibship-lines">
-      <path d="M 360 0 L 360 76 M 160 76 L 560 76 M 160 76 L 160 100 M 240 76 L 240 100 M 320 76 L 320 100 M 400 76 L 400 100 M 480 76 L 480 100 M 560 76 L 560 100" fill="none" stroke="black" stroke-width="2"/>
+      <path d="M 360 0 L 360 79 M 160 79 L 560 79 M 160 79 L 160 100 M 240 79 L 240 100 M 320 79 L 320 100 M 400 79 L 400 100 M 480 79 L 480 100 M 560 79 L 560 100" fill="none" stroke="black" stroke-width="2"/>
       <path d="M 120 120 L 120 209 M 0 209 L 240 209 M 0 209 L 0 220 M 80 209 L 80 220 M 160 209 L 160 220" fill="none" stroke="black" stroke-width="2"/>
       <path d="M 240 209 L 240 220" fill="none" stroke="black" stroke-dasharray="5 3" stroke-width="2"/>
     </g>
@@ -183,13 +183,13 @@
       <g transform="translate(300 -20)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Bartholomew Featherstonehaugh-Wetherby</title>Bartholomew</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Feathersto…</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Bartholomew Featherstonehaugh-Wetherby</title>Bartholomew</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Feathersto…</text>
           </g>
           <g data-detail-label="true" pointer-events="none">
-            <rect fill="white" height="26" width="38.8" x="-19.4" y="48"/>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">d. 78y</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="71">I-1</text>
+            <rect fill="white" height="26" width="38.8" x="-19.4" y="51"/>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="61">d. 78y</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="74">I-1</text>
           </g>
         </g>
       </g>
@@ -208,13 +208,13 @@
       <g transform="translate(60 100)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Rupert</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Rupert</text>
           </g>
           <g data-detail-label="true" pointer-events="none">
-            <rect fill="white" height="39" width="56.2" x="-28.1" y="35"/>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">d. 60s</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">onset 40s</text>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="71">II-1</text>
+            <rect fill="white" height="39" width="56.2" x="-28.1" y="36"/>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="46">d. 60s</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="59">onset 40s</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="72">II-1</text>
           </g>
         </g>
       </g>

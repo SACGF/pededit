@@ -26,8 +26,8 @@
       <path d="M 382.67 590 L 410.67 590" fill="none" stroke="black" stroke-width="2"/>
     </g>
     <g class="sibship-lines">
-      <path d="M 170 0 L 170 50 M 34 50 L 306 50 M 34 50 L 34 64 M 170 50 L 170 64 M 306 50 L 306 64" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 408 0 L 408 50 M 374 50 L 442 50 M 374 50 L 374 64 M 442 50 L 442 64" fill="none" stroke="black" stroke-width="2"/>
+      <path d="M 170 0 L 170 53 M 34 53 L 306 53 M 34 53 L 34 64 M 170 53 L 170 64 M 306 53 L 306 64" fill="none" stroke="black" stroke-width="2"/>
+      <path d="M 408 0 L 408 53 M 374 53 L 442 53 M 374 53 L 374 64 M 442 53 L 442 64" fill="none" stroke="black" stroke-width="2"/>
       <path d="M 68 84 L 68 126 M 68 126 L 68 126 M 68 126 L 68 148" fill="none" stroke="black" stroke-width="2"/>
       <path d="M 204 84 L 204 126 M 204 126 L 204 126 M 204 126 L 204 148" fill="none" stroke="black" stroke-width="2"/>
       <path d="M 340 84 L 340 126 M 340 126 L 340 126 M 340 126 L 340 148" fill="none" stroke="black" stroke-width="2"/>
@@ -40,7 +40,7 @@
       <path d="M 396.67 588 L 396.67 630 M 396.67 630 L 396.67 630 M 396.67 630 L 396.67 652" fill="none" stroke="black" stroke-width="2"/>
     </g>
     <g class="duplicate-arcs">
-      <path d="M 238 64 Q 340 33.2 442 64" fill="none" stroke="black" stroke-dasharray="6 4" stroke-width="1.5"/>
+      <path d="M 238 64 Q 340 47.2 442 64" fill="none" stroke="black" stroke-dasharray="6 4" stroke-width="1.5"/>
       <path d="M 0 232 Q 136 215.2 272 232" fill="none" stroke="black" stroke-dasharray="6 4" stroke-width="1.5"/>
       <path d="M 444.67 504 Q 424.67 504 430.67 568" fill="none" stroke="black" stroke-dasharray="6 4" stroke-width="1.5"/>
     </g>
@@ -510,58 +510,58 @@
       <g transform="translate(116 -20)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Iguarán</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Iguarán</text>
           </g>
         </g>
       </g>
       <g transform="translate(184 -20)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Grandmother</title>Grandmothe</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">r</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Grandmother</title>Grandmothe</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">r</text>
           </g>
         </g>
       </g>
       <g transform="translate(354 -20)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Buendía</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Buendía</text>
           </g>
         </g>
       </g>
       <g transform="translate(422 -20)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Grandmother</title>Grandmothe</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">r</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Grandmother</title>Grandmothe</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">r</text>
           </g>
         </g>
       </g>
       <g transform="translate(14 64)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Father</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Father</text>
           </g>
         </g>
       </g>
       <g transform="translate(82 64)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Mother</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Mother</text>
           </g>
         </g>
       </g>
       <g transform="translate(150 64)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Mother</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Mother</text>
           </g>
         </g>
       </g>
       <g transform="translate(218 64)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Father</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Father</text>
           </g>
         </g>
       </g>
@@ -582,14 +582,14 @@
       <g transform="translate(422 64)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Father</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Father</text>
           </g>
         </g>
       </g>
       <g transform="translate(48 148)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Úrsula</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Úrsula</text>
           </g>
         </g>
       </g>
@@ -604,7 +604,7 @@
       <g transform="translate(320 148)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Cousin</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Cousin</text>
           </g>
         </g>
       </g>
@@ -626,7 +626,7 @@
       <g transform="translate(116 232)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Amaranta</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Amaranta</text>
           </g>
         </g>
       </g>
@@ -648,15 +648,15 @@
       <g transform="translate(14 316)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Aureliano José</title>Aureliano</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">José</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Aureliano José</title>Aureliano</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">José</text>
           </g>
         </g>
       </g>
       <g transform="translate(218 316)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Arcadio</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Arcadio</text>
           </g>
         </g>
       </g>
@@ -671,7 +671,7 @@
       <g transform="translate(184 400)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Remedios</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Remedios</text>
           </g>
         </g>
       </g>
@@ -694,7 +694,7 @@
       <g transform="translate(388 400)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Fernanda</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Fernanda</text>
           </g>
         </g>
       </g>
@@ -709,7 +709,7 @@
       <g transform="translate(308.67 484)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Mauricio</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Mauricio</text>
           </g>
         </g>
       </g>
@@ -723,8 +723,8 @@
       <g transform="translate(444.67 484)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Amaranta Ú.</title>Amaranta</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Ú.</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Amaranta Ú.</title>Amaranta</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Ú.</text>
           </g>
         </g>
       </g>
@@ -739,8 +739,8 @@
       <g transform="translate(410.67 568)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Amaranta Ú.</title>Amaranta</text>
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Ú.</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Amaranta Ú.</title>Amaranta</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Ú.</text>
           </g>
         </g>
       </g>

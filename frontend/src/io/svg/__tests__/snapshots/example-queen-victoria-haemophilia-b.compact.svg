@@ -1,14 +1,14 @@
-<svg height="515" viewBox="0 0 1275 515" width="1275" xmlns="http://www.w3.org/2000/svg">
+<svg height="514" viewBox="0 0 1275 514" width="1275" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="proband-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
       <path d="M 0 0 L 6 3 L 0 6 Z" fill="black"/>
     </marker>
   </defs>
-  <rect fill="white" height="515" width="1275"/>
+  <rect fill="white" height="514" width="1275"/>
   <g class="chart-title">
     <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="637.5" y="56">Queen Victoria · haemophilia B</text>
   </g>
-  <g transform="translate(0 72)">
+  <g transform="translate(0 71)">
     <g transform="translate(126 100)">
       <g class="couple-lines">
         <path d="M 461.88 0 L 489.88 0" fill="none" stroke="black" stroke-width="2"/>
@@ -23,15 +23,15 @@
         <path d="M 904 168 L 932 168" fill="none" stroke="black" stroke-width="2"/>
       </g>
       <g class="sibship-lines">
-        <path d="M 475.88 0 L 475.88 50 M 68 50 L 966.65 50 M 68 50 L 68 64 M 201.75 50 L 201.75 64 M 337.75 50 L 337.75 64 M 405.75 50 L 405.75 64 M 473.75 50 L 473.75 64 M 541.75 50 L 541.75 64 M 609.75 50 L 609.75 64 M 677.75 50 L 677.75 64 M 966.65 50 L 966.65 64" fill="none" stroke="black" stroke-width="2"/>
-        <path d="M 34 84 L 34 134 M 0 134 L 34 134 M 0 134 L 0 148" fill="none" stroke="black" stroke-width="2"/>
-        <path d="M 303.75 84 L 303.75 134 M 68 134 L 544 134 M 68 134 L 68 148 M 136 134 L 136 148 M 204 134 L 204 148 M 272 134 L 272 148 M 340 134 L 340 148 M 476 134 L 476 148 M 544 134 L 544 148" fill="none" stroke="black" stroke-width="2"/>
-        <path d="M 711.75 84 L 711.75 134 M 680 134 L 748 134 M 680 134 L 680 148 M 748 134 L 748 148" fill="none" stroke="black" stroke-width="2"/>
-        <path d="M 932.65 84 L 932.65 134 M 816 134 L 1088 134 M 816 134 L 816 148 M 952 134 L 952 148 M 1020 134 L 1020 148 M 1088 134 L 1088 148" fill="none" stroke="black" stroke-width="2"/>
-        <path d="M 34 168 L 34 218 M -34 218 L 102 218 M -34 218 L -34 232 M 34 218 L 34 232 M 102 218 L 102 232" fill="none" stroke="black" stroke-width="2"/>
-        <path d="M 442 168 L 442 218 M 204.68 218 L 476.68 218 M 204.68 218 L 204.68 232 M 272.68 218 L 272.68 232 M 340.68 218 L 340.68 232 M 408.68 218 L 408.68 232 M 476.68 218 L 476.68 232" fill="none" stroke="black" stroke-width="2"/>
-        <path d="M 646 168 L 646 218 M 544.68 218 L 680.68 218 M 544.68 218 L 544.68 232 M 612.68 218 L 612.68 232 M 680.68 218 L 680.68 232" fill="none" stroke="black" stroke-width="2"/>
-        <path d="M 918 168 L 918 218 M 748.68 218 L 1088.68 218 M 748.68 218 L 748.68 232 M 816.68 218 L 816.68 232 M 884.68 218 L 884.68 232 M 952.68 218 L 952.68 232 M 1020.68 218 L 1020.68 232 M 1088.68 218 L 1088.68 232" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 475.88 0 L 475.88 51 M 68 51 L 966.65 51 M 68 51 L 68 64 M 201.75 51 L 201.75 64 M 337.75 51 L 337.75 64 M 405.75 51 L 405.75 64 M 473.75 51 L 473.75 64 M 541.75 51 L 541.75 64 M 609.75 51 L 609.75 64 M 677.75 51 L 677.75 64 M 966.65 51 L 966.65 64" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 34 84 L 34 137 M 0 137 L 34 137 M 0 137 L 0 148" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 303.75 84 L 303.75 137 M 68 137 L 544 137 M 68 137 L 68 148 M 136 137 L 136 148 M 204 137 L 204 148 M 272 137 L 272 148 M 340 137 L 340 148 M 476 137 L 476 148 M 544 137 L 544 148" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 711.75 84 L 711.75 137 M 680 137 L 748 137 M 680 137 L 680 148 M 748 137 L 748 148" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 932.65 84 L 932.65 137 M 816 137 L 1088 137 M 816 137 L 816 148 M 952 137 L 952 148 M 1020 137 L 1020 148 M 1088 137 L 1088 148" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 34 168 L 34 221 M -34 221 L 102 221 M -34 221 L -34 232 M 34 221 L 34 232 M 102 221 L 102 232" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 442 168 L 442 221 M 204.68 221 L 476.68 221 M 204.68 221 L 204.68 232 M 272.68 221 L 272.68 232 M 340.68 221 L 340.68 232 M 408.68 221 L 408.68 232 M 476.68 221 L 476.68 232" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 646 168 L 646 221 M 544.68 221 L 680.68 221 M 544.68 221 L 544.68 232 M 612.68 221 L 612.68 232 M 680.68 221 L 680.68 232" fill="none" stroke="black" stroke-width="2"/>
+        <path d="M 918 168 L 918 221 M 748.68 221 L 1088.68 221 M 748.68 221 L 748.68 232 M 816.68 221 L 816.68 232 M 884.68 221 L 884.68 232 M 952.68 221 L 952.68 232 M 1020.68 221 L 1020.68 232 M 1088.68 221 L 1088.68 232" fill="none" stroke="black" stroke-width="2"/>
       </g>
       <g class="symbols">
         <g transform="translate(441.88 0)">
@@ -654,8 +654,8 @@
         <g transform="translate(421.88 -20)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Prince Albert</title>Prince</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Albert</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33"><title>Prince Albert</title>Prince</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="46">Albert</text>
             </g>
           </g>
         </g>
@@ -670,31 +670,31 @@
         <g transform="translate(-20 64)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Frederick III</title>Frederick</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">III</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Frederick III</title>Frederick</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">III</text>
             </g>
           </g>
         </g>
         <g transform="translate(48 64)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Victoria, Princess Royal</title>Victoria,</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Princess…</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Victoria, Princess Royal</title>Victoria,</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Princess…</text>
             </g>
           </g>
         </g>
         <g transform="translate(181.75 64)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Edward VII</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Edward VII</text>
             </g>
           </g>
         </g>
         <g transform="translate(249.75 64)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Louis IV of Hesse</title>Louis IV</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">of Hesse</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Louis IV of Hesse</title>Louis IV</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">of Hesse</text>
             </g>
           </g>
         </g>
@@ -708,113 +708,113 @@
         <g transform="translate(385.75 64)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Alfred</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Alfred</text>
             </g>
           </g>
         </g>
         <g transform="translate(453.75 64)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Helena</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Helena</text>
             </g>
           </g>
         </g>
         <g transform="translate(521.75 64)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Louise</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Louise</text>
             </g>
           </g>
         </g>
         <g transform="translate(589.75 64)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Arthur</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Arthur</text>
             </g>
           </g>
         </g>
         <g transform="translate(657.75 64)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Leopold</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Leopold</text>
             </g>
           </g>
         </g>
         <g transform="translate(725.75 64)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Helen of Waldeck</title>Helen of</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Waldeck</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Helen of Waldeck</title>Helen of</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Waldeck</text>
             </g>
           </g>
         </g>
         <g transform="translate(878.65 64)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Henry of Battenberg</title>Henry of</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Battenberg</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Henry of Battenberg</title>Henry of</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Battenberg</text>
             </g>
           </g>
         </g>
         <g transform="translate(946.65 64)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Beatrice</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Beatrice</text>
             </g>
           </g>
         </g>
         <g transform="translate(-20 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Henry of Prussia</title>Henry of</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Prussia</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Henry of Prussia</title>Henry of</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Prussia</text>
             </g>
           </g>
         </g>
         <g transform="translate(48 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Irene of Hesse</title>Irene of</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Hesse</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Irene of Hesse</title>Irene of</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Hesse</text>
             </g>
           </g>
         </g>
         <g transform="translate(116 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Victoria of Hesse</title>Victoria</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">of Hesse</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Victoria of Hesse</title>Victoria</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">of Hesse</text>
             </g>
           </g>
         </g>
         <g transform="translate(184 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Elisabeth of Hesse</title>Elisabeth</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">of Hesse</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Elisabeth of Hesse</title>Elisabeth</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">of Hesse</text>
             </g>
           </g>
         </g>
         <g transform="translate(252 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Ernest Louis</title>Ernest</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Louis</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33"><title>Ernest Louis</title>Ernest</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="46">Louis</text>
             </g>
           </g>
         </g>
         <g transform="translate(320 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Friedrich</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Friedrich</text>
             </g>
           </g>
         </g>
         <g transform="translate(388 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Nicholas II</title>Nicholas</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">II</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Nicholas II</title>Nicholas</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">II</text>
             </g>
           </g>
         </g>
@@ -829,96 +829,96 @@
         <g transform="translate(524 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Marie of Hesse</title>Marie of</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Hesse</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Marie of Hesse</title>Marie of</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Hesse</text>
             </g>
           </g>
         </g>
         <g transform="translate(592 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Alexander of Teck</title>Alexander</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">of Teck</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Alexander of Teck</title>Alexander</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">of Teck</text>
             </g>
           </g>
         </g>
         <g transform="translate(660 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Alice of Albany</title>Alice of</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Albany</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Alice of Albany</title>Alice of</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Albany</text>
             </g>
           </g>
         </g>
         <g transform="translate(728 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Charles Edward</title>Charles</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Edward</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Charles Edward</title>Charles</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Edward</text>
             </g>
           </g>
         </g>
         <g transform="translate(796 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Alexander of Battenberg</title>Alexander</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">of…</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Alexander of Battenberg</title>Alexander</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">of…</text>
             </g>
           </g>
         </g>
         <g transform="translate(864 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Alfonso XIII</title>Alfonso</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">XIII</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Alfonso XIII</title>Alfonso</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">XIII</text>
             </g>
           </g>
         </g>
         <g transform="translate(932 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Victoria Eugenie</title>Victoria</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Eugenie</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Victoria Eugenie</title>Victoria</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Eugenie</text>
             </g>
           </g>
         </g>
         <g transform="translate(1000 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Leopold of Battenberg</title>Leopold of</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Battenberg</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Leopold of Battenberg</title>Leopold of</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Battenberg</text>
             </g>
           </g>
         </g>
         <g transform="translate(1068 148)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Maurice of Battenberg</title>Maurice of</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Battenberg</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Maurice of Battenberg</title>Maurice of</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Battenberg</text>
             </g>
           </g>
         </g>
         <g transform="translate(-54 232)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Waldemar of Prussia</title>Waldemar</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">of Prussia</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Waldemar of Prussia</title>Waldemar</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">of Prussia</text>
             </g>
           </g>
         </g>
         <g transform="translate(14 232)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Sigismund of Prussia</title>Sigismund</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">of Prussia</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Sigismund of Prussia</title>Sigismund</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">of Prussia</text>
             </g>
           </g>
         </g>
         <g transform="translate(82 232)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Heinrich of Prussia</title>Heinrich</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">of Prussia</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Heinrich of Prussia</title>Heinrich</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">of Prussia</text>
             </g>
           </g>
         </g>
@@ -932,7 +932,7 @@
         <g transform="translate(252.68 232)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Tatiana</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Tatiana</text>
             </g>
           </g>
         </g>
@@ -946,7 +946,7 @@
         <g transform="translate(388.68 232)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Anastasia</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Anastasia</text>
             </g>
           </g>
         </g>
@@ -960,32 +960,32 @@
         <g transform="translate(524.68 232)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>May of Teck</title>May of</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Teck</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33"><title>May of Teck</title>May of</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="46">Teck</text>
             </g>
           </g>
         </g>
         <g transform="translate(592.68 232)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Rupert of Teck</title>Rupert of</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Teck</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Rupert of Teck</title>Rupert of</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Teck</text>
             </g>
           </g>
         </g>
         <g transform="translate(660.68 232)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Maurice of Teck</title>Maurice of</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Teck</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Maurice of Teck</title>Maurice of</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Teck</text>
             </g>
           </g>
         </g>
         <g transform="translate(728.68 232)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32"><title>Alfonso, Prince of Asturias</title>Alfonso,</text>
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="45">Prince of…</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35"><title>Alfonso, Prince of Asturias</title>Alfonso,</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="48">Prince of…</text>
             </g>
           </g>
         </g>
@@ -999,7 +999,7 @@
         <g transform="translate(864.68 232)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Beatriz</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Beatriz</text>
             </g>
           </g>
         </g>
@@ -1021,7 +1021,7 @@
         <g transform="translate(1068.68 232)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Gonzalo</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="35">Gonzalo</text>
             </g>
           </g>
         </g>

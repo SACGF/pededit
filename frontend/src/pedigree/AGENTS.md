@@ -454,10 +454,11 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   `arrowOutline` is what the arrow covers (shaft, the 12px head the marker
   draws at stroke width 2, the P's box). `arrowDrop` in `labelBlock.ts`
   lowers the text under the person just enough that no line of it comes
-  within 2px of that outline, so a long first line drops further; the
-  render lint's `arrow-through-text` checks the same outline against the
-  text (the P only against the person's own: at compact spacing a left
-  neighbour's second line can reach under it).
+  within 2px of that outline or of the deceased slash's lower end
+  (`deceased.ts`), so a long first line drops further. The render lint's
+  `arrow-through-text` checks the outline against the person's own text and
+  the head against everyone's (the tail and P reach past the middle of the
+  gap to the left at compact spacing, where a neighbour's text can be).
 
 - `gender.ts` — gender identity on the symbol (#26, NSGC 2022).
   `symbolSex(ind, pedigree)` is the one rule for which shape is drawn and

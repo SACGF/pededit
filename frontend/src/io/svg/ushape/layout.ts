@@ -9,7 +9,7 @@ import { personGlyph, type PersonGlyph } from "../../../pedigree/personGlyph";
 import { labelMaxWidth, nameCharWidth, LABEL_CHAR_WIDTH, type NameWeight } from "../../../pedigree/labels";
 import { labelNumbers } from "../../../pedigree/scene";
 import { CONSANGUINEOUS_GAP, NODE_SIZE } from "../../../pedigree/constants";
-import { HALF, MIN_SLOT, MAX_SLOT, FAMILY_GAP, BAR_CLEARANCE, TARGET_ASPECT, MIN_ASPECT, MAX_PLACE_ATTEMPTS, FAN_MAX_WIDTH, MAX_FLAT, CLABEL_PAD, CLABEL_BASELINE, CLABEL_ENDED_BASELINE, CLABEL_CAP, CLABEL_REACH, CLABEL_CLEAR_SIDE, CLABEL_CLEAR_BELOW, CLABEL_SLIDE_STEP, SLOT_LABEL_GAP, MIN_RADIUS_RING_GAPS, ringGapFor } from "./constants";
+import { HALF, COUPLE_GAP, DESCENT_CLEARANCE, MIN_SLOT, MAX_SLOT, FAMILY_GAP, BAR_CLEARANCE, TARGET_ASPECT, MIN_ASPECT, MAX_PLACE_ATTEMPTS, FAN_MAX_WIDTH, MAX_FLAT, CLABEL_PAD, CLABEL_BASELINE, CLABEL_ENDED_BASELINE, CLABEL_CAP, CLABEL_REACH, CLABEL_CLEAR_SIDE, CLABEL_CLEAR_BELOW, CLABEL_SLIDE_STEP, SLOT_LABEL_GAP, MIN_RADIUS_RING_GAPS, ringGapFor } from "./constants";
 import { coupleGap, labelRadius, kidsOf, walk, buildTree, type UShapeOptions, type Union, type TNode } from "./tree";
 import { hasParents } from "../../../pedigree/graph";
 
@@ -489,13 +489,15 @@ export function build(pedigree: Pedigree, opts: UShapeOptions = {}): Built | nul
     for (const { id } of n.members) {
       const ind = byId.get(id);
       if (!ind) continue;
-      // Names wrap at the widest slot, so a long name adds a line rather than width.
-      const glyph = glyphOf(ind, pedigree, nameWeight);
-      const nameLines = glyph.figureNameLines;
-      const details = glyph.detailLines;
-      labelLines = Math.max(labelLines, nameLines.length + details.length
-        + (glyph.annotations.length > 0 ? 1 : 0) + (glyph.caption ? 1 : 0));
-      labelWidth = Math.max(labelWidth, ...nameLines.map(l => l.length * nameCharWidth(nameWeight)), ...details.map(l => l.length * LABEL_CHAR_WIDTH));
+      // Names wrap at the widest slot, so a long name adds a line rather than
+      // width. The slot is measured as if nobody had a partner beside them;
+      // the lines are counted as drawn, where a partner's text wraps at the
+      // couple's spacing (`glyphOf`).
+      const wide = glyphOf(ind, pedigree, nameWeight);
+      const drawn = glyphOf(ind, pedigree, nameWeight, n.members.length > 1);
+      labelLines = Math.max(labelLines, drawn.figureNameLines.length + drawn.detailLines.length
+        + (drawn.annotations.length > 0 ? 1 : 0) + (drawn.caption ? 1 : 0));
+      labelWidth = Math.max(labelWidth, ...wide.figureNameLines.map(l => l.length * nameCharWidth(nameWeight)), ...wide.detailLines.map(l => l.length * LABEL_CHAR_WIDTH));
     }
   });
 
@@ -693,19 +695,23 @@ export function layoutUShape(pedigree: Pedigree, opts: UShapeOptions = {}): USha
  * drawn pedigree. The U-shape has its own layout, so it has no flow nodes to
  * read a glyph from; it asks for the same glyph the canvas and the standard
  * figure draw, with names wrapped at its widest slot and nobody numbered as
- * a copy (its copies are joined by dashed links, not numbers).
+ * a copy (its copies are joined by dashed links, not numbers). Someone drawn
+ * beside a partner (`inCouple`) wraps at the couple's spacing instead, as the
+ * standard figure wraps at its slot: the line of descent leaves the couple
+ * line halfway between them, and wider text would reach it.
  */
 export const glyphCache = new WeakMap<Pedigree, { numbers: Map<string, string> | undefined; glyphs: Map<string, PersonGlyph> }>();
-export function glyphOf(ind: Individual, pedigree: Pedigree, nameWeight: NameWeight = "bold"): PersonGlyph {
+export function glyphOf(ind: Individual, pedigree: Pedigree, nameWeight: NameWeight = "bold", inCouple = false): PersonGlyph {
   let cache = glyphCache.get(pedigree);
   if (!cache) {
     cache = { numbers: labelNumbers(pedigree), glyphs: new Map() };
     glyphCache.set(pedigree, cache);
   }
-  const key = `${nameWeight} ${ind.id}`;
+  const key = `${nameWeight} ${inCouple} ${ind.id}`;
   let glyph = cache.glyphs.get(key);
   if (!glyph) {
-    glyph = personGlyph(ind, pedigree, { labelMax: labelMaxWidth(MAX_SLOT), numbers: cache.numbers, hasParents: hasParents(pedigree, ind.id), nameWeight });
+    const labelMax = inCouple ? COUPLE_GAP - 2 * DESCENT_CLEARANCE : labelMaxWidth(MAX_SLOT);
+    glyph = personGlyph(ind, pedigree, { labelMax, numbers: cache.numbers, hasParents: hasParents(pedigree, ind.id), nameWeight });
     cache.glyphs.set(key, glyph);
   }
   return glyph;

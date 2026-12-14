@@ -14,7 +14,7 @@ import { middleTaken } from "./ended";
 import { consanguinityLabelLimits, consanguinityLabelRoom, consanguinityLabelText, placeConsanguinityLabel, wrapConsanguinityLabel } from "./consanguinityLabel";
 import { highestConsanguinityLabel, type ConsanguinityLabelOffset } from "./consanguinityLabel";
 import type { TextBlock, LinePoint } from "./geometryTypes";
-import { arrowDrop, copyNumberBlock, textBlockUnder, TEXT_OFFSET_Y, ANNOTATION_SHIFT, CAPTION_SHIFT } from "./labelBlock";
+import { marksDrop, copyNumberBlock, textBlockUnder, TEXT_OFFSET_Y, ANNOTATION_SHIFT, CAPTION_SHIFT } from "./labelBlock";
 import { drawnPedigree, branchOf } from "./collapse";
 import type { CollapsedBranch } from "./collapse";
 import { twinMembership } from "./twins";
@@ -413,7 +413,7 @@ function sceneBounds(people: ScenePerson[], aboveTop: number, showsFullNotes: bo
   const textLines = Math.max(1, ...counted.map(g => g.figureNameLines.length + g.detailLines.length));
   const labelHeight = TEXT_OFFSET_Y + textLines * LABEL_LINE_HEIGHT
     + (glyphs.some(g => g.annotations.length > 0) ? ANNOTATION_SHIFT : 0) + (glyphs.some(g => g.caption) ? CAPTION_SHIFT : 0)
-    + Math.max(0, ...glyphs.map(g => arrowDrop(g, g.figureNameLines, TEXT_OFFSET_Y)));
+    + Math.max(0, ...glyphs.map(g => marksDrop(g, g.figureNameLines, TEXT_OFFSET_Y)));
   const above = Math.max(0, Math.ceil(minY - NODE_SIZE / 2 - aboveTop));
   return {
     left: minX - NODE_SIZE / 2 - proband,

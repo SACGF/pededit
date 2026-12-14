@@ -112,6 +112,35 @@ describe("U-shape consanguinity labels (#109)", () => {
   });
 });
 
+describe("U-shape text beside a person (#293)", () => {
+  const victoria = () => EXAMPLES.find(e => e.label === "Queen Victoria · haemophilia B")!.data;
+
+  it("Queen Victoria: no line, slash or arrow runs through a name", () => {
+    for (const partners of [true, false]) {
+      expect(lintUShape(victoria(), { uShapePartners: partners }).filter(f => f.code === "text-crossed")).toEqual([]);
+    }
+  });
+
+  it("finds a line run through a person's name, and not one behind a white backing", () => {
+    const svg = exportUShapeSvg(victoria(), { uShape: true });
+    // Frederick III: a line down through his name, in his own frame (the text is centred at 20, 52).
+    const at = svg.indexOf(">Frederick<");
+    const head = svg.lastIndexOf('<g transform="translate(20 20)"', at);
+    const cross = `<line x1="20" y1="46" x2="20" y2="54" stroke="black" stroke-width="2"/>`;
+    const crossed = svg.slice(0, head) + cross + svg.slice(head);
+    expect(lintUShapeSvg(crossed).map(f => f.code)).toEqual(["text-crossed"]);
+    const backed = svg.slice(0, head) + cross + `<rect x="-10" y="42" width="60" height="30" fill="white"/>` + svg.slice(head);
+    expect(lintUShapeSvg(backed)).toEqual([]);
+  });
+
+  it("wraps a partner's name short of the line of descent between them", () => {
+    const svg = exportUShapeSvg(victoria(), { uShape: true });
+    // Prince Albert stands beside Queen Victoria: his name takes two lines, as in the standard figure.
+    expect(svg).toMatch(/>Prince<\/text>/);
+    expect(svg).toMatch(/>Albert<\/text>/);
+  });
+});
+
 describe("U-shape chart title (#188)", () => {
   it("the lint catches anything drawn through the title", () => {
     const ex = EXAMPLES[0]!;

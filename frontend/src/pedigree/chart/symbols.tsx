@@ -20,8 +20,9 @@ import {
   drawsPresymptomatic, presymptomaticLine, documentedMarkAt, PRESYMPTOMATIC_RIM, PRESYMPTOMATIC_STROKE,
   DOCUMENTED_FONT_SIZE, DOCUMENTED_MARK,
 } from "../evaluation";
+import { deceasedSlashEnds } from "../deceased";
 import { arrowGeometry, ARROWHEAD_SIZE, PROBAND_LETTER, PROBAND_LETTER_SIZE, type ArrowKind } from "../proband";
-import { DECEASED_OVERHANG, LINE_WIDTH, OUTLINE_INSET } from "../constants";
+import { LINE_WIDTH, OUTLINE_INSET } from "../constants";
 import { BACKING_PAD, COPY_NUMBER_FONT_SIZE, copyNumberAt, textUnder, type TextBacking } from "../labelBlock";
 import { LABEL_FONT_SIZE, LABEL_LINE_HEIGHT, linesWidth, nameCharWidth, type TextRun } from "../labels";
 import { branchCountBaseline, branchCountFontSize } from "../collapse";
@@ -399,11 +400,6 @@ export function AnnotationRow({ items, size, offsetY = 0 }: { items: AnnotationI
 
 // ── Overlays ───────────────────────────────────────────────────────────────────
 
-function deceasedSlashEnds(size: number) {
-  const o = DECEASED_OVERHANG;
-  return { x1: -o, y1: -o, x2: size + o, y2: size + o };
-}
-
 export function DeceasedSlash({ size }: { size: number }) {
   return <line {...deceasedSlashEnds(size)} stroke="black" strokeWidth={LINE_WIDTH} />;
 }
@@ -492,7 +488,7 @@ export function DocumentedMark({ size, adopted }: { size: number; adopted: boole
  * it to `onNameHover`; otherwise the text lets the mouse through.
  */
 export function TextUnderSymbol({ glyph, nameLines, size, nameCut = false, onNameHover, fullName }: {
-  glyph: Pick<PersonGlyph, "arrow" | "caption" | "annotations" | "nameWeight" | "detailLines" | "detailRuns" | "detailsBacked" | "labelsBacked">;
+  glyph: Pick<PersonGlyph, "arrow" | "deceased" | "caption" | "annotations" | "nameWeight" | "detailLines" | "detailRuns" | "detailsBacked" | "labelsBacked">;
   nameLines: string[];
   size: number;
   nameCut?: boolean;
