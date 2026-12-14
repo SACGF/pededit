@@ -448,18 +448,40 @@ class PedigreeAccessTests(APITestCase):
         self.assertFalse(Pedigree.objects.filter(pk=pid).exists())
         self.assertEqual(self.client.get(f"/api/pedigrees/{pid}/").status_code, 404)
 
-    def test_owned_pedigree_link_works_for_the_owner_only(self):
+    def test_owned_pedigree_link_works_for_anyone_who_has_it(self):
         pid = self._create(self.owner)
         url = f"/api/pedigrees/{pid}/"
         for user in (None, self.other):
             self.client.force_authenticate(user)
-            self.assertEqual(self.client.get(url).status_code, 404)
-            self.assertEqual(self.client.patch(url, {"title": "Taken"}, format="json").status_code, 404)
-            self.assertEqual(self.client.delete(url).status_code, 404)
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(resp.data["owner"], "other")
+            self.assertEqual(self.client.patch(url, {"title": "Renamed"}, format="json").status_code, 200)
+            # Only its owner takes it out of their account.
+            self.assertEqual(self.client.delete(url).status_code, 403)
         self.client.force_authenticate(self.owner)
-        self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertEqual(self.client.get(url).data["owner"], "you")
+        self.assertEqual(self.client.get("/api/pedigrees/").data[0]["title"], "Renamed")
         self.assertEqual(self.client.delete(url).status_code, 204)
         self.assertFalse(Pedigree.objects.filter(pk=pid).exists())
+
+    def test_anonymous_pedigree_is_added_to_an_account(self):
+        pid = self._create()
+        url = f"/api/pedigrees/{pid}/own/"
+        self.assertEqual(self.client.get(f"/api/pedigrees/{pid}/").data["owner"], None)
+        self.assertEqual(self.client.post(url).status_code, 401)
+        self.client.force_authenticate(self.owner)
+        resp = self.client.post(url)
+        self.assertEqual(resp.status_code, 200, resp.content)
+        self.assertEqual(resp.data["id"], pid)
+        self.assertEqual(Pedigree.objects.get(pk=pid).owner, self.owner)
+        self.assertEqual([p["id"] for p in self.client.get("/api/pedigrees/").data], [pid])
+        self.assertEqual(self.client.post(url).status_code, 200, "already theirs")
+        # Another account cannot take it, and its link still works for them.
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.client.post(url).status_code, 403)
+        self.assertEqual(Pedigree.objects.get(pk=pid).owner, self.owner)
+        self.assertEqual(self.client.get(f"/api/pedigrees/{pid}/").status_code, 200)
 
     def test_nothing_lists_anonymous_pedigrees(self):
         self._create()

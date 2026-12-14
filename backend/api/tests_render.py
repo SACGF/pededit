@@ -111,14 +111,12 @@ class StoredSvgAccessTests(FakeRendererCase):
             self.assertIn(b'data-mode="stored-svg"', resp.content)
             self.assertEqual(self.client.get(f"/api/pedigrees/{pid}/").status_code, 200)
 
-    def test_owned_pedigree_is_drawn_for_its_owner_only(self):
+    def test_owned_pedigree_is_drawn_for_anyone_with_the_link(self):
         pid = self.stored(self.owner)
-        for user in (None, self.other):
+        for user in (None, self.other, self.owner):
             self.client.force_authenticate(user)
-            self.assertEqual(self.client.get(f"/api/pedigrees/{pid}/svg/").status_code, 404)
-            self.assertEqual(self.client.get(f"/api/pedigrees/{pid}/").status_code, 404)
-        self.client.force_authenticate(self.owner)
-        self.assertEqual(self.client.get(f"/api/pedigrees/{pid}/svg/").status_code, 200)
+            self.assertEqual(self.client.get(f"/api/pedigrees/{pid}/svg/").status_code, 200)
+            self.assertEqual(self.client.get(f"/api/pedigrees/{pid}/").status_code, 200)
 
     def test_unknown_id_is_404_and_only_get_is_allowed(self):
         self.assertEqual(self.client.get("/api/pedigrees/00000000-0000-4000-8000-000000000000/svg/").status_code, 404)
@@ -251,22 +249,51 @@ class RenderCorsTests(FakeRendererCase):
 
 
 class PublishedImageTests(FakeRendererCase):
-    """Published images (#280): signed in, on an owned pedigree, one per pedigree."""
+    """Published images (#280): signed in, on a pedigree of theirs or of no one, one per user per pedigree (#285)."""
 
     def publish(self, pid, **fields):
         body = {"pedigree": DATA, "format": "svg", "identifiedConsent": True, **fields}
         return self.client.put(f"/api/pedigrees/{pid}/image/", body, format="json")
 
-    def test_signed_in_owner_only(self):
+    def test_signed_in_on_a_pedigree_of_theirs_or_of_no_one(self):
         anonymous = self.stored()
         self.assertEqual(self.publish(anonymous).status_code, 401)
-        self.client.force_authenticate(self.owner)
-        resp = self.publish(anonymous)
-        self.assertEqual(resp.status_code, 403)
-        self.assertIn("saved to your account", resp.json()["detail"])
         theirs = self.stored(self.other)
-        self.assertEqual(self.publish(theirs).status_code, 404)
+        self.client.force_authenticate(self.owner)
+        resp = self.publish(theirs)
+        self.assertEqual(resp.status_code, 403)
+        self.assertIn("saved to", resp.json()["detail"])
+        self.assertEqual(self.client.get(f"/api/pedigrees/{theirs}/image/").status_code, 403)
         self.assertFalse(PublishedImage.objects.exists())
+
+    def test_each_user_has_their_own_image_of_an_anonymous_pedigree(self):
+        pid = self.stored()
+        self.client.force_authenticate(self.owner)
+        mine = self.publish(pid)
+        self.assertEqual(mine.status_code, 201, mine.content)
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.client.get(f"/api/pedigrees/{pid}/image/").status_code, 404, "not the first user's")
+        theirs = self.publish(pid)
+        self.assertEqual(theirs.status_code, 201)
+        self.assertNotEqual(theirs.json()["url"], mine.json()["url"])
+        self.assertEqual(
+            sorted(PublishedImage.objects.values_list("owner__username", flat=True)),
+            sorted([self.owner.username, self.other.username]),
+        )
+        # Unpublishing takes only their own.
+        self.assertEqual(self.client.delete(f"/api/pedigrees/{pid}/image/").status_code, 204)
+        self.assertEqual(list(PublishedImage.objects.values_list("owner", flat=True)), [self.owner.id])
+        # Saved to an account, the pedigree is published by that account only;
+        # an image another user published before can still be seen and taken down.
+        self.client.force_authenticate(self.other)
+        self.publish(pid)
+        self.client.force_authenticate(self.owner)
+        self.assertEqual(self.client.post(f"/api/pedigrees/{pid}/own/").status_code, 200)
+        self.assertEqual(self.publish(pid).status_code, 200)
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.publish(pid).status_code, 403)
+        self.assertEqual(self.client.get(f"/api/pedigrees/{pid}/image/").status_code, 200)
+        self.assertEqual(self.client.delete(f"/api/pedigrees/{pid}/image/").status_code, 204)
 
     def test_publish_serve_update_and_unpublish(self):
         pid = self.stored(self.owner)

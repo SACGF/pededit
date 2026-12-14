@@ -4,13 +4,12 @@ import json
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.db import transaction
-from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_GET
 from rest_framework import generics, mixins, permissions, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import AuthenticationFailed, Throttled, ValidationError
+from rest_framework.exceptions import AuthenticationFailed, PermissionDenied, Throttled, ValidationError
 from rest_framework.negotiation import BaseContentNegotiation
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
@@ -35,9 +34,9 @@ class MeView(generics.RetrieveDestroyAPIView):
 
     Deleting removes the User row, and with it (on_delete=CASCADE) every
     pedigree the user owns and their My library. Owned pedigrees are deleted,
-    not made anonymous: their links never worked for anyone else, and turning
-    them into links anyone could open would publish them. Anonymous pedigrees
-    are not tied to any account, so they stay. Tokens already issued stop
+    not made anonymous: the user asked for their data to go, and an anonymous
+    pedigree would stay for anyone with its link. Anonymous pedigrees are not
+    tied to any account, so they stay. Tokens already issued stop
     working because simplejwt looks the user up on every request and refresh.
     """
 
@@ -261,9 +260,10 @@ class PedigreeViewSet(viewsets.ModelViewSet):
     """
     list:           GET  /api/pedigrees/        → owned pedigrees (auth required)
     create:         POST /api/pedigrees/        → creates owned (auth) or anonymous (no auth)
-    retrieve:       GET  /api/pedigrees/{id}/   → owned by user OR anonymous pedigree
-    partial_update: PATCH /api/pedigrees/{id}/  → same access rules as retrieve
-    destroy:        DELETE /api/pedigrees/{id}/ → same access rules as retrieve
+    retrieve:       GET  /api/pedigrees/{id}/   → anyone with the link, owned or not
+    partial_update: PATCH /api/pedigrees/{id}/  → anyone with the link, owned or not
+    destroy:        DELETE /api/pedigrees/{id}/ → anyone with the link if anonymous, else its owner
+    own:            POST /api/pedigrees/{id}/own/ → an anonymous pedigree becomes the signed-in user's
 
     The render API (#38, api/render.py, documented in docs/pedigree-json-format.md):
     svg:            GET  /api/pedigrees/{id}/svg/         → same access rules as retrieve
@@ -271,8 +271,9 @@ class PedigreeViewSet(viewsets.ModelViewSet):
                     POST /api/pedigrees/render-svg/       → PED or PedEdit JSON drawn, nothing stored
     from_ped:       POST /api/pedigrees/from-ped/         → one pedigree per family, by create's rules
 
-    Published images (#280), signed in, on a pedigree the user owns:
-    image:          GET    /api/pedigrees/{id}/image/ → its published image's link, or 404
+    Published images (#280), signed in, on a pedigree the user owns or one with no owner,
+    one per user per pedigree (#285):
+    image:          GET    /api/pedigrees/{id}/image/ → the user's published image's link, or 404
                     PUT    /api/pedigrees/{id}/image/ → draw the pedigree sent and publish it
                     DELETE /api/pedigrees/{id}/image/ → unpublish
     """
@@ -289,18 +290,40 @@ class PedigreeViewSet(viewsets.ModelViewSet):
         return create
 
     def get_permissions(self):
-        if self.action in ("list", "image"):
+        if self.action in ("list", "image", "own"):
             return [permissions.IsAuthenticated()]
         return [permissions.AllowAny()]
 
     def get_queryset(self):
-        user = self.request.user
         if self.action == "list":
-            return Pedigree.objects.filter(owner=user)
-        # retrieve / update / destroy / svg: accessible = owned-by-user OR anonymous
-        if user.is_authenticated:
-            return Pedigree.objects.filter(Q(owner=user) | Q(owner=None))
-        return Pedigree.objects.filter(owner=None)
+            return Pedigree.objects.filter(owner=self.request.user)
+        # The link is the key, whoever owns it: owning a pedigree lists it
+        # under Your pedigrees (#285). Nobody shares a link without meaning
+        # to, and the UUID cannot be guessed.
+        return Pedigree.objects.all()
+
+    def perform_destroy(self, instance):
+        # Anyone with the link could otherwise take a pedigree out of its owner's account.
+        if instance.owner_id is not None and instance.owner_id != self.request.user.id:
+            raise PermissionDenied("Only the account it is saved to can delete this pedigree.")
+        instance.delete()
+
+    @action(detail=True, methods=["post"])
+    def own(self, request, pk=None):
+        """An anonymous pedigree becomes the signed-in user's: listed under
+        Your pedigrees, and its image can be published. Its link still
+        works for everyone who has it."""
+        pedigree = self.get_object()
+        if pedigree.owner_id is None:
+            # Only an anonymous one, so two users cannot both take it.
+            Pedigree.objects.filter(pk=pedigree.pk, owner=None).update(owner=request.user)
+            pedigree.refresh_from_db()
+        if pedigree.owner_id != request.user.id:
+            return Response(
+                {"detail": "This pedigree is saved to another account."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        return Response(PedigreeListSerializer(pedigree).data)
 
     def get_serializer_class(self):
         if self.action == "list":
@@ -325,9 +348,8 @@ class PedigreeViewSet(viewsets.ModelViewSet):
             if error:
                 return error
             response = _svg(body, "")
-        # An owned pedigree is its owner's alone, and anyone with the link may
-        # change an anonymous one: never kept by a shared cache, and checked
-        # again on every use.
+        # Anyone with the link may change it: never kept by a shared cache,
+        # and checked again on every use.
         response["Cache-Control"] = "private, no-cache"
         response["ETag"] = etag
         return response
@@ -359,14 +381,18 @@ class PedigreeViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["get", "put", "delete"], **_RENDER_ACTION)
     def image(self, request, pk=None):
-        """The pedigree's published image (#280). Only its owner, signed in."""
+        """The signed-in user's published image of the pedigree (#280). A
+        pedigree saved to an account is published by that account only; one
+        with no owner by anyone with its link, each user with an image of
+        their own (#285)."""
         pedigree = self.get_object()
-        if pedigree.owner_id != request.user.id:
+        image = PublishedImage.objects.filter(pedigree=pedigree, owner=request.user).first()
+        # An image published before the pedigree was saved to another account can still be read and unpublished.
+        if pedigree.owner_id not in (None, request.user.id) and not (image and request.method != "PUT"):
             return Response(
-                {"detail": "Only a pedigree saved to your account can be published."},
+                {"detail": "Only the account this pedigree is saved to can publish it."},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        image = PublishedImage.objects.filter(pedigree=pedigree).first()
         if request.method == "GET":
             if not image:
                 return Response({"detail": "Not published."}, status=status.HTTP_404_NOT_FOUND)

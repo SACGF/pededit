@@ -80,8 +80,10 @@ class PublishedImage(models.Model):
     """
     A pedigree's figure published at a short link (#280),
     /api/images/<token>.<format>, for a web page, a wiki or an email. Only a
-    signed-in user publishes, from a pedigree they own, and only one image
-    per pedigree: publishing again redraws it at the same link. The server
+    signed-in user publishes, from a pedigree they own or one with no owner,
+    and each user has one image per pedigree: publishing again redraws it at
+    the same link. On an anonymous pedigree every user who publishes has
+    their own image, counted against their own limit (#285). The server
     draws it from the pedigree the browser sends (de-identified or not, as
     the export dialog chose), never from an uploaded image, so only pedigree
     figures can be published. Deleting the pedigree or the account deletes
@@ -92,7 +94,7 @@ class PublishedImage(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     token = models.CharField(max_length=32, unique=True, default=_image_token, editable=False)
-    pedigree = models.OneToOneField(Pedigree, on_delete=models.CASCADE, related_name="published_image")
+    pedigree = models.ForeignKey(Pedigree, on_delete=models.CASCADE, related_name="published_images")
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="published_images")
     format = models.CharField(max_length=3, choices=FORMATS)
     content = models.BinaryField()
@@ -102,6 +104,11 @@ class PublishedImage(models.Model):
     options = models.JSONField(default=dict, blank=True)
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["pedigree", "owner"], name="one_published_image_per_user_per_pedigree"),
+        ]
 
     def __str__(self):
         return f"{self.token}.{self.format} ({self.owner.username})"

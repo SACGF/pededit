@@ -30,8 +30,8 @@ export function setSignedOutHandler(fn: (() => void) | null) {
 }
 
 /**
- * A 401 means the token was rejected: an owned pedigree answers 404 to
- * everyone else, so nothing else gives one. Refresh once; if that fails too
+ * A 401 on a request sent with a token means the token was rejected:
+ * nothing else gives one. Refresh once; if that fails too
  * (expired, signed with another key, user gone), drop the tokens, sign out
  * and send the request again without a token (#191). Anonymous mode is the
  * default, so a pedigree opened by its link still opens, and the page ends
@@ -112,6 +112,9 @@ export interface PedigreeMeta {
   updated: string;
 }
 
+/** The account a pedigree is saved to, as the signed-in user sees it: theirs, another's, or none. */
+export type PedigreeOwner = "you" | "other" | null;
+
 export interface PedigreePayload {
   id: string;
   title: string;
@@ -122,6 +125,7 @@ export interface PedigreePayload {
   };
   /** The layout saved with a large pedigree (`pedigree/savedLayout.ts`), or null. */
   layout?: unknown;
+  owner: PedigreeOwner;
   created: string;
   updated: string;
 }
@@ -158,6 +162,9 @@ export const pedigreeApi = {
     apiClient.patch<PedigreePayload>(`/pedigrees/${id}/`, patch),
 
   delete: (id: string) => apiClient.delete(`/pedigrees/${id}/`),
+
+  /** Save a pedigree with no owner to the signed-in account; its link still works for everyone. */
+  own: (id: string) => apiClient.post<PedigreeMeta>(`/pedigrees/${id}/own/`),
 };
 
 // ── Published images (#280) ──────────────────────────────────────────────────

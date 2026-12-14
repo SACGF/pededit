@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { authApi, pedigreeApi, PedigreeMeta, UserInfo, setSignedOutHandler } from "../api/client";
+import { authApi, pedigreeApi, PedigreeMeta, PedigreeOwner, PedigreePayload, UserInfo, setSignedOutHandler } from "../api/client";
 import type { Pedigree } from "@pedigree-editor/layout-engine";
 import { usePedigreeStore } from "./usePedigreeStore";
 import { recordRecentPedigree, renameRecentPedigree, forgetRecentPedigree } from "../utils/recentPedigrees";
@@ -22,6 +22,12 @@ interface AppState {
   activePedigreeId: string | null;
   /** Server title of the active pedigree. Set on open for anonymous pedigrees too. */
   activeTitle: string | null;
+  /**
+   * The account the active pedigree is saved to, as the server answered
+   * when it was opened or created. Anyone with the link can open and edit
+   * it either way (#285); only its owner deletes it or publishes its image.
+   */
+  activeOwner: PedigreeOwner;
   /**
    * A built-in example drawn from the bundle with no saved copy yet
    * (`/example/<slug>`, #151). The first edit saves it as the visitor's own
@@ -72,6 +78,8 @@ interface AppState {
   createPedigree: (title: string) => Promise<string>;
   createPedigreeFromData: (title: string, data: Pedigree) => Promise<string>;
   deletePedigree: (id: string) => Promise<void>;
+  /** Save the active pedigree, which has no owner, to the signed-in account: "Add to your pedigrees". */
+  addActiveToAccount: () => Promise<void>;
   /** Save the edits; for an open example, create the visitor's copy first. */
   saveActivePedigree: () => Promise<void>;
   /**
@@ -156,7 +164,7 @@ async function createExampleCopy() {
   if (!example) return;
   const pedigree = usePedigreeStore.getState().getPedigree();
   const seq = openSeq;
-  let created: PedigreeMeta;
+  let created: PedigreePayload;
   try {
     ({ data: created } = await pedigreeApi.createWithData(example.label, pedigree));
   } catch (err) {
@@ -172,7 +180,7 @@ async function createExampleCopy() {
     if (last && last !== pedigree) await pedigreeApi.update(created.id, { data: last });
     return;
   }
-  useAppStore.setState({ activePedigreeId: created.id, activeTitle: created.title, example: null });
+  useAppStore.setState({ activePedigreeId: created.id, activeTitle: created.title, activeOwner: created.owner, example: null });
   markSaved(pedigree);
 }
 
@@ -193,6 +201,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
   pedigrees: [],
   activePedigreeId: null,
   activeTitle: null,
+  activeOwner: null,
   example: null,
   device: null,
   lastSaveFailed: false,
@@ -218,15 +227,15 @@ export const useAppStore = create<AppState>()((set, get) => ({
     if ((activePedigreeId || example || device) && usePedigreeStore.getState().isDirty) {
       await get().saveActivePedigree();
     }
-    // The account's pedigrees leave "Recent on this device": their links no
-    // longer open, and their titles would stay for the next person here.
+    // The account's pedigrees leave "Recent on this device": their titles
+    // and links would stay for the next person here.
     let owned: { id: string }[] = get().pedigrees;
     try { owned = (await pedigreeApi.list()).data; } catch { /* offline: what the list last held */ }
     for (const p of owned) forgetRecentPedigree(p.id);
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
     usePedigreeStore.getState().reset();
-    set({ user: null, isAuthenticated: false, pedigrees: [], activePedigreeId: null, activeTitle: null, example: null, device: null });
+    set({ user: null, isAuthenticated: false, pedigrees: [], activePedigreeId: null, activeTitle: null, activeOwner: null, example: null, device: null });
   },
 
   deleteAccount: async () => {
@@ -237,7 +246,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
     usePedigreeStore.getState().reset();
-    set({ user: null, isAuthenticated: false, pedigrees: [], activePedigreeId: null, activeTitle: null, example: null, device: null });
+    set({ user: null, isAuthenticated: false, pedigrees: [], activePedigreeId: null, activeTitle: null, activeOwner: null, example: null, device: null });
   },
 
   fetchMe: async () => {
@@ -270,7 +279,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
     const restored = restoreSavedLayout(opened, data.layout);
     usePedigreeStore.getState().initialize(opened);
     if (!restored) saveLayoutOfOpened(id, seq, opened);
-    set({ activePedigreeId: id, activeTitle: data.title ?? null, example: null, device: null, lastSaveFailed: false });
+    set({ activePedigreeId: id, activeTitle: data.title ?? null, activeOwner: data.owner ?? null, example: null, device: null, lastSaveFailed: false });
     recordRecentPedigree(id, data.title ?? DEFAULT_PEDIGREE_NAME);
   },
 
@@ -311,7 +320,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
     await deviceStore().delete(device.id);
     recordRecentPedigree(created.id, created.title);
     if (get().isAuthenticated) set(s => ({ pedigrees: [created, ...s.pedigrees] }));
-    set({ device: null, activePedigreeId: created.id, activeTitle: created.title });
+    set({ device: null, activePedigreeId: created.id, activeTitle: created.title, activeOwner: created.owner });
     markSaved(pedigree);
     return created.id;
   },
@@ -360,6 +369,16 @@ export const useAppStore = create<AppState>()((set, get) => ({
       set((state) => ({ pedigrees: [created, ...state.pedigrees] }));
     }
     return created.id;
+  },
+
+  addActiveToAccount: async () => {
+    const { activePedigreeId } = get();
+    if (!activePedigreeId) return;
+    const { data } = await pedigreeApi.own(activePedigreeId);
+    set(s => ({
+      activeOwner: s.activePedigreeId === data.id ? "you" : s.activeOwner,
+      pedigrees: s.pedigrees.some(p => p.id === data.id) ? s.pedigrees : [data, ...s.pedigrees],
+    }));
   },
 
   deletePedigree: async (id) => {

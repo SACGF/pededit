@@ -9,10 +9,13 @@ import { requestErrorMessage } from "@/api/errors";
  * Where the open pedigree is kept (#256), on the Pedigree tab: on the server
  * at its link, in this browser only, or in this tab only. It moves either
  * way, each move asked for twice since it deletes the copy it leaves. Not shown for an example before its first edit.
+ * On the server it says which account it is saved to, and a signed-in user
+ * can add one saved to none to theirs (#285). One saved to another account
+ * cannot be removed from the server: only that account deletes it.
  */
 export function WhereKeptSection() {
   const navigate = useNavigate();
-  const { activePedigreeId, device, moveActiveOnline, moveActiveToDevice } = useAppStore();
+  const { activePedigreeId, activeOwner, isAuthenticated, device, moveActiveOnline, moveActiveToDevice, addActiveToAccount } = useAppStore();
   const setNotice = usePedigreeStore(s => s.setNotice);
   const [asking, setAsking] = useState<"device" | "online" | null>(null);
   const [tabOnly, setTabOnly] = useState(false);
@@ -20,6 +23,21 @@ export function WhereKeptSection() {
   if (!activePedigreeId && !device) return null;
 
   const where = device ? (device.tabOnly ? "In this tab only" : "In this browser only") : "On the server, at this page's link";
+  const account = device ? null
+    : activeOwner === "you" ? "Saved to your account, under Your pedigrees."
+    : activeOwner === "other" ? "Saved to another account. Anyone with the link can open and edit it."
+    : "Not saved to an account.";
+
+  async function addToAccount() {
+    setBusy(true);
+    try {
+      await addActiveToAccount();
+    } catch (err) {
+      setNotice({ kind: "error", text: requestErrorMessage(err, "Could not add it to your pedigrees. Check your connection and try again.") });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function move() {
     setBusy(true);
@@ -46,12 +64,18 @@ export function WhereKeptSection() {
       <div>
         <div className="font-medium text-gray-700">Where it is kept</div>
         <p className="text-gray-500" data-testid="where-kept-now">{where}{device ? ", never sent to the server." : "."}</p>
+        {account && <p className="text-gray-500" data-testid="where-kept-account">{account}</p>}
       </div>
       {asking === null ? (
         <div className="flex flex-wrap gap-1">
           {device
             ? <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setAsking("online")}>Save to the server…</Button>
-            : <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setAsking("device")}>Remove from the server…</Button>}
+            : activeOwner !== "other" && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setAsking("device")}>Remove from the server…</Button>}
+          {!device && activeOwner === null && isAuthenticated && (
+            <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy} onClick={addToAccount} data-testid="add-to-account">
+              Add to your pedigrees
+            </Button>
+          )}
         </div>
       ) : (
         <div className="space-y-2 border p-2" data-testid="where-kept-confirm">

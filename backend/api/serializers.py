@@ -437,11 +437,19 @@ class SavedLayoutField(serializers.Field):
 class PedigreeSerializer(serializers.ModelSerializer):
     data = PedigreeDataField()
     layout = SavedLayoutField(required=False, allow_null=True)
+    # Who it is saved to, as the asker sees it: "you", "other" or null (anonymous).
+    owner = serializers.SerializerMethodField()
 
     class Meta:
         model = Pedigree
-        fields = ["id", "title", "data", "layout", "created", "updated"]
+        fields = ["id", "title", "data", "layout", "owner", "created", "updated"]
         read_only_fields = ["id", "created", "updated"]
+
+    def get_owner(self, pedigree):
+        if pedigree.owner_id is None:
+            return None
+        request = self.context.get("request")
+        return "you" if request and pedigree.owner_id == request.user.id else "other"
 
     def create(self, validated_data):
         request = self.context.get("request")

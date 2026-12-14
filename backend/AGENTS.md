@@ -117,17 +117,22 @@ pedigree refused.
 
 ## Access rules (`api/views.py`)
 
-- `owner=None` pedigrees are **anonymous**. Anyone who knows the UUID can
-  read, update or delete them. This is deliberate: it is how the no-account
-  mode works. The UUID is the capability.
+- **The UUID is the capability, owned or not** (#285). Anyone who knows it
+  can read and update any pedigree. Owning one lists it under Your
+  pedigrees and lets its owner publish its image; it does not hide it.
+  `owner=None` pedigrees are **anonymous** and anyone with the UUID can
+  also delete them; an owned one only its owner can delete
+  (`perform_destroy`), so a link holder cannot take it out of the account.
 - `GET /api/pedigrees/` (list) requires auth and returns only owned ones.
 - Create without a token makes an anonymous pedigree; with a token it is
   owned.
 - `/api/tag-presets/` is auth only and scoped to the owner, and takes
   list, create and delete only: what My library calls.
-- An owned pedigree answers 404 to everyone but its owner, so its link is
-  not a way to share it. An anonymous pedigree stays anonymous when a
-  signed-in user opens or edits it: nothing ever sets `owner` after create.
+- An anonymous pedigree stays anonymous when a signed-in user opens or
+  edits it. Only `POST pedigrees/{id}/own/` ("Add to your pedigrees") sets
+  `owner` after create, and only on an anonymous one, so it cannot take a
+  pedigree from another account. Responses carry `owner` as the asker sees
+  it: `"you"`, `"other"` or null.
 - These rules are pinned by `PedigreeAccessTests` and stated to users on the
   `/your-data` page (#203, `frontend/src/pages/YourDataPage.tsx`).
   Change that text with any change to them.
@@ -136,9 +141,9 @@ pedigree refused.
   whoever can read the database. Delete is a hard delete.
 - `DELETE /api/auth/me/` deletes the signed-in account (#183, `MeView`,
   `DeleteAccountTests`). The cascade takes every pedigree it owns and its
-  My library. Owned pedigrees are deleted, not made anonymous: their links
-  never opened for anyone else, so making them anonymous would publish
-  them. Anonymous pedigrees belong to no account and stay. Staff and
+  My library. Owned pedigrees are deleted, not made anonymous: the user
+  asked for their data to go, and an anonymous pedigree would stay on the
+  server for anyone with its link. Anonymous pedigrees belong to no account and stay. Staff and
   superuser accounts are refused (delete those in Django admin).
 - simplejwt 5.5's refresh serializer calls `User.objects.get()` and turns a
   deleted user into a 500, so `api/auth/token/refresh/` is our
@@ -168,8 +173,10 @@ pedigree refused.
   first). The docs' `?data=` example and Python recipe are run there too.
 - The two GET figures carry a credit line (`_credit` in `views.py`,
   `render_credit` or "Hosted on <host>"); POST figures do not.
-- Published images (#280): `PublishedImage`, one per pedigree, owner only
-  (`image` on `PedigreeViewSet`), served by `published_image` at
+- Published images (#280): `PublishedImage`, one per user per pedigree
+  (#285), published by the pedigree's owner or, on an anonymous pedigree,
+  by any signed-in user, each counted against their own limit (`image` on
+  `PedigreeViewSet`), served by `published_image` at
   `/api/images/<token>.<ext>`, under `/api/` so Nginx needs no location
   of its own. The bytes are in the database, so its backups cover them. The
   server draws what it stores from the pedigree the browser sends

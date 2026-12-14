@@ -61,8 +61,8 @@ export function DeleteAccountDialog({ open, onClose }: { open: boolean; onClose:
           <ul className="list-disc pl-5 space-y-0.5">
             <li>your account: the name and email address from Google or GitHub</li>
             <li>
-              {counts ? plural(counts.pedigrees, "pedigree", "pedigrees") : "the pedigrees"} you created while
-              signed in
+              {counts ? plural(counts.pedigrees, "pedigree", "pedigrees") : "the pedigrees"} saved to your
+              account
             </li>
             <li>
               {counts ? plural(counts.library, "entry", "entries") : "the entries"} in My library
@@ -70,8 +70,8 @@ export function DeleteAccountDialog({ open, onClose }: { open: boolean; onClose:
             <li>the images you published, whose links stop working</li>
           </ul>
           <p>
-            It cannot be undone. Export any pedigree you want to keep first. Pedigrees created while signed out
-            are not part of an account and are not deleted.
+            It cannot be undone. Export any pedigree you want to keep first. Pedigrees not saved to your account
+            are not part of it and are not deleted.
           </p>
           <p>{backupStatement()}</p>
           <p>Signing in again later makes a new, empty account.</p>

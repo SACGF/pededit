@@ -33,15 +33,18 @@ type Published = { state: "loading" } | { state: "none" } | { state: "published"
 /**
  * The export dialog's "Image link" (#38, #280), for the format picked. An
  * SVG has a `render-svg?data=` link, which carries the pedigree itself and is
- * drawn on every view; a signed-in user's own saved pedigree can instead be
- * published there. A PNG needs the server to keep the image, so it is only
- * published: the server draws the figure the dialog shows and keeps it at a
- * short link, one per pedigree, which "Update image" redraws. A PDF has none.
+ * drawn on every view; signed in, it can instead be published there. A PNG
+ * needs the server to keep the image, so it is only published: the server
+ * draws the figure the dialog shows and keeps it at a short link, one per
+ * user per pedigree, which "Update image" redraws. A pedigree saved to an
+ * account is published by that account only; one saved to none by anyone
+ * signed in, each with their own image (#285). A PDF has none.
  */
 export function ImageLinkSection({ request, unavailable, format, pngDpi, deidentified }: Props) {
   const isAuthenticated = useAppStore(s => s.isAuthenticated);
   const pedigreeId = useAppStore(s => s.activePedigreeId);
-  const canPublish = isAuthenticated && !!pedigreeId;
+  const owner = useAppStore(s => s.activeOwner);
+  const canPublish = isAuthenticated && !!pedigreeId && owner !== "other";
 
   // Whether the pedigree has a published image, asked each time the dialog shows this.
   const [published, setPublished] = useState<Published>({ state: "loading" });
@@ -160,7 +163,7 @@ export function ImageLinkSection({ request, unavailable, format, pngDpi, deident
   // Why there is no publishing, for anyone who cannot publish this pedigree.
   const cannotPublish = !isAuthenticated
     ? `Sign in to publish the ${FORMAT} at a short link.`
-    : "Publishing needs a pedigree saved to your account.";
+    : "Only the account this pedigree is saved to can publish it.";
 
   let body;
   if (publishes && published.state === "loading") {

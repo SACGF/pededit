@@ -41,7 +41,7 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
   const { pedigree, updateSiblingOrderSettings, updateCanvasSettings, uShapeView } = usePedigreeFields("pedigree", "updateSiblingOrderSettings", "updateCanvasSettings", "uShapeView");
   const { mode, affectedFirst } = pedigree.siblingOrder;
   const canvasSettings = pedigree.canvasSettings ?? { nodesMoveable: false, snapToGrid: false, snapGridSize: DEFAULT_SNAP_GRID_SIZE };
-  const { activePedigreeId, pedigrees, deletePedigree, device, deleteDevicePedigree } = useAppStore();
+  const { activePedigreeId, activeOwner, pedigrees, deletePedigree, device, deleteDevicePedigree } = useAppStore();
   const navigate = useNavigate();
   const [deleteExpanded, setDeleteExpanded] = useState(false);
 
@@ -275,7 +275,12 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
               <div className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
                 Danger zone
               </div>
-              {!deleteExpanded ? (
+              {!device && activeOwner === "other" ? (
+                // The server refuses it: a link holder cannot take it out of its owner's account (#285).
+                <p className="text-xs text-gray-500" data-testid="delete-not-yours">
+                  Only the account this pedigree is saved to can delete it.
+                </p>
+              ) : !deleteExpanded ? (
                 <button
                   onClick={() => setDeleteExpanded(true)}
                   className="text-xs text-red-600 hover:underline"

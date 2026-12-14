@@ -14,7 +14,7 @@ checked by `npm run check` (`scripts/check-doc-paths.mjs`).
 | Feature | Issues | Start at | Guide |
 |---|---|---|---|
 | Layout engine, the kinship2 port (`kindepth`, `alignped1-4`, `autohint`), npm packaging | #22 | `layout-engine/src/` | `layout-engine/AGENTS.md`, `claude/layout_engine_guide.md` |
-| Backend: `Pedigree` model, CRUD API, anonymous access, social login, delete account | #183 | `backend/api/views.py` | `backend/AGENTS.md` |
+| Backend: `Pedigree` model, CRUD API, anonymous access, links that open for anyone, "Add to your pedigrees", social login, delete account | #183, #285 | `backend/api/views.py` | `backend/AGENTS.md` |
 | Editor: canvas, toolbar, hover pill, more menu, Person tab, settings, undo/redo, shortcuts, auto-save | #95, #120 | `frontend/src/pages/CanvasPage.tsx` | `frontend/AGENTS.md`, `frontend/src/pedigree/AGENTS.md` |
 | Pedigree store and its undo rule | #223 | `frontend/src/store/pedigree/` | `frontend/AGENTS.md` |
 | Large pedigrees: layout cache, layout saved with the pedigree | #189, #257 | `frontend/src/pedigree/layoutCache.ts` | `frontend/src/pedigree/AGENTS.md` |

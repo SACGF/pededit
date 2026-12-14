@@ -22,7 +22,7 @@ export default {
     const get = async path => (await t.api(path, { token })).json();
     const nPedigrees = (await get("/api/pedigrees/")).length;
     const nLibrary = (await get("/api/tag-presets/")).length;
-    const pedigreesLine = `${nPedigrees} pedigree${nPedigrees === 1 ? "" : "s"} you created while signed in`;
+    const pedigreesLine = `${nPedigrees} pedigree${nPedigrees === 1 ? "" : "s"} saved to your account`;
     const libraryLine = `${nLibrary} ${nLibrary === 1 ? "entry" : "entries"} in My library`;
 
     // Opened once, so this browser keeps it in its recent list (shown under

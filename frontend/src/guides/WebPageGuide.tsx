@@ -92,7 +92,7 @@ export function WebPageGuide() {
 
       <H2 id="publish">Publishing an image (signed in)</H2>
       <P>
-        Signed in, on a pedigree of your own, the same place in the dialog has <strong>Publish SVG</strong>, or{" "}
+        Signed in, on a pedigree saved to your account or to no account, the same place in the dialog has <strong>Publish SVG</strong>, or{" "}
         <strong>Publish PNG</strong> with PNG picked. A PNG has no link without it. PedEdit keeps the figure at a short link, such as{" "}
         <C>https://pededit.com/api/images/…png</C>, as an SVG or as a PNG at the resolution chosen, so it shows in
         email, Word, Google Docs and chat as well as web pages. The pedigree is not in the link and is not kept,
@@ -104,7 +104,8 @@ export function WebPageGuide() {
         but a page that shows it can still be found.
       </P>
       <P>
-        Each pedigree has one published image. <strong>Update image</strong> redraws it from the pedigree as it is now, at the same link, so a page that
+        You have one published image of each pedigree; someone else who publishes it has their own, at another
+        link. <strong>Update image</strong> redraws yours from the pedigree as it is now, at the same link, so a page that
         shows it shows the new version within a few minutes. <strong>Unpublish</strong> takes it away, as deleting
         the pedigree or your account does.
       </P>
@@ -129,8 +130,8 @@ export function WebPageGuide() {
 
       <H2 id="saved-link">Why not the pedigree&apos;s own link</H2>
       <P>
-        A pedigree saved without signing in is at <C>/p/</C> and a long id, and anyone with that id can open and
-        change it. Its image is at <C>/api/pedigrees/</C>, the id, then <C>/svg/</C>, but that puts the id in the
+        A saved pedigree is at <C>/p/</C> and a long id, and anyone with that id can open and change it, signed in
+        or not. Its image is at <C>/api/pedigrees/</C>, the id, then <C>/svg/</C>, but that puts the id in the
         page: use it only where everyone who can see the page may also edit the pedigree. Use the image link above
         everywhere else.
       </P>

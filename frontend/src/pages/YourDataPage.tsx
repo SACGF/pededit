@@ -17,7 +17,8 @@ export const YOUR_DATA_DESCRIPTION = "What PedEdit stores, where the server is, 
  * changed with it:
  * - where the server is and who runs it, the request logs' 14 days (the
  *   server's logrotate) and Cloudflare in front of it: the maintainer (#203);
- * - access rules: `backend/api/views.py` (`PedigreeViewSet.get_queryset`),
+ * - access rules: `backend/api/views.py` (`PedigreeViewSet.get_queryset`,
+ *   `perform_destroy` and `own`),
  *   the id is a uuid4 (`backend/api/models.py`), 122 random bits,
  *   pinned by `PedigreeAccessTests` in `backend/api/tests.py`;
  * - deleting: `SettingsPanel` ("Delete this pedigree"), a hard delete;
@@ -131,10 +132,12 @@ function YourData() {
       term: "Who can read it",
       text: (
         <>
-          Made while signed out: anyone with the link can read, change and delete it, even after you sign in.
-          The link ends in a random 32-character code with far too many possibilities to guess, and is not listed
-          anywhere or indexed by search engines, so share it as carefully as the chart. Made while signed in:
-          only your account can open it. Whoever runs the server can read everything on it.
+          Anyone with the link can read and change it, signed in or not. The link ends in a random 32-character
+          code with far too many possibilities to guess, and is not listed anywhere or indexed by search engines,
+          so share it as carefully as the chart. One made while signed in, or added with{" "}
+          <span className={name}>Add to your pedigrees</span>, is listed under <span className={name}>Your pedigrees</span>{" "}
+          and only your account can delete it; anyone with the link can delete one made while signed out.
+          Whoever runs the server can read everything on it.
         </>
       ),
     },
@@ -143,7 +146,7 @@ function YourData() {
       text: (
         <>
           <span className={name}>Pedigree settings</span> (the cog in the toolbar), then{" "}
-          <span className={name}>Delete this pedigree</span>. No account is needed, and it cannot be undone.{" "}
+          <span className={name}>Delete this pedigree</span>. No account is needed unless it is saved to one, and it cannot be undone.{" "}
           {backupStatement()}
         </>
       ),
@@ -177,7 +180,7 @@ function YourData() {
           <span className={name}>My library</span>, and the images you publish: <span className={name}>Publish image</span>{" "}
           in the export dialog keeps the figure, as drawn, at a link anyone who has it can open, until you{" "}
           <span className={name}>Unpublish</span> it or delete the pedigree. <span className={name}>Delete account</span>, on the home
-          page, deletes the account, its pedigrees, their images and My library. Pedigrees made while signed out stay.
+          page, deletes the account, its pedigrees, their images and My library. Pedigrees not saved to it stay.
         </>
       ),
     },

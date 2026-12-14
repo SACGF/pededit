@@ -176,14 +176,15 @@ A script or an AI assistant can create a pedigree without an account or the edit
 
 | Call | What it does |
 | --- | --- |
-| `POST /api/pedigrees/` | Create. Body `{ "title": string, "data": Pedigree }`; `title` is optional (it is the pedigree's name, and the chart title unless `chartTitle` is set). Answers `201` with `id`, `title`, `data`, `created` and `updated`. |
+| `POST /api/pedigrees/` | Create. Body `{ "title": string, "data": Pedigree }`; `title` is optional (it is the pedigree's name, and the chart title unless `chartTitle` is set). Answers `201` with `id`, `title`, `data`, `owner`, `created` and `updated`. `owner` is `"you"` when it is saved to the account that asked, `"other"` when to another account, and `null` when to none. |
 | `GET /api/pedigrees/<id>/` | Read it back, in the same shape. |
 | `PATCH /api/pedigrees/<id>/` | Update. Send `title`, `data` or both; `data` replaces the whole pedigree. `PUT` needs both. |
-| `DELETE /api/pedigrees/<id>/` | Delete it. Answers `204`. |
+| `DELETE /api/pedigrees/<id>/` | Delete it. Answers `204`. A pedigree saved to an account can only be deleted by that account (`403` otherwise). |
+| `POST /api/pedigrees/<id>/own/` | With the `Authorization` header: save an anonymous pedigree to the signed-in account, as the editor's "Add to your pedigrees" does. Its link keeps working for everyone. Answers `200` with `id`, `title`, `created` and `updated`, or `403` when it is saved to another account. |
 
 The API takes the bare `Pedigree` object under `data`, not the envelope of a downloaded file: sending `format`, `version` and `pedigree` there is refused as missing `individuals`.
 
-Sent with no `Authorization` header, the pedigree is anonymous. Its id is the only key: anyone who has the link can open, change and delete it, and it cannot be found without the link. Give the link to the person the pedigree is for, and treat it as you would the pedigree itself. Family histories are health information, so leave names and dates of birth out of what a script sends unless they are needed; people can be named in the editor afterwards.
+Sent with no `Authorization` header, the pedigree is anonymous; with one, it is saved to that account, which lists it. Either way its id is the key: anyone who has the link can open and change it, and it cannot be found without the link. Anyone with the link can delete an anonymous pedigree; only its account can delete a saved one. Give the link to the person the pedigree is for, and treat it as you would the pedigree itself. Family histories are health information, so leave names and dates of birth out of what a script sends unless they are needed; people can be named in the editor afterwards.
 
 ### What a minimal pedigree needs
 
@@ -242,7 +243,7 @@ The server draws a pedigree as the editor's SVG export does, with the same code,
 
 | Call | What it does |
 | --- | --- |
-| `GET /api/pedigrees/<id>/svg/` | The figure of a stored pedigree. Who can get it is who can `GET /api/pedigrees/<id>/`: anyone with the link for an anonymous pedigree, only its owner (with the `Authorization` header) for a signed-in user's, `404` otherwise. Answers `Cache-Control: private, no-cache` and an `ETag`, so a page that shows it always shows the latest version and a request with `If-None-Match` is answered `304` while the pedigree is unchanged. |
+| `GET /api/pedigrees/<id>/svg/` | The figure of a stored pedigree. Who can get it is who can `GET /api/pedigrees/<id>/`: anyone with the link. Answers `Cache-Control: private, no-cache` and an `ETag`, so a page that shows it always shows the latest version and a request with `If-None-Match` is answered `304` while the pedigree is unchanged. |
 | `GET /api/pedigrees/render-svg/?data=<data>` | The figure of the pedigree in `data`, the part of a read-only link after `#data=` (below). Nothing is stored. The same URL always draws the same figure, so it is answered with `Cache-Control: public, max-age=86400`. |
 | `POST /api/pedigrees/render-svg/` | The figure of the pedigree in the body: PED text, or PedEdit JSON (a downloaded file's envelope or a bare `Pedigree`) sent as `Content-Type: application/json`. Nothing is stored. A PED file's first family is drawn unless `?family=<FID>` names another, and `?title=` sets the chart title (PED has none; for JSON it replaces the file's). |
 | `POST /api/pedigrees/from-ped/` | A PED file in the body, and one pedigree created for each family in it, by the rules of `POST /api/pedigrees/`: anonymous without an `Authorization` header, the signed-in user's with one. Answers `201` with `[{"id", "title", "family"}]`; each is then at `https://pededit.com/p/<id>`. Titles are `?title=` (default `Imported pedigree`), with the family ID in brackets when the file has several, as the editor's import names them. A family the API refuses (see "What is refused") creates nothing at all. |
@@ -332,11 +333,11 @@ For PED, send the text as the body with `"Content-Type": "text/plain"`. The figu
 
 ### Published images
 
-A signed-in user can publish the figure of a pedigree they own at a short link, as the editor's export dialog does with "Publish image". Each pedigree has at most one, which publishing again redraws at the same link. Every call needs the `Authorization` header and answers `403` for a pedigree saved without signing in.
+A signed-in user can publish the figure of a pedigree saved to their account, or to no account, at a short link, as the editor's export dialog does with "Publish image". Each user has at most one image of a pedigree, which publishing again redraws at the same link; on an anonymous pedigree, everyone who publishes it has their own. Every call needs the `Authorization` header, and `PUT` answers `403` for a pedigree saved to another account.
 
 | Call | What it does |
 | --- | --- |
-| `GET /api/pedigrees/<id>/image/` | The published image: `{"url", "format", "dpi", "options", "bytes", "updated"}`, or `404` when there is none. |
+| `GET /api/pedigrees/<id>/image/` | Your published image of it: `{"url", "format", "dpi", "options", "bytes", "updated"}`, or `404` when there is none. |
 | `PUT /api/pedigrees/<id>/image/` | Draw and publish. The JSON body has `pedigree` (PedEdit JSON, the envelope or a bare `Pedigree`), `format` (`svg` or `png`), and may have `dpi` for PNG (96, 150, 300 or 600; default 300, lowered for a figure over 25 megapixels), `title`, `deidentified`, `compact`, `keyPosition`, `uShape` and `uShapePartners` (as the query parameters above, as JSON booleans). Without `deidentified` it needs `"identifiedConsent": true`, saying the family agreed to a public image with their names, or it answers `400`. The server draws the pedigree sent, never an image sent, and keeps nothing of the pedigree but the figure. Answers `201` the first time, `200` after, with the same body as `GET`. |
 | `DELETE /api/pedigrees/<id>/image/` | Unpublish: the link stops working. Deleting the pedigree or the account does the same. |
 | `GET /api/images/<token>.<svg\|png>` | The image, for anyone with the link. Answered with `Cache-Control: public, max-age=300`, so an update shows within five minutes, and `X-Robots-Tag: noindex`, so search engines do not list it. |
