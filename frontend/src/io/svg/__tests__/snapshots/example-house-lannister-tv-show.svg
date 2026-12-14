@@ -717,11 +717,11 @@
         <g transform="translate(780.8 340)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="38">Tyrion</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Tyrion</text>
             </g>
             <g data-detail-label="true" pointer-events="none">
-              <rect fill="white" height="13" width="27.2" x="-13.6" y="41"/>
-              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="51"><tspan fill="#000000">Hand</tspan></text>
+              <rect fill="white" height="13" width="27.2" x="-13.6" y="36"/>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="46"><tspan fill="#000000">Hand</tspan></text>
             </g>
           </g>
         </g>

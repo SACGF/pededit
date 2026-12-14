@@ -27,6 +27,9 @@
  *   consanguinity-label-collides  the text over a double line runs into a symbol
  *                          (slash included), a "?", a line, other text, a copy number
  *                          or a dashed arc between two copies (unless on a white backing)
+ *   arrow-through-text     a proband or consultand arrow's head or shaft runs into
+ *                          text under anyone's symbol, or its "P" into the text
+ *                          under its own
  *   title-collides         the chart title runs into a symbol, a dashed arc between
  *                          two copies, a couple label or a hopping couple line;
  *                          only when `options.title` is given, as the canvas draws it
@@ -50,7 +53,8 @@ import { DECEASED_OVERHANG, NODE_SIZE } from "./constants";
 import { chartTitlePlace, DESCENDER_DROP, linesWidth, nameCharWidth, textWidth, titleWidth } from "./labels";
 import { CONSANGUINITY_LABEL_CAP, consanguinityLabelBaseline, consanguinityLabelPlacements, consanguinityLabelTop, consanguinityLabelWidth } from "./consanguinityLabel";
 import { duplicateArcPoints, FINE_ARC_STEPS } from "./duplicateArc";
-import { textBlockUnder } from "./labelBlock";
+import { LABEL_CAP, textBlockUnder, textUnder } from "./labelBlock";
+import { arrowOutline } from "./proband";
 import { arcCollisions } from "./duplicateArc";
 import { pairKey } from "./graph";
 import { sceneDrawing, segmentsOf, type Point, type SceneDrawing } from "./sceneDrawing";
@@ -76,6 +80,7 @@ export type LintCode =
   | "arc-through-symbol"
   | "arc-through-label"
   | "consanguinity-label-collides"
+  | "arrow-through-text"
   | "title-collides";
 
 export interface LintFinding {
@@ -106,8 +111,6 @@ const SIDE_TOLERANCE = 0.5;
 const SYMBOL_BOX_INSET = 1;
 /** The text under two people in one row overlaps when it comes closer than this (px). */
 const MIN_LABEL_GAP = 2;
-/** Cap height (px) taken for the text under a symbol and a copy number, for the top of their boxes. */
-export const LABEL_CAP = 8;
 /** Margin (px) round text and lines in the boxes a couple's label is tested against. */
 export const BOX_PAD = 1;
 /** The box of a "?" for family history not known, from its baseline point: half its width, its height and what it reaches below (px). */
@@ -355,9 +358,59 @@ export function lintScene(full: Pedigree, scene: Scene, options: { title?: strin
   }
 
   const drawing = sceneDrawing(scene);
-  out.push(...lintLines(drawing, scene, label), ...lintConsanguinityLabels(drawing, scene));
+  out.push(...lintLines(drawing, scene, label), ...lintConsanguinityLabels(drawing, scene), ...lintArrows(scene, label));
   if (options.title) out.push(...lintTitle(options.title, scene));
   return out;
+}
+
+/**
+ * 7. A proband or consultand arrow clear of the text under symbols: names
+ * as a file writes them, in bold where they are bold. The arrow is
+ * `arrowOutline`, what `ProbandArrow` draws. The head and shaft are checked
+ * against everyone's text, the "P" only against the proband's own: at
+ * compact spacing it sits past the middle of the gap to the left, where a
+ * neighbour's second line can reach, and the layout has no way to move it.
+ */
+function lintArrows(scene: Scene, label: (id: string) => string): LintFinding[] {
+  const out: LintFinding[] = [];
+  const half = NODE_SIZE / 2;
+  const lines = scene.people.flatMap(p => {
+    const { x, y } = p.position, g = p.glyph;
+    const at = textUnder(g, g.figureNameLines);
+    const box = (text: string, baseline: number, width: number) =>
+      ({ who: p.individual.id, text, left: x - width / 2, right: x + width / 2, top: y + baseline - LABEL_CAP, bottom: y + baseline + DESCENDER_DROP });
+    return [
+      ...g.figureNameLines.map((t, k) => box(t, at.nameY[k]!, textWidth(t, nameCharWidth(g.nameWeight)))),
+      ...g.detailLines.map((t, k) => box(t, at.detailY[k]!, textWidth(t))),
+    ];
+  });
+  for (const p of scene.people) {
+    if (!p.glyph.arrow) continue;
+    const ox = p.position.x - half, oy = p.position.y - half;
+    // The shaft and head first, then the "P" of a proband (`arrowOutline`).
+    const polygons = arrowOutline(p.glyph.arrow, NODE_SIZE).map(poly => poly.map(v => ({ x: v.x + ox, y: v.y + oy })));
+    for (const l of lines) {
+      const checked = l.who === p.individual.id ? polygons : polygons.slice(0, 2);
+      if (!checked.some(poly => convexHitsBox(poly, l))) continue;
+      const whose = l.who === p.individual.id ? "" : ` under ${label(l.who)}`;
+      out.push({ code: "arrow-through-text", message: `the ${p.glyph.arrow} arrow of ${label(p.individual.id)} runs into "${l.text}"${whose}`, individuals: [...new Set([p.individual.id, l.who])] });
+    }
+  }
+  return out;
+}
+
+/** A convex polygon and a box overlap (separating axis test: the box's two axes and the polygon's edge normals). */
+function convexHitsBox(poly: { x: number; y: number }[], box: { left: number; right: number; top: number; bottom: number }): boolean {
+  const corners = [{ x: box.left, y: box.top }, { x: box.right, y: box.top }, { x: box.right, y: box.bottom }, { x: box.left, y: box.bottom }];
+  const axes = [{ x: 1, y: 0 }, { x: 0, y: 1 }, ...poly.map((a, i) => {
+    const b = poly[(i + 1) % poly.length]!;
+    return { x: a.y - b.y, y: b.x - a.x };
+  })];
+  return axes.every(ax => {
+    const project = (pts: { x: number; y: number }[]) => pts.map(v => v.x * ax.x + v.y * ax.y);
+    const p = project(poly), c = project(corners);
+    return Math.max(...p) > Math.min(...c) && Math.max(...c) > Math.min(...p);
+  });
 }
 
 /** Distance from point p to segment s. */

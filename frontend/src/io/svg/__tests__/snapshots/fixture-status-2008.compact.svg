@@ -391,11 +391,11 @@
       <g transform="translate(-20 148)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="38">Juniper</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="43">Juniper</text>
           </g>
           <g data-detail-label="true" pointer-events="none">
-            <rect fill="white" height="13" width="62" x="-31" y="41"/>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="51">E+ (BRCA1)</text>
+            <rect fill="white" height="13" width="62" x="-31" y="46"/>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="56">E+ (BRCA1)</text>
           </g>
         </g>
       </g>
@@ -432,7 +432,7 @@
       <g transform="translate(252 148)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
-            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="38">Nettle</text>
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Nettle</text>
           </g>
         </g>
       </g>

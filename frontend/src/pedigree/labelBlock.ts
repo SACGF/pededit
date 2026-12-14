@@ -4,6 +4,7 @@ import { ANNOTATION_ROW_HEIGHT } from "./tags";
 import { CAPTION_ROW_HEIGHT, captionBaselineY } from "./lifeStatus";
 import type { TextBlock } from "./geometryTypes";
 import type { PersonGlyph } from "./personGlyph";
+import { arrowOutline, lowestInStrip } from "./proband";
 
 /**
  * Where the text under a symbol goes: one geometry for the canvas
@@ -18,14 +19,10 @@ export const TEXT_OFFSET_Y = captionBaselineY(NODE_SIZE) - NODE_SIZE / 2;
 export const ANNOTATION_SHIFT = ANNOTATION_ROW_HEIGHT + 8;
 /** Extra drop for everything under a symbol with an "SB" / "ECT" caption, the annotation row included. */
 export const CAPTION_SHIFT = CAPTION_ROW_HEIGHT + 3;
-/**
- * Extra drop for the text under a proband or consultand when its first line
- * is wider than the symbol: the arrowhead ends at the symbol's lower left
- * corner and reaches about 9px below it, where that line's left end would be.
- */
-export const ARROW_TEXT_SHIFT = 6;
-/** A first line reaching within this (px) of the symbol's left edge, or past it, is under the arrowhead. */
-const ARROW_EDGE_MARGIN = 2;
+/** Cap height (px) taken for the text under a symbol and a copy number, for the top of their boxes. */
+export const LABEL_CAP = 8;
+/** Clear space (px) kept between a proband or consultand arrow and the text under the symbol. */
+export const ARROW_TEXT_GAP = 2;
 /** Width (px) a white backing, and the hit box of a cut name, adds to its text, both sides together. */
 export const BACKING_PAD = 4;
 
@@ -57,11 +54,8 @@ export function textUnder(
   nameLines: string[],
 ): TextUnder {
   const details = glyph.detailLines;
-  const shifted = !!glyph.caption || glyph.annotations.length > 0;
-  const firstWidth = nameLines.length > 0 ? textWidth(nameLines[0]!, nameCharWidth(glyph.nameWeight)) : textWidth(details[0] ?? "");
-  const underArrow = !!glyph.arrow && !shifted && firstWidth / 2 > NODE_SIZE / 2 - ARROW_EDGE_MARGIN;
-  const first = TEXT_OFFSET_Y + (glyph.caption ? CAPTION_SHIFT : 0) + (glyph.annotations.length > 0 ? ANNOTATION_SHIFT : 0)
-    + (underArrow ? ARROW_TEXT_SHIFT : 0);
+  const usual = TEXT_OFFSET_Y + (glyph.caption ? CAPTION_SHIFT : 0) + (glyph.annotations.length > 0 ? ANNOTATION_SHIFT : 0);
+  const first = usual + arrowDrop(glyph, nameLines, usual);
   const backing = (lines: string[], baseline: number, charWidth?: number): TextBacking => {
     const width = linesWidth(lines, charWidth) + BACKING_PAD;
     return { x: -width / 2, y: baseline - LABEL_FONT_SIZE, width, height: lines.length * LABEL_LINE_HEIGHT };
@@ -75,6 +69,34 @@ export function textUnder(
     ...(glyph.labelsBacked && nameLines.length > 0 ? { nameBacking: backing(nameLines, first, nameCharWidth(glyph.nameWeight)) } : {}),
     ...(details.length > 0 && (glyph.labelsBacked || glyph.detailsBacked) ? { detailBacking: backing(details, detailTop) } : {}),
   };
+}
+
+/**
+ * How far the text under a proband or consultand drops from its usual place
+ * (first baseline `usual` below the symbol's centre) so that no line of it
+ * comes within ARROW_TEXT_GAP of the arrow: its head, its shaft, or the "P"
+ * at its tail (`arrowOutline`). Nothing for a name no wider than the symbol;
+ * more the further a line reaches left under the arrow.
+ */
+export function arrowDrop(
+  glyph: Pick<PersonGlyph, "arrow" | "nameWeight" | "detailLines">, nameLines: string[], usual: number,
+): number {
+  if (!glyph.arrow) return 0;
+  const outline = arrowOutline(glyph.arrow, NODE_SIZE);
+  const lines = [
+    ...nameLines.map(l => textWidth(l, nameCharWidth(glyph.nameWeight))),
+    ...glyph.detailLines.map(l => textWidth(l)),
+  ];
+  let drop = 0;
+  lines.forEach((width, k) => {
+    // In the symbol box's coordinates, where the outline is.
+    const centre = NODE_SIZE / 2;
+    const lowest = lowestInStrip(outline, centre - width / 2 - ARROW_TEXT_GAP, centre + width / 2 + ARROW_TEXT_GAP);
+    if (lowest === null) return;
+    const top = centre + usual + k * LABEL_LINE_HEIGHT - LABEL_CAP;
+    drop = Math.max(drop, Math.ceil(lowest + ARROW_TEXT_GAP - top));
+  });
+  return drop;
 }
 
 /**

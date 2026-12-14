@@ -9,6 +9,7 @@
  */
 
 import type { Individual, Pedigree } from "@pedigree-editor/layout-engine";
+import { LINE_WIDTH } from "./constants";
 
 export type ArrowKind = "proband" | "consultand";
 
@@ -47,6 +48,51 @@ export function arrowGeometry(size: number, x = 0, y = 0) {
   const letter = { x: tail.x - LETTER_TAIL_GAP, y: tail.y + PROBAND_LETTER_SIZE - 1 };
   const letterBox = { x: letter.x - LETTER_WIDTH - 1, y: letter.y - PROBAND_LETTER_SIZE + 1, w: LETTER_WIDTH + 1.5, h: PROBAND_LETTER_SIZE };
   return { tip, tail, letter, letterBox };
+}
+
+type Pt = { x: number; y: number };
+
+/**
+ * What the arrow covers, as convex polygons in the symbol box's coordinates
+ * (top-left 0, 0), in this order: the shaft with its stroke, the head (the marker is drawn
+ * in stroke widths, so it is ARROWHEAD_SIZE * LINE_WIDTH long and wide, its
+ * point on the tip) and, for the proband, the "P" with its white box. Text
+ * placement (`labelBlock.ts`) and the render lint read it, so they agree with
+ * what `ProbandArrow` draws.
+ */
+export function arrowOutline(kind: ArrowKind, size: number): Pt[][] {
+  const { tip, tail, letterBox } = arrowGeometry(size);
+  const len = Math.hypot(tip.x - tail.x, tip.y - tail.y);
+  const u = { x: (tip.x - tail.x) / len, y: (tip.y - tail.y) / len };
+  const n = { x: -u.y, y: u.x };
+  const at = (p: Pt, along: number, across: number): Pt => ({ x: p.x + u.x * along + n.x * across, y: p.y + u.y * along + n.y * across });
+  const half = LINE_WIDTH / 2;
+  const headLength = ARROWHEAD_SIZE * LINE_WIDTH, headHalf = headLength / 2;
+  const shaft = [at(tail, 0, -half), at(tail, 0, half), at(tip, -headLength, half), at(tip, -headLength, -half)];
+  const head = [tip, at(tip, -headLength, headHalf), at(tip, -headLength, -headHalf)];
+  if (kind !== "proband") return [shaft, head];
+  const { x, y, w, h } = letterBox;
+  return [shaft, head, [{ x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h }]];
+}
+
+/**
+ * The lowest point (largest y) the polygons reach between x = `left` and
+ * x = `right`, or null when none of them reaches into that strip.
+ */
+export function lowestInStrip(polygons: Pt[][], left: number, right: number): number | null {
+  let lowest: number | null = null;
+  const take = (y: number) => { lowest = lowest === null ? y : Math.max(lowest, y); };
+  for (const poly of polygons) {
+    poly.forEach((a, i) => {
+      const b = poly[(i + 1) % poly.length]!;
+      if (a.x >= left && a.x <= right) take(a.y);
+      // Where the edge crosses the strip's sides.
+      for (const x of [left, right]) {
+        if ((a.x - x) * (b.x - x) < 0) take(a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x));
+      }
+    });
+  }
+  return lowest;
 }
 
 /** Legend wording, shared by the in-app legend and the export key. */

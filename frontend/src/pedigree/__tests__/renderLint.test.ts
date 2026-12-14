@@ -74,6 +74,23 @@ describe("lintScene", () => {
     expect(titleFindings(scene, "A family")).toEqual([]);
   });
 
+  it("keeps the proband arrow clear of the proband's name at any length, and reports text under it (#292)", () => {
+    const arrowHits = (p: Pedigree, scene = buildScene(p)) => lintScene(p, scene).filter(f => f.code === "arrow-through-text");
+    for (const name of ["Al", "Proband", "Wilhelmina", "Bartholomew", "Wilhelmina Featherstonehaugh-Smythe"]) {
+      for (const role of [{ proband: true }, { consultand: true }]) {
+        const p = { ...base, individuals: base.individuals.map(i => (i.id === "c" ? { ...i, name, ...role } : i)) };
+        expect(arrowHits(p), name).toEqual([]);
+      }
+    }
+    // Someone else's name moved under the arrow is reported.
+    const p = { ...base, individuals: base.individuals.map(i => (i.id === "c" ? { ...i, proband: true } : { ...i, name: "Someone" })) };
+    const scene = buildScene(p);
+    const child = scene.people.find(n => n.individual.id === "c")!;
+    const mother = scene.people.find(n => n.individual.id === "m")!;
+    mother.position = { x: child.position.x - 30, y: child.position.y - 5 };
+    expect(arrowHits(p, scene).map(f => f.individuals)).toEqual([["c", "m"]]);
+  });
+
   it("reports a child whose parent line is gone", () => {
     const flow = buildScene(base);
     flow.sibships = [];

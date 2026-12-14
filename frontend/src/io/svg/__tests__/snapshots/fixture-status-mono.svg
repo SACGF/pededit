@@ -1,10 +1,10 @@
-<svg height="809" viewBox="0 0 752 809" width="752" xmlns="http://www.w3.org/2000/svg">
+<svg height="813" viewBox="0 0 752 813" width="752" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="proband-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
       <path d="M 0 0 L 6 3 L 0 6 Z" fill="black"/>
     </marker>
   </defs>
-  <rect fill="white" height="809" width="752"/>
+  <rect fill="white" height="813" width="752"/>
   <g class="chart-title">
     <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="376" y="56">Status and conditions, black and white</text>
   </g>
@@ -432,11 +432,11 @@
         <g transform="translate(-20 220)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="38">Juniper</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="43">Juniper</text>
             </g>
             <g data-detail-label="true" pointer-events="none">
-              <rect fill="white" height="13" width="44.6" x="-22.3" y="41"/>
-              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="51">BRCA1 +</text>
+              <rect fill="white" height="13" width="44.6" x="-22.3" y="46"/>
+              <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="56">BRCA1 +</text>
             </g>
           </g>
         </g>
@@ -472,7 +472,7 @@
         <g transform="translate(300 220)">
           <g style="user-select:none" transform="translate(20 20)">
             <g data-name-label="true" pointer-events="none">
-              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="38">Nettle</text>
+              <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="33">Nettle</text>
             </g>
           </g>
         </g>
