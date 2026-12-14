@@ -30,7 +30,13 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, ...props }, ref) => {
+  // The header sits above the scroll area as a fixed title bar, so the
+  // scrollbar starts below it; everything else scrolls.
+  const parts = React.Children.toArray(children)
+  const header = parts.filter((c) => React.isValidElement(c) && c.type === DialogHeader)
+  const body = parts.filter((c) => !header.includes(c))
+  return (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
@@ -41,16 +47,16 @@ const DialogContent = React.forwardRef<
       )}
       {...props}
     >
-      {/* The body scrolls inside a fixed frame so the close button stays in
-          view; DialogHeader sticks to its top as a title bar. */}
-      <div className="grid gap-4 overflow-y-auto px-6 pb-6 min-h-0">{children}</div>
+      {header}
+      <div className={cn("grid gap-4 overflow-y-auto px-6 pb-6 min-h-0", header.length ? "pt-4" : "pt-6")}>{body}</div>
       <DialogPrimitive.Close className="absolute right-4 top-4 z-20 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
   </DialogPortal>
-))
+  )
+})
 DialogContent.displayName = DialogPrimitive.Content.displayName
 
 const DialogHeader = ({
@@ -59,7 +65,7 @@ const DialogHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "sticky top-0 z-10 -mx-6 flex flex-col space-y-1.5 border-b bg-background px-6 pb-3 pr-12 pt-6 text-center sm:text-left",
+      "flex shrink-0 flex-col space-y-1.5 border-b px-6 pb-3 pr-12 pt-6 text-center sm:text-left",
       className
     )}
     {...props}
