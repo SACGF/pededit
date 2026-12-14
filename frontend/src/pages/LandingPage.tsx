@@ -205,14 +205,14 @@ export default function LandingPage() {
                 <p className="ml-6 text-xs text-gray-500 max-w-xl">
                   {tabOnly
                     ? "Kept in this tab only and never sent to the server, for a shared or public computer. Closing the tab deletes it, but reopening a closed tab can bring it back, so delete it from the home page when you finish. Export it first to keep it."
-                    : "Kept in this browser only and never sent to the server. It won't open on another computer or in another browser, and browsers can delete site data (Safari after 7 days without a visit), so export it to a file now and then to keep a backup."}
+                    : "Kept in this browser only and never sent to the server. Unlike a pedigree on the server, it won't open on another computer or in another browser, and it can be lost: browsers delete site data (Safari after 7 days without a visit), so export it to a file now and then to keep a backup."}
                 </p>
               </>
             )}
           </div>
           {/* Pointer to /your-data */}
           <p className="-mt-7 mb-10 text-xs text-gray-400">
-            {onDevice ? "This pedigree will stay in this browser." : "Pedigrees are saved on this server."}{" "}
+            {onDevice ? "This pedigree will stay in this browser." : "Pedigrees are saved on this server, so each opens at its link on any computer and is not lost if this browser's data is cleared."}{" "}
             <Link to={YOUR_DATA_PATH} className="underline underline-offset-2 hover:text-gray-600">
               What is stored and who can read it
             </Link>

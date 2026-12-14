@@ -57,8 +57,8 @@ export function WhereKeptSection() {
         <div className="space-y-2 border p-2" data-testid="where-kept-confirm">
           <p className="text-gray-600">
             {asking === "online"
-              ? "It will be saved on this server at a new link, which anyone who has it can open, and removed from this browser."
-              : "It will be kept in this browser only and deleted from the server. Its current link will stop working for anyone who has it."}
+              ? "It will be saved on this server at a new link and removed from this browser. It will then open at that link on any computer, for anyone who has the link, and is not lost if this browser's data is cleared."
+              : "It will be kept in this browser only and deleted from the server. Its current link will stop working for anyone who has it, it will open only in this browser, and it can be lost if this browser's data is cleared, so export a backup."}
           </p>
           {asking === "device" && (
             <label className="flex items-center gap-2 cursor-pointer">
