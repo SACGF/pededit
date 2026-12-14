@@ -78,8 +78,6 @@ interface AppState {
   createPedigree: (title: string) => Promise<string>;
   createPedigreeFromData: (title: string, data: Pedigree) => Promise<string>;
   deletePedigree: (id: string) => Promise<void>;
-  /** Save the active pedigree, which has no owner, to the signed-in account: "Add to your pedigrees". */
-  addActiveToAccount: () => Promise<void>;
   /**
    * Save a copy of the open server pedigree at a new link, as it is now,
    * and make the copy the open one; its id for `/p/<id>`. Signed in, the
@@ -376,16 +374,6 @@ export const useAppStore = create<AppState>()((set, get) => ({
       set((state) => ({ pedigrees: [created, ...state.pedigrees] }));
     }
     return created.id;
-  },
-
-  addActiveToAccount: async () => {
-    const { activePedigreeId } = get();
-    if (!activePedigreeId) return;
-    const { data } = await pedigreeApi.own(activePedigreeId);
-    set(s => ({
-      activeOwner: s.activePedigreeId === data.id ? "you" : s.activeOwner,
-      pedigrees: s.pedigrees.some(p => p.id === data.id) ? s.pedigrees : [data, ...s.pedigrees],
-    }));
   },
 
   copyActivePedigree: async () => {

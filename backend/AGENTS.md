@@ -128,11 +128,10 @@ pedigree refused.
   owned.
 - `/api/tag-presets/` is auth only and scoped to the owner, and takes
   list, create and delete only: what My library calls.
-- An anonymous pedigree stays anonymous when a signed-in user opens or
-  edits it. Only `POST pedigrees/{id}/own/` ("Add to your pedigrees") sets
-  `owner` after create, and only on an anonymous one, so it cannot take a
-  pedigree from another account. Responses carry `owner` as the asker sees
-  it: `"you"`, `"other"` or null.
+- Nothing sets `owner` after create: an anonymous pedigree stays anonymous
+  when a signed-in user opens or edits it. To own one, the editor's "Make a
+  copy" saves a copy (a create, so owned when signed in). Responses carry
+  `owner` as the asker sees it: `"you"`, `"other"` or null.
 - These rules are pinned by `PedigreeAccessTests` and stated to users on the
   `/your-data` page (#203, `frontend/src/pages/YourDataPage.tsx`).
   Change that text with any change to them.

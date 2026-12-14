@@ -1,6 +1,6 @@
 // A pedigree's link opens for anyone who has it, owned or not, and the
 // owner only lists it (#285). Signed in as the agent: a pedigree saved to
-// no account publishes a PNG and is added to Your pedigrees; one saved to
+// no account publishes a PNG of the agent's own; one saved to
 // another account (the throwaway agent's) opens and edits by its link, but
 // cannot be deleted, removed from the server or published, and Make a copy
 // gives the user one of their own. Needs Django
@@ -12,7 +12,7 @@ import { mintAgentTokens } from "../harness.mjs";
 export default {
   name: "shared-link",
   asAgent: true,
-  about: "Signed in, a pedigree saved to no account publishes a PNG of its own and is added to Your pedigrees, keeping its link for everyone; one saved to another account opens and edits by its link but cannot be deleted, removed from the server or published; Make a copy saves the user's own at a new link, which they can publish, and Back returns to the original",
+  about: "Signed in, a pedigree saved to no account publishes a PNG of the user's own; one saved to another account opens and edits by its link but cannot be deleted, removed from the server or published; Make a copy saves the user's own at a new link, which they can publish, and Back returns to the original",
   async run(t) {
     await t.open("/");
     const token = await t.eval(() => localStorage.getItem("access_token"));
@@ -40,20 +40,13 @@ export default {
       await t.click('[role="dialog"] button:has-text("Unpublish")');
       await t.waitFor('[data-testid="image-publish"]');
       await t.click('[role="dialog"] button:has-text("Cancel")');
-
-      await t.click('[data-testid="add-to-account"]');
-      await t.waitFor('[data-testid="where-kept-account"]:has-text("Saved to your account")');
-      const mine = (await (await t.api("/api/pedigrees/", { token })).json()).map(p => p.id);
-      t.ok(mine.includes(anon.id), "Add to your pedigrees lists it under Your pedigrees");
-      t.equal(await t.count('[data-testid="add-to-account"]'), 0, "and the button goes");
-      await t.status(await t.api(`/api/pedigrees/${anon.id}/`), 200, "its link still opens signed out");
+      t.equal((await (await t.api(`/api/pedigrees/${anon.id}/`)).json()).owner, null, "publishing leaves it saved to no account, its link open to anyone");
 
       // Saved to another account: open and edit by its link, nothing more.
       await t.open(`/p/${theirs.id}`);
       await t.waitFor('[data-testid="where-kept-account"]');
       t.match(await t.text('[data-testid="where-kept-account"]'), /Saved to another account/, "another account's pedigree opens by its link");
       t.equal(await t.count('[data-testid="where-kept"] button:has-text("Remove from the server")'), 0, "with no Remove from the server");
-      t.equal(await t.count('[data-testid="add-to-account"]'), 0, "and no Add to your pedigrees");
       await t.click('button[title="Add male"]');
       const stored = async () => (await (await t.api(`/api/pedigrees/${theirs.id}/`, { token: other })).json()).data.individuals.length;
       for (let i = 0; i < 20 && (await stored()) === pedigree.individuals.length; i++) await t.sleep(250);
@@ -90,7 +83,7 @@ export default {
       t.equal(new URL(t.page.url()).pathname, `/p/${theirs.id}`, "Back returns to the original");
     } finally {
       if (copy) await t.api(`/api/pedigrees/${copy}/`, { method: "DELETE", token });
-      await t.api(`/api/pedigrees/${anon.id}/`, { method: "DELETE", token });
+      await t.api(`/api/pedigrees/${anon.id}/`, { method: "DELETE" });
       await t.api(`/api/pedigrees/${theirs.id}/`, { method: "DELETE", token: other });
     }
   },

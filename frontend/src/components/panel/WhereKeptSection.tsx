@@ -9,14 +9,14 @@ import { requestErrorMessage } from "@/api/errors";
  * Where the open pedigree is kept (#256), on the Pedigree tab: on the server
  * at its link, in this browser only, or in this tab only. It moves either
  * way, each move asked for twice since it deletes the copy it leaves. Not shown for an example before its first edit.
- * On the server it says which account it is saved to, and a signed-in user
- * can add one saved to none to theirs (#285). One saved to another account
- * cannot be removed from the server: only that account deletes it. "Make a
- * copy" saves it at a new link, the user's own when signed in.
+ * On the server it says which account it is saved to (#285). One saved to
+ * another account cannot be removed from the server: only that account
+ * deletes it. "Make a copy" saves it at a new link, the user's own when
+ * signed in, which is how a user comes to own someone else's pedigree.
  */
 export function WhereKeptSection() {
   const navigate = useNavigate();
-  const { activePedigreeId, activeOwner, isAuthenticated, device, moveActiveOnline, moveActiveToDevice, addActiveToAccount, copyActivePedigree } = useAppStore();
+  const { activePedigreeId, activeOwner, isAuthenticated, device, moveActiveOnline, moveActiveToDevice, copyActivePedigree } = useAppStore();
   const setNotice = usePedigreeStore(s => s.setNotice);
   const [asking, setAsking] = useState<"device" | "online" | null>(null);
   const [tabOnly, setTabOnly] = useState(false);
@@ -26,7 +26,8 @@ export function WhereKeptSection() {
   const where = device ? (device.tabOnly ? "In this tab only" : "In this browser only") : "On the server, at this page's link";
   const account = device ? null
     : activeOwner === "you" ? "Saved to your account, under Your pedigrees."
-    : activeOwner === "other" ? "Saved to another account. Anyone with the link can open and edit it."
+    : activeOwner === "other" ? "Saved to another account. Anyone with the link can open and edit it. Make a copy for one of your own."
+    : isAuthenticated ? "Not saved to an account. Make a copy for one saved to yours."
     : "Not saved to an account.";
 
   async function makeCopy() {
@@ -41,17 +42,6 @@ export function WhereKeptSection() {
       });
     } catch (err) {
       setNotice({ kind: "error", text: requestErrorMessage(err, "Could not make a copy. Check your connection and try again.") });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function addToAccount() {
-    setBusy(true);
-    try {
-      await addActiveToAccount();
-    } catch (err) {
-      setNotice({ kind: "error", text: requestErrorMessage(err, "Could not add it to your pedigrees. Check your connection and try again.") });
     } finally {
       setBusy(false);
     }
@@ -89,11 +79,6 @@ export function WhereKeptSection() {
           {device
             ? <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setAsking("online")}>Save to the server…</Button>
             : activeOwner !== "other" && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setAsking("device")}>Remove from the server…</Button>}
-          {!device && activeOwner === null && isAuthenticated && (
-            <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy} onClick={addToAccount} data-testid="add-to-account">
-              Add to your pedigrees
-            </Button>
-          )}
           {!device && (
             <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy} onClick={makeCopy} data-testid="make-copy">
               Make a copy

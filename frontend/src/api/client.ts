@@ -162,9 +162,6 @@ export const pedigreeApi = {
     apiClient.patch<PedigreePayload>(`/pedigrees/${id}/`, patch),
 
   delete: (id: string) => apiClient.delete(`/pedigrees/${id}/`),
-
-  /** Save a pedigree with no owner to the signed-in account; its link still works for everyone. */
-  own: (id: string) => apiClient.post<PedigreeMeta>(`/pedigrees/${id}/own/`),
 };
 
 // ── Published images (#280) ──────────────────────────────────────────────────

@@ -163,7 +163,7 @@ export function ImageLinkSection({ request, unavailable, format, pngDpi, deident
   // Why there is no publishing, for anyone who cannot publish this pedigree.
   const cannotPublish = !isAuthenticated
     ? `Sign in to publish the ${FORMAT} at a short link.`
-    : "Only the account this pedigree is saved to can publish it.";
+    : "Only the account this pedigree is saved to can publish it. Make a copy (Pedigree tab) to publish your own.";
 
   let body;
   if (publishes && published.state === "loading") {

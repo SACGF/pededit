@@ -180,7 +180,6 @@ A script or an AI assistant can create a pedigree without an account or the edit
 | `GET /api/pedigrees/<id>/` | Read it back, in the same shape. |
 | `PATCH /api/pedigrees/<id>/` | Update. Send `title`, `data` or both; `data` replaces the whole pedigree. `PUT` needs both. |
 | `DELETE /api/pedigrees/<id>/` | Delete it. Answers `204`. A pedigree saved to an account can only be deleted by that account (`403` otherwise). |
-| `POST /api/pedigrees/<id>/own/` | With the `Authorization` header: save an anonymous pedigree to the signed-in account, as the editor's "Add to your pedigrees" does. Its link keeps working for everyone. Answers `200` with `id`, `title`, `created` and `updated`, or `403` when it is saved to another account. |
 
 The API takes the bare `Pedigree` object under `data`, not the envelope of a downloaded file: sending `format`, `version` and `pedigree` there is refused as missing `individuals`.
 

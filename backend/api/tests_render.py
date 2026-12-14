@@ -283,17 +283,6 @@ class PublishedImageTests(FakeRendererCase):
         # Unpublishing takes only their own.
         self.assertEqual(self.client.delete(f"/api/pedigrees/{pid}/image/").status_code, 204)
         self.assertEqual(list(PublishedImage.objects.values_list("owner", flat=True)), [self.owner.id])
-        # Saved to an account, the pedigree is published by that account only;
-        # an image another user published before can still be seen and taken down.
-        self.client.force_authenticate(self.other)
-        self.publish(pid)
-        self.client.force_authenticate(self.owner)
-        self.assertEqual(self.client.post(f"/api/pedigrees/{pid}/own/").status_code, 200)
-        self.assertEqual(self.publish(pid).status_code, 200)
-        self.client.force_authenticate(self.other)
-        self.assertEqual(self.publish(pid).status_code, 403)
-        self.assertEqual(self.client.get(f"/api/pedigrees/{pid}/image/").status_code, 200)
-        self.assertEqual(self.client.delete(f"/api/pedigrees/{pid}/image/").status_code, 204)
 
     def test_publish_serve_update_and_unpublish(self):
         pid = self.stored(self.owner)

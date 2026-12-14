@@ -263,7 +263,6 @@ class PedigreeViewSet(viewsets.ModelViewSet):
     retrieve:       GET  /api/pedigrees/{id}/   → anyone with the link, owned or not
     partial_update: PATCH /api/pedigrees/{id}/  → anyone with the link, owned or not
     destroy:        DELETE /api/pedigrees/{id}/ → anyone with the link if anonymous, else its owner
-    own:            POST /api/pedigrees/{id}/own/ → an anonymous pedigree becomes the signed-in user's
 
     The render API (#38, api/render.py, documented in docs/pedigree-json-format.md):
     svg:            GET  /api/pedigrees/{id}/svg/         → same access rules as retrieve
@@ -290,7 +289,7 @@ class PedigreeViewSet(viewsets.ModelViewSet):
         return create
 
     def get_permissions(self):
-        if self.action in ("list", "image", "own"):
+        if self.action in ("list", "image"):
             return [permissions.IsAuthenticated()]
         return [permissions.AllowAny()]
 
@@ -307,23 +306,6 @@ class PedigreeViewSet(viewsets.ModelViewSet):
         if instance.owner_id is not None and instance.owner_id != self.request.user.id:
             raise PermissionDenied("Only the account it is saved to can delete this pedigree.")
         instance.delete()
-
-    @action(detail=True, methods=["post"])
-    def own(self, request, pk=None):
-        """An anonymous pedigree becomes the signed-in user's: listed under
-        Your pedigrees, and its image can be published. Its link still
-        works for everyone who has it."""
-        pedigree = self.get_object()
-        if pedigree.owner_id is None:
-            # Only an anonymous one, so two users cannot both take it.
-            Pedigree.objects.filter(pk=pedigree.pk, owner=None).update(owner=request.user)
-            pedigree.refresh_from_db()
-        if pedigree.owner_id != request.user.id:
-            return Response(
-                {"detail": "This pedigree is saved to another account."},
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        return Response(PedigreeListSerializer(pedigree).data)
 
     def get_serializer_class(self):
         if self.action == "list":
@@ -386,13 +368,12 @@ class PedigreeViewSet(viewsets.ModelViewSet):
         with no owner by anyone with its link, each user with an image of
         their own (#285)."""
         pedigree = self.get_object()
-        image = PublishedImage.objects.filter(pedigree=pedigree, owner=request.user).first()
-        # An image published before the pedigree was saved to another account can still be read and unpublished.
-        if pedigree.owner_id not in (None, request.user.id) and not (image and request.method != "PUT"):
+        if pedigree.owner_id not in (None, request.user.id):
             return Response(
                 {"detail": "Only the account this pedigree is saved to can publish it."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        image = PublishedImage.objects.filter(pedigree=pedigree, owner=request.user).first()
         if request.method == "GET":
             if not image:
                 return Response({"detail": "Not published."}, status=status.HTTP_404_NOT_FOUND)

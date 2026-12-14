@@ -18,7 +18,7 @@ export const YOUR_DATA_DESCRIPTION = "What PedEdit stores, where the server is, 
  * - where the server is and who runs it, the request logs' 14 days (the
  *   server's logrotate) and Cloudflare in front of it: the maintainer (#203);
  * - access rules: `backend/api/views.py` (`PedigreeViewSet.get_queryset`,
- *   `perform_destroy` and `own`),
+ *   `perform_destroy`),
  *   the id is a uuid4 (`backend/api/models.py`), 122 random bits,
  *   pinned by `PedigreeAccessTests` in `backend/api/tests.py`;
  * - deleting: `SettingsPanel` ("Delete this pedigree"), a hard delete;
@@ -134,9 +134,10 @@ function YourData() {
         <>
           Anyone with the link can read and change it, signed in or not. The link ends in a random 32-character
           code with far too many possibilities to guess, and is not listed anywhere or indexed by search engines,
-          so share it as carefully as the chart. One made while signed in, or added with{" "}
-          <span className={name}>Add to your pedigrees</span>, is listed under <span className={name}>Your pedigrees</span>{" "}
-          and only your account can delete it; anyone with the link can delete one made while signed out.
+          so share it as carefully as the chart. One made while signed in, or copied with{" "}
+          <span className={name}>Make a copy</span> while signed in, is listed under{" "}
+          <span className={name}>Your pedigrees</span> and only your account can delete it; anyone with the link
+          can delete one made while signed out.
           Whoever runs the server can read everything on it.
         </>
       ),
