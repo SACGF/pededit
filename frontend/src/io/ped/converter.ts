@@ -27,7 +27,9 @@ export function convertFamily(rows: PedRow[]): Pedigree {
       // PED round trip keeps what the user sees and exports.
       name: row.individualId,
       sex: parseSex(row.sex),
-      affected: parseAffection(row.affection),
+      affected: row.affection === "2",
+      // Anything but 1 and 2 (0, -9, NA, no column, a value not recognised) is PED's "missing".
+      ...(row.affection !== "1" && row.affection !== "2" && { affectedUnknown: true }),
       sibOrder: sibOrderCounter++,
     });
   }
@@ -176,7 +178,3 @@ function parseSex(raw: string): "male" | "female" | "unknown" {
   return recogniseSex(raw) ?? "unknown";
 }
 
-function parseAffection(raw: string): boolean {
-  // Standard: 2=affected, 1=unaffected, 0/-9=missing → false
-  return raw === "2";
-}

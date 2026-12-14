@@ -8,7 +8,7 @@
  * carry is listed by `exportLosses` in `../losses.ts`.
  * https://phenopacket-schema.readthedocs.io/en/latest/family.html
  */
-import { isAffected, type Individual, type Pedigree } from "@pedigree-editor/layout-engine";
+import { isAffected, isAffectionUnknown, type Individual, type Pedigree } from "@pedigree-editor/layout-engine";
 import { importPedRows } from "../ped/index.js";
 import { exportIds } from "../ped/exporter.js";
 import { parentCoupleOf, parentRoles } from "../../pedigree/graph";
@@ -292,6 +292,7 @@ function readFamily(family: Obj, pedigrees: Pedigree[], issues: PhenopacketsIssu
       const ids = new Set(mine.map(m => conditionTagId(m.term)));
       ind.tags = tags.filter(t => ids.has(t.id)).map(t => t.id);
       ind.affected = false;
+      delete ind.affectedUnknown;
       for (const m of mine) if (m.onset) ind.tagOnset = { ...ind.tagOnset, [conditionTagId(m.term)]: m.onset };
     }
   }
@@ -379,7 +380,7 @@ function persons(pedigree: Pedigree, familyId: string, id: Map<string, string>):
       maternalId: p ? id.get(p.mother) ?? "0" : "0",
       // Biological sex, never gender identity, as in PED.
       sex: ind.sex === "male" ? "MALE" : ind.sex === "female" ? "FEMALE" : "UNKNOWN_SEX",
-      affectedStatus: isAffected(ind, pedigree) ? "AFFECTED" : "UNAFFECTED",
+      affectedStatus: isAffected(ind, pedigree) ? "AFFECTED" : isAffectionUnknown(ind, pedigree) ? "MISSING" : "UNAFFECTED",
     };
   });
 }

@@ -1,7 +1,7 @@
 import type { Adoption, Pedigree, Sex } from "@pedigree-editor/layout-engine";
 import { twinSetOf } from "./twins";
 import { geneticParentsSexProblem } from "./sameSex";
-import { affectedControlOn, conditionStateOf, conditionTags, soleCondition, type ConditionState } from "./conditions";
+import { affectedControlOn, affectedStatusOf, conditionStateOf, conditionTags, soleCondition, type ConditionState } from "./conditions";
 
 /**
  * Batch status changes on a multiple selection: what the more menu's
@@ -32,6 +32,8 @@ export interface BatchStatus {
   /** The selected ids that exist, in selection order. */
   ids: string[];
   affected: number;
+  /** Affected status not known (`affectedStatusOf`). */
+  affectedUnknown: number;
   deceased: number;
   carrier: Record<CarrierStatus, number>;
   sex: Record<Sex, number>;
@@ -50,6 +52,7 @@ export function batchStatus(pedigree: Pedigree, ids: string[]): BatchStatus {
   const out: BatchStatus = {
     ids: people.map(i => i.id),
     affected: 0,
+    affectedUnknown: 0,
     deceased: 0,
     carrier: { carrier: 0, presymptomatic: 0, none: 0 },
     sex: { male: 0, female: 0, unknown: 0 },
@@ -63,6 +66,7 @@ export function batchStatus(pedigree: Pedigree, ids: string[]): BatchStatus {
   for (const t of conditions) out.conditions[t.id] = { affected: 0, carrier: 0, none: 0 };
   for (const ind of people) {
     if (affectedControlOn(ind, pedigree)) out.affected++;
+    if (affectedStatusOf(ind, pedigree) === "unknown") out.affectedUnknown++;
     if (ind.deceased) out.deceased++;
     out.carrier[carrierStatusOf(ind, pedigree)]++;
     for (const t of conditions) out.conditions[t.id]![conditionStateOf(ind, t.id)]++;

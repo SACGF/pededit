@@ -1,7 +1,7 @@
-import { isAffected, isConditionTag } from "@pedigree-editor/layout-engine";
+import { isAffected, isAffectionUnknown, isConditionTag } from "@pedigree-editor/layout-engine";
 import type { Individual, Pedigree, Tag } from "@pedigree-editor/layout-engine";
 
-export { isAffected, isConditionTag };
+export { isAffected, isAffectionUnknown, isConditionTag };
 
 /**
  * Affected and carrier status per condition.
@@ -164,6 +164,7 @@ export function applyConditionState(
   remove(ind, "carrierTags", tagId);
   if (state === "affected") {
     ind.tags = sortedInsert(ind.tags, tagId, order);
+    delete ind.affectedUnknown;
     return true;
   }
   remove(ind, "tags", tagId);
@@ -210,6 +211,7 @@ export function applyAffected(ind: Individual, affected: boolean, pedigree: Pick
     if (sole) return applyConditionState(ind, sole.id, "affected", pedigree);
     if (ind.affected) return false;
     ind.affected = true;
+    delete ind.affectedUnknown;
     return true;
   }
   let changed = false;
@@ -247,4 +249,41 @@ export function applyCarrier(ind: Individual, carrier: boolean, pedigree: Pick<P
  */
 export function peopleWithTag(pedigree: Pedigree, tagId: string): number {
   return pedigree.individuals.filter(i => i.tags?.includes(tagId) || i.carrierTags?.includes(tagId)).length;
+}
+
+/**
+ * Affected overall, as PED and Phenopackets record it: affected
+ * (`isAffected`), not known (`isAffectionUnknown`) or unaffected.
+ */
+export type AffectedStatus = "affected" | "unaffected" | "unknown";
+
+export function affectedStatusOf(ind: Individual, pedigree: Pick<Pedigree, "tags">): AffectedStatus {
+  return isAffected(ind, pedigree) ? "affected" : ind.affectedUnknown ? "unknown" : "unaffected";
+}
+
+/**
+ * Set the affected status in place: "affected" and "unaffected" as the plain
+ * Affected control (`applyAffected`); "unknown" first clears every affected
+ * condition and the flag, then sets `affectedUnknown`. Returns whether
+ * anything changed.
+ */
+export function applyAffectedStatus(ind: Individual, status: AffectedStatus, pedigree: Pick<Pedigree, "tags">): boolean {
+  if (status === "affected") return applyAffected(ind, true, pedigree);
+  let changed = applyAffected(ind, false, pedigree);
+  if (status === "unknown" && !ind.affectedUnknown) { ind.affectedUnknown = true; changed = true; }
+  if (status === "unaffected" && ind.affectedUnknown !== undefined) { delete ind.affectedUnknown; changed = true; }
+  return changed;
+}
+
+/** What the "?" inside a symbol stands for, in the key. */
+export const AFFECTED_UNKNOWN_LEGEND_LABEL = "Affected status not known";
+
+/**
+ * The "?" inside the symbol: affected status not known. Common practice in
+ * research pedigrees (NSGC has no mark for it; its "?" above the symbol is
+ * family history not known). Not drawn where the symbol already holds
+ * something: a pregnancy's "P" or a loss, a "D" or "S", a group's number.
+ */
+export function drawsAffectedUnknown(ind: Individual, pedigree: Pick<Pedigree, "tags">): boolean {
+  return isAffectionUnknown(ind, pedigree) && !ind.lifeStatus && !ind.reproductiveRole && ind.groupSize === undefined;
 }

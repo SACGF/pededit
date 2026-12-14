@@ -475,6 +475,17 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   checkbox and the more / right-click menus. `FamilyHistoryMark` on the
   canvas, the legend and both exports (turned with the symbol in the U-shape). It reaches about 13px above the row, inside the title gap.
 
+- Affected status not known (#287): `Individual.affectedUnknown`, read
+  through `affectedStatusOf` / `applyAffectedStatus` in `conditions.ts`.
+  Unknown is not affected, so `isAffected` (sibling order, warnings) says
+  no; `isAffectionUnknown` is for what must tell it from unaffected (PED 0,
+  Phenopackets MISSING, CSV `affected_unknown`, the drawing). Marking someone
+  affected clears it, and setting it clears affected and their affected
+  conditions. Drawn as a "?" through the glyph's `letter`, so it is a role
+  letter to every renderer; `drawsAffectedUnknown` leaves it out where the
+  symbol already holds something. The Affected only filter keeps these
+  people.
+
 - `notation.ts`: `canvasSettings.notation`, which NSGC edition is drawn.
   Absent means "nsgc2008" (#115): pedigrees saved before the setting keep
   their look. Everything made now gets "nsgc2022" through

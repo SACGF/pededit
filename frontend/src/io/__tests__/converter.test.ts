@@ -46,19 +46,17 @@ describe("convertFamily", () => {
     expect(byId["3"]!.sex).toBe("unknown");
   });
 
-  it("maps affection codes correctly (2=affected, others=false)", () => {
+  it("maps affection codes: 2 affected, 1 unaffected, anything else not known (#287)", () => {
     const rows = [
       makeRow({ individualId: "1", affection: "2" }),
       makeRow({ individualId: "2", affection: "1" }),
       makeRow({ individualId: "3", affection: "0" }),
       makeRow({ individualId: "4", affection: "-9" }),
+      makeRow({ individualId: "5", affection: "NA" }),
     ];
     const ped = convertFamily(rows);
-    const byId = Object.fromEntries(ped.individuals.map(i => [i.id, i]));
-    expect(byId["1"]!.affected).toBe(true);
-    expect(byId["2"]!.affected).toBe(false);
-    expect(byId["3"]!.affected).toBe(false);
-    expect(byId["4"]!.affected).toBe(false);
+    const status = ped.individuals.map(i => [i.id, i.affected, !!i.affectedUnknown]);
+    expect(status).toEqual([["1", true, false], ["2", false, false], ["3", false, true], ["4", false, true], ["5", false, true]]);
   });
 
   it("creates phantom Individual for phantom father", () => {

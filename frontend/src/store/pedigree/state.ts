@@ -255,6 +255,12 @@ export interface PersonSlice {
    */
   setAffected: (id: string, affected: boolean) => void;
   /**
+   * Affected status not known ("?" inside the symbol). Setting it clears
+   * affected, its conditions and onset (`applyAffectedStatus`); clearing it
+   * leaves the person unaffected.
+   */
+  setAffectedUnknown: (id: string, unknown: boolean) => void;
+  /**
    * One person's state for one condition (quadrant tag): affected,
    * carrier or neither (`applyConditionState`).
    */
@@ -313,6 +319,7 @@ export interface PersonSlice {
   // and a no-op (no undo step) when nobody would change; the rules are the
   // single-person setters' applied to each person.
   setAffectedMany: (ids: string[], affected: boolean) => void;
+  setAffectedUnknownMany: (ids: string[], unknown: boolean) => void;
   setDeceasedMany: (ids: string[], deceased: boolean) => void;
   /** Carrier dot, presymptomatic line or neither, kept exclusive as `setCarrier` / `setPresymptomatic` do. */
   setCarrierStatusMany: (ids: string[], status: CarrierStatus) => void;

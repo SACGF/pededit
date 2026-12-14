@@ -13,7 +13,7 @@ import { ADD_PARENTS_HAS_PARENTS, ADD_SIBLING_NEEDS_PARENTS } from "../personAct
 import { PROVEN_TITLE, ZYGOSITY_OPTIONS, adjacentSibling, twinSetOf, twinSetProblem } from "../twins";
 import { hasDescendants } from "../collapse";
 import { PRESYMPTOMATIC_TITLE, batchSexProblem, carrierStatusOf } from "../batch";
-import { CONDITION_NOT_RECORDED, affectedControlOn, conditionMode, conditionStateOf, conditionTags, soleCondition } from "../conditions";
+import { CONDITION_NOT_RECORDED, affectedControlOn, affectedStatusOf, conditionMode, conditionStateOf, conditionTags, soleCondition } from "../conditions";
 import { coupleOfPair, personCouples } from "../partners";
 import { hasParents, parentCoupleOf } from "../graph";
 import { capitalised } from "../../utils/text";
@@ -136,7 +136,7 @@ export function MoreMenuItems({ individualId, onDone }: { individualId: string; 
   const { pedigree, selectedIds } = usePedigreeFields("pedigree", "selectedIds");
   // Actions never change, so they are read once rather than subscribed to.
   const {
-    addPartner, addChildren, addParent, addSibling, removeDonor, removeSurrogate, startPickingChildOf, setAffected, setDeceased, setCarrier, setPresymptomatic, setProband, setConsultand,
+    addPartner, addChildren, addParent, addSibling, removeDonor, removeSurrogate, startPickingChildOf, setAffected, setAffectedUnknown, setDeceased, setCarrier, setPresymptomatic, setProband, setConsultand,
     setFamilyHistoryUnknown, setSex, setLifeStatus, moveSibLeft, moveSibRight, deleteIndividual, unpinIndividual,
     setIndividualTag, setConditionStatus, setAdopted, addDonor, addSurrogate, setTwins, setTwinsProven, removeTwin,
     removeWithDescendants, removeWithAncestors, setDescendantsHidden, startPickingParents, startPickingPartner,
@@ -283,6 +283,13 @@ export function MoreMenuItems({ individualId, onDone }: { individualId: string; 
         <MenuSection label="Status">
           <MenuItem action="person.affected" onClick={() => action(() => setAffected(individualId, !affectedControlOn(individual, pedigree)))}>
             {affectedControlOn(individual, pedigree) ? "Mark unaffected" : "Mark affected"}
+          </MenuItem>
+          <MenuItem action="person.affectedUnknown"
+            onClick={() => action(() => setAffectedUnknown(individualId, affectedStatusOf(individual, pedigree) !== "unknown"))}
+            title="Draws a ? inside the symbol, and is written as unknown (0) in PED"
+            checked={affectedStatusOf(individual, pedigree) === "unknown"}
+          >
+            Affected status not known
           </MenuItem>
           <MenuItem action="person.deceased" onClick={() => action(() => setDeceased(individualId, !individual.deceased))}>
             {individual.deceased ? "Mark living" : "Mark deceased"}

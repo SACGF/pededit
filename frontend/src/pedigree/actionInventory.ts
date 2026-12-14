@@ -125,6 +125,7 @@ export const ACTIONS = {
   "person.moveSibling": { target: "person", label: "Move left / Move right", surfaces: ["menu"] },
   // One person: what is recorded.
   "person.affected": { target: "person", label: "Mark affected", surfaces: ["menu", "personTab", "shortcut"] },
+  "person.affectedUnknown": { target: "person", label: "Affected status not known", surfaces: ["menu", "personTab"] },
   "person.deceased": { target: "person", label: "Mark deceased", surfaces: ["menu", "personTab", "shortcut"] },
   "person.carrier": { target: "person", label: "Mark carrier", surfaces: ["menu", "personTab"] },
   "person.presymptomatic": { target: "person", label: "Presymptomatic carrier", surfaces: ["menu", "personTab"] },
@@ -181,6 +182,7 @@ export const ACTIONS = {
   "twinSet.proven": { target: "twinSet", label: "Zygosity proven", surfaces: ["batchMenu", "batchTab"] },
   // The batch.
   "people.affected": { target: "people", label: "Mark N affected", surfaces: ["batchMenu", "batchTab", "shortcut"] },
+  "people.affectedUnknown": { target: "people", label: "Affected status not known for N", surfaces: ["batchMenu", "batchTab"] },
   "people.deceased": { target: "people", label: "Mark N deceased", surfaces: ["batchMenu", "batchTab", "shortcut"] },
   "people.carrier": { target: "people", label: "Mark N carrier / presymptomatic / clear", surfaces: ["batchMenu", "batchTab"] },
   "people.consultand": { target: "people", label: "Mark N as consultands", surfaces: ["batchMenu", "batchTab"] },
@@ -254,7 +256,7 @@ export const RELATION_TABLE: Record<(typeof RELATIONS)[number], Record<(typeof R
  * cannot be added without that question answered.
  */
 export const FIELDS = [
-  "affected", "deceased", "carrier", "presymptomatic", "proband", "consultand", "familyHistoryUnknown",
+  "affected", "affectedUnknown", "deceased", "carrier", "presymptomatic", "proband", "consultand", "familyHistoryUnknown",
   "adoption", "lifeStatus", "sex", "condition", "tag", "lock", "pin",
   "name", "dob", "dod", "age", "notes", "evaluations", "onset", "genderIdentity", "vsc", "karyotype",
   "groupSize", "gestationalAge", "lmp", "fetalSexBy", "reproductiveRole", "siblingOrder",
@@ -264,6 +266,7 @@ const OWN = (what: string) => ({ reason: `${what} is each person's own: set it o
 
 export const FIELD_TABLE: Record<(typeof FIELDS)[number], { one: Cell; several: Cell }> = {
   affected: { one: "person.affected", several: "people.affected" },
+  affectedUnknown: { one: "person.affectedUnknown", several: "people.affectedUnknown" },
   deceased: { one: "person.deceased", several: "people.deceased" },
   carrier: { one: "person.carrier", several: "people.carrier" },
   presymptomatic: { one: "person.presymptomatic", several: "people.carrier" },
@@ -400,6 +403,7 @@ export const STORE_ACTIONS: Record<EditActions, ActionId | ActionId[] | { intern
   updateIndividual: ["person.name", "person.dob", "person.age", "person.notes", "person.genderIdentity", "person.affected"],
   setSex: "person.sex",
   setAffected: "person.affected",
+  setAffectedUnknown: "person.affectedUnknown",
   setConditionStatus: "person.condition",
   setCarrier: "person.carrier",
   setPresymptomatic: "person.presymptomatic",
@@ -423,6 +427,7 @@ export const STORE_ACTIONS: Record<EditActions, ActionId | ActionId[] | { intern
   setIndividualTag: "person.tag",
   setOnset: "person.onset",
   setAffectedMany: "people.affected",
+  setAffectedUnknownMany: "people.affectedUnknown",
   setDeceasedMany: "people.deceased",
   setCarrierStatusMany: "people.carrier",
   setPresymptomaticMany: "people.carrier",

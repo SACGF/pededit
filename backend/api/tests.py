@@ -33,7 +33,7 @@ FULL_PEDIGREE = {
                 {"result": "uninformative"}, {},
             ],
         },
-        {"id": "c2", "sex": "unknown", "affected": False, "sibOrder": 2},
+        {"id": "c2", "sex": "unknown", "affected": False, "affectedUnknown": True, "sibOrder": 2},
         {"id": "c3", "sex": "unknown", "affected": False, "sibOrder": 2,
          "carriedBy": "s", "socialParents": ["w2"]},
         {"id": "d", "sex": "male", "affected": False, "sibOrder": 0, "reproductiveRole": "donor"},

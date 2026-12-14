@@ -79,6 +79,7 @@ class IndividualSerializer(serializers.Serializer):
     sex = serializers.ChoiceField(choices=["male", "female", "unknown"])
     genderIdentity = _opt(serializers.ChoiceField, choices=["man", "woman", "nonbinary"])
     affected = serializers.BooleanField()
+    affectedUnknown = _opt(serializers.BooleanField)
     deceased = _opt(serializers.BooleanField)
     carrier = _opt(serializers.BooleanField)
     presymptomatic = _opt(serializers.BooleanField)

@@ -24,7 +24,7 @@ import type { AlignOptions, Individual, LayoutResult, Partnership, Pedigree } fr
  */
 export const PERSON_FIELDS_NOT_LAID_OUT = [
   "name", "notes", "age", "dod", "onset", "tagOnset", "evaluations", "hpoTerms",
-  "genderIdentity", "deceased", "carrier", "carrierTags", "presymptomatic",
+  "genderIdentity", "affectedUnknown", "deceased", "carrier", "carrierTags", "presymptomatic",
   "proband", "consultand", "familyHistoryUnknown", "lifeStatus", "adopted",
   "reproductiveRole",
 ] as const satisfies readonly (keyof Individual)[];

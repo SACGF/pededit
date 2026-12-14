@@ -61,6 +61,7 @@
           "description": "Gender identity (NSGC 2022). With CanvasSettings.symbolsShow \"gender\" (the default) the symbol shows it, with AMAB, AFAB or UAAB below. Ignored for pregnancies and losses."
         },
         "affected": { "type": "boolean" },
+        "affectedUnknown": { "type": "boolean", "description": "Affected status not known: a ? inside the symbol, PED affection 0 and Phenopackets MISSING. Ignored while the person is affected." },
         "deceased": { "type": "boolean" },
         "carrier": { "type": "boolean", "description": "Carrier with no condition recorded: the centre dot (nsgc2008) or the right half of the symbol dotted (nsgc2022). A carrier of a named condition is in carrierTags instead." },
         "presymptomatic": { "type": "boolean", "description": "Asymptomatic or presymptomatic carrier (NSGC): a vertical line through the symbol. The editor never sets it together with carrier." },

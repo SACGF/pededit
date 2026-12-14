@@ -83,6 +83,16 @@ describe("applying PED text (#218)", () => {
     expect(r.pedigree!.partnerships).toBe(base.partnerships);
   });
 
+  it("affection 0 is not known, written back as 0, and 1 or 2 clears it (#287)", () => {
+    const base = family();
+    const r = typed(base, text => text.replace(/Mum   0    0    2  1/, "Mum   0    0    2  0").replace(/Kid   Dad  Mum  2  2/, "Kid   Dad  Mum  2  -9"));
+    expect([named(r.pedigree, "Mum"), named(r.pedigree, "Kid")].map(i => [i!.affected, i!.affectedUnknown])).toEqual([[false, true], [false, true]]);
+    expect(startPedText(r.pedigree!, "fam1").text).toContain("fam1  Kid   Dad  Mum  2  0");
+    const again = typed(r.pedigree!, text => text.replace(/Mum   0    0    2  0/, "Mum   0    0    2  1"));
+    expect(named(again.pedigree, "Mum")!.affectedUnknown).toBeUndefined();
+    expect(errors(again)).toEqual([]);
+  });
+
   it("a deleted row removes the person and keeps the rest", () => {
     const r = typed(family(), text => text.replace(/^.*Twin.*\n/m, ""));
     expect(r.pedigree!.individuals.map(i => i.name)).toEqual(["Dad", "Mum", "Kid"]);

@@ -1,4 +1,4 @@
-import { isAffected, type Pedigree } from "@pedigree-editor/layout-engine";
+import { isAffected, isAffectionUnknown, type Individual, type Pedigree } from "@pedigree-editor/layout-engine";
 import { parentCoupleOf, parentRoles } from "../../pedigree/graph";
 
 export interface ExportOptions {
@@ -43,12 +43,17 @@ export function exportPed(pedigree: Pedigree, options: ExportOptions = {}): stri
     const pat = parents ? pedId.get(parents.father) ?? "0" : "0";
     const mat = parents ? pedId.get(parents.mother) ?? "0" : "0";
     const sex = ind.sex === "male" ? "1" : ind.sex === "female" ? "2" : "0";
-    const pheno = isAffected(ind, pedigree) ? "2" : "1";
+    const pheno = pedAffection(ind, pedigree);
     const cells = [...(withFamily ? [fid] : []), pedId.get(ind.id)!, pat, mat, sex, ...(withAffection ? [pheno] : [])];
     lines.push(cells.join("\t"));
   }
 
   return header + lines.join("\n") + "\n";
+}
+
+/** PED's affection code: 2 affected, 1 unaffected, 0 not known (pedtools reads 0 the same way). */
+export function pedAffection(ind: Individual, pedigree: Pick<Pedigree, "tags">): "0" | "1" | "2" {
+  return isAffected(ind, pedigree) ? "2" : isAffectionUnknown(ind, pedigree) ? "0" : "1";
 }
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

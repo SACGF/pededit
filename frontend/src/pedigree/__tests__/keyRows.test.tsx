@@ -73,7 +73,7 @@ describe("legend and export key: one list of rows (#148)", () => {
       for (const r of [...k.tags, ...k.symbols, ...k.relationships, ...k.details]) seen.add(r.kind);
     }
     expect([...seen].sort()).toEqual([
-      "adopted", "affected", "affectedCore", "assignedAtBirth", "assistedLine", "carrier", "childless", "clinicalDetail", "collapsedBranch",
+      "adopted", "affected", "affectedCore", "affectedUnknown", "assignedAtBirth", "assistedLine", "carrier", "childless", "clinicalDetail", "collapsedBranch",
       "consanguineous", "consultand", "couple", "deceased", "documented", "duplicate", "ended", "evaluation", "familyHistoryUnknown", "group",
       "inbreeding", "kinship", "lifeStatus", "presymptomatic", "proband", "role", "sex", "tag", "twins", "vsc",
     ]);

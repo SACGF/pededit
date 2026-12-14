@@ -31,7 +31,8 @@ export function chosenCondition(pedigree: Pedigree): Tag | undefined {
 /**
  * The people "affected only" starts from: affected, carrying a condition
  * (quadrant) tag, carriers (plain, of a condition, or presymptomatic),
- * the proband and the consultand. With a condition chosen
+ * people whose affected status is not known (they are not known to be
+ * unaffected), the proband and the consultand. With a condition chosen
  * (`affectedCondition`), only people affected with or carrying it, and the
  * proband and consultand.
  */
@@ -45,7 +46,7 @@ export function affectedOnlySeeds(pedigree: Pedigree): Set<string> {
   }
   const conditions = new Set((pedigree.tags ?? []).filter(isConditionTag).map(t => t.id));
   return new Set(pedigree.individuals
-    .filter(i => i.affected || i.carrier || i.presymptomatic || i.proband
+    .filter(i => i.affected || i.affectedUnknown || i.carrier || i.presymptomatic || i.proband
       || i.consultand
       || hasConditionTag(i, conditions)
       || (i.carrierTags ?? []).some(t => conditions.has(t)))
@@ -166,7 +167,7 @@ export const VIEW_FILTERS: readonly ViewFilterControl[] = [
   {
     id: "affectedOnly",
     label: "Affected only",
-    description: "Draw affected people, carriers, people with a condition, the proband and the consultand, with their ancestors. Other siblings become one numbered symbol.",
+    description: "Draw affected people, carriers, people with a condition or whose affected status is not known, the proband and the consultand, with their ancestors. Other siblings become one numbered symbol.",
     on: f => f?.affectedOnly === true,
     patch: on => on ? { affectedOnly: true } : { affectedOnly: undefined, affectedCondition: undefined },
     result: affectedOnlyResult,

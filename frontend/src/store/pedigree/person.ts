@@ -1,7 +1,7 @@
 import { twinSetOf } from "../../pedigree/twins";
 import { reproductiveRoleProblem } from "../../pedigree/assistedEdits";
 import { batchSexProblem, batchSexTargets, carrierStatusOf } from "../../pedigree/batch";
-import { applyAffected, applyCarrier, applyConditionState, isConditionTag, type ConditionState } from "../../pedigree/conditions";
+import { applyAffected, applyAffectedStatus, applyCarrier, applyConditionState, isConditionTag, type ConditionState } from "../../pedigree/conditions";
 import { hasPartnerOrChild, dryRun, setOptional, removeTagOnset, setPlainTag } from "./draft";
 import type { EditTools, PersonSlice } from "./state";
 
@@ -38,6 +38,13 @@ export function personSlice(tools: EditTools): PersonSlice {
       if (!current || !dryRun(current, ind => applyAffected(ind, affected, get().pedigree))) return;
       // Onset belongs to the affected status; conditions follow it.
       editIndividual(id, (ind, draft) => { applyAffected(ind, affected, draft); });
+    },
+
+    setAffectedUnknown: (id, unknown) => {
+      const current = get().pedigree.individuals.find(i => i.id === id);
+      const status = unknown ? "unknown" : "unaffected";
+      if (!current || !dryRun(current, ind => applyAffectedStatus(ind, status, get().pedigree))) return;
+      editIndividual(id, (ind, draft) => { applyAffectedStatus(ind, status, draft); });
     },
 
     setConditionStatus: (id, tagId, state) => {
@@ -147,6 +154,14 @@ export function personSlice(tools: EditTools): PersonSlice {
       mutateEach(ids, ind => dryRun(ind, c => applyAffected(c, affected, pedigree)), ind => {
         applyAffected(ind, affected, pedigree);
       }, n => `Marked ${n} ${affected ? "affected" : "unaffected"}.`);
+    },
+
+    setAffectedUnknownMany: (ids, unknown) => {
+      const { pedigree } = get();
+      const status = unknown ? "unknown" : "unaffected";
+      mutateEach(ids, ind => dryRun(ind, c => applyAffectedStatus(c, status, pedigree)), ind => {
+        applyAffectedStatus(ind, status, pedigree);
+      }, n => unknown ? `Marked affected status not known for ${n}.` : `Marked ${n} unaffected.`);
     },
 
     setDeceasedMany: (ids, deceased) => {

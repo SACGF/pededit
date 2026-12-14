@@ -4,7 +4,7 @@ import { exportLosses, lossLines, type ExportFormat, type ExportLoss } from "../
 import { exportPed, exportIds } from "../ped/exporter.js";
 import { importPed } from "../ped/index.js";
 import { exportPhenopackets, importPhenopackets } from "../phenopackets/index.js";
-import { isAffected, plainAffected } from "../../pedigree/conditions";
+import { isAffected, isAffectionUnknown, plainAffected } from "../../pedigree/conditions";
 import { consanguinityTest } from "../../pedigree/consanguinity";
 import { parentCoupleOf } from "../../pedigree/graph";
 import { M, F, U, couple, build, SETTINGS_2022 } from "../../fixtures/features";
@@ -25,7 +25,7 @@ const full: Pedigree = build(
       evaluations: [{ result: "positive", detail: "BRCA1 c.68_69del", documented: true }] }),
     F(GM, { name: "Ada", deceased: true, age: "d. 72y", tags: ["bc"], tagOnset: { bc: "45y" }, familyHistoryUnknown: true }),
     M(S1, { name: "Ben", genderIdentity: "woman", carrier: true, age: "40s", consultand: true, adopted: "out" }),
-    F(W1, { presymptomatic: true, carrierTags: ["bc"], dob: "1960" }),
+    F(W1, { presymptomatic: true, carrierTags: ["bc"], dob: "1960", affectedUnknown: true }),
     F(D1, { name: "Dora", affected: true, tags: ["bc", "dna", "cohort"], onset: "30s", tagOnset: { bc: "about 40" }, descendantsHidden: true }),
     M(H2, { name: "Hugo", reproductiveRole: "donor" }),
     F(C1, { name: "Cleo", groupSize: 3 }),
@@ -83,6 +83,7 @@ const INDIVIDUAL_CHECKS: Record<keyof Individual, Check<Individual>> = {
   genderIdentity: same("genderIdentity"),
   // Affected at all, and whether it is with a condition not recorded.
   affected: (ind, s) => [isAffected(ind, s.pedigree), plainAffected(ind, s.pedigree)],
+  affectedUnknown: (ind, s) => isAffectionUnknown(ind, s.pedigree),
   deceased: same("deceased"),
   carrier: same("carrier"),
   presymptomatic: same("presymptomatic"),

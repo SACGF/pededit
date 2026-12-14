@@ -18,7 +18,7 @@ import { collapseInfo, isBranchPlaceholderId, COLLAPSED_BRANCH_LABEL } from "./c
 import { symbolSex, anyDrawnByGender, assignedAtBirthInUse } from "./gender";
 import { VSC_TEXT } from "./labels";
 import { pedigreeTags, symbolPaint, tagsInUse, PLAIN_CARRIER_TAG } from "./tags";
-import { carrierConditions, carrierLabel, plainAffected, plainStatusLabel } from "./conditions";
+import { AFFECTED_UNKNOWN_LEGEND_LABEL, carrierConditions, carrierLabel, drawsAffectedUnknown, plainAffected, plainStatusLabel } from "./conditions";
 import { inbreedingLabel, kinshipLabel } from "./relatedness";
 import { evaluationKeyInfo, evaluationLegend, PRESYMPTOMATIC_LEGEND_LABEL, DOCUMENTED_LEGEND_LABEL } from "./evaluation";
 import { notationOf } from "./notation";
@@ -47,6 +47,7 @@ export type KeyRow =
   | { kind: "vsc"; code: string; label: string }
   | { kind: "affected"; shape: Sex; label: string }
   | { kind: "affectedCore"; shape: Sex; label: string }
+  | { kind: "affectedUnknown"; shape: Sex; label: string }
   | { kind: "carrier"; shape: Sex; /** The 2022 dotted half, not the 2008 dot. */ half: boolean; label: string }
   | { kind: "presymptomatic"; shape: Sex; label: string }
   | { kind: "deceased"; shape: Sex; label: string }
@@ -119,7 +120,7 @@ export const KEY_DIFFERENCES = {
  * legend begins with the shapes.
  */
 const EXPORT_SYMBOL_ORDER: KeyRowKind[] = [
-  "affected", "affectedCore", "carrier", "presymptomatic", "deceased", "assignedAtBirth", "vsc",
+  "affected", "affectedCore", "affectedUnknown", "carrier", "presymptomatic", "deceased", "assignedAtBirth", "vsc",
   "proband", "consultand", "familyHistoryUnknown", "evaluation", "documented", "inbreeding",
   "lifeStatus", "adopted", "role", "group", "collapsedBranch",
 ];
@@ -174,6 +175,8 @@ export function keyRows(pedigree: Pedigree, target: KeyTarget, options: KeyRowsO
   const status = statusKeyRows(drawn, individuals);
   if (status.affected) add({ kind: "affected", shape: shape(status.affected), label: status.affectedLabel });
   if (status.core) add({ kind: "affectedCore", shape: shape(status.core), label: status.coreLabel });
+  const unknown = individuals.find(i => drawsAffectedUnknown(i, drawn));
+  if (unknown) add({ kind: "affectedUnknown", shape: shape(unknown), label: AFFECTED_UNKNOWN_LEGEND_LABEL });
   if (status.carrier) add({ kind: "carrier", shape: shape(status.carrier), half: status.carrierHalf, label: status.carrierLabel });
 
   // Presymptomatic carrier and evaluation notation.

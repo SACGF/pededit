@@ -93,7 +93,7 @@ export function SelectionMenuSection({ individualId, action }: { individualId: s
 export function BatchMenuItems({ ids, action }: { ids: string[]; action: MenuAction }) {
   const pedigree = usePedigreeStore(s => s.pedigree);
   const {
-    setAffectedMany, setDeceasedMany, setCarrierStatusMany, setSexMany, setIndividualTagMany, setConditionStatusMany,
+    setAffectedMany, setAffectedUnknownMany, setDeceasedMany, setCarrierStatusMany, setSexMany, setIndividualTagMany, setConditionStatusMany,
     setConsultandMany, setFamilyHistoryUnknownMany, setAdoptedMany, startPickingParentsOf, detachFromParentsMany,
     deleteIndividuals, removeWithDescendants, removeWithAncestors,
   } = usePedigreeStore.getState();
@@ -109,6 +109,13 @@ export function BatchMenuItems({ ids, action }: { ids: string[]; action: MenuAct
       <MenuSection label="Status">
         {item(st.affected < n, "people.affected", `Mark ${n} affected`, () => setAffectedMany(st.ids, true), "Shortcut: A")}
         {item(st.affected > 0, "people.affected", `Mark ${n} unaffected`, () => setAffectedMany(st.ids, false), "Shortcut: A")}
+        <MenuItem action="people.affectedUnknown"
+          onClick={() => action(() => setAffectedUnknownMany(st.ids, st.affectedUnknown < n))}
+          checked={st.affectedUnknown === n}
+          title={`Draws a ? inside each symbol, and is written as unknown (0) in PED. ${st.affectedUnknown}/${n} marked now`}
+        >
+          Affected status not known for {n}
+        </MenuItem>
         {item(st.deceased < n, "people.deceased", `Mark ${n} deceased`, () => setDeceasedMany(st.ids, true), "Shortcut: D")}
         {item(st.deceased > 0, "people.deceased", `Mark ${n} living`, () => setDeceasedMany(st.ids, false), "Shortcut: D. Also clears their dates of death")}
         {/* With several conditions, carriers are marked per condition below. */}

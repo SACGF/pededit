@@ -52,6 +52,11 @@ Rules that keep a bad file from importing as nonsense (#31):
   parent (`isPhantomId`). They are never shown, not even as the dev-mode ID
   label.
 
+Affection 0, -9, NA, a value not recognised and a missing column are all
+PED's "missing" and import as affected status not known
+(`Individual.affectedUnknown`, #287); export writes it back as 0
+(`pedAffection`), and Phenopackets as `MISSING` both ways.
+
 PED carries sex, parents and affected status only (a donor is written as
 the genetic parent, which is right, #45), and a couple with no children has
 no row at all.

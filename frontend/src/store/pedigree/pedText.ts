@@ -1,9 +1,9 @@
 import { produce } from "immer";
-import { isAffected, type Partnership, type Pedigree, type Sex } from "@pedigree-editor/layout-engine";
+import { type Partnership, type Pedigree, type Sex } from "@pedigree-editor/layout-engine";
 import { PLINK_COLUMNS, parsePed } from "../../io/ped/parser";
 import { validatePedRows } from "../../io/ped/validator";
 import { recogniseSex } from "../../io/ped/converter";
-import { exportIds } from "../../io/ped/exporter";
+import { exportIds, pedAffection } from "../../io/ped/exporter";
 import { ValidationIssueCode, type PedRow } from "../../io/ped/types";
 import { childrenOf, couplesOf, parentCoupleOf, parentRoles, partnerIn } from "../../pedigree/graph";
 import { dropLeftoverPlaceholders, isUntouchedPlaceholder, partnersIn } from "../../pedigree/placeholders";
@@ -11,7 +11,7 @@ import { removeIndividuals } from "../../pedigree/removal";
 import { setParentsProblem } from "../../pedigree/parents";
 import { batchSexProblem } from "../../pedigree/batch";
 import { twinSetOf } from "../../pedigree/twins";
-import { applyAffected } from "../../pedigree/conditions";
+import { applyAffectedStatus, type AffectedStatus } from "../../pedigree/conditions";
 import {
   addCouple, addPlaceholderFor, clearChildless, fatherFirst, leaveParents, newId, nextRootSibOrder,
   nextSibOrderInFamily, restoreDonorChildren, tidyCoupleLeft,
@@ -49,7 +49,8 @@ interface PedView {
   father: string | null;
   mother: string | null;
   sex: Sex;
-  affected: boolean;
+  /** PED affection code (`pedAffection`): 2, 1 or 0. */
+  affection: string;
 }
 
 export interface PedTextSession {
@@ -104,7 +105,7 @@ function pedView(pedigree: Pedigree): PedView[] {
     return {
       id: ind.id, pedId: pedIds.get(ind.id)!, father, mother,
       parents: [father, mother].filter((p): p is string => p !== null),
-      sex: ind.sex, affected: isAffected(ind, pedigree),
+      sex: ind.sex, affection: pedAffection(ind, pedigree),
     };
   });
 }
@@ -115,7 +116,7 @@ function formatRows(rows: PedView[], familyId: string): string {
   if (rows.length === 0) return "";
   const pedIdOf = new Map(rows.map(r => [r.id, r.pedId]));
   const parent = (id: string | null) => (id && pedIdOf.get(id)) || "0";
-  const cells = rows.map(r => [familyId, r.pedId, parent(r.father), parent(r.mother), SEX_CODE[r.sex], r.affected ? "2" : "1"]);
+  const cells = rows.map(r => [familyId, r.pedId, parent(r.father), parent(r.mother), SEX_CODE[r.sex], r.affection]);
   const widths = cells[0]!.map((_, c) => Math.max(...cells.map(row => row[c]!.length)));
   return cells.map(row => row.map((cell, c) => c === row.length - 1 ? cell : cell.padEnd(widths[c]!)).join("  ")).join("\n") + "\n";
 }
@@ -168,7 +169,9 @@ function pairRenames(
 
 const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every(x => b.includes(x));
 const sexOf = (row: PedRow): Sex => recogniseSex(row.sex) ?? "unknown";
-const affectedOf = (row: PedRow) => row.affection === "2";
+/** The affection a row asks for, as `pedAffection` writes it: any code but 1 and 2 is 0, not known. */
+const affectionOf = (row: PedRow) => row.affection === "1" || row.affection === "2" ? row.affection : "0";
+const STATUS_OF: Record<string, AffectedStatus> = { "2": "affected", "1": "unaffected", "0": "unknown" };
 
 
 /** Read `text` and apply it to the session's pedigree. */
@@ -223,7 +226,7 @@ export function applyPedText(session: PedTextSession, text: string): PedTextResu
   const renamed = pairRenames(
     session.rows.map(r => r.pedId), rows.map(r => r.individualId),
     pedId => !present(pedId), pedId => !session.people.has(pedId),
-    (was, now) => baseRow.get(was)!.sex === sexOf(rowOf.get(now)!) && baseRow.get(was)!.affected === affectedOf(rowOf.get(now)!),
+    (was, now) => baseRow.get(was)!.sex === sexOf(rowOf.get(now)!) && baseRow.get(was)!.affection === affectionOf(rowOf.get(now)!),
   );
   const renamedFrom = new Set(renamed.values());
   const gone = new Set(session.rows.filter(r => !present(r.pedId) && !renamedFrom.has(r.pedId)).map(r => r.id));
@@ -272,7 +275,7 @@ export function applyPedText(session: PedTextSession, text: string): PedTextResu
         for (const person of sharing) person.sex = sex;
         delete ind.placeholder;
       }
-      if (isAffected(ind, draft) !== affectedOf(r)) applyAffected(ind, affectedOf(r), draft);
+      if (pedAffection(ind, draft) !== affectionOf(r)) applyAffectedStatus(ind, STATUS_OF[affectionOf(r)]!, draft);
     }
 
     // Everyone whose parents changed leaves the old ones before anyone joins
@@ -311,7 +314,7 @@ export function applyPedText(session: PedTextSession, text: string): PedTextResu
       const v = after.get(idOf(r.individualId));
       const wrong = !v ? "this person"
         : v.sex !== sexOf(r) ? "the sex"
-        : v.affected !== affectedOf(r) ? "affected"
+        : v.affection !== affectionOf(r) ? "affected"
         : !sameSet(v.parents, wanted(r)) ? "the parents" : null;
       if (wrong) refuse(r, `This row cannot be made from text (${wrong}). Change it on the chart.`);
     }

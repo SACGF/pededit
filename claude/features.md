@@ -27,6 +27,7 @@ checked by `npm run check` (`scripts/check-doc-paths.mjs`).
 | Feature | Issues | Start at | Guide |
 |---|---|---|---|
 | Proband and consultand arrows | #99 | `frontend/src/pedigree/proband.ts` | `frontend/src/pedigree/AGENTS.md` |
+| Affected status not known ("?" inside the symbol, PED 0) | #287 | `frontend/src/pedigree/conditions.ts` (`applyAffectedStatus`) | `frontend/src/pedigree/AGENTS.md` |
 | Family history not known ("?") | #100 | `frontend/src/pedigree/familyHistory.ts` | `frontend/src/pedigree/AGENTS.md` |
 | Evaluations, documented "*", presymptomatic carrier line | #101, #114 | `frontend/src/pedigree/evaluation.ts` | `frontend/src/pedigree/AGENTS.md` |
 | Conditions, tags, colouring, pattern fills, legend and key, My library | #3, #67 | `frontend/src/pedigree/tags.ts`, `frontend/src/pedigree/tagFills.ts` | `claude/phase_7_2_plan.md`, `frontend/src/pedigree/AGENTS.md` |

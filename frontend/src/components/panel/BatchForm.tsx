@@ -33,10 +33,10 @@ import type { ActionId } from "@/pedigree/actionInventory";
  */
 export function BatchForm({ ids, onManageTags }: { ids: string[]; onManageTags?: () => void }) {
   const {
-    pedigree, setSexMany, setAffectedMany, setCarrierStatusMany, setPresymptomaticMany, setDeceasedMany,
+    pedigree, setSexMany, setAffectedMany, setAffectedUnknownMany, setCarrierStatusMany, setPresymptomaticMany, setDeceasedMany,
     setFamilyHistoryUnknownMany, setConsultandMany, setConditionStatusMany, setIndividualTagMany, setAdoptedMany,
   } = usePedigreeFields(
-    "pedigree", "setSexMany", "setAffectedMany", "setCarrierStatusMany", "setPresymptomaticMany", "setDeceasedMany",
+    "pedigree", "setSexMany", "setAffectedMany", "setAffectedUnknownMany", "setCarrierStatusMany", "setPresymptomaticMany", "setDeceasedMany",
     "setFamilyHistoryUnknownMany", "setConsultandMany", "setConditionStatusMany", "setIndividualTagMany", "setAdoptedMany",
   );
   const st = batchStatus(pedigree, ids);
@@ -69,6 +69,7 @@ export function BatchForm({ ids, onManageTags }: { ids: string[]; onManageTags?:
           ) : (
             box("people.carrier", "presymptomatic", "Presymptomatic (vertical line)", st.carrier.presymptomatic, on => setPresymptomaticMany(st.ids, on), PRESYMPTOMATIC_TITLE)
           )}
+          {box("people.affectedUnknown", "affectedUnknown", "Affected status not known", st.affectedUnknown, on => setAffectedUnknownMany(st.ids, on), "Draws a ? inside each symbol, and is written as unknown (0) in PED")}
           {box("people.deceased", "deceased", "Deceased", st.deceased, on => setDeceasedMany(st.ids, on), "Unticking also clears their dates of death")}
           {box("people.familyHistoryUnknown", "familyHistoryUnknown", "Family history not known", st.familyHistoryUnknown, on => setFamilyHistoryUnknownMany(st.ids, on), "Draws a ? above each symbol (NSGC)")}
           {box("people.consultand", "consultand", "Consultand", st.consultand, on => setConsultandMany(st.ids, on), "The people seeking counselling: an arrow without the P. Several may come together")}

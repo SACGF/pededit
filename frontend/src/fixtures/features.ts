@@ -63,7 +63,7 @@ const status = build(
     U("s5", { name: "Hazel", tags: ["lh", "dna", "apoe"] }),
     M("s6", { name: "Iris", tags: ["bc"], carrierTags: ["hcm"], deceased: true }),
     F("p", { name: "Juniper", proband: true, tags: ["bc"], evaluations: [{ result: "positive", detail: "BRCA1", documented: true }] }),
-    M("c", { name: "Kale", consultand: true, evaluations: [{ result: "negative", detail: "BRCA1" }] }),
+    M("c", { name: "Kale", consultand: true, affectedUnknown: true, evaluations: [{ result: "negative", detail: "BRCA1" }] }),
     F("u", { name: "Larch", carrier: true, deceased: true, evaluations: [{ result: "uninformative", detail: "BRCA1 VUS" }] }),
     M("n", { name: "Maple", affected: true, carrier: true, tags: ["dna"] }),
     F("d", { name: "Nettle", tags: ["hcm", "lh"], carrierTags: ["bc"], proband: true, consultand: true }),

@@ -42,6 +42,7 @@ const people: Entry[] = [
   { name: "Female", note: "A circle.", figure: one([F("a")]) },
   { name: "Sex not specified", note: "A diamond: sex unknown or not stated.", figure: one([U("a")]) },
   { name: "Affected", note: "Shaded. Define the shading in the key.", figure: one([M("a", { affected: true }), F("b", { affected: true })]) },
+  { name: "Affected status not known", note: "A question mark inside the symbol, defined in the key. Common in research pedigrees; NSGC has no symbol for it.", figure: one([M("a", { affectedUnknown: true })]) },
   { name: "Deceased", note: "A slash through the symbol, longer than the symbol. Age at death below, and the cause if known. Not a cross.", figure: one([M("a", { deceased: true, age: "d. 72y" })]) },
   { name: "Proband", note: "Arrow with P at the lower left: the affected person through whom the family came to attention.", figure: one([F("a", { affected: true, proband: true })]) },
   { name: "Consultand", note: "Arrow without P: the person asking for counselling or testing, affected or not.", figure: one([M("a", { consultand: true })]) },

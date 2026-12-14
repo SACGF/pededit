@@ -47,6 +47,14 @@ export interface Individual {
    */
   genderIdentity?: GenderIdentity;
   affected: boolean;
+  /**
+   * Affected status not known: neither examined affected nor unaffected,
+   * drawn as a "?" inside the symbol and written as PED affection 0 and
+   * Phenopackets `MISSING`. Only while the person is not affected
+   * (`isAffectionUnknown`); the editor clears it when they are marked
+   * affected. Absent means known.
+   */
+  affectedUnknown?: boolean;
   deceased?: boolean;
   /**
    * Carrier with no condition recorded: the centre dot (NSGC 2008) or half

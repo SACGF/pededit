@@ -21,6 +21,7 @@ import { lifeStatusCaption } from "./lifeStatus";
 import { symbolLetter } from "./assisted";
 import { wrapLabel, nameLabelText, detailSections, detailLines, detailRuns, detailsBacked, nameCharWidth, MAX_LABEL_LINES, type NameWeight, type TextRun } from "./labels";
 import { branchOf } from "./collapse";
+import { drawsAffectedUnknown } from "./conditions";
 
 export interface PersonGlyph {
   /** The outline: the gender identity's when shown, else the sex (`symbolSex`). Never for genetics. */
@@ -31,7 +32,7 @@ export interface PersonGlyph {
   paint: SymbolPaint;
   /** Brackets round the symbol. */
   adopted?: Adoption;
-  /** "D" or "S" inside the symbol. */
+  /** "D" or "S" inside the symbol, or "?" for affected status not known (`drawsAffectedUnknown`). */
   letter?: string;
   /** The slash from top left to bottom right. */
   deceased: boolean;
@@ -90,7 +91,7 @@ export function personGlyph(individual: Individual, pedigree: Pedigree, options:
   const branch = branchOf(pedigree, individual.id);
   const arrow = arrowKind(individual);
   const caption = lifeStatusCaption(individual.lifeStatus);
-  const letter = symbolLetter(individual);
+  const letter = symbolLetter(individual) ?? (drawsAffectedUnknown(individual, pedigree) && !branch ? "?" : undefined);
   const details = detailSections(individual, labelMax, pedigree, numbers);
   const nameWeight = options.nameWeight ?? "bold";
   const charWidth = nameCharWidth(nameWeight);

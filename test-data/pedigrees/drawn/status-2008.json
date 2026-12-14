@@ -125,6 +125,7 @@
         "sibOrder": 1,
         "name": "Kale",
         "consultand": true,
+        "affectedUnknown": true,
         "evaluations": [
           {
             "result": "negative",

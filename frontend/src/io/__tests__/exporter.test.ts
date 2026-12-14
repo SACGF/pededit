@@ -15,6 +15,21 @@ function makePedigree(overrides: Partial<Pedigree> = {}): Pedigree {
 }
 
 describe("exportPed", () => {
+  it("writes affection 2, 1, and 0 for not known, and reads 0 back as not known (#287)", () => {
+    const ped: Pedigree = makePedigree({
+      individuals: [
+        { id: "a", sex: "male", affected: true, sibOrder: 0 },
+        { id: "u", sex: "female", affected: false, sibOrder: 1 },
+        { id: "q", sex: "female", affected: false, affectedUnknown: true, sibOrder: 2 },
+      ],
+    });
+    const text = exportPed(ped);
+    expect(text.trim().split("\n").map(l => l.split("\t")[5])).toEqual(["2", "1", "0"]);
+    const back = importPed(text).pedigrees[0]!.pedigree;
+    expect(back.individuals.map(i => [i.id, i.affected, !!i.affectedUnknown])).toEqual([["a", true, false], ["u", false, false], ["q", false, true]]);
+    expect(exportPed(back)).toBe(text);
+  });
+
   it("writes the male partner in PAT even when the partnership lists the female first", () => {
     const ped: Pedigree = makePedigree({
       individuals: [

@@ -23,7 +23,7 @@ export type { KinshipCoefficients, KinshipOptions } from "./kinship.js";
 export type { LayoutResult, Pedigree, Individual, Partnership, Sex, GenderIdentity, SymbolsShowMode, NotesLength, NotationEdition, LifeStatus, Adoption, FetalSexMethod, ReproductiveRole, ChildlessStatus, Zygosity, TwinSet, SiblingOrderMode, SiblingOrderSettings, CanvasSettings, NameLabelMode, LayoutWidthMode, Tag, TagStyle, TagFill, CarrierFill, TagKind, TagFillMode, ClinicalDetails } from "./types.js";
 export type { Evaluation, EvaluationResult, GroupSize } from "./types.js";
 export type { ViewFilters } from "./types.js";
-export { isAffected, isConditionTag } from "./affected.js";
+export { isAffected, isAffectionUnknown, isConditionTag } from "./affected.js";
 
 // ---- For the PedEdit editor: not a stable API ----
 // Steps of the kinship2 pipeline and their 1-based working types, and the

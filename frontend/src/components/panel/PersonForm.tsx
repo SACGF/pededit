@@ -13,7 +13,7 @@ import { actionAttrs } from "@/pedigree/actionInventory";
 import { ageText } from "@/pedigree/labels";
 import type { ProblemField } from "@/pedigree/validation";
 import {
-  CONDITION_NOT_RECORDED, affectedControlOn, conditionMode, plainAffected, plainCarrier, resolvePlainAffected, soleCondition,
+  CONDITION_NOT_RECORDED, affectedControlOn, affectedStatusOf, conditionMode, plainAffected, plainCarrier, resolvePlainAffected, soleCondition,
 } from "@/pedigree/conditions";
 import { PRESYMPTOMATIC_TITLE, carrierStatusOf, personTagRows } from "@/pedigree/batch";
 import { symbolPaint, PLAIN_CARRIER_TAG } from "@/pedigree/tags";
@@ -28,7 +28,7 @@ import { PartnersForm, RelatednessSection } from "./CoupleSections";
 
 /** The Person tab for one selected person. */
 export function PersonForm({ individual, onManageTags }: { individual: Individual; onManageTags?: () => void }) {
-  const { pedigree, updateIndividual, setSex, setDeceased, setDateOfDeath, setCarrier, setPresymptomatic, setFamilyHistoryUnknown, setLifeStatus, setKaryotype, setVsc, setAdopted, setOnset, setAffected, setProband, setConsultand, setConditionStatus, setIndividualTag } = usePedigreeFields("pedigree", "updateIndividual", "setSex", "setDeceased", "setDateOfDeath", "setCarrier", "setPresymptomatic", "setFamilyHistoryUnknown", "setLifeStatus", "setKaryotype", "setVsc", "setAdopted", "setOnset", "setAffected", "setProband", "setConsultand", "setConditionStatus", "setIndividualTag");
+  const { pedigree, updateIndividual, setSex, setDeceased, setDateOfDeath, setCarrier, setPresymptomatic, setFamilyHistoryUnknown, setLifeStatus, setKaryotype, setVsc, setAdopted, setOnset, setAffected, setAffectedUnknown, setProband, setConsultand, setConditionStatus, setIndividualTag } = usePedigreeFields("pedigree", "updateIndividual", "setSex", "setDeceased", "setDateOfDeath", "setCarrier", "setPresymptomatic", "setFamilyHistoryUnknown", "setLifeStatus", "setKaryotype", "setVsc", "setAdopted", "setOnset", "setAffected", "setAffectedUnknown", "setProband", "setConsultand", "setConditionStatus", "setIndividualTag");
   // A pregnancy or pregnancy loss cannot have a partner or children, and vice versa.
   const isLifeStatusLocked = lifeStatusLocked(pedigree, individual);
   // With any condition defined, conditions are recorded only in "Conditions and tags" and
@@ -104,6 +104,14 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
               </ProblemHighlight>
             </>
           )}
+          {/* Unknown is neither affected nor unaffected: ticking it clears affected and its conditions. */}
+          <CheckboxRow action="person.affectedUnknown"
+            name="affectedUnknown"
+            label="Affected status not known"
+            title="Draws a ? inside the symbol, and is written as unknown (0) in PED"
+            checked={affectedStatusOf(individual, pedigree) === "unknown"}
+            onChange={on => setAffectedUnknown(individual.id, on)}
+          />
           {/* Affected and a plain carrier is a warning, which says the mark is hidden. */}
           {plainCarrier(individual, pedigree) && !problemsOn("carrier").problems.concat(problemsOn("conditions").problems).some(p => p.rule === "affected-and-carrier") && !symbolPaint(individual, pedigree).dot
             && !symbolPaint(individual, pedigree).sectors.some(x => x.tag === PLAIN_CARRIER_TAG) && (

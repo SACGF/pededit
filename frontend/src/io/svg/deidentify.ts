@@ -44,6 +44,7 @@ const INDIVIDUAL_FIELDS: Record<keyof Individual, FieldRule> = {
   sex: "keep",
   genderIdentity: "keep",
   affected: "keep",
+  affectedUnknown: "keep",
   deceased: "keep",
   carrier: "keep",
   presymptomatic: "keep",

@@ -357,14 +357,15 @@ export function SymbolShape({ glyph, size, clipId: id = "symbol-clip" }: ShapePr
       <SexSymbol shape={shape} size={size} fill={fill} sectors={sectors} core={core} clipId={id} clip={clip} />
       {fill.type === "carrier-dot" && <CarrierDot size={size} status={undefined} rim={sectors.length > 0} />}
       {paint.line && <PresymptomaticLine size={size} status={undefined} rim={sectors.length > 0} />}
-      {glyph.letter && <RoleLetter letter={glyph.letter} size={size} halo={sectors.length > 0} base={paint.base} />}
+      {glyph.letter && <RoleLetter letter={glyph.letter} size={size} halo={sectors.length > 0 || paint.line || fill.type === "carrier-dot"} base={paint.base} />}
     </g>
   );
 }
 
 /**
- * "D" (gamete donor) or "S" (surrogate) inside the symbol. White on a
- * filled symbol; with a white halo over tag colours so it stays legible.
+ * "D" (gamete donor), "S" (surrogate) or "?" (affected status not known)
+ * inside the symbol. White on a filled symbol; with a white halo over tag
+ * colours, the presymptomatic line or the carrier dot so it stays legible.
  */
 function RoleLetter({ letter, size, halo = false, base = "white" }: { letter: string; size: number; halo?: boolean; base?: "black" | "white" }) {
   return (

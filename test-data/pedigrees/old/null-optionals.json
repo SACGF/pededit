@@ -33,7 +33,8 @@
         "placeholder": null,
         "consultand": null,
         "familyHistoryUnknown": null,
-        "presymptomatic": null
+        "presymptomatic": null,
+        "affectedUnknown": null
       },
       {
         "id": "m",

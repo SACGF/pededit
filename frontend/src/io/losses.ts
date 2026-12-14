@@ -95,6 +95,8 @@ const INDIVIDUAL_RULES: Record<keyof Individual, FieldRule<Individual>> = {
       return plainAffected(ind, c.pedigree) && with_.length > 0 && `affected (condition not recorded) beside ${with_.map(t => t.label).join(", ")}: comes back with ${with_.length === 1 ? "that condition" : "those conditions"} only`;
     }),
   },
+  // PED affection 0 and Phenopackets MISSING.
+  affectedUnknown: "kept",
   deceased: { ped: lost(ind => ind.deceased && "deceased"), phenopackets: "kept" },
   carrier: lost(ind => ind.carrier && "carrier"),
   presymptomatic: lost(ind => ind.presymptomatic && "presymptomatic carrier"),

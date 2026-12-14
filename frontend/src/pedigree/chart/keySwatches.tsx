@@ -244,6 +244,15 @@ function RoleSvg({ sex, role }: { sex: Sex; role: ReproductiveRole }) {
   );
 }
 
+/** An unaffected symbol with the "?" inside: affected status not known. */
+function AffectedUnknownSvg({ sex }: { sex: Sex }) {
+  return (
+    <SymbolSwatch>
+      <SymbolShape glyph={{ ...standaloneGlyph({ id: "", sex, affected: false, sibOrder: 0 }), letter: "?" }} size={SZ} clipId="legend-affected-unknown" />
+    </SymbolSwatch>
+  );
+}
+
 /** A slanting line of assisted reproduction, dashed for a social parent. */
 function AssistedLineSvg({ dashed }: { dashed: boolean }) {
   return (
@@ -375,6 +384,7 @@ export function KeySwatch({ row }: { row: SwatchRow }): React.ReactNode {
     case "documented": return <DocumentedSvg sex={row.shape} />;
     case "lifeStatus": return <LifeStatusSvg sex={row.shape} lifeStatus={row.status} />;
     case "adopted": return <AdoptedSvg sex={row.shape} adopted={row.adopted} />;
+    case "affectedUnknown": return <AffectedUnknownSvg sex={row.shape} />;
     case "role": return <RoleSvg sex={row.shape} role={row.role} />;
     case "group":
     case "collapsedBranch": return <CollapsedBranchSvg />;

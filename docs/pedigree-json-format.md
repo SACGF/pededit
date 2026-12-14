@@ -107,6 +107,7 @@ With several filters on, only the people every one of them keeps are drawn.
 | `sex` | `"male"`, `"female"` or `"unknown"` | yes | Biological sex (sex assigned at birth), drawn as square, circle or diamond unless a gender identity is drawn instead. Layout, kinship and PED export always use it. |
 | `genderIdentity` | `"man"`, `"woman"` or `"nonbinary"` | no | Gender identity (NSGC 2022); `"nonbinary"` covers non-binary and gender diverse. Changes only the symbol drawn, when `CanvasSettings.symbolsShow` is `"gender"` (the default). Ignored for pregnancies and losses. |
 | `affected` | boolean | yes | Filled symbol when `true`. |
+| `affectedUnknown` | boolean | no | Affected status not known: a "?" inside the symbol, PED affection `0` and Phenopackets `MISSING`. Ignored while the person is affected. Absent means known (affected or unaffected, from `affected`). |
 | `sibOrder` | number | yes | 0-indexed position within the sibling group (or among founders). |
 | `deceased` | boolean | no | Diagonal slash through the symbol. Alone it means deceased, date of death unknown. |
 | `carrier` | boolean | no | Carrier with no condition recorded: the centre dot (`nsgc2008`) or the right half of the symbol dotted (`nsgc2022`). A carrier of a named condition is listed in `carrierTags` instead. |

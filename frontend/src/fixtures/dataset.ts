@@ -314,7 +314,7 @@ const OLD: DatasetCase[] = [
         { id: "f", sex: "male", affected: false, sibOrder: 0, name: null, dob: null, dod: null, age: null, notes: null, deceased: null, carrier: null, proband: null,
           tags: null, carrierTags: null, evaluations: null, lifeStatus: null, adopted: null, genderIdentity: null, onset: null, tagOnset: null,
           reproductiveRole: null, carriedBy: null, socialParents: null, hpoTerms: null, descendantsHidden: null, placeholder: null,
-          consultand: null, familyHistoryUnknown: null, presymptomatic: null },
+          consultand: null, familyHistoryUnknown: null, presymptomatic: null, affectedUnknown: null },
         ...trio().individuals.slice(1),
       ],
       partnerships: [{ id: "p", individual1: "f", individual2: "m", consanguineous: null, consanguinityLabel: null, childless: null, childlessReason: null,

@@ -5,7 +5,7 @@ import { pedigreeNumbers } from "../../pedigree/scene";
 import { evaluationsCsv } from "../../pedigree/evaluation";
 import { notationOf } from "../../pedigree/notation";
 import { genderIdentityOf } from "../../pedigree/gender";
-import { carrierConditions, isAffected, isCarrier } from "../../pedigree/conditions";
+import { carrierConditions, isAffected, isAffectionUnknown, isCarrier } from "../../pedigree/conditions";
 import { kinshipOf } from "../../pedigree/relatedness";
 import { childrenOf, parentRoles } from "../../pedigree/graph";
 
@@ -81,6 +81,8 @@ const COLUMNS: { header: string; value: (ind: Individual, c: RowContext) => stri
   { header: "group_size", value: ind => (ind.groupSize === undefined ? "" : String(ind.groupSize)) },
   { header: "fetal_sex_by", value: ind => ind.fetalSexBy ?? "" },
   { header: "zygosity_proven", value: (ind, c) => (c.twins.get(ind.id)?.twinProven ? "yes" : "") },
+  // Affected status not known; "affected" is then 0, as for someone unaffected.
+  { header: "affected_unknown", value: (ind, c) => flag(isAffectionUnknown(ind, c.pedigree)) },
 ];
 
 export function exportCsv(pedigree: Pedigree, familyId = "FAM001"): string {
