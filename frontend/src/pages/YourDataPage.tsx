@@ -98,8 +98,9 @@ function YourData() {
           browser, at a link that works nowhere else, and is listed on the home page. Browsers can delete it:
           clearing site data does, a private window forgets it when closed, and Safari deletes it after 7 days
           without a visit, so export it to a file to keep a backup. With{" "}
-          <span className={name}>Don&apos;t keep after this tab closes</span> it is stored for that tab only, for a
-          shared computer. Deleting it from Pedigree settings removes it from the browser.
+          <span className={name}>Delete when this tab closes</span> it is stored for that tab only, for a
+          shared computer. Closing the tab deletes it, but a browser that reopens a closed tab or restores its last
+          session can bring it back with the tab. Deleting it from Pedigree settings removes it from the browser.
         </>
       ),
     },

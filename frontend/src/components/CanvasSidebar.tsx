@@ -129,7 +129,7 @@ export function CanvasSidebar({ open, onImportClick }: { open: boolean; onImport
         {device && (
           <p className="mb-3 text-[10px] text-gray-600 leading-relaxed" data-testid="device-notice">
             {device.tabOnly
-              ? "This pedigree is kept in this tab only and was never sent to the server. Closing the tab deletes it: export it to keep it."
+              ? "This pedigree is kept in this tab only and was never sent to the server. Closing the tab deletes it, but reopening a closed tab can bring it back, so on a shared computer delete it from the home page when you finish. Export it to keep it."
               : "This pedigree is kept in this browser only and was never sent to the server. Browsers can delete site data, so export it to a JSON file now and then to keep a backup."}
             {" "}Where it is kept can be changed on the Pedigree tab.
           </p>

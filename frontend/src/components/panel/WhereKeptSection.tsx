@@ -63,7 +63,7 @@ export function WhereKeptSection() {
           {asking === "device" && (
             <label className="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" checked={tabOnly} onChange={e => setTabOnly(e.target.checked)} />
-              <span>Don't keep after this tab closes</span>
+              <span>Delete when this tab closes</span>
             </label>
           )}
           <div className="flex flex-wrap gap-1">

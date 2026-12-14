@@ -200,11 +200,11 @@ export default function LandingPage() {
               <>
                 <label className="flex items-center gap-2 cursor-pointer w-fit ml-6">
                   <input type="checkbox" checked={tabOnly} onChange={e => setTabOnly(e.target.checked)} data-testid="tab-only-box" />
-                  <span>Don't keep after this tab closes</span>
+                  <span>Delete when this tab closes</span>
                 </label>
                 <p className="ml-6 text-xs text-gray-500 max-w-xl">
                   {tabOnly
-                    ? "Kept in this tab only and never sent to the server. Closing the tab deletes it: export it first to keep it. For a shared or public computer."
+                    ? "Kept in this tab only and never sent to the server, for a shared or public computer. Closing the tab deletes it, but reopening a closed tab can bring it back, so delete it from the home page when you finish. Export it first to keep it."
                     : "Kept in this browser only and never sent to the server. It won't open on another computer or in another browser, and browsers can delete site data (Safari after 7 days without a visit), so export it to a file now and then to keep a backup."}
                 </p>
               </>

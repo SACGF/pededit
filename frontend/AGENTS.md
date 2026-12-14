@@ -132,8 +132,8 @@ lazy chunk loaded.
   `activePedigreeId` is null, so every save path branches on it:
   `saveActivePedigree` writes IndexedDB, `flushActivePedigree` writes a
   synchronous localStorage journal (returns "stored"), rename and delete go
-  to the device store. "Don't keep after this tab closes" keeps it in
-  sessionStorage instead. The landing page lists every one under "In this
+  to the device store. "Delete when this tab closes" keeps it in
+  sessionStorage instead, which browsers restore with a reopened tab. The landing page lists every one under "In this
   browser only" (not Recent on this device, which drops old entries: the
   list is the only way back). The Pedigree tab's "Where it is kept"
   (`panel/WhereKeptSection.tsx`) moves a pedigree online
