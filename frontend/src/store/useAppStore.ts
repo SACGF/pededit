@@ -80,6 +80,13 @@ interface AppState {
   deletePedigree: (id: string) => Promise<void>;
   /** Save the active pedigree, which has no owner, to the signed-in account: "Add to your pedigrees". */
   addActiveToAccount: () => Promise<void>;
+  /**
+   * Save a copy of the open server pedigree at a new link, as it is now,
+   * and make the copy the open one; its id for `/p/<id>`. Signed in, the
+   * copy is the user's; signed out, it has no owner. Unsaved edits are
+   * saved to the original first, so both hold them.
+   */
+  copyActivePedigree: () => Promise<string>;
   /** Save the edits; for an open example, create the visitor's copy first. */
   saveActivePedigree: () => Promise<void>;
   /**
@@ -379,6 +386,23 @@ export const useAppStore = create<AppState>()((set, get) => ({
       activeOwner: s.activePedigreeId === data.id ? "you" : s.activeOwner,
       pedigrees: s.pedigrees.some(p => p.id === data.id) ? s.pedigrees : [data, ...s.pedigrees],
     }));
+  },
+
+  copyActivePedigree: async () => {
+    const { activePedigreeId, activeTitle } = get();
+    if (!activePedigreeId) throw new Error("No online pedigree is open");
+    if (usePedigreeStore.getState().isDirty) await get().saveActivePedigree();
+    const pedigree = usePedigreeStore.getState().getPedigree();
+    // The same name: with no chart title set the name is drawn as the title, so a new one would change the figure.
+    const { data: created } = await pedigreeApi.createWithData(activeTitle ?? DEFAULT_PEDIGREE_NAME, pedigree);
+    // A large pedigree's layout, so the copy opens without laying it out; only time is lost if it fails.
+    const layout = layoutToSave(pedigree);
+    if (layout) await pedigreeApi.update(created.id, { layout }).catch(() => {});
+    recordRecentPedigree(created.id, created.title);
+    if (get().isAuthenticated) set(s => ({ pedigrees: [created, ...s.pedigrees] }));
+    set({ activePedigreeId: created.id, activeTitle: created.title, activeOwner: created.owner });
+    markSaved(pedigree);
+    return created.id;
   },
 
   deletePedigree: async (id) => {

@@ -128,7 +128,9 @@ lazy chunk loaded.
   instead. A pedigree's link opens for anyone who has it, owned or not
   (#285); the store's `activeOwner` ("you", "other", null) says whose it
   is, and only the owner deletes it. "Add to your pedigrees"
-  (`WhereKeptSection`) saves one with no owner to the signed-in account.
+  (`WhereKeptSection`) saves one with no owner to the signed-in account,
+  and "Make a copy" there (`copyActivePedigree`) saves a copy at a new
+  link, the user's own when signed in.
 - **In this browser only** (#256, `store/devicePedigrees.ts`; "device" in
   code): a pedigree made with "In this browser only" (landing page,
   for Create blank, type PED and Import) is stored in the browser and

@@ -11,11 +11,12 @@ import { requestErrorMessage } from "@/api/errors";
  * way, each move asked for twice since it deletes the copy it leaves. Not shown for an example before its first edit.
  * On the server it says which account it is saved to, and a signed-in user
  * can add one saved to none to theirs (#285). One saved to another account
- * cannot be removed from the server: only that account deletes it.
+ * cannot be removed from the server: only that account deletes it. "Make a
+ * copy" saves it at a new link, the user's own when signed in.
  */
 export function WhereKeptSection() {
   const navigate = useNavigate();
-  const { activePedigreeId, activeOwner, isAuthenticated, device, moveActiveOnline, moveActiveToDevice, addActiveToAccount } = useAppStore();
+  const { activePedigreeId, activeOwner, isAuthenticated, device, moveActiveOnline, moveActiveToDevice, addActiveToAccount, copyActivePedigree } = useAppStore();
   const setNotice = usePedigreeStore(s => s.setNotice);
   const [asking, setAsking] = useState<"device" | "online" | null>(null);
   const [tabOnly, setTabOnly] = useState(false);
@@ -27,6 +28,23 @@ export function WhereKeptSection() {
     : activeOwner === "you" ? "Saved to your account, under Your pedigrees."
     : activeOwner === "other" ? "Saved to another account. Anyone with the link can open and edit it."
     : "Not saved to an account.";
+
+  async function makeCopy() {
+    setBusy(true);
+    try {
+      // The editor stays mounted and the copy is already open, so nothing is
+      // fetched again. Pushed, not replaced: Back returns to the original.
+      navigate(`/p/${await copyActivePedigree()}`);
+      setNotice({
+        kind: "info",
+        text: isAuthenticated ? "This is your copy, saved to your account at its own link." : "This is a copy at its own link.",
+      });
+    } catch (err) {
+      setNotice({ kind: "error", text: requestErrorMessage(err, "Could not make a copy. Check your connection and try again.") });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function addToAccount() {
     setBusy(true);
@@ -74,6 +92,11 @@ export function WhereKeptSection() {
           {!device && activeOwner === null && isAuthenticated && (
             <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy} onClick={addToAccount} data-testid="add-to-account">
               Add to your pedigrees
+            </Button>
+          )}
+          {!device && (
+            <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy} onClick={makeCopy} data-testid="make-copy">
+              Make a copy
             </Button>
           )}
         </div>
