@@ -8,6 +8,9 @@ import { EXAMPLES } from "../../../data/examples";
 import type { Pedigree } from "@pedigree-editor/layout-engine";
 import { person, M, F, couple, build } from "../../../fixtures/features";
 import { drawnPedigree, isBranchPlaceholderId } from "../../../pedigree/collapse";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { importJson } from "../../json";
 
 // To LOOK at the output rather than assert on it, see "Looking at the output"
 // in claude/export_u_plan.md.
@@ -650,5 +653,29 @@ describe("U-shape symbols turn with the track (#171)", () => {
     const groupId = drawnPedigree(pedigree).individuals.find(i => isBranchPlaceholderId(i.id))!.id;
     const count = /<text data-branch-count[^>]*>/.exec(of(groupId))![0];
     expect(count).not.toMatch(/transform/);
+  });
+});
+
+describe("U-shape key: only what the figure draws (#298)", () => {
+  const twoFathers = () => importJson(readFileSync(join(__dirname, "../../../../../test-data/pedigrees/reproduction/two-fathers.json"), "utf8")).pedigree!;
+  const keyOf = (svg: string) => svg.slice(svg.indexOf('class="pedigree-key"'));
+
+  it("leaves out the surrogate rows when the surrogate is not drawn", () => {
+    const p = twoFathers();
+    const layout = layoutUShape(drawnPedigree(p))!;
+    expect(layout.nodes.has("s")).toBe(false);
+    const key = keyOf(exportUShapeSvg(p));
+    expect(key).toContain("Sperm or egg donor (D)");
+    expect(key).not.toContain("Surrogate");
+    expect(key).not.toContain("Carried the pregnancy");
+  });
+
+  it("keeps the rows of anyone drawn, de-identified too", () => {
+    const p = twoFathers();
+    p.individuals.find(i => i.id === "k1")!.affected = true;
+    for (const svg of [exportUShapeSvg(p), exportUShapeSvg(p, { deidentify: true })]) {
+      expect(keyOf(svg)).toContain("Affected");
+      expect(keyOf(svg)).toContain("Sperm or egg donor (D)");
+    }
   });
 });

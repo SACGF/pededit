@@ -1,14 +1,14 @@
-<svg height="322" viewBox="0 0 394 322" width="394" xmlns="http://www.w3.org/2000/svg">
+<svg height="298" viewBox="0 0 394 298" width="394" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="proband-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
       <path d="M 0 0 L 6 3 L 0 6 Z" fill="black"/>
     </marker>
   </defs>
-  <rect fill="white" height="322" width="394"/>
+  <rect fill="white" height="298" width="394"/>
   <g class="chart-title">
     <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="197" y="34">Multiple partners</text>
   </g>
-  <g transform="translate(0 60)">
+  <g transform="translate(0 36)">
     <g transform="translate(188 -64.1)">
       <path d="M -80 200 L 0 200" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
       <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-40" x2="-40" y1="200" y2="234"/>
@@ -90,7 +90,7 @@
       </g>
     </g>
   </g>
-  <g class="pedigree-key" data-box="194 59 160 96" data-key-position="top-right" transform="translate(154 59)">
+  <g class="pedigree-key" data-box="266 59 88 72" data-key-position="top-right" transform="translate(226 59)">
     <g transform="translate(56 12) scale(0.667) translate(-14 -14)">
       <svg height="28" viewBox="-2 -2 28 28" width="28">
         <rect fill="black" height="22" stroke="black" stroke-width="2" width="22" x="1" y="1"/>
@@ -129,21 +129,5 @@
       </svg>
     </g>
     <text fill="black" font-family="sans-serif" font-size="10" x="80" y="64">Deceased</text>
-    <g transform="translate(56 84) scale(0.667) translate(-23 -23)">
-      <svg height="46" viewBox="-30 -2 56 56" width="46">
-        <defs>
-          <marker id="legend-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
-            <polygon fill="black" points="0 0, 6 3, 0 6"/>
-          </marker>
-        </defs>
-        <rect fill="white" height="22" stroke="black" stroke-width="2" width="22" x="1" y="1"/>
-        <g data-arrow="proband">
-          <line marker-end="url(#legend-arrowhead)" stroke="black" stroke-width="2" x1="-18" x2="0" y1="42" y2="24"/>
-          <rect fill="white" height="10" width="8.5" x="-30" y="42"/>
-          <text data-proband-letter="true" fill="black" font-family="sans-serif" font-size="10" font-weight="bold" style="user-select:none" text-anchor="end" x="-22" y="51">P</text>
-        </g>
-      </svg>
-    </g>
-    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="88">Proband (index case)</text>
   </g>
 </svg>

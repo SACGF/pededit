@@ -448,6 +448,10 @@ in `io/__tests__/` (parser, validator, converter, exporter, roundtrip).
   coordinates), at the lower corner on the child's side. `uShapeLint.ts`'s `text-crossed` checks
   each name and detail line (the `data-name-label` and `data-detail-label`
   groups, at the real cap height) against every line drawn.
+- The U-shape's key is built from the people its layout places
+  (`drawnSubset` of `layout.nodes`), since the U-shape leaves out anyone
+  off the founder couple's line (#213): a row for someone left out would
+  explain a symbol or line the figure does not draw.
 - Names in both SVG exporters wrap like the canvas (`pedigree/labels.ts`,
   #68); `computeBounds` allows for the most lines any name takes. They wrap
   even when the pedigree's `canvasSettings.nameLabels` is "truncate": that

@@ -5,7 +5,7 @@
 import { svgMarkup } from "../../../pedigree/svgMarkup";
 import { type Pedigree } from "@pedigree-editor/layout-engine";
 import { deidentify } from "../deidentify";
-import { drawnPedigree } from "../../../pedigree/collapse";
+import { drawnPedigree, drawnSubset } from "../../../pedigree/collapse";
 import { exportKeyMarkup } from "../../../pedigree/exportKey";
 import { DEFAULT_PADDING, type SvgExportOptions } from "../types";
 import { titleWidth } from "../../../pedigree/labels";
@@ -167,7 +167,10 @@ export function renderUShape(pedigree: Pedigree, options: SvgExportOptions = {})
     minX = Math.min(minX, n.x); maxX = Math.max(maxX, n.x);
     minY = Math.min(minY, n.y); maxY = Math.max(maxY, n.y);
   }
-  const legend = options.key === false ? { width: 0, height: 0, markup: [] } : exportKeyMarkup(working, padding, 0, { duplicates: layout.duplicates.length > 0 });
+  // The key lists what the figure draws: the U-shape leaves out anyone off
+  // the founder couple's line, so it is built from the people on it.
+  const legend = options.key === false ? { width: 0, height: 0, markup: [] }
+    : exportKeyMarkup(drawnSubset(working, new Set(layout.nodes.keys())), padding, 0, { duplicates: layout.duplicates.length > 0 });
   const titleW = options.title ? titleWidth(options.title) + 2 * padding : 0;
   // The key goes in afterwards (`withKey`), growing the figure only by what
   // its free space lacks, in width too.
