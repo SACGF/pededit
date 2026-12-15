@@ -100,6 +100,10 @@ jobs:
           uv pip install --python .venv -r requirements.txt
           .venv/bin/python manage.py migrate --noinput
           .venv/bin/python manage.py createcachetable
+      # Django runs it for the render API, which the image link flows use;
+      # without it they get a 503.
+      - name: Build the render API's program
+        run: npm -w frontend run build:render
       - name: Start Vite and Django
         run: node frontend/scripts/browser/servers.mjs up
       # Render and export lint over every example and feature fixture (also

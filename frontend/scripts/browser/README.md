@@ -37,6 +37,11 @@ Servers already running are reused. Logs go to `node_modules/.cache/pededit-brow
 Starting Django also runs `manage.py createcachetable`, the table the rate
 limit counters are kept in (#47); without it every request is let through.
 `status` also says which checkout and commit Vite serves.
+Django's render API (image links, published images) runs
+`frontend/dist-render/render.mjs`, which `up` does not build: run
+`npm -w frontend run build:render` once in a fresh checkout, or those
+requests get a 503 and the `image-link`, `published-image` and
+`shared-link` flows fail.
 
 ## Working in a git worktree
 
