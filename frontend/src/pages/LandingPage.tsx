@@ -176,14 +176,14 @@ export default function LandingPage() {
       </header>
 
       {/* Main */}
-      <main className="flex-1 flex flex-col items-center justify-center px-8 py-16">
+      <main className="flex-1 flex flex-col items-center justify-center px-8 py-16 max-lg:py-4">
         <div className="w-full max-w-4xl">
           <p className="text-base text-gray-500 mb-3">
             Automatic layout from <a href="https://cran.r-project.org/package=kinship2" target="_blank" rel="noopener noreferrer" className="text-black underline underline-offset-2">kinship2</a>, handling consanguinity and complex families. Drag-and-drop repositioning. <a href="https://github.com/SACGF/pededit" target="_blank" rel="noopener noreferrer" className="text-black underline underline-offset-2">Open source</a>, so for patient data you can{" "}
             <a href="https://github.com/SACGF/pededit/blob/main/INSTALL.md" target="_blank" rel="noopener noreferrer" className="text-black underline underline-offset-2">host your own copy</a> so it stays on your network.
           </p>
           {!isAuthenticated && (
-            <p className="text-base text-gray-500 mb-8">
+            <p className="text-base text-gray-500 mb-8 max-lg:mb-4">
               <span className="text-black font-medium">No account required.</span>{" "}
               Choose where to keep it, then start drawing. Bookmark a pedigree&apos;s link to come back to it, or{" "}
               <span
@@ -192,7 +192,7 @@ export default function LandingPage() {
               >sign in</span> to see all your pedigrees in one place.
             </p>
           )}
-          {isAuthenticated && <div className="mb-8" />}
+          {isAuthenticated && <div className="mb-8 max-lg:mb-4" />}
 
           {/* Where the next pedigree is kept (#256) */}
           <fieldset className="mb-4 space-y-1 text-sm" data-testid="keep-where">
