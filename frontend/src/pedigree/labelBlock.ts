@@ -127,13 +127,16 @@ export function textBlockUnder(glyph: PersonGlyph, x: number, y: number): TextBl
  * right, bottom] from the symbol's centre: cap height above its baseline to
  * the descenders below. For a line drawn across the text (`labelsOverLines`
  * and the U-shape's `crossLinks`), which only the text itself should stop.
+ * With `unbackedOnly`, only the lines drawn with no white backing.
  */
-export function textLineBoxes(glyph: PersonGlyph): [number, number, number, number][] {
+export function textLineBoxes(glyph: PersonGlyph, unbackedOnly = false): [number, number, number, number][] {
   const at = textUnder(glyph, glyph.figureNameLines);
   const box = (y: number, w: number): [number, number, number, number] => [-w / 2, y - LABEL_CAP, w / 2, y + DESCENDER_DROP];
+  const names = unbackedOnly && glyph.labelsBacked ? [] : glyph.figureNameLines;
+  const details = unbackedOnly && (glyph.labelsBacked || glyph.detailsBacked) ? [] : glyph.detailLines;
   return [
-    ...glyph.figureNameLines.map((l, k) => box(at.nameY[k]!, textWidth(l, nameCharWidth(glyph.nameWeight)))),
-    ...glyph.detailLines.map((l, k) => box(at.detailY[k]!, textWidth(l))),
+    ...names.map((l, k) => box(at.nameY[k]!, textWidth(l, nameCharWidth(glyph.nameWeight)))),
+    ...details.map((l, k) => box(at.detailY[k]!, textWidth(l))),
   ];
 }
 

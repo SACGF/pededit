@@ -12,8 +12,8 @@
     </g>
     <g class="sibship-lines">
       <path d="M 360 0 L 360 60 M 160 60 L 560 60 M 160 60 L 160 100 M 240 60 L 240 100 M 320 60 L 320 100 M 400 60 L 400 100 M 480 60 L 480 100 M 560 60 L 560 100" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 120 120 L 120 180 M 0 180 L 240 180 M 0 180 L 0 220 M 80 180 L 80 220 M 160 180 L 160 220" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 240 180 L 240 220" fill="none" stroke="black" stroke-dasharray="5 3" stroke-width="2"/>
+      <path d="M 120 120 L 120 183 M 0 183 L 240 183 M 0 183 L 0 220 M 80 183 L 80 220 M 160 183 L 160 220" fill="none" stroke="black" stroke-width="2"/>
+      <path d="M 240 183 L 240 220" fill="none" stroke="black" stroke-dasharray="5 3" stroke-width="2"/>
     </g>
     <g class="symbols">
       <g transform="translate(320 0)">

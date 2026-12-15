@@ -454,12 +454,14 @@ function clearLabelsOfBars(nodes: ScenePerson[], sibshipEdges: SceneLine<Sibship
 }
 
 /**
- * Nodes whose text a line of descent from parents who are not a couple
- * (`apart`, `converge`) or a line of assisted reproduction runs through:
- * their own, when the line leaves the symbol at the bottom middle (whether
- * or not there is a name, so the canvas's dev-mode id is backed too), or
- * the name or detail lines of someone the line passes on its way. That text
- * gets a white backing.
+ * Nodes whose text a sibship line or a line of assisted reproduction runs
+ * through: their own, when a line from parents who are not a couple
+ * (`apart`, `converge`) or of assisted reproduction leaves the symbol at
+ * the bottom middle (whether or not there is a name, so the canvas's
+ * dev-mode id is backed too), or name or detail lines with no backing yet
+ * that any of these lines passes on its way, such as text that hangs too
+ * low for `clearLabelsOfBars` to lower the bar under it. That text gets a
+ * white backing.
  */
 export function labelsOverLines(
   nodes: ScenePerson[],
@@ -467,22 +469,22 @@ export function labelsOverLines(
   assistedEdges: SceneLine<AssistedLineData>[],
 ): Set<string> {
   const out = new Set<string>();
-  const apart = sibshipEdges.filter(e => e.data.apart);
-  if (assistedEdges.length === 0 && apart.length === 0) return out;
   const byId = new Map(nodes.map(n => [n.id, n]));
   const nodeAt = (id: string) => byId.get(id) && { position: byId.get(id)!.position, glyph: byId.get(id)!.glyph };
-  const lines: Segment[] = [
-    ...apart.flatMap(e => sibshipLineGeometry(e.data, nodeAt)?.solid ?? []),
+  const sibshipLines = (edges: SceneLine<SibshipData>[]) => edges.flatMap(e => sibshipLineGeometry(e.data, nodeAt)?.solid ?? []);
+  const fromSymbols: Segment[] = [
+    ...sibshipLines(sibshipEdges.filter(e => e.data.apart)),
     ...assistedEdges.flatMap(e => { const seg = assistedEdgeSegment(e, nodeAt); return seg ? [seg] : []; }),
   ];
-  for (const [x1, y1, x2] of lines) {
+  const lines = [...fromSymbols, ...sibshipLines(sibshipEdges.filter(e => !e.data.apart))];
+  for (const [x1, y1, x2] of fromSymbols) {
     // Straight down from the bottom middle of a symbol.
     if (Math.abs(x2 - x1) > 1e-6) continue;
     for (const n of nodes) if (Math.abs(n.position.x - x1) < 1e-6 && Math.abs(n.position.y + NODE_SIZE / 2 - y1) < 1e-6) out.add(n.id);
   }
   for (const n of nodes) {
     const { x, y } = n.position;
-    const boxes = textLineBoxes(n.glyph);
+    const boxes = textLineBoxes(n.glyph, true);
     if (boxes.some(([l, t, r, b]) => lines.some(([x1, y1, x2, y2]) => segmentInBox(x1, y1, x2, y2, x + l, y + t, x + r, y + b)))) out.add(n.id);
   }
   return out;

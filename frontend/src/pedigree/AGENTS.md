@@ -335,7 +335,11 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   measured on the text as a figure writes it, names always wrapped). Where
   that cannot clear it (compact rows, or it would land on another bar) the
   bar stays and the text gets the white backing (`labelsBacked`), unless the
-  text reaches the symbols below, which a backing would cover. An only child
+  text reaches the symbols below, which a whole-block backing would cover:
+  then `labelsOverLines` backs it only if a sibship line (bar, drop or
+  descent) crosses one of its lines (`textLineBoxes`), as it does for any
+  text a sibship line still crosses. Text counts from cap height to a descender below the
+  last baseline, so a bar the descenders reach is lowered too. An only child
   within a quarter of a symbol of the middle of its parents gets one
   straight line and no bar (`descentX`, layout engine).
   `buildScene` puts the offset on the edge data (`barOffset`), so during a
@@ -987,7 +991,7 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   (`textLineBoxes`) a donor pair's or an assisted line passes on its way,
   such as a parent standing between a surrogate and the children, and the
   render lint's `line-through-text` reports such a line through text with
-  no backing. Ordinary sibship lines are not checked for this yet (#295). The other lines are per child (`assistedLinks`): "genetic"
+  no backing, as it does for every sibship line. The other lines are per child (`assistedLinks`): "genetic"
   (solid, a genetic parent the child is not drawn under, the egg donor of
   scenario 2), "carrier" (solid, the woman who carried it, when she is not
   a parent it hangs from) and "social" (dashed). A social parent whose

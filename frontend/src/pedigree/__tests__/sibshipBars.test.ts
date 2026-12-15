@@ -187,7 +187,11 @@ describe("barsUnderLabels: a bar never runs through the text above it", () => {
   const label = (bottom: number, x = 40) => ({ x, halfWidth: 20, top: 20, bottom });
 
   it("leaves a bar alone when the text ends above it", () => {
-    expect(barsUnderLabels([bar], [label(61)])).toEqual({ lower: [0], through: new Set() });
+    expect(barsUnderLabels([bar], [label(60)])).toEqual({ lower: [0], through: new Set() });
+  });
+
+  it("lowers a bar that only the descenders of the last line reach", () => {
+    expect(barsUnderLabels([bar], [label(61)]).lower).toEqual([3]);
   });
 
   it("lowers the bar to just under text that hangs past it", () => {

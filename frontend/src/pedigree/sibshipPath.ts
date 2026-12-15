@@ -325,7 +325,7 @@ export function barsUnderLabels(bars: DrawnBar[], labels: LabelBox[]): { lower: 
     // Text that starts above the bar, over its length, and ends on or below it.
     const over = labels
       .map((l, k) => ({ l, k }))
-      .filter(({ l }) => l.top < b.y && l.bottom > b.y + 1 && l.x + l.halfWidth > b.x1 && l.x - l.halfWidth < b.x2);
+      .filter(({ l }) => l.top < b.y && l.bottom > b.y && l.x + l.halfWidth > b.x1 && l.x - l.halfWidth < b.x2);
     if (over.length === 0) return;
     const lowest = b.childY - NODE_SIZE / 2 - SIB_BAR_CLEARANCE;
     const wanted = Math.max(...over.map(({ l }) => l.bottom)) + SIB_BAR_UNDER_LABEL;

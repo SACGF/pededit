@@ -502,6 +502,7 @@
       <g transform="translate(-18.42 148)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
+            <rect fill="white" height="13" width="48.1" x="-24.05" y="42"/>
             <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="52">Jessica</text>
           </g>
           <g data-detail-label="true" pointer-events="none">
@@ -575,6 +576,7 @@
       <g transform="translate(525.58 148)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
+            <rect fill="white" height="13" width="41.8" x="-20.9" y="42"/>
             <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="52">Anirul</text>
           </g>
           <g data-detail-label="true" pointer-events="none">

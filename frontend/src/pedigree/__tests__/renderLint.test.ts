@@ -195,7 +195,9 @@ describe("lintScene", () => {
     // The canvas's one cut line fits beside his wife's; the file's full lines do not.
     f.glyph = { ...f.glyph, nameLines: ["Alexander M…"], figureNameLines: ["Alexander Montgomery-Smythe", "the Third"] };
     m.glyph = { ...m.glyph, nameLines: ["Mo"], figureNameLines: ["Mo"] };
-    expect(codesOf(flow)).toEqual(["labels-overlap"]);
+    // His full name also reaches the line of descent, which the scene,
+    // built before the change, did not back it against.
+    expect(codesOf(flow)).toEqual(["labels-overlap", "line-through-text"]);
   });
 });
 
@@ -218,5 +220,38 @@ describe("lines from a donor or surrogate clear of names (#294)", () => {
     const at = svg.lastIndexOf('<g transform="translate(20 20)"', svg.indexOf(">Ash<"));
     const crossed = svg.slice(0, at) + `<line x1="20" y1="40" x2="20" y2="70" stroke="black" stroke-width="2"/>` + svg.slice(at);
     expect(lintUShapeSvg(crossed).map(f => f.code)).toEqual(["text-crossed"]);
+  });
+});
+
+describe("sibship lines clear of names (#295)", () => {
+  const read = (f: string) => importJson(readFileSync(join(__dirname, "../../../../test-data/pedigrees/drawn", f), "utf8")).pedigree!;
+
+  it("lowers a bar that the descenders of the text above reach, with no backing", () => {
+    const ex = EXAMPLES.find(e => e.label === "House Targaryen")!;
+    const scene = buildScene(ex.data);
+    expect(scene.people.find(n => n.individual.id === "Laena_Velaryon")!.glyph.labelsBacked).toBeFalsy();
+    expect(lintScene(ex.data, scene).filter(f => f.code === "line-through-text")).toEqual([]);
+  });
+
+  it("backs names a bar runs through when the text reaches the children's symbols, and the lint finds them without", () => {
+    const p = read("text.json");
+    const scene = buildScene(p, { compact: true });
+    const backed = scene.people.filter(n => n.glyph.labelsBacked).map(n => n.individual.id).sort();
+    expect(backed).toEqual(["gf", "gm", "m"]);
+    expect(lintScene(p, scene).filter(f => f.code === "line-through-text")).toEqual([]);
+    for (const n of scene.people) n.glyph.labelsBacked = false;
+    const found = lintScene(p, scene).filter(f => f.code === "line-through-text").flatMap(f => f.individuals).sort();
+    // Gm's text is backed for the bar of her own children too.
+    expect(found).toEqual(["gf", "m"]);
+  });
+
+  it("counts detail lines with their own backing as backed", () => {
+    const p = read("text-notes.json");
+    const scene = buildScene(p);
+    const gf = scene.people.find(n => n.individual.id === "gf")!;
+    expect(gf.glyph.detailsBacked).toBe(true);
+    expect(lintScene(p, scene).filter(f => f.code === "line-through-text")).toEqual([]);
+    gf.glyph.detailsBacked = false;
+    expect(lintScene(p, scene).filter(f => f.code === "line-through-text").flatMap(f => f.individuals)).toContain("gf");
   });
 });
