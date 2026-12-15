@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 export default {
   name: "published-image",
   asAgent: true,
-  about: "Signed in, on a pedigree of your own Publish waits for de-identification or the family's consent; the export dialog's Publish image puts a de-identified PNG at a short link anyone can open and search engines do not list; Publish as SVG redraws it as SVG at the same link, the dialog shows it again when reopened, and Unpublish takes the link away; in the U shape it publishes a PNG of the U-shape figure",
+  about: "Signed in, on a pedigree of your own Publish waits for de-identification or the family's consent; the export dialog's Publish image puts a de-identified PNG at a short link anyone can open and search engines do not list; Publish as SVG redraws it as SVG at the same link, the dialog shows it again when reopened, and Unpublish takes the link away; in the U shape it publishes a PNG of the U-shape figure; on an example not yet edited, Publish saves your copy and publishes its PNG",
   async run(t) {
     await t.open("/");
     const token = await t.eval(() => localStorage.getItem("access_token"));
@@ -83,6 +83,28 @@ export default {
       await t.click('[role="dialog"] button:has-text("Cancel")');
     } finally {
       await api(`/api/pedigrees/${created.id}/`, { method: "DELETE" });
+    }
+
+    // An example with no copy yet is published too: Publish saves the copy first.
+    await t.open("/example/simple-family");
+    await t.waitFor('button[title="Add male"]');
+    await t.click('button[title="Export as SVG, PNG or PDF"]');
+    await t.click('[role="dialog"] input[value="png"]');
+    await t.click('[role="dialog"] label:has-text("De-identify (replace")');
+    await t.waitFor('[data-testid="image-publish"]');
+    await t.click('[data-testid="image-publish"]');
+    await t.waitFor('[data-testid="image-published"]');
+    const copyId = await t.currentId();
+    t.ok(copyId, "on an example, Publish saves your copy");
+    try {
+      const exInfo = await (await api(`/api/pedigrees/${copyId}/image/`)).json();
+      t.equal(exInfo.format, "png", "and publishes its PNG");
+      t.equal((await t.page.request.get(exInfo.url)).status(), 200, "which anyone can open");
+      await t.click('[role="dialog"] button:has-text("Unpublish")');
+      await t.waitFor('[data-testid="image-publish"]');
+      await t.click('[role="dialog"] button:has-text("Cancel")');
+    } finally {
+      await api(`/api/pedigrees/${copyId}/`, { method: "DELETE" });
     }
   },
 };

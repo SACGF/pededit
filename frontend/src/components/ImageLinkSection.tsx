@@ -38,16 +38,21 @@ type Published = { state: "loading" } | { state: "none" } | { state: "published"
  * draws the figure the dialog shows and keeps it at a short link, one per
  * user per pedigree, which "Update image" redraws. A pedigree saved to an
  * account is published by that account only; one saved to none by anyone
- * signed in, each with their own image (#285). A PDF has none.
+ * signed in, each with their own image (#285). An example with no saved
+ * copy yet is published like one saved to none: Publish saves the copy
+ * first, as the first edit would. A PDF has none.
  */
 export function ImageLinkSection({ request, unavailable, format, pngDpi, deidentified }: Props) {
   const isAuthenticated = useAppStore(s => s.isAuthenticated);
   const pedigreeId = useAppStore(s => s.activePedigreeId);
   const owner = useAppStore(s => s.activeOwner);
-  const canPublish = isAuthenticated && !!pedigreeId && owner !== "other";
+  const example = useAppStore(s => s.example);
+  const canPublish = isAuthenticated && (!!pedigreeId || !!example) && owner !== "other";
 
   // Whether the pedigree has a published image, asked each time the dialog shows this.
-  const [published, setPublished] = useState<Published>({ state: "loading" });
+  const [fetched, setPublished] = useState<Published>({ state: "loading" });
+  // An example with no copy yet has nothing published.
+  const published: Published = pedigreeId ? fetched : { state: "none" };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // An image that is not de-identified is public with names: publishing it
@@ -55,9 +60,9 @@ export function ImageLinkSection({ request, unavailable, format, pngDpi, deident
   const [consent, setConsent] = useState(false);
   const mayPublish = deidentified || consent;
   useEffect(() => {
-    if (!canPublish) return;
+    if (!canPublish || !pedigreeId) return;
     let current = true;
-    imageApi.get(pedigreeId!).then(
+    imageApi.get(pedigreeId).then(
       r => { if (current) setPublished({ state: "published", info: r.data }); },
       err => {
         if (!current) return;
@@ -97,7 +102,11 @@ export function ImageLinkSection({ request, unavailable, format, pngDpi, deident
     setBusy(true);
     setError(null);
     try {
-      const { data } = await imageApi.publish(pedigreeId!, {
+      // An example is saved as the user's own copy first, so the image has a pedigree to belong to.
+      if (!pedigreeId) await useAppStore.getState().saveActivePedigree();
+      const id = useAppStore.getState().activePedigreeId;
+      if (!id) throw new Error("The example could not be saved.");
+      const { data } = await imageApi.publish(id, {
         pedigree: request.pedigree,
         title: request.title || undefined,
         format,
