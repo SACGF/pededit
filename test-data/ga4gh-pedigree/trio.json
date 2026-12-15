@@ -1,0 +1,409 @@
+{
+  "resourceType": "Bundle",
+  "identifier": {
+    "system": "urn:ietf:rfc:3986",
+    "value": "urn:uuid:5e0f6f0e-3d7a-4c64-9d3c-2f3c1b8a0b01"
+  },
+  "type": "document",
+  "timestamp": "2021-02-10T00:00:00Z",
+  "entry": [
+    {
+      "fullUrl": "http://example.org/fhir/Composition/TrioPedigree",
+      "resource": {
+        "resourceType": "Composition",
+        "id": "TrioPedigree",
+        "meta": {
+          "profile": [
+            "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/Pedigree"
+          ]
+        },
+        "status": "final",
+        "type": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "422432008"
+            }
+          ]
+        },
+        "date": "2021-02-10",
+        "author": [
+          {
+            "reference": "Organization/MelbourneGenomics"
+          }
+        ],
+        "title": "Pedigree",
+        "subject": {
+          "reference": "Patient/Proband"
+        },
+        "section": [
+          {
+            "title": "Proband",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://purl.org/ga4gh/pedigree-fhir-ig/CodeSystem/SectionType",
+                  "code": "proband"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "Patient/Proband"
+              }
+            ]
+          },
+          {
+            "title": "Reason",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://purl.org/ga4gh/pedigree-fhir-ig/CodeSystem/SectionType",
+                  "code": "reason"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "Condition/ProbandCondition"
+              }
+            ]
+          },
+          {
+            "title": "Individuals",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://purl.org/ga4gh/pedigree-fhir-ig/CodeSystem/SectionType",
+                  "code": "individuals"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "Patient/Proband"
+              },
+              {
+                "reference": "Patient/Mother"
+              },
+              {
+                "reference": "Patient/Father"
+              }
+            ]
+          },
+          {
+            "title": "Relationships",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://purl.org/ga4gh/pedigree-fhir-ig/CodeSystem/SectionType",
+                  "code": "relationships"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "FamilyMemberHistory/ProbandFatherRelationship"
+              },
+              {
+                "reference": "FamilyMemberHistory/ProbandMotherRelationship"
+              }
+            ]
+          },
+          {
+            "title": "Other",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://purl.org/ga4gh/pedigree-fhir-ig/CodeSystem/SectionType",
+                  "code": "other"
+                }
+              ]
+            },
+            "entry": [
+              {
+                "reference": "Condition/FatherFirstCondition"
+              },
+              {
+                "reference": "Condition/FatherSecondCondition"
+              },
+              {
+                "reference": "Organization/MelbourneGenomics"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "http://example.org/fhir/Patient/Mother",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "Mother",
+        "meta": {
+          "profile": [
+            "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeIndividual"
+          ]
+        },
+        "gender": "female",
+        "identifier": [
+          {
+            "system": "urn:fdc:labtec.genovic.org.au:2018:id/patient",
+            "value": "1"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "http://example.org/fhir/Observation/AffectedStatusMother",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "AffectedStatusMother",
+        "meta": {
+          "profile": [
+            "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/AffectedStatus"
+          ]
+        },
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "103309006"
+            }
+          ]
+        },
+        "valueBoolean": false,
+        "subject": {
+          "reference": "Patient/Mother"
+        }
+      }
+    },
+    {
+      "fullUrl": "http://example.org/fhir/Patient/Father",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "Father",
+        "meta": {
+          "profile": [
+            "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeIndividual"
+          ]
+        },
+        "gender": "male",
+        "identifier": [
+          {
+            "system": "urn:fdc:labtec.genovic.org.au:2018:id/patient",
+            "value": "2"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "http://example.org/fhir/Condition/FatherFirstCondition",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "FatherFirstCondition",
+        "code": {
+          "coding": [
+            {
+              "system": "http://purl.obolibrary.org/obo/hp.fhir",
+              "code": "HP:0001640"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/Father"
+        }
+      }
+    },
+    {
+      "fullUrl": "http://example.org/fhir/Condition/FatherSecondCondition",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "FatherSecondCondition",
+        "code": {
+          "coding": [
+            {
+              "system": "http://purl.obolibrary.org/obo/hp.fhir",
+              "code": "HP:0002362"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/Father"
+        }
+      }
+    },
+    {
+      "fullUrl": "http://example.org/fhir/Observation/AffectedStatusFather",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "AffectedStatusFather",
+        "meta": {
+          "profile": [
+            "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/AffectedStatus"
+          ]
+        },
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "103309006"
+            }
+          ]
+        },
+        "valueBoolean": true,
+        "subject": {
+          "reference": "Patient/Father"
+        }
+      }
+    },
+    {
+      "fullUrl": "http://example.org/fhir/Patient/Proband",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "Proband",
+        "meta": {
+          "profile": [
+            "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeIndividual"
+          ]
+        },
+        "gender": "female",
+        "identifier": [
+          {
+            "system": "urn:fdc:labtec.genovic.org.au:2018:id/patient",
+            "value": "3"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "http://example.org/fhir/Condition/ProbandCondition",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "ProbandCondition",
+        "code": {
+          "coding": [
+            {
+              "system": "http://purl.obolibrary.org/obo/hp.fhir",
+              "code": "HP:0007240"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/Proband"
+        }
+      }
+    },
+    {
+      "fullUrl": "http://example.org/fhir/Observation/AffectedStatusProband",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "AffectedStatusProband",
+        "meta": {
+          "profile": [
+            "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/AffectedStatus"
+          ]
+        },
+        "status": "final",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "103309006"
+            }
+          ]
+        },
+        "valueBoolean": true,
+        "subject": {
+          "reference": "Patient/Proband"
+        }
+      }
+    },
+    {
+      "fullUrl": "http://example.org/fhir/FamilyMemberHistory/ProbandFatherRelationship",
+      "resource": {
+        "resourceType": "FamilyMemberHistory",
+        "id": "ProbandFatherRelationship",
+        "meta": {
+          "profile": [
+            "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+          ]
+        },
+        "status": "completed",
+        "identifier": [
+          {
+            "system": "urn:fdc:labtec.genovic.org.au:2018:id/relationship",
+            "value": "proband_father"
+          }
+        ],
+        "relationship": {
+          "coding": [
+            {
+              "system": "http://purl.org/ga4gh/kin.fhir",
+              "code": "KIN:003"
+            }
+          ]
+        },
+        "patient": {
+          "reference": "Patient/Proband"
+        },
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+            "valueReference": {
+              "reference": "Patient/Father"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "http://example.org/fhir/FamilyMemberHistory/ProbandMotherRelationship",
+      "resource": {
+        "resourceType": "FamilyMemberHistory",
+        "id": "ProbandMotherRelationship",
+        "meta": {
+          "profile": [
+            "http://purl.org/ga4gh/pedigree-fhir-ig/StructureDefinition/PedigreeRelationship"
+          ]
+        },
+        "status": "completed",
+        "identifier": [
+          {
+            "system": "urn:fdc:labtec.genovic.org.au:2018:id/relationship",
+            "value": "proband_mother"
+          }
+        ],
+        "relationship": {
+          "coding": [
+            {
+              "system": "http://purl.org/ga4gh/kin.fhir",
+              "code": "KIN:003"
+            }
+          ]
+        },
+        "patient": {
+          "reference": "Patient/Proband"
+        },
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/familymemberhistory-patient-record",
+            "valueReference": {
+              "reference": "Patient/Mother"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "http://example.org/fhir/Organization/MelbourneGenomics",
+      "resource": {
+        "resourceType": "Organization",
+        "id": "MelbourneGenomics",
+        "name": "Melbourne Genomics"
+      }
+    }
+  ]
+}

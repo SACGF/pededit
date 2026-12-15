@@ -1,5 +1,5 @@
 // Download every export and read the file: SVG, PNG, PDF, U-shape and
-// de-identified from the dialog; CSV, PED, Phenopackets and JSON from the toolbar's Export menu.
+// de-identified from the dialog; CSV, PED, Phenopackets, GA4GH pedigree and JSON from the toolbar's Export menu.
 import { readFileSync } from "node:fs";
 
 export default {
@@ -138,6 +138,41 @@ export default {
     t.equal(named("Umber").genderIdentity, "nonbinary", "Phenopackets round trip: gender identity");
     t.equal(named("Yolanda").gestationalAge, "36 wk", "Phenopackets round trip: the gestational age");
     t.equal(await t.eval(() => window.__pededit.check().map(f => f.code)), [], "Phenopackets round trip: the drawing passes the render lint");
+
+    // The GA4GH Pedigree Standard (#297): a FHIR document Bundle with KIN-coded relationships,
+    // whose warning names only what it drops, read back with the parents, couples and conditions.
+    await t.openFixture("fixture:text");
+    const gBefore = await t.pedigree();
+    await t.click(await t.exportMenu("Export as GA4GH Pedigree"));
+    t.match(await t.text('[role="dialog"]'), /GA4GH pedigree file cannot carry/, "GA4GH: a warning says what the format cannot carry");
+    const gLosses = await t.text('[data-testid="export-losses"]');
+    for (const what of [/notes/, /an evaluation|evaluations/, /stillbirth: comes back as a miscarriage/, /chart title/])
+      t.match(gLosses, what, `GA4GH: the warning names ${what.source}`);
+    t.notMatch(gLosses, /deceased|gender identity|HPO|adopted|date of birth/, "GA4GH: the warning does not name what the file keeps");
+    const gFile = await t.download('[role="dialog"] button:has-text("Export anyway")');
+    t.match(gFile, /\.ga4gh-pedigree\.json$/, "GA4GH: the file is .ga4gh-pedigree.json");
+    const g = JSON.parse(readFileSync(gFile, "utf8"));
+    t.equal([g.resourceType, g.type, g.entry[0].resource.resourceType], ["Bundle", "document", "Composition"], "GA4GH: a document Bundle, the Pedigree Composition first");
+    t.equal(g.entry.filter(e => e.resource.resourceType === "Patient").length, gBefore.individuals.length, "GA4GH: a Patient each");
+    t.ok(g.entry.some(e => e.resource.relationship?.coding?.[0]?.system === "http://purl.org/ga4gh/kin.fhir"), "GA4GH: relationships coded with KIN");
+    await t.open("/");
+    await t.click('button:has-text("Import from PED or JSON file")');
+    await t.upload('[role="dialog"] input[type="file"]', gFile);
+    await t.click('[role="dialog"] button:has-text("Import")');
+    await t.waitFor('button[title="Add male"]');
+    const gBack = await t.pedigree();
+    const parentNames = p => Object.fromEntries(p.individuals.filter(i => i.name).map(i => {
+      const c = p.partnerships.find(x => (p.parentOf[x.id] ?? []).includes(i.id));
+      const nameOf = id => p.individuals.find(x => x.id === id)?.name ?? "?";
+      return [i.name, c ? [nameOf(c.individual1), nameOf(c.individual2)].sort() : null];
+    }));
+    t.equal(parentNames(gBack), parentNames(gBefore), "GA4GH round trip: everyone named has the same parents");
+    t.equal(gBack.partnerships.length, gBefore.partnerships.length, "GA4GH round trip: every couple comes back");
+    const gNamed = name => gBack.individuals.find(i => i.name === name) ?? {};
+    t.equal([gNamed("Wilhelmina").proband, gNamed("Wilhelmina").tagOnset], [true, { [gNamed("Wilhelmina").tags?.[0]]: "27y" }], "GA4GH round trip: the proband, with her condition's onset");
+    t.equal(gNamed("Umber").genderIdentity, "nonbinary", "GA4GH round trip: gender identity");
+    t.equal([gNamed("Bartholomew Featherstonehaugh-Wetherby").dod, gNamed("Bartholomew Featherstonehaugh-Wetherby").dob], ["2009-11-17", "1931-04-02"], "GA4GH round trip: dates of birth and death");
+    t.equal(await t.eval(() => window.__pededit.check().map(f => f.code)), [], "GA4GH round trip: the drawing passes the render lint");
 
     // #225: a couple's childless reason is free text, dropped unless asked for.
     await t.openFixture("fixture:couples");

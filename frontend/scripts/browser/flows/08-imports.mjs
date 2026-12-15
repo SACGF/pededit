@@ -1,10 +1,10 @@
-// Import a PED file, a Phenopackets family and a JSON file by upload and land on the canvas with the
+// Import a PED file, a Phenopackets family, a GA4GH pedigree and a JSON file by upload and land on the canvas with the
 // right people.
 import { readFileSync } from "node:fs";
 
 export default {
   name: "imports",
-  about: "A PED file, a Phenopackets family and a JSON file imported by upload open on the canvas with the right number of people; a bad file is refused",
+  about: "A PED file, a Phenopackets family, a GA4GH pedigree and a JSON file imported by upload open on the canvas with the right number of people; a bad file is refused",
   async run(t) {
     const importFile = async file => {
       await t.open("/");
@@ -50,6 +50,20 @@ export default {
     t.equal(p.tags?.map(tag => tag.label), ["hereditary breast carcinoma", "ovarian cancer"], "Phenopackets: diseases become conditions");
     t.equal([lena?.deceased, lena?.age, lena?.tags?.length], [true, "d. 52y", 2], "Phenopackets: deceased, the age at death and both conditions");
     t.equal(await t.eval(() => window.__pededit.check().map(f => f.code)), [], "Phenopackets: the drawing passes the render lint");
+
+    // A GA4GH pedigree as Open Pedigree writes it (#297): a FHIR Bundle with KIN-coded relationships.
+    await importFile(t.file("test-data/ga4gh-pedigree/open_pedigree.json"));
+    t.match(await t.text('[role="dialog"]'), /Not read from the file: .*KIN:014 isCousin/, "GA4GH: says what of the file is not read");
+    await t.click('[role="dialog"] button:has-text("Import")');
+    await t.waitFor('button[title="Add male"]');
+    t.currentId();
+    p = await t.pedigree();
+    const g = name => p.individuals.find(i => i.name === name) ?? {};
+    t.equal(p.individuals.length, 10, "GA4GH: a person for each Patient");
+    t.equal([g("Lena Hart").proband, g("Lena Hart").tags, g("Sam Okafor").adopted], [true, ["OMIM:219700"], "in"], "GA4GH: the proband with her condition, and a child adopted in");
+    t.equal(p.partnerships.find(c => c.twins)?.twins?.[0]?.zygosity, "monozygotic", "GA4GH: twins");
+    t.equal((await t.drawn()).length, p.individuals.length, "GA4GH: everyone is drawn");
+    t.equal(await t.eval(() => window.__pededit.check().map(f => f.code)), [], "GA4GH: the drawing passes the render lint");
 
     // The lossless format: what comes in is exactly what the file holds.
     const file = t.file("test-data/pedigrees/drawn/couples.json");

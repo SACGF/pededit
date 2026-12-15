@@ -78,7 +78,8 @@ checked by `npm run check` (`scripts/check-doc-paths.mjs`).
 | PED import and export | #31 | `frontend/src/io/ped/` | `frontend/src/io/AGENTS.md`, `test-data/ped/README.md` |
 | Text tab: the pedigree as PED text, edited beside the chart | #218 | `frontend/src/store/pedigree/pedText.ts`, `frontend/src/components/panel/PedTextTab.tsx` | `frontend/AGENTS.md`, "The Text tab" |
 | Phenopackets family import and export | #23 | `frontend/src/io/phenopackets/` | `frontend/src/io/AGENTS.md`, `test-data/phenopackets/README.md` |
-| What a PED or Phenopackets export leaves out, the warning | #23 | `frontend/src/io/losses.ts` | `frontend/src/io/AGENTS.md` |
+| GA4GH Pedigree Standard import and export (the FHIR Implementation Guide) | #297 | `frontend/src/io/ga4ghPedigree/` | `frontend/src/io/AGENTS.md`, `test-data/ga4gh-pedigree/README.md` |
+| What a PED, Phenopackets or GA4GH pedigree export leaves out, the warning | #23, #297 | `frontend/src/io/losses.ts` | `frontend/src/io/AGENTS.md` |
 | JSON import and export | | `frontend/src/io/json/` | `frontend/src/io/AGENTS.md` |
 | SVG, PNG and PDF export, the key | #18, #139 | `frontend/src/io/svg/svgExporter.tsx` | `frontend/src/io/AGENTS.md` |
 | The key's position in exports, the export dialog's thumbnail | #241, #249, #284 | `frontend/src/io/svg/keyPlacement.ts` | `frontend/src/io/AGENTS.md` |

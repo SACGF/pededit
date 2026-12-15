@@ -61,13 +61,13 @@ PED carries sex, parents and affected status only (a donor is written as
 the genetic parent, which is right, #45), and a couple with no children has
 no row at all.
 
-## losses.ts: what a PED or Phenopackets export drops
+## losses.ts: what a PED, Phenopackets or GA4GH pedigree export drops
 
-`exportLosses(pedigree, format)` lists everything a PED (`"plink"`, `"r"`)
-or Phenopackets file would drop or change, field by field, and `lossLines`
-groups it into one line per person, couple or the pedigree ("II-2, Mary:
-notes; age of onset "40s"). The toolbar shows the lines before writing
-either format, and "View PED as text" shows PED's. Every field of `Individual`,
+`exportLosses(pedigree, format)` lists everything a PED (`"plink"`, `"r"`),
+Phenopackets or GA4GH pedigree (`"ga4gh"`) file would drop or change, field
+by field, and `lossLines` groups it into one line per person, couple or the
+pedigree ("II-2, Mary: notes; age of onset "40s"). The toolbar shows the
+lines before writing any of them, and "View PED as text" shows PED's. Every field of `Individual`,
 `Partnership` and `Pedigree` has a rule per format (`"kept"`, `"internal"`
 or a function giving the words), typed as `Record<keyof T, ...>`, so a new
 field fails the type check until its rule is written. `__tests__/losses.test.ts`
@@ -80,14 +80,15 @@ affected at all and affected with a condition not recorded, a reference to
 someone through the file's IDs). A field added to the data model needs a
 rule there too, and a fixture value.
 
-Fields the formats never carry, so they are always named: notes,
-evaluations, carrier status (plain and per condition), presymptomatic,
-consultand, family history unknown, the onset of the plain affected status,
-pregnancy and loss status, adoption, assisted reproduction, hidden
-descendants; twins, ended, childless marks and reasons, donor conception,
-the layout choices `leftPartner` and `drawnBeside`, and couples with no
-children; and the pedigree's settings, positions, filters, chart title and
-clinical details. Not compared: ids (the file has its own), `sibOrder`
+Fields no format carries, so they are always named: notes, evaluations,
+carrier status (plain and per condition), presymptomatic, consultand, family
+history unknown, the onset of the plain affected status, hidden
+descendants; childless marks and reasons, the layout choices `leftPartner`
+and `drawnBeside`; and the pedigree's settings, positions, filters, chart
+title and clinical details. PED and Phenopackets also never carry pregnancy
+and loss status, adoption, assisted reproduction, twins, ended, donor
+conception or couples with no children; GA4GH carries those through KIN
+codes and extensions (see `ga4ghPedigree/` below). Not compared: ids (the file has its own), `sibOrder`
 (read back from the file's order) and `placeholder`.
 
 The side panel's Text tab (#218) edits a pedigree as PED text. It reads
@@ -161,6 +162,76 @@ Export writes a whole `Family` message; import reads a `Family` or a bare
   evaluations have no clean field (a `GenomicInterpretation` wants a gene or
   variant), nor do notes, tag colours and fills, or anything about couples.
   Test files: `test-data/phenopackets/`.
+
+## ga4ghPedigree/ — the GA4GH Pedigree Standard (#297)
+
+The standard is a conceptual model (people, and relationships coded with the
+KIN ontology) whose one published concrete form is its FHIR R4
+Implementation Guide (http://purl.org/ga4gh/pedigree-fhir-ig). Open Pedigree,
+the CSIRO REDCap plugin and Kids First all exchange that form, so it is what
+PedEdit reads and writes. The v1 proto schema
+(GA4GH-Pedigree-Standard/pedigree#50) was still a draft pull request when
+this was written; the Phenopackets form the standard's site links to is a
+branch that no longer exists.
+- The file is a document Bundle: the `Pedigree` Composition first (sections
+  proband, reason, individuals, relationships, other, in that order; an
+  empty one has an `emptyReason`), a Patient per person, a
+  FamilyMemberHistory per relationship, a Condition per condition someone is
+  affected with, an AffectedStatus Observation per person and an Observation
+  per HPO term. A relationship's `patient` is one person, the
+  `familymemberhistory-patient-record` extension the relative, and the KIN
+  code says what the RELATIVE is to the patient (`kin.ts`): parents are
+  written with the child as patient.
+- References are `Patient/person-1`, ids `person-N`, `relationship-N` and
+  so on; `fullUrl`s are fresh UUIDs. Open Pedigree resolves `Patient/<id>`
+  and its own `urn:uuid:` ids, the REDCap plugin `fullUrl` and
+  `Patient/<id>`, so this is the one form both read. The reader accepts a
+  reference by `fullUrl`, `Type/id`, `#id` or the bare id.
+- Each Patient carries the ID a PED export would give the person
+  (`exportIds`, R dialect) as an identifier in the `PERSON_ID_SYSTEM`, so a
+  file PedEdit wrote comes back with the same IDs, and the name as
+  `name[0].text` only when there is one. A file from another tool: the PED
+  ID is the name, else a resource id that is not a UUID, else `ind1`,
+  `ind2`; someone with no name is named from a resource id that reads as
+  one ("Mother" in the guide's trio), never from a UUID, which a later PED
+  export would write as their ID.
+- Import builds PED rows from the parent codes (genetic parents; when there
+  are none, adoptive parents, and the child is adopted in) and calls
+  `importPedRows`, as Phenopackets does, then adds what else the file says:
+  names, dates, gender identity, the unborn extension (a pregnancy, or a
+  miscarriage when also deceased; Open Pedigree's `deceasedString` names the
+  loss), adoption, conditions with onsets, HPO terms, the proband (the proband
+  section, else the Composition's subject), carriers, social parents, donors,
+  couples with no children, consanguinity (only when the chart does not show
+  it), separated couples and twins. The inverse codes (isBiologicalChildOf,
+  hasBiologicalFather...) are read the other way round. Siblings,
+  grandparents, cousins and the other extended relationships are implied and
+  listed as not read, as are resource types and Patient fields not read.
+- Biological sex is the Patient's administrative `gender`, as the guide maps
+  it; gender identity is HL7's extension. Adoption is Open Pedigree's
+  published `adopted` extension, since the guide has none. Losses are written
+  unborn and deceased, so their kind comes back as a miscarriage (except from
+  Open Pedigree's `deceasedString`, which is not valid FHIR and is never
+  written). A donor of known sex is written as the children's biological
+  father or mother and also as KIN's sperm or ovum donor, which is how
+  `donorConception` and the "D" come back.
+- Open Pedigree (aehrc.github.io/open-pedigree/editor) reads only the
+  parent, partner and twin codes, takes the first Patient in the Bundle for
+  the proband (it ignores the proband section), and refuses a pedigree in
+  which anyone is joined to nobody. So the writer puts the proband's Patient
+  first in the Bundle; the reader orders people by the individuals section
+  (pedigree order). A donor also gets the parent code, and a separated
+  couple the partner code before KIN's separated code (Open Pedigree's own
+  separated codes, 048 and 049, are not in the released KIN). Names carry
+  `given` and `family` as well as `text`, since Open Pedigree reads those
+  first. What Open Pedigree still cannot take from PedEdit: a surrogate
+  with no other relationship (the file is refused), a pedigree in separate
+  parts (refused), gender identity, and a loss's kind (it reads deceased).
+- What it cannot carry is in `losses.ts` under `ga4gh`: notes, evaluations,
+  carrier status, ages as text, gestational age, the other pregnancy fields,
+  the surrogate's "S", a second proband, consultand, proven zygosity, layout
+  choices, settings and clinical details.
+  Test files: `test-data/ga4gh-pedigree/`.
 
 ## json/ — native lossless format
 

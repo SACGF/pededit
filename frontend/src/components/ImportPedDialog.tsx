@@ -5,6 +5,7 @@ import { importPed, ValidationIssueCode } from "../io/ped/index.js";
 import type { IssueSeverity } from "../io/ped/index.js";
 import { importJson } from "../io/json/index.js";
 import { importPhenopackets, isPhenopacketsJson } from "../io/phenopackets/index.js";
+import { importGa4ghPedigree, isGa4ghPedigreeJson } from "../io/ga4ghPedigree/index.js";
 import type { Pedigree } from "@pedigree-editor/layout-engine";
 
 /** Messages of one severity listed before "and N more". */
@@ -48,10 +49,13 @@ export function ImportPedDialog({ open, onClose, onImport, onStartText }: Import
     reader.onload = (ev) => {
       const text = ev.target?.result as string;
       // Decided by content: a PED file never starts with "{", and a .json
-      // file is either PedEdit's own or a Phenopackets family or pedigree.
+      // file is PedEdit's own, a Phenopackets family or pedigree, or a GA4GH
+      // pedigree (a FHIR Bundle or Composition).
       const isJson = /\.json$/i.test(file.name) || text.trimStart().startsWith("{");
       let imported: DialogResult;
-      if (isJson && isPhenopacketsJson(text)) {
+      if (isJson && isGa4ghPedigreeJson(text)) {
+        imported = importGa4ghPedigree(text);
+      } else if (isJson && isPhenopacketsJson(text)) {
         imported = importPhenopackets(text);
       } else if (isJson) {
         const json = importJson(text);

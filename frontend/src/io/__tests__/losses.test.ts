@@ -4,6 +4,7 @@ import { exportLosses, lossLines, type ExportFormat, type ExportLoss } from "../
 import { exportPed, exportIds } from "../ped/exporter.js";
 import { importPed } from "../ped/index.js";
 import { exportPhenopackets, importPhenopackets } from "../phenopackets/index.js";
+import { exportGa4ghPedigree, importGa4ghPedigree } from "../ga4ghPedigree/index.js";
 import { isAffected, isAffectionUnknown, plainAffected } from "../../pedigree/conditions";
 import { consanguinityTest } from "../../pedigree/consanguinity";
 import { parentCoupleOf } from "../../pedigree/graph";
@@ -150,7 +151,9 @@ const PEDIGREE_CHECKS: Record<keyof Pedigree, Check<Pedigree>> = {
 };
 
 function roundTrip(pedigree: Pedigree, format: ExportFormat): Pedigree {
-  const result = format === "phenopackets" ? importPhenopackets(exportPhenopackets(pedigree)) : importPed(exportPed(pedigree, { dialect: format }));
+  const result = format === "phenopackets" ? importPhenopackets(exportPhenopackets(pedigree))
+    : format === "ga4gh" ? importGa4ghPedigree(exportGa4ghPedigree(pedigree))
+    : importPed(exportPed(pedigree, { dialect: format }));
   expect(result.issues.filter(i => i.severity === "error")).toEqual([]);
   expect(result.pedigrees).toHaveLength(1);
   return result.pedigrees[0]!.pedigree;
@@ -202,7 +205,7 @@ function differences(pedigree: Pedigree, format: ExportFormat) {
 
 const key = (l: { on: string; id?: string; field: string }) => `${l.on} ${l.id ?? ""} ${l.field}`;
 
-describe.each(["plink", "r", "phenopackets"] as const)("%s export: every field comes back or is named", format => {
+describe.each(["plink", "r", "phenopackets", "ga4gh"] as const)("%s export: every field comes back or is named", format => {
   it("the test pedigree sets every field of the data model", () => {
     const set = <T,>(checks: Record<string, unknown>, items: T[]) =>
       Object.keys(checks).filter(field => !items.some(x => norm((x as Record<string, unknown>)[field]) !== undefined));

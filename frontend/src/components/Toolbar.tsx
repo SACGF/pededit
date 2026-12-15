@@ -7,6 +7,7 @@ import { RotateCcw, RotateCw, Settings, Download, Image, Menu } from "lucide-rea
 import { exportPed, type ExportOptions } from "../io/ped/index.js";
 import { exportLosses, lossLines } from "../io/losses.js";
 import { exportPhenopackets } from "../io/phenopackets/index.js";
+import { exportGa4ghPedigree } from "../io/ga4ghPedigree/export.js";
 import { downloadText } from "../utils/download";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { exportCsv } from "../io/csv/exporter";
@@ -64,12 +65,12 @@ export function Toolbar({ onSettingsClick, onExportSvgClick, onMenuClick }: Tool
   const small = useSmallScreen();
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
 
-  // A PED dialect, or a Phenopackets family.
-  type PedDialect = NonNullable<ExportOptions["dialect"]> | "phenopackets";
+  // A PED dialect, a Phenopackets family or a GA4GH pedigree.
+  type PedDialect = NonNullable<ExportOptions["dialect"]> | "phenopackets" | "ga4gh";
   // Neither format holds everything, so warn before writing a file that
   // drops something (`exportLosses`). Holds the chosen dialect too.
   const [pedWarning, setPedWarning] = useState<{ lines: string[]; dialect: PedDialect } | null>(null);
-  const pedWarningFormat = pedWarning?.dialect === "phenopackets" ? "A Phenopackets file" : "PED";
+  const pedWarningFormat = pedWarning?.dialect === "phenopackets" ? "A Phenopackets file" : pedWarning?.dialect === "ga4gh" ? "A GA4GH pedigree file" : "PED";
 
   const { toggle: toggleUShapeView } = useUShapeToggle();
   // In the U-shape view the add buttons and Reset layout do nothing useful.
@@ -90,6 +91,8 @@ export function Toolbar({ onSettingsClick, onExportSvgClick, onMenuClick }: Tool
     setPedWarning(null);
     if (dialect === "phenopackets") {
       downloadText(exportPhenopackets(pedigree, { familyId: "1" }), "application/json", `${activeTitle ?? "pedigree"}.phenopackets.json`);
+    } else if (dialect === "ga4gh") {
+      downloadText(exportGa4ghPedigree(pedigree), "application/fhir+json", `${activeTitle ?? "pedigree"}.ga4gh-pedigree.json`);
     } else {
       downloadText(exportPed(pedigree, { familyId: "1", dialect }), "text/plain", `${activeTitle ?? "pedigree"}.ped`);
     }
@@ -227,7 +230,7 @@ export function Toolbar({ onSettingsClick, onExportSvgClick, onMenuClick }: Tool
           <Button
             variant="ghost" size="sm"
             className="h-7 px-2 gap-1 text-xs"
-            title="Export the pedigree as a JSON, PED, Phenopackets or CSV file"
+            title="Export the pedigree as a JSON, PED, Phenopackets, GA4GH pedigree or CSV file"
             disabled={!hasPedigree}
             data-testid="export-menu"
           >
@@ -244,6 +247,7 @@ export function Toolbar({ onSettingsClick, onExportSvgClick, onMenuClick }: Tool
           <ExportItem label="PED, PLINK" detail="FID IID PAT MAT SEX PHENO, no header" title="Export as PED file (PLINK)" onClick={() => { setExportMenuOpen(false); handleExportPedClick("plink"); }} />
           <ExportItem label="PED, R (pedtools, kinship2)" detail="id fid mid sex aff, tabs, header" title="Export as PED file (R)" onClick={() => { setExportMenuOpen(false); handleExportPedClick("r"); }} />
           <ExportItem label="Phenopackets family (JSON)" detail="GA4GH v2 Family, a phenopacket per person" title="Export as Phenopackets family" onClick={() => { setExportMenuOpen(false); handleExportPedClick("phenopackets"); }} />
+          <ExportItem label="GA4GH Pedigree (FHIR JSON)" detail="the GA4GH Pedigree Standard, as Open Pedigree reads it" title="Export as GA4GH Pedigree" onClick={() => { setExportMenuOpen(false); handleExportPedClick("ga4gh"); }} />
           <ExportItem label="CSV" detail="one row per person" title="Export as CSV file" onClick={() => { setExportMenuOpen(false); handleExportCsv(); }} />
           {!small && <>
             <div className="my-1 border-t" />
