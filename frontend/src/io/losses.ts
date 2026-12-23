@@ -220,6 +220,7 @@ const INDIVIDUAL_RULES: Record<keyof Individual, FieldRule<Individual>> = {
       return onsetText(Object.keys(ind.tagOnset ?? {}).filter(id => !writes(id)), ind, c);
     }),
   },
+  hidden: lost(ind => ind.hidden && "hidden from the chart: is in the file, and comes back drawn"),
   descendantsHidden: lost(ind => ind.descendantsHidden && "people below hidden: comes back with them drawn"),
   // Made automatically as a second parent; comes back as an ordinary person.
   placeholder: "internal",
@@ -317,6 +318,7 @@ const PEDIGREE_RULES: Record<keyof Pedigree, FieldRule<Pedigree>> = {
   chartTitle: lost(p => p.chartTitle !== undefined && "chart title"),
   clinicalDetails: lost(p => Object.values(p.clinicalDetails ?? {}).some(v => v?.trim()) && "clinical details"),
   filters: lost(p => Object.values(p.filters ?? {}).some(Boolean) && "view filters"),
+  relativesLeftOut: lost(p => p.relativesLeftOut && "the note that not all relatives are shown"),
 };
 
 function ruleFor<T>(rule: FieldRule<T>, format: ExportFormat): Rule<T> {

@@ -453,6 +453,11 @@ const VARIANTS: FeatureFixture[] = [
       unlockedIndividuals: ["z1"],
     },
   },
+  {
+    slug: "people-hidden", label: "People hidden for confidentiality",
+    covers: "hidden people: left out with everyone below them, no group symbol, \"Not all relatives are shown\" in the key",
+    data: { ...couples, individuals: couples.individuals.map(i => (i.id === "t6" ? { ...i, hidden: true } : i)), relativesLeftOut: true },
+  },
   { slug: "collapsed-mono", label: "Hidden descendants, black and white", covers: "group symbols beside patterned sections", data: withSettings(collapsed, { tagFills: "monochrome" }) },
 ];
 

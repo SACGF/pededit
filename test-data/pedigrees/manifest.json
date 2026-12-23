@@ -539,6 +539,18 @@
       "exportLint": []
     },
     {
+      "file": "drawn/people-hidden.json",
+      "group": "drawn",
+      "purpose": "People hidden for confidentiality: hidden people: left out with everyone below them, no group symbol, \"Not all relatives are shown\" in the key",
+      "import": [],
+      "valid": true,
+      "server": "accepted",
+      "people": 23,
+      "problems": [],
+      "lint": [],
+      "exportLint": []
+    },
+    {
       "file": "drawn/collapsed-mono.json",
       "group": "drawn",
       "purpose": "Hidden descendants, black and white: group symbols beside patterned sections",

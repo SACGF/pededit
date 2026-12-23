@@ -36,7 +36,7 @@ FULL_PEDIGREE = {
         {"id": "c2", "sex": "unknown", "affected": False, "affectedUnknown": True, "sibOrder": 2},
         {"id": "c3", "sex": "unknown", "affected": False, "sibOrder": 2,
          "carriedBy": "s", "socialParents": ["w2"]},
-        {"id": "d", "sex": "male", "affected": False, "sibOrder": 0, "reproductiveRole": "donor"},
+        {"id": "d", "sex": "male", "affected": False, "sibOrder": 0, "reproductiveRole": "donor", "hidden": True},
         {"id": "s", "sex": "female", "affected": False, "sibOrder": 0, "reproductiveRole": "surrogate"},
     ],
     "partnerships": [
@@ -64,6 +64,7 @@ FULL_PEDIGREE = {
     ],
     "chartTitle": "Smith family",
     "clinicalDetails": {"referralReason": "Breast cancer", "recordedOn": "2026-11-12"},
+    "relativesLeftOut": True,
     "filters": {"affectedOnly": True, "affectedCondition": "t1", "bloodRelativesOnly": True, "side": "maternal"},
 }
 

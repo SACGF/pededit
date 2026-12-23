@@ -11,7 +11,7 @@ import { addDonorProblem, addSurrogateProblem, donorOf, removeSurrogateProblem }
 import { moveSiblingProblem } from "../actionInventory";
 import { ADD_PARENTS_HAS_PARENTS, ADD_SIBLING_NEEDS_PARENTS } from "../personActions";
 import { PROVEN_TITLE, ZYGOSITY_OPTIONS, adjacentSibling, twinSetOf, twinSetProblem } from "../twins";
-import { hasDescendants } from "../collapse";
+import { hasDescendants, hidingProblem } from "../collapse";
 import { PRESYMPTOMATIC_TITLE, batchSexProblem, carrierStatusOf } from "../batch";
 import { CONDITION_NOT_RECORDED, affectedControlOn, affectedStatusOf, conditionMode, conditionStateOf, conditionTags, soleCondition } from "../conditions";
 import { coupleOfPair, personCouples } from "../partners";
@@ -139,7 +139,7 @@ export function MoreMenuItems({ individualId, onDone }: { individualId: string; 
     addPartner, addChildren, addParent, addSibling, removeDonor, removeSurrogate, startPickingChildOf, setAffected, setAffectedUnknown, setDeceased, setCarrier, setPresymptomatic, setProband, setConsultand,
     setFamilyHistoryUnknown, setSex, setLifeStatus, moveSibLeft, moveSibRight, deleteIndividual, unpinIndividual,
     setIndividualTag, setConditionStatus, setAdopted, addDonor, addSurrogate, setTwins, setTwinsProven, removeTwin,
-    removeWithDescendants, removeWithAncestors, setDescendantsHidden, startPickingParents, startPickingPartner,
+    removeWithDescendants, removeWithAncestors, setDescendantsHidden, hidePeople, startPickingParents, startPickingPartner,
     startPickingDonor, startPickingSurrogate, detachFromParents,
   } = usePedigreeStore.getState();
 
@@ -177,6 +177,7 @@ export function MoreMenuItems({ individualId, onDone }: { individualId: string; 
   // Partners may share a sex; a child's two genetic parents may not.
   const sexProblem = (sex: Sex) => individual.sex === sex ? null : batchSexProblem(pedigree, [individualId], sex);
 
+  const hideProblem = hidingProblem(pedigree, [individualId]);
   return (
       <>
         <SelectionMenuSection individualId={individualId} action={action} />
@@ -540,6 +541,16 @@ export function MoreMenuItems({ individualId, onDone }: { individualId: string; 
             </MenuItem>
           </div>
         )}
+
+        <div className="border-t mt-1 pt-1">
+          <MenuItem action="person.hide"
+            onClick={() => action(() => hidePeople([individualId]))}
+            disabled={hideProblem !== null}
+            title={hideProblem ?? "Leave this person and everyone below them out of the chart, figures and read-only link, for confidentiality. The key says that not all relatives are shown."}
+          >
+            Hide person
+          </MenuItem>
+        </div>
 
         <div className="border-t mt-1 pt-1">
           <MenuItem action="person.delete"

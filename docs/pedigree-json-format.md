@@ -33,6 +33,7 @@ For convenience the importer also accepts a bare `Pedigree` object (no envelope)
 | `chartTitle` | string | no | Title drawn above the chart on the canvas and in SVG, PNG and PDF exports. Absent means the pedigree's name (the envelope `title`), unless that is still the default "Untitled pedigree"; an empty string means no title. De-identified exports never draw it. |
 | `clinicalDetails` | `ClinicalDetails` | no | Clinical key fields: reason for referral, recorder, date, historian, ancestry. |
 | `filters` | `ViewFilters` | no | View filters that simplify the drawing (canvas and SVG, PNG, PDF exports). JSON, PED and CSV still include everyone. Absent means no filter. |
+| `relativesLeftOut` | boolean | no | Relatives were taken out of this copy for confidentiality (see `hidden` on a person), so the key says that not all relatives are shown. Absent means `false`. |
 
 Any other property on the pedigree object is preserved as-is through import and export.
 
@@ -138,6 +139,7 @@ With several filters on, only the people every one of them keeps are drawn.
 | `carrierTags` | string[] | no | Ids of `quadrant` (condition) tags this individual is a carrier of. The condition's sector is drawn with its carrier pattern (hatched for a solid condition, a light shade for a patterned one) and keyed "Cystic fibrosis carrier". A tag is in `tags` or `carrierTags`, not both; in both it counts as affected. Ids of other tag styles are ignored. |
 | `onset` | string | no | Age of onset of the affected status, free text such as `"45y"`, `"40s"` or `"childhood"`. Ignored unless `affected` is `true`. |
 | `tagOnset` | object | no | Age of onset per condition: keys are ids of `quadrant` tags in this individual's `tags`, values are free text as for `onset`. Entries for other tags are ignored. |
+| `hidden` | boolean | no | This person, everyone below them and partners who only married in there are left out of the drawing and figure exports, for confidentiality. Nothing is removed from the data. The key then says that not all relatives are shown. |
 | `descendantsHidden` | boolean | no | Everyone below this individual is left out of the drawing and the exports, as are partners who married into that branch only. Nothing is removed from the data; clearing the flag shows them again. |
 | `placeholder` | boolean | no | Made automatically as the second parent of a child given only one. While nothing else is recorded about them, PedEdit removes them with their couple line when the couple's last child is moved, detached or deleted. Setting their sex clears the flag. |
 

@@ -74,7 +74,9 @@ export type KeyRow =
   | { kind: "tag"; tag: Tag; /** The "<condition> carrier" row. */ carrier: boolean; /** Someone drawn has it. */ inUse: boolean; label: string }
   | { kind: "clinicalDetail"; field: string; label: string; value: string }
   /** The day worked-out ages of living people were counted to (#301): an age means little without it. */
-  | { kind: "agesAsOf"; label: string; value: string };
+  | { kind: "agesAsOf"; label: string; value: string }
+  /** Someone is left out for confidentiality (#302). Never who or how many. */
+  | { kind: "relativesLeftOut"; label: string };
 
 export type KeyRowKind = KeyRow["kind"];
 
@@ -274,6 +276,7 @@ export function keyRows(pedigree: Pedigree, target: KeyTarget, options: KeyRowsO
     symbols: ordered(SYMBOL_ORDER[target]),
     relationships: ordered(RELATIONSHIP_ORDER[target]),
     details: [
+      ...(drawn.relativesLeftOut ? [{ kind: "relativesLeftOut" as const, label: "Not all relatives are shown" }] : []),
       ...(agesDay ? [{ kind: "agesAsOf" as const, label: "Ages as of", value: spelled(agesDay)! }] : []),
       ...clinicalDetailLines(pedigree).map(d => ({ kind: "clinicalDetail" as const, field: d.field, label: d.label, value: d.value })),
     ],

@@ -402,6 +402,10 @@ export interface ChartSlice {
    * are dropped from the selection.
    */
   setDescendantsHidden: (individualIds: string[], hidden: boolean) => void;
+  /** Hide people, with everyone below them, for confidentiality (`collapse.ts`). Refused (no-op) where `hidingProblem` says why. */
+  hidePeople: (individualIds: string[]) => void;
+  /** Draw every hidden person again, one undo step. */
+  showHiddenPeople: () => void;
   /**
    * Set a view filter field, see `pedigree/viewFilters.ts`; `false` or
    * `undefined` removes it, and switching off `affectedOnly` drops its

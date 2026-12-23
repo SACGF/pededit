@@ -14,6 +14,7 @@ import { ExportThumbnail } from "./ExportThumbnail";
 import { useSmallScreen } from "../hooks/useSmallScreen";
 import type { KeyPosition } from "../io/svg/types";
 import type { KeyPositionSetting } from "../utils/keyPositionSetting";
+import { withoutHiddenPeople } from "../pedigree/collapse";
 import { clinicalDetailLines, type ClinicalDetailField } from "../pedigree/clinicalDetails";
 import { usePedigreeStore } from "../store/usePedigreeStore";
 import { uShapeExportLayout } from "../pedigree/uShapeView";
@@ -128,7 +129,7 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
     if (!open || useSubset) return null;
     const options = { ageBuckets: deident && ageBuckets, deidentifyKeep: keep, deidentifyKeepClinical: keepClinical };
     return {
-      pedigree: deident ? deidentifyWhole(pedigree, options) : pedigree,
+      pedigree: deident ? deidentifyWhole(pedigree, options) : withoutHiddenPeople(pedigree),
       title: deident ? "" : title,
       options: {
         deidentified: deident,

@@ -5,6 +5,7 @@ import { batchStatus, batchSexProblem } from "../batch";
 import { conditionMode, conditionTags, soleCondition } from "../conditions";
 import { capitalised } from "../../utils/text";
 import { hasParents } from "../graph";
+import { hidingProblem } from "../collapse";
 import type { ActionId } from "../actionInventory";
 import { MenuItem, MenuSection, MenuSwatch, menuTags, menuTagsLabel, type MenuAction } from "./menuParts";
 
@@ -14,13 +15,14 @@ import { MenuItem, MenuSection, MenuSwatch, menuTags, menuTagsLabel, type MenuAc
  */
 export function SelectionMenuSection({ individualId, action }: { individualId: string; action: MenuAction }) {
   const { pedigree, selectedIds } = usePedigreeFields("pedigree", "selectedIds");
-  const { selectDescendants, selectAncestors, unlockIndividuals, lockIndividuals, unpinIndividuals, startPickingRelatedness, setDescendantsHidden } = usePedigreeStore.getState();
+  const { selectDescendants, selectAncestors, unlockIndividuals, lockIndividuals, unpinIndividuals, startPickingRelatedness, setDescendantsHidden, hidePeople } = usePedigreeStore.getState();
   const batch = selectedIds.length > 1 && selectedIds.includes(individualId);
   const { toUnlock, toLock } = batchLockState(pedigree, batch ? selectedIds : []);
   // Collapse a selection: hide (or show) the descendants of every
   // selected person who has any.
   const { toHide, toShow } = batchCollapseState(pedigree, batch ? selectedIds : []);
   const pinned = batch ? selectedIds.filter(id => pedigree.pinnedPositions?.[id]) : [];
+  const hideProblem = batch ? hidingProblem(pedigree, selectedIds) : null;
   return (
     <MenuSection label={batch ? `${selectedIds.length} selected` : "Select"}>
       <MenuItem action="person.selectDescendants"
@@ -61,6 +63,15 @@ export function SelectionMenuSection({ individualId, action }: { individualId: s
           title="Put the selected people who were moved by hand back where the layout puts them, without locking anyone"
         >
           Unpin {pinned.length}
+        </MenuItem>
+      )}
+      {batch && (
+        <MenuItem action="people.hide"
+          onClick={() => action(() => hidePeople(selectedIds))}
+          disabled={hideProblem !== null}
+          title={hideProblem ?? "Leave the selected people and everyone below them out of the chart, figures and read-only link, for confidentiality. The key says that not all relatives are shown."}
+        >
+          Hide {selectedIds.length}
         </MenuItem>
       )}
       {toHide.length > 0 && (

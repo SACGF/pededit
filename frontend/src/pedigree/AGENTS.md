@@ -913,6 +913,14 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   sex counts follow. Problems `group-affected` and `group-with-family`
   flag a group that is affected or has a partner, which NSGC does not
   group.
+- Hidden people (#302, `Individual.hidden`, "Hide person"), for
+  confidentiality: `collapseInfo` works on `withoutHiddenPeople`, so no group
+  symbol or count stands for them, and the copy's `relativesLeftOut` puts
+  "Not all relatives are shown" in the key. Anything that sends or links a
+  whole pedigree for someone else to see (`shareLink`, `imageLink`, a
+  published image, `deidentifyWhole`) must be given `withoutHiddenPeople`,
+  never the store's pedigree; data files keep everyone. `hidingProblem`
+  refuses where the proband or consultand would go too.
 - `viewFilters.ts` — view filters (#4), saved in `Pedigree.filters`. A
   filter only decides who is drawn (`filterHidden`); `collapseInfo` adds
   those people to its hidden set, so they go exactly like a collapsed

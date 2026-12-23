@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/store/useAppStore";
 import { usePedigreeFields, usePedigreeStore } from "@/store/usePedigreeStore";
 import { shareLink } from "@/io/share/encode";
+import { withoutHiddenPeople } from "@/pedigree/collapse";
 import { DEFAULT_PEDIGREE_NAME } from "@/pedigree/labels";
 
 /** The issue tracker, not the new-issue form, so people can search for an existing report first. */
@@ -24,7 +25,7 @@ function ReadOnlyLink() {
   useEffect(() => {
     let live = true;
     const timer = setTimeout(() => {
-      void shareLink(window.location.origin, pedigree, title).then(link => { if (live) setHref(link); });
+      void shareLink(window.location.origin, withoutHiddenPeople(pedigree), title).then(link => { if (live) setHref(link); });
     }, LINK_DEBOUNCE_MS);
     return () => { live = false; clearTimeout(timer); };
   }, [pedigree, title]);
@@ -34,7 +35,7 @@ function ReadOnlyLink() {
       <a href={href} target="_blank" rel="noopener noreferrer" className="text-black underline underline-offset-1">
         Read-only link
       </a>
-      : the whole pedigree is in this link, not on the server. Anyone with it can read the pedigree, so share it as
+      : {withoutHiddenPeople(pedigree) === pedigree ? "the whole pedigree" : "the pedigree without the people you have hidden"} is in this link, not on the server. Anyone with it can read the pedigree, so share it as
       you would the pedigree itself.
     </p>
   );

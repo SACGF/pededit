@@ -3,7 +3,7 @@ import { isCarrier } from "./conditions";
 import { groupAssignedAtBirth, groupSymbolSex } from "./gender";
 import { CENTRED_BASELINE_DROP } from "./constants";
 import { ancestorsOf, childrenOf, couplesOf, descendantsOf, partnerIn } from "./graph";
-import { removeIndividuals, withMarriedInPartners } from "./removal";
+import { removeIndividuals, removeWithDescendantsSet, withMarriedInPartners } from "./removal";
 import { filterHidden, withoutFilters } from "./viewFilters";
 
 /**
@@ -50,6 +50,13 @@ import { filterHidden, withoutFilters } from "./viewFilters";
  * drawn couple whose children are not all drawn gets the same group symbol
  * for the ones that are not (their own partners and descendants not drawn).
  * A collapsed person the filter leaves out hides nothing of their own.
+ *
+ * Hidden people (`Individual.hidden`, #302) are left out for confidentiality,
+ * so nothing drawn may count them: `withoutHiddenPeople` takes them out
+ * before branches and filters are worked out, and no group symbol stands for
+ * them. Each goes with everyone below them, so nobody drawn is without a
+ * parent they have. The copy is marked `relativesLeftOut`, which puts "Not
+ * all relatives are shown" in the key.
  */
 
 export interface CollapseInfo {
@@ -149,10 +156,49 @@ export function wholePedigree(pedigree: Pedigree): Pedigree {
 }
 
 
+/** The people hidden for confidentiality: those marked `hidden`, everyone below them and partners who only married in there. */
+export function hiddenPeople(pedigree: Pedigree): Set<string> {
+  const marked = pedigree.individuals.filter(i => i.hidden).map(i => i.id);
+  return marked.length > 0 ? removeWithDescendantsSet(pedigree, marked) : new Set();
+}
+
+const strippedOf = new WeakMap<Pedigree, Pedigree>();
+
+/**
+ * The pedigree without its hidden people, marked `relativesLeftOut`; the
+ * pedigree itself when nobody is hidden. What a link or an upload that
+ * carries the pedigree must be made from.
+ */
+export function withoutHiddenPeople(pedigree: Pedigree): Pedigree {
+  const known = strippedOf.get(pedigree);
+  if (known) return known;
+  const gone = hiddenPeople(pedigree);
+  const out = gone.size > 0 ? { ...withoutPeople(pedigree, gone), relativesLeftOut: true } : pedigree;
+  strippedOf.set(pedigree, out);
+  return out;
+}
+
+/** Why `ids` cannot be hidden, or null when they can: the chart is about the proband and the consultand, and must have someone on it. */
+export function hidingProblem(pedigree: Pedigree, ids: string[]): string | null {
+  const gone = removeWithDescendantsSet(pedigree, [...ids, ...hiddenPeople(pedigree)]);
+  if (pedigree.individuals.some(i => gone.has(i.id) && (i.proband || i.consultand))) {
+    return "Everyone below is hidden too, and the proband or consultand cannot be";
+  }
+  return pedigree.individuals.every(i => gone.has(i.id)) ? "Everyone below is hidden too, which would leave nobody on the chart" : null;
+}
+
 /** Who is drawn and who is hidden (see the module comment). Cached per pedigree object. */
 export function collapseInfo(pedigree: Pedigree): CollapseInfo {
   const cached = cache.get(pedigree);
   if (cached) return cached;
+  const rest = withoutHiddenPeople(pedigree);
+  if (rest !== pedigree) {
+    const inner = collapseInfo(rest);
+    const info: CollapseInfo = { ...inner, hidden: new Set([...inner.hidden, ...hiddenPeople(pedigree)]) };
+    cache.set(pedigree, info);
+    wholeOf.set(info.drawn, wholePedigree(pedigree));
+    return info;
+  }
   const filtered = filterHidden(pedigree);
   const roots = pedigree.individuals.filter(i => i.descendantsHidden && !filtered.has(i.id)).map(i => i.id);
   if (roots.length === 0 && filtered.size === 0) {
@@ -366,6 +412,9 @@ export function hasDescendants(pedigree: Pedigree, id: string): boolean {
  * people, and the store does not run this for it.
  */
 export function rootsHidingNew(before: Pedigree, after: Pedigree): string[] {
+  // Hidden people stay hidden: showing one because of an edit would give them away.
+  before = withoutHiddenPeople(before);
+  after = withoutHiddenPeople(after);
   // Collapsed branches only: whom a view filter hides is `filterHidingNew`'s.
   const now = collapseInfo(withoutFilters(after)).hidden;
   if (now.size === 0) return [];
@@ -388,6 +437,8 @@ export function rootsHidingNew(before: Pedigree, after: Pedigree): string[] {
  * then turns the filters off rather than let them vanish.
  */
 export function filterHidingNew(before: Pedigree, after: Pedigree): boolean {
+  before = withoutHiddenPeople(before);
+  after = withoutHiddenPeople(after);
   const now = collapseInfo(after).hidden;
   if (now.size === 0 || !after.filters) return false;
   const was = collapseInfo(before).hidden;

@@ -6,7 +6,7 @@ import type { DeidentifyKeep, SvgExportOptions } from "./types";
 import { parsePartialDate } from "../../pedigree/dateRanges";
 import { onsetsOf } from "../../pedigree/onset";
 import { consanguinityWording } from "../../pedigree/consanguinityLabel";
-import { asDrawn, drawnPedigree, isBranchPlaceholderId } from "../../pedigree/collapse";
+import { asDrawn, drawnPedigree, isBranchPlaceholderId, withoutHiddenPeople } from "../../pedigree/collapse";
 
 const MS_PER_YEAR = 365.25 * 24 * 3600 * 1000;
 // Age ranges of a de-identified figure: the age (years) each one ends
@@ -84,6 +84,7 @@ const INDIVIDUAL_FIELDS: Record<keyof Individual, FieldRule> = {
   onset: "onset",
   tagOnset: "onset",
   descendantsHidden: "keep",
+  hidden: "keep",
   placeholder: "keep",
 };
 
@@ -125,6 +126,7 @@ const PEDIGREE_FIELDS: Record<keyof Pedigree, FieldRule> = {
   // Each field goes unless `deidentifyKeepClinical` names it.
   clinicalDetails: "rewritten",
   filters: "keep",
+  relativesLeftOut: "keep",
 };
 
 /**
@@ -184,11 +186,12 @@ export function deidentify(full: Pedigree, options: SvgExportOptions = {}): Pedi
 /**
  * `full` de-identified as `deidentify` does it, but whole: the people a
  * collapsed branch hides stay, nameless, so whoever draws it collapses the
- * branch as the editor does. Every id is replaced by an opaque one, since a
+ * branch as the editor does. People hidden for confidentiality are not in it. Every id is replaced by an opaque one, since a
  * PED import makes the file's individual IDs the ids, and they can be
  * names. What the export dialog's image link carries (`io/share/encode.ts`).
  */
-export function deidentifyWhole(full: Pedigree, options: SvgExportOptions = {}): Pedigree {
+export function deidentifyWhole(everyone: Pedigree, options: SvgExportOptions = {}): Pedigree {
+  const full = withoutHiddenPeople(everyone);
   const notations = pedigreeNumbers(drawnPedigree(full));
   return withOpaqueIds(deidentifiedCopy(full, ind => notations.get(ind.id), options));
 }

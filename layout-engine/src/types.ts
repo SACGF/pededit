@@ -181,6 +181,13 @@ export interface Individual {
    */
   descendantsHidden?: boolean;
   /**
+   * This person, everyone below them and partners who only married in there
+   * are left out of the drawing, the figures and links that carry the
+   * pedigree, for confidentiality (frontend `pedigree/collapse.ts`). Nothing
+   * is deleted, and the key says that not all relatives are shown.
+   */
+  hidden?: boolean;
+  /**
    * Made automatically as the second parent when someone was given a single
    * parent (frontend `pedigree/placeholders.ts`). While nothing is
    * recorded about them, they are removed with their couple line when the
@@ -484,6 +491,12 @@ export interface Pedigree {
    * `pedigree/viewFilters.ts`. Absent means no filter.
    */
   filters?: ViewFilters;
+  /**
+   * Relatives were taken out of this copy for confidentiality, so the key
+   * says that not all relatives are shown. Set on copies made for drawing
+   * and links (`Individual.hidden`), not on the pedigree being edited.
+   */
+  relativesLeftOut?: boolean;
 }
 
 /** View filters. Each is off when absent. */

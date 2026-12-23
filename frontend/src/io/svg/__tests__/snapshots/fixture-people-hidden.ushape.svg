@@ -1,0 +1,344 @@
+<svg height="696" viewBox="0 0 822 696" width="822" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="proband-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
+      <path d="M 0 0 L 6 3 L 0 6 Z" fill="black"/>
+    </marker>
+  </defs>
+  <rect fill="white" height="696" width="822"/>
+  <g class="chart-title">
+    <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="411" y="34">People hidden for confidentiality</text>
+  </g>
+  <g transform="translate(423.9 143.3)">
+    <path d="M -40 151.2 L 40 151.2" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="0" x2="0" y1="151.2" y2="198.2"/>
+    <path d="M -210.7 128.7 A 198.2 198.2 0 0 0 -60 198.2 L 60 198.2 A 198.2 198.2 0 0 0 258.2 0 L 258.2 -7.5" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-210.7" x2="-219.8" y1="128.7" y2="136.5"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-40.8" x2="-40.8" y1="198.2" y2="210.2"/>
+    <path d="M 94.3 195.2 L 81.7 199.4 L 68.8 202.8 L 56.7 205.4 L 46.9 207.8 L 37 210.2" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+    <path d="M 94.3 195.2 L 107.5 194.9 L 120.8 193.7 L 134.1 191.5 L 147.5 188.5 L 160.7 184.5" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+    <path d="M 246.4 67.1 L 247.4 81.1 L 247.2 95.5" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+    <path d="M 246.4 67.1 L 256.1 56.9 L 265.1 45.8" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="258.2" x2="270.2" y1="-7.5" y2="-7.5"/>
+    <text fill="black" font-family="sans-serif" font-size="15" font-weight="bold" text-anchor="middle" x="96.9" y="218.2">*</text>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="62.2" x2="127.4" y1="204.2" y2="192.7"/>
+    <text fill="black" font-family="sans-serif" font-size="15" font-weight="bold" text-anchor="middle" x="252.1" y="77.4">*</text>
+    <path d="M 217.2 168.2 A 230.2 230.2 0 0 0 265 104.6" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="243.9" x2="258.3" y1="138.4" y2="149.3"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="254" x2="262.5" y1="154.9" y2="143.7"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="250.8" x2="259.3" y1="152.5" y2="141.3"/>
+    <text fill="black" font-family="sans-serif" font-size="9" text-anchor="middle" x="267" y="155.9">azoospermia</text>
+    <path d="M 37 230.2 L 60 230.2 A 230.2 230.2 0 0 0 116.4 223.1" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="57.8" x2="63.6" y1="236.2" y2="224.1"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="62.8" x2="68.6" y1="236.1" y2="224.1"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="71" x2="71.8" y1="229.9" y2="247.9"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="64.9" x2="78.8" y1="248.2" y2="247.5"/>
+    <path d="M -120.1 222.2 A 230.2 230.2 0 0 0 -60 230.2 L -40.8 230.2" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-75.8" x2="-79.1" y1="229.6" y2="276.5"/>
+    <path d="M -85.1 276 A 277.2 277.2 0 0 0 -79.1 276.5" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-85.1" x2="-86.2" y1="276" y2="288"/>
+    <path d="M -235 149.5 A 230.2 230.2 0 0 0 -173.6 200.2" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-206.5" x2="-236.5" y1="177.5" y2="213.7"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-236.5" x2="-244.1" y1="213.7" y2="223"/>
+    <path d="M -255.6 236.9 A 307.2 307.2 0 0 0 -87.8 305.9" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+    <path d="M -258.1 240 A 311.2 311.2 0 0 0 -88.1 309.9" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-177.6" x2="-195.5" y1="285.9" y2="329.4"/>
+    <path d="M -294.8 267.8 A 356.2 356.2 0 0 0 -195.5 329.4" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+    <line fill="none" stroke="black" stroke-linecap="round" stroke-width="2" x1="-294.8" x2="-302.7" y1="267.8" y2="276.8"/>
+    <path d="M -229.4 313.3 L -258.8 309.9" fill="none" stroke="black" stroke-dasharray="5 3" stroke-linecap="round" stroke-width="2"/>
+    <path d="M -229.4 313.3 L -210.5 336" fill="none" stroke="black" stroke-linecap="round" stroke-width="2"/>
+    <text fill="black" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" x="-232.2" y="322.2">?</text>
+    <g transform="translate(-40 151.2) rotate(0)">
+      <g transform="translate(-20 -20)">
+        <g>
+          <g>
+            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(40 151.2) rotate(0)">
+      <g transform="translate(-20 -20)">
+        <g>
+          <g>
+            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(290.2 -7.5) rotate(-90)">
+      <g transform="translate(-20 -20)">
+        <g>
+          <g>
+            <polygon fill="white" points="20,1 39,20 20,39 1,20" stroke="black" stroke-width="2"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(284.6 50.1) rotate(-77.4)">
+      <g transform="translate(-20 -20)">
+        <g>
+          <g>
+            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(217.2 168.2) rotate(-43.1)">
+      <g transform="translate(-20 -20)">
+        <g>
+          <g>
+            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(265 104.6) rotate(-63)">
+      <g transform="translate(-20 -20)">
+        <g>
+          <g>
+            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(170.3 202) rotate(-28.6)">
+      <g transform="translate(-20 -20)">
+        <g>
+          <g>
+            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(37 230.2) rotate(0)">
+      <g transform="translate(-20 -20)">
+        <g>
+          <g>
+            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(116.4 223.1) rotate(-14.2)">
+      <g transform="translate(-20 -20)">
+        <g>
+          <g>
+            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(-120.1 222.2) rotate(15.1)">
+      <g transform="translate(-20 -20)">
+        <g>
+          <g>
+            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(-40.8 230.2) rotate(0)">
+      <g transform="translate(-20 -20)">
+        <g>
+          <g>
+            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(-88 307.9) rotate(5.2)">
+      <g transform="translate(-20 -20)">
+        <g style="user-select:none" transform="translate(20 20)">
+          <g data-name-label="true" pointer-events="none">
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Bryony</text>
+          </g>
+        </g>
+        <g>
+          <g>
+            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(-235 149.5) rotate(49.5)">
+      <g transform="translate(-20 -20)">
+        <g>
+          <g>
+            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(-173.6 200.2) rotate(29.6)">
+      <g transform="translate(-20 -20)">
+        <g>
+          <g>
+            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(-256.8 238.4) rotate(39.5)">
+      <g transform="translate(-20 -20)">
+        <g style="user-select:none" transform="translate(20 20)">
+          <g data-name-label="true" pointer-events="none">
+            <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Aspen</text>
+          </g>
+        </g>
+        <g>
+          <g>
+            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(-218.6 354.3) rotate(24.1)">
+      <g transform="translate(-20 -20)">
+        <g>
+          <g>
+            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(-269.6 326.7) rotate(32.7)">
+      <g transform="translate(-20 -20)">
+        <g>
+          <g data-adopted="in">
+            <line stroke="black" stroke-width="2" x1="-4" x2="-4" y1="-2" y2="42"/>
+            <line stroke="black" stroke-width="2" x1="-4" x2="1" y1="-2" y2="-2"/>
+            <line stroke="black" stroke-width="2" x1="-4" x2="1" y1="42" y2="42"/>
+            <line stroke="black" stroke-width="2" x1="44" x2="44" y1="-2" y2="42"/>
+            <line stroke="black" stroke-width="2" x1="44" x2="39" y1="-2" y2="-2"/>
+            <line stroke="black" stroke-width="2" x1="44" x2="39" y1="42" y2="42"/>
+          </g>
+          <g>
+            <rect fill="white" height="38" stroke="black" stroke-width="2" width="38" x="1" y="1"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(-315.9 291.9) rotate(41.2)">
+      <g transform="translate(-20 -20)">
+        <g>
+          <g data-adopted="out">
+            <line stroke="black" stroke-width="2" x1="-4" x2="-4" y1="-2" y2="42"/>
+            <line stroke="black" stroke-width="2" x1="-4" x2="1" y1="-2" y2="-2"/>
+            <line stroke="black" stroke-width="2" x1="-4" x2="1" y1="42" y2="42"/>
+            <line stroke="black" stroke-width="2" x1="44" x2="44" y1="-2" y2="42"/>
+            <line stroke="black" stroke-width="2" x1="44" x2="39" y1="-2" y2="-2"/>
+            <line stroke="black" stroke-width="2" x1="44" x2="39" y1="42" y2="42"/>
+          </g>
+          <g>
+            <circle cx="20" cy="20" fill="white" r="19" stroke="black" stroke-width="2"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g class="consanguinity-labels">
+      <g transform="translate(-177.6 285.9) rotate(22.4)">
+        <text fill="black" font-family="sans-serif" font-size="9" text-anchor="middle" x="0" y="-8.2">first cousins</text>
+      </g>
+    </g>
+  </g>
+  <g class="pedigree-key" data-box="478 414 304 242" data-key-position="bottom-right" transform="translate(438 414)">
+    <g transform="translate(56 12) scale(0.667) translate(-18 -14)">
+      <svg height="28" viewBox="-8 -4 36 28" width="36">
+        <g>
+          <g data-adopted="in">
+            <line stroke="black" stroke-width="2" x1="-4" x2="-4" y1="-2" y2="26"/>
+            <line stroke="black" stroke-width="2" x1="-4" x2="1" y1="-2" y2="-2"/>
+            <line stroke="black" stroke-width="2" x1="-4" x2="1" y1="26" y2="26"/>
+            <line stroke="black" stroke-width="2" x1="28" x2="28" y1="-2" y2="26"/>
+            <line stroke="black" stroke-width="2" x1="28" x2="23" y1="-2" y2="-2"/>
+            <line stroke="black" stroke-width="2" x1="28" x2="23" y1="26" y2="26"/>
+          </g>
+          <g>
+            <rect fill="white" height="22" stroke="black" stroke-width="2" width="22" x="1" y="1"/>
+          </g>
+        </g>
+      </svg>
+    </g>
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="16">Adopted in (dashed line to adoptive parents)</text>
+    <g transform="translate(56 36) scale(0.667) translate(-18 -14)">
+      <svg height="28" viewBox="-8 -4 36 28" width="36">
+        <g>
+          <g data-adopted="out">
+            <line stroke="black" stroke-width="2" x1="-4" x2="-4" y1="-2" y2="26"/>
+            <line stroke="black" stroke-width="2" x1="-4" x2="1" y1="-2" y2="-2"/>
+            <line stroke="black" stroke-width="2" x1="-4" x2="1" y1="26" y2="26"/>
+            <line stroke="black" stroke-width="2" x1="28" x2="28" y1="-2" y2="26"/>
+            <line stroke="black" stroke-width="2" x1="28" x2="23" y1="-2" y2="-2"/>
+            <line stroke="black" stroke-width="2" x1="28" x2="23" y1="26" y2="26"/>
+          </g>
+          <g>
+            <circle cx="12" cy="12" fill="white" r="11" stroke="black" stroke-width="2"/>
+          </g>
+        </g>
+      </svg>
+    </g>
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="40">Adopted out</text>
+    <g transform="translate(56 60) scale(0.667) translate(-24 -10)">
+      <svg height="20" viewBox="0 0 48 20" width="48">
+        <line stroke="black" stroke-width="2" x1="0" x2="48" y1="7" y2="7"/>
+        <line stroke="black" stroke-width="2" x1="0" x2="48" y1="13" y2="13"/>
+      </svg>
+    </g>
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="64">Consanguineous couple</text>
+    <g transform="translate(56 84) scale(0.667) translate(-24 -10)">
+      <svg height="20" viewBox="0 0 48 20" width="48">
+        <line stroke="black" stroke-width="2" x1="0" x2="48" y1="10" y2="10"/>
+        <path d="M 18.5 16 L 24.5 4 M 23.5 16 L 29.5 4" fill="none" stroke="black" stroke-width="2"/>
+      </svg>
+    </g>
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="88">Relationship ended</text>
+    <g transform="translate(56 108) scale(0.667) translate(-24 -14)">
+      <svg height="28" viewBox="0 0 48 28" width="48">
+        <line stroke="black" stroke-width="2" x1="0" x2="48" y1="4" y2="4"/>
+        <line stroke="black" stroke-width="2" x1="24" x2="24" y1="4" y2="22"/>
+        <line stroke="black" stroke-width="2" x1="17" x2="31" y1="22" y2="22"/>
+        <line stroke="black" stroke-width="2" x1="17" x2="31" y1="18" y2="18"/>
+      </svg>
+    </g>
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="112">Infertility</text>
+    <g transform="translate(56 132) scale(0.667) translate(-24 -14)">
+      <svg height="28" viewBox="0 0 48 28" width="48">
+        <line stroke="black" stroke-width="2" x1="0" x2="48" y1="4" y2="4"/>
+        <line stroke="black" stroke-width="2" x1="24" x2="24" y1="4" y2="22"/>
+        <line stroke="black" stroke-width="2" x1="17" x2="31" y1="22" y2="22"/>
+      </svg>
+    </g>
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="136">No children by choice</text>
+    <g transform="translate(56 156) scale(0.667) translate(-24 -14)">
+      <svg height="28" viewBox="0 0 48 28" width="48">
+        <line stroke="black" stroke-width="2" x1="8" x2="40" y1="3" y2="3"/>
+        <line stroke="black" stroke-width="2" x1="24" x2="12" y1="3" y2="27"/>
+        <line stroke="black" stroke-width="2" x1="24" x2="36" y1="3" y2="27"/>
+        <line stroke="black" stroke-width="2" x1="18" x2="30" y1="15" y2="15"/>
+        <text font-family="sans-serif" font-size="15" font-weight="bold" text-anchor="middle" x="24" y="29.25">*</text>
+      </svg>
+    </g>
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="160">Monozygotic twins, zygosity proven (*)</text>
+    <g transform="translate(56 180) scale(0.667) translate(-24 -14)">
+      <svg height="28" viewBox="0 0 48 28" width="48">
+        <line stroke="black" stroke-width="2" x1="8" x2="40" y1="3" y2="3"/>
+        <line stroke="black" stroke-width="2" x1="24" x2="12" y1="3" y2="27"/>
+        <line stroke="black" stroke-width="2" x1="24" x2="36" y1="3" y2="27"/>
+        <text font-family="sans-serif" font-size="15" font-weight="bold" text-anchor="middle" x="24" y="23.25">*</text>
+      </svg>
+    </g>
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="184">Dizygotic twins, zygosity proven (*)</text>
+    <g transform="translate(56 204) scale(0.667) translate(-24 -14)">
+      <svg height="28" viewBox="0 0 48 28" width="48">
+        <line stroke="black" stroke-width="2" x1="8" x2="40" y1="3" y2="3"/>
+        <line stroke="black" stroke-width="2" x1="24" x2="12" y1="3" y2="27"/>
+        <line stroke="black" stroke-width="2" x1="24" x2="36" y1="3" y2="27"/>
+        <text font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" x="24" y="19">?</text>
+      </svg>
+    </g>
+    <text fill="black" font-family="sans-serif" font-size="10" x="80" y="208">Twins, zygosity unknown</text>
+    <g class="clinical-details" transform="translate(0 228)">
+      <text fill="black" font-family="sans-serif" font-size="10" x="40" y="10">Not all relatives are shown</text>
+    </g>
+  </g>
+</svg>

@@ -28,6 +28,23 @@ export default {
     await t.click('[data-collapsed-branch]');
     t.equal(await drawn(), total, "clicking the group symbol shows them again");
 
+    // Hide one person for confidentiality (#302): no symbol for them, and the key says so.
+    await t.menu("pa1", "Hide person");
+    t.equal((await t.individual("pa1")).hidden, true, "Hide person sets the flag");
+    const without = await t.drawn();
+    t.ok(!without.includes("pa1"), "she is not drawn");
+    t.ok(without.length < total - 3, "nor is anyone below her");
+    t.equal(await t.count('[data-collapsed-branch]'), 0, "and no group symbol counts them");
+    t.match(await t.text('[data-testid="hidden-people-banner"]'), /people hidden/, "a chip over the canvas says how many");
+    t.match(await t.text('[data-testid="read-only-link"]'), /without the people you have hidden/, "the read-only link leaves them out");
+    await t.reload();
+    t.equal((await t.individual("pa1", (await t.stored(id)).data)).hidden, true, "it is saved");
+    t.ok(!(await t.drawn()).includes("pa1"), "and still hidden after a reload");
+    t.equal(await t.people(), total, "nobody is deleted");
+    t.equal(await t.text('[data-testid="legend-relatives-left-out"]'), "Not all relatives are shown", "the legend says so");
+    await t.click('[data-testid="hidden-people-banner"]');
+    t.equal(await drawn(), total, "Show draws everyone again");
+
     const turnOn = async label => {
       await t.click('[data-testid="filter-menu"]');
       await t.click(`[data-radix-popper-content-wrapper] label:has-text("${label}")`);

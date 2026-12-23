@@ -75,7 +75,7 @@ describe("legend and export key: one list of rows (#148)", () => {
     expect([...seen].sort()).toEqual([
       "adopted", "affected", "affectedCore", "affectedUnknown", "agesAsOf", "assignedAtBirth", "assistedLine", "carrier", "childless", "clinicalDetail", "collapsedBranch",
       "consanguineous", "consultand", "couple", "deceased", "documented", "duplicate", "ended", "evaluation", "familyHistoryUnknown", "group",
-      "inbreeding", "kinship", "lifeStatus", "presymptomatic", "proband", "role", "sex", "tag", "twins", "vsc",
+      "inbreeding", "kinship", "lifeStatus", "presymptomatic", "proband", "relativesLeftOut", "role", "sex", "tag", "twins", "vsc",
     ]);
   });
 });

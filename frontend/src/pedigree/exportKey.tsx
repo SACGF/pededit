@@ -93,12 +93,19 @@ const DETAIL_INDENT = 12;
  * wrapped. Empty when there are none.
  */
 export function clinicalDetailsMarkup(details: KeyRow[], x: number, y: number): TagLegendBlock {
-  const lines = details.flatMap(r => ("value" in r ? [r] : []));
-  if (lines.length === 0) return { markup: [], width: 0, height: 0 };
+  if (details.length === 0) return { markup: [], width: 0, height: 0 };
   const out: string[] = [];
   let widest = 0;
   let row = 0;
-  for (const { label, value } of lines) {
+  for (const detail of details) {
+    const { label } = detail;
+    if (!("value" in detail)) {
+      out.push(svgMarkup(<text x={fmt(x)} y={fmt(y + row * DETAIL_LINE_HEIGHT + LEGEND_FONT_SIZE)} fontFamily="sans-serif" fontSize={LEGEND_FONT_SIZE} fill="black">{label}</text>));
+      widest = Math.max(widest, label.length);
+      row++;
+      continue;
+    }
+    const { value } = detail;
     const head = `${label}: `;
     const wrapped = wrapText(value, DETAIL_WRAP - head.length);
     wrapped.forEach((text, i) => {

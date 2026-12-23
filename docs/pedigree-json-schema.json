@@ -46,7 +46,8 @@
           "description": "Title drawn above the chart and in exports. Absent means the pedigree's name; an empty string means no title."
         },
         "clinicalDetails": { "$ref": "#/$defs/ClinicalDetails" },
-        "filters": { "$ref": "#/$defs/ViewFilters" }
+        "filters": { "$ref": "#/$defs/ViewFilters" },
+        "relativesLeftOut": { "type": "boolean", "description": "Relatives were taken out of this copy for confidentiality, so the key says that not all relatives are shown. Absent means false." }
       },
       "additionalProperties": true
     },
@@ -106,6 +107,7 @@
         "age": { "type": "string", "description": "The individual's age as free text, e.g. \"50s\" or \"d. 72\", shown under the symbol in place of the DOB. Not an age of onset." },
         "notes": { "type": "string" },
         "hpoTerms": { "type": "array", "items": { "type": "string", "pattern": "^HP:[0-9]{7}$" } },
+        "hidden": { "type": "boolean", "description": "This individual, everyone below them and partners who only married in there are left out of the drawing and figure exports, for confidentiality (not removed from the data). The key then says that not all relatives are shown." },
         "descendantsHidden": { "type": "boolean", "description": "Everyone below this individual is left out of the drawing and exports (not removed from the data)." },
         "placeholder": { "type": "boolean", "description": "Made automatically as the second parent of a child given only one; removed with its couple line when the couple loses its last child, while nothing else is recorded about them." },
         "tags": { "type": "array", "items": { "type": "string" }, "description": "Ids of tags from Pedigree.tags applied to this individual. A quadrant (condition) tag here means affected with that condition." },

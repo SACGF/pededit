@@ -111,6 +111,7 @@ class IndividualSerializer(serializers.Serializer):
     onset = _opt_text()
     tagOnset = _opt(serializers.DictField, child=_text())
     descendantsHidden = _opt(serializers.BooleanField)
+    hidden = _opt(serializers.BooleanField)
     placeholder = _opt(serializers.BooleanField)
 
 
@@ -211,6 +212,7 @@ class PedigreeDataSerializer(serializers.Serializer):
     chartTitle = _opt_text()
     clinicalDetails = _opt(ClinicalDetailsSerializer)
     filters = _opt(ViewFiltersSerializer)
+    relativesLeftOut = _opt(serializers.BooleanField)
 
 
 def _same(raw, valid):

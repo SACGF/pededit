@@ -1,6 +1,6 @@
 import type { Pedigree, ViewFilters } from "@pedigree-editor/layout-engine";
 import { activeSnapGrid, snapPoint } from "../../pedigree/snap";
-import { collapseInfo } from "../../pedigree/collapse";
+import { collapseInfo, hidingProblem } from "../../pedigree/collapse";
 import type { ViewFilterPatch } from "../../pedigree/viewFilters";
 import { newId, removeTagOnset, dropPins } from "./draft";
 import { selectionOf } from "./view";
@@ -136,6 +136,18 @@ export function chartSlice(tools: EditTools): ChartSlice {
         }
       }, hidden);
       deselectHidden();
+    },
+
+    hidePeople: (individualIds) => {
+      const ids = new Set(individualIds);
+      if (ids.size === 0 || hidingProblem(get().pedigree, individualIds)) return;
+      mutate(draft => { for (const i of draft.individuals) if (ids.has(i.id)) i.hidden = true; }, true);
+      deselectHidden();
+    },
+
+    showHiddenPeople: () => {
+      if (!get().pedigree.individuals.some(i => i.hidden)) return;
+      mutate(draft => { for (const i of draft.individuals) delete i.hidden; }, true);
     },
 
     setViewFilter: (key, value) => {

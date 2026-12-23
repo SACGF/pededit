@@ -158,6 +158,7 @@ export const ACTIONS = {
   "person.selectDescendants": { target: "person", label: "Select with descendants", surfaces: ["menu", "batchMenu"] },
   "person.selectAncestors": { target: "person", label: "Select with ancestors", surfaces: ["menu", "batchMenu"] },
   "person.relatedness": { target: "person", label: "Relatedness to...", surfaces: ["menu", "batchMenu"], view: true },
+  "person.hide": { target: "person", label: "Hide person", surfaces: ["menu"] },
   "person.hideDescendants": { target: "person", label: "Hide descendants", surfaces: ["menu"] },
   "person.delete": { target: "person", label: "Delete", surfaces: ["menu", "shortcut"] },
   "person.removeWithDescendants": { target: "person", label: "Remove with descendants", surfaces: ["menu", "shortcut"] },
@@ -193,6 +194,7 @@ export const ACTIONS = {
   "people.tag": { target: "people", label: "Tags of N", surfaces: ["batchMenu", "batchTab"] },
   "people.lock": { target: "people", label: "Unlock N / Lock N", surfaces: ["batchMenu", "batchTab"] },
   "people.unpin": { target: "people", label: "Unpin N", surfaces: ["batchMenu"] },
+  "people.hide": { target: "people", label: "Hide N", surfaces: ["batchMenu"] },
   "people.hideDescendants": { target: "people", label: "Hide descendants of N", surfaces: ["batchMenu"] },
   "people.setParents": { target: "people", label: "Set parents of N...", surfaces: ["batchMenu"], inverse: "people.detachFromParents" },
   "people.detachFromParents": { target: "people", label: "Detach N from parents", surfaces: ["batchMenu"] },
@@ -356,7 +358,8 @@ export const SCOPE_TABLE: Record<(typeof SCOPE_VERBS)[number], Record<(typeof SC
     withAncestors: "person.selectAncestors",
   },
   hide: {
-    person: { reason: "Hiding one person would break the lines through them; view filters hide whole sides." },
+    // Everyone below goes too, so no line is broken.
+    person: ["person.hide", "people.hide"],
     withDescendants: ["person.hideDescendants", "people.hideDescendants"],
     withAncestors: { reason: "A hidden branch is drawn as a marker under the person; nothing can be drawn above them for hidden ancestors." },
   },

@@ -34,7 +34,7 @@ const full: Pedigree = build(
     U(C3, { name: "Baby", lifeStatus: "pregnancy", vsc: true, gestationalAge: "20 wk 3d", lmp: "2026-07-01", fetalSexBy: "ultrasound", karyotype: "47,XY,+21" }),
     M(K1, { name: "Kai", proband: true, carriedBy: SUR, socialParents: [S1] }),
     F(SUR, { name: "Sue", reproductiveRole: "surrogate" }),
-    M(PAT, { name: "Pat", placeholder: true }),
+    M(PAT, { name: "Pat", placeholder: true, hidden: true }),
   ],
   [
     couple("g", GF, GM, { consanguineous: true, consanguinityLabel: "third cousins", leftPartner: GM, drawnBeside: GF }),
@@ -57,6 +57,7 @@ const full: Pedigree = build(
     chartTitle: "Penhallow family",
     clinicalDetails: { referralReason: "Family history of breast cancer", recordedBy: "JS" },
     filters: { bloodRelativesOnly: true },
+    relativesLeftOut: true,
   },
 );
 
@@ -115,6 +116,7 @@ const INDIVIDUAL_CHECKS: Record<keyof Individual, Check<Individual>> = {
   onset: same("onset"),
   tagOnset: same("tagOnset"),
   descendantsHidden: same("descendantsHidden"),
+  hidden: same("hidden"),
   placeholder: "skip: made automatically; an imported second parent is an ordinary person",
 };
 
@@ -148,6 +150,7 @@ const PEDIGREE_CHECKS: Record<keyof Pedigree, Check<Pedigree>> = {
   chartTitle: same("chartTitle"),
   clinicalDetails: same("clinicalDetails"),
   filters: same("filters"),
+  relativesLeftOut: same("relativesLeftOut"),
 };
 
 function roundTrip(pedigree: Pedigree, format: ExportFormat): Pedigree {

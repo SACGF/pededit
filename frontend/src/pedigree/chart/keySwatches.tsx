@@ -359,7 +359,7 @@ function CodeSvg({ code }: { code: string }) {
 }
 
 /** A row with a swatch in the Symbols or Relationships section: every kind but a tag and a clinical detail. */
-export type SwatchRow = Exclude<KeyRow, { kind: "tag" | "clinicalDetail" | "agesAsOf" }>;
+export type SwatchRow = Exclude<KeyRow, { kind: "tag" | "clinicalDetail" | "agesAsOf" | "relativesLeftOut" }>;
 
 /**
  * The swatch of one row. One case for each kind of row in `keyRows`: a new
