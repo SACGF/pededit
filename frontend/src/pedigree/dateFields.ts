@@ -1,5 +1,6 @@
 import type { Individual } from "@pedigree-editor/layout-engine";
 import { parsePartialDate, type PartialDate } from "./dateRanges";
+import { currentDateOrder, shownDate } from "../utils/dateOrder";
 
 /**
  * Every date recorded about a person, and what counts as one in it. A field
@@ -38,9 +39,10 @@ export function unreadDate(text: string | undefined, partial: boolean): boolean 
   return !!text?.trim() && !readDate(text, partial);
 }
 
-/** "Use a year (1935) or a date (1935-03-14)." or "Use a date (2026-07-01).": what a message asks for. */
+/** "Use a year (1935) or a date (14/03/1935)." or "Use a date (01/07/2026).": what a message asks for, in the browser's date order. */
 export function dateAdvice({ partial, example }: Pick<PersonDateField, "partial" | "example">): string {
-  return partial ? `Use a year (${example}) or a date (${example}-03-14).` : `Use a date (${example}).`;
+  const date = shownDate(partial ? `${example}-03-14` : example, currentDateOrder());
+  return partial ? `Use a year (${example}) or a date (${date}).` : `Use a date (${date}).`;
 }
 
 /** The warning on a person's date field that is not read as a date, or null. */

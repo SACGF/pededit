@@ -10,6 +10,8 @@ import { symbolsShowMode } from "../pedigree/gender";
 import { NOTATION_OPTIONS, notationOf } from "../pedigree/notation";
 import { SettingSelect, SettingToggle } from "./SettingControls";
 import { KEY_POSITION_LABELS, KEY_POSITIONS_READING_ORDER, type KeyPositionSetting } from "../utils/keyPositionSetting";
+import { browserDateOrder, DATE_ORDER_LABELS, writeDateOrderSetting, type DateOrder, type DateOrderSetting } from "../utils/dateOrder";
+import { useDateOrderSetting } from "../utils/useDateOrder";
 
 const NOTES_LENGTH_OPTIONS: { value: NotesLength; label: string }[] = [
   { value: "full", label: "Full text" },
@@ -20,6 +22,8 @@ const KEY_POSITION_OPTIONS: { value: KeyPositionSetting; label: string }[] = [
   { value: "auto", label: "Auto (where there is most room)" },
   ...KEY_POSITIONS_READING_ORDER.map(p => ({ value: p, label: KEY_POSITION_LABELS[p] })),
 ];
+
+const DATE_ORDERS: DateOrder[] = ["dmy", "mdy", "ymd"];
 
 const SYMBOLS_SHOW_OPTIONS: { value: SymbolsShowMode; label: string }[] = [
   { value: "gender", label: "Gender identity where recorded" },
@@ -39,6 +43,7 @@ interface SettingsPanelProps {
 
 export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, compact, onToggleCompact, keyPosition, onKeyPosition }: SettingsPanelProps) {
   const { pedigree, updateSiblingOrderSettings, updateCanvasSettings, uShapeView } = usePedigreeFields("pedigree", "updateSiblingOrderSettings", "updateCanvasSettings", "uShapeView");
+  const dateOrder = useDateOrderSetting();
   const { mode, affectedFirst } = pedigree.siblingOrder;
   const canvasSettings = pedigree.canvasSettings ?? { nodesMoveable: false, snapToGrid: false, snapGridSize: DEFAULT_SNAP_GRID_SIZE };
   const { activePedigreeId, activeOwner, pedigrees, deletePedigree, device, deleteDevicePedigree } = useAppStore();
@@ -122,6 +127,17 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
               options={KEY_POSITION_OPTIONS}
               onChange={onKeyPosition}
               description="Kept in this browser"
+            />
+            <SettingSelect<DateOrderSetting>
+              name="dateOrder"
+              label="Dates typed as"
+              value={dateOrder}
+              options={[
+                { value: "auto", label: `Browser's region (${DATE_ORDER_LABELS[browserDateOrder()]})` },
+                ...DATE_ORDERS.map(o => ({ value: o, label: DATE_ORDER_LABELS[o] })),
+              ]}
+              onChange={writeDateOrderSetting}
+              description="Dates on the Person tab. Kept in this browser"
             />
             <SettingToggle
               className="mt-2"

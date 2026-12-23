@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { localeDateOrder, shownDate, typedDate } from "../dateOrder";
+import { spelledDate } from "../../pedigree/dateRanges";
+
+describe("date order", () => {
+  it("follows the region", () => {
+    expect(["en-AU", "en-GB", "de-DE"].map(localeDateOrder)).toEqual(["dmy", "dmy", "dmy"]);
+    expect(localeDateOrder("en-US")).toBe("mdy");
+    expect(["sv-SE", "ja-JP", undefined, "not a locale"].map(localeDateOrder)).toEqual(["ymd", "ymd", "ymd", "ymd"]);
+  });
+
+  it("reads -, / and . the same, year first whatever the order", () => {
+    for (const text of ["1980-04-03", "1980/04/03", "1980.4.3"]) {
+      for (const order of ["dmy", "mdy", "ymd"] as const) expect(typedDate(text, order), text).toBe("1980-04-03");
+    }
+    for (const text of ["03/04/1980", "3-4-1980", " 03.04.1980 "]) {
+      expect(typedDate(text, "dmy")).toBe("1980-04-03");
+      expect(typedDate(text, "mdy")).toBe("1980-03-04");
+    }
+  });
+
+  it("reads a year, and a month and year, in every order", () => {
+    for (const order of ["dmy", "mdy", "ymd"] as const) {
+      expect(typedDate("1980", order)).toBe("1980");
+      expect(typedDate("4/1980", order)).toBe("1980-04");
+    }
+  });
+
+  it("never guesses", () => {
+    expect(typedDate("03/14/1980", "dmy")).toBeUndefined();
+    expect(typedDate("14/03/1980", "mdy")).toBeUndefined();
+    expect(typedDate("03/04/1980", "ymd")).toBeUndefined();
+    for (const text of ["03/04/80", "31/04/1980", "about 1980", "1980-", "1/2/3/1980", ""]) expect(typedDate(text, "dmy"), text).toBeUndefined();
+  });
+
+  it("shows what it reads back as the same date", () => {
+    for (const order of ["dmy", "mdy", "ymd"] as const) {
+      for (const iso of ["1980", "1980-04", "1980-04-03"]) expect(typedDate(shownDate(iso, order), order)).toBe(iso);
+    }
+    expect(shownDate("1980-04-03", "dmy")).toBe("03/04/1980");
+    expect(shownDate("spring 1980", "dmy")).toBe("spring 1980");
+  });
+
+  it("spells out the month", () => {
+    expect(spelledDate("1980-04-03")).toBe("3 April 1980");
+    expect(spelledDate("1980-04")).toBe("April 1980");
+    expect(spelledDate("1980")).toBeUndefined();
+  });
+});

@@ -38,5 +38,29 @@ export default {
     await t.click('[data-individual-id="k1"]');
     t.equal(await t.eval(() => document.querySelector('input[aria-label="Name"]').value), name, "the Person tab shows the saved name");
     t.equal(await t.eval(() => document.querySelector('textarea[aria-label="Notes"]').value), notes, "and the notes, line break kept");
+
+    // Dates in the order chosen in Settings (#300), stored year first.
+    const dob = 'input[aria-label="Date of birth"]';
+    const shown = () => t.eval(() => document.querySelector('input[aria-label="Date of birth"]').value);
+    await t.click('button[title*="ettings"]');
+    await t.select('select[name="dateOrder"]', "dmy");
+    await t.press("Escape");
+    await t.click('[data-individual-id="k1"]');
+    for (const [typed, stored, back] of [["3/4/1980", "1980-04-03", "03/04/1980"], ["14.03.1981", "1981-03-14", "14/03/1981"], ["1982/03/14", "1982-03-14", "14/03/1982"]]) {
+      await t.fill(dob, typed);
+      t.equal(await shown(), typed, `${typed} stays as typed while typing`);
+      await t.press("Tab");
+      t.equal((await t.individual("k1")).dob, stored, `${typed} is stored as ${stored}`);
+      t.equal(await shown(), back, `and shown as ${back}`);
+    }
+    t.match(await t.text('[data-testid="panel-person"]'), /14 March 1982/, "the date read is spelled out");
+    await t.fill(dob, "03/14/1980");
+    await t.press("Tab");
+    t.match(await t.text('[data-testid="panel-person"]'), /Not read as a date/, "a month of 14 is a warning, never swapped");
+    await t.fill(dob, "14/03/1982");
+    await t.press("Tab");
+    await t.reload();
+    await t.click('[data-individual-id="k1"]');
+    t.equal(await shown(), "14/03/1982", "the date and the order are kept after a reload");
   },
 };

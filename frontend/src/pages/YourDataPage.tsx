@@ -26,7 +26,8 @@ export const YOUR_DATA_DESCRIPTION = "What PedEdit stores, where the server is, 
  *   the account: `MeView.destroy` (`DeleteAccountTests`), `DeleteAccountDialog`;
  * - de-identified export: `io/svg/deidentify.ts`;
  * - browser storage: `utils/recentPedigrees.ts`, the tokens in
- *   `store/useAppStore.ts`, `showMinimap` and `compactLayout` in `CanvasPage`;
+ *   `store/useAppStore.ts`, `showMinimap` and `compactLayout` in `CanvasPage`,
+ *   `utils/keyPositionSetting.ts`, `utils/dateOrder.ts`;
  * - pedigrees kept on this device (#256): `store/devicePedigrees.ts`
  *   (IndexedDB, the localStorage journal, sessionStorage for a tab), and
  *   read-only links: `io/share/encode.ts` (the pedigree after `#`);
@@ -167,7 +168,7 @@ function YourData() {
       text: (
         <>
           <span className={name}>Recent on this device</span> (links and titles of the last {RECENT_PEDIGREES_LIMIT} pedigrees opened
-          here), two display settings, pedigrees kept in this browser only and, while signed in, your sign-in
+          here), display and date settings, pedigrees kept in this browser only and, while signed in, your sign-in
           tokens. Anyone using this browser can see that list and open those pedigrees; signing out removes your
           account&apos;s pedigrees from the list.
         </>

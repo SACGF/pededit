@@ -10,6 +10,7 @@ import { ADOPTION_OPTIONS } from "@/pedigree/adoption";
 import { GENDER_IDENTITY_OPTIONS, assignedAtBirthText, drawsGender } from "@/pedigree/gender";
 import { twinSetOf } from "@/pedigree/twins";
 import { actionAttrs } from "@/pedigree/actionInventory";
+import { DateInput } from "./DateInput";
 import { ageText } from "@/pedigree/labels";
 import type { ProblemField } from "@/pedigree/validation";
 import {
@@ -150,24 +151,24 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
 
         {/* Text, not the browser date picker, so a year alone can be entered, as for death. */}
         <Field inline label="Born" action="person.dob" {...problemsOn("dob")}>
-          <Input
+          <DateInput
+            key={individual.id}
+            partial
             value={individual.dob ?? ""}
-            aria-label="Date of birth"
-            title="Date of birth: a year alone (YYYY) or a full date (YYYY-MM-DD)"
-            onChange={e => updateIndividual(individual.id, { dob: e.target.value.trim() ? e.target.value : undefined })}
-            className="h-7 text-xs"
-            placeholder="YYYY(-MM-DD)"
+            label="Date of birth"
+            about="Date of birth."
+            onChange={dob => updateIndividual(individual.id, { dob: dob || undefined })}
           />
         </Field>
 
         <Field inline label="Died" action="person.dod" {...problemsOn("dod")}>
-          <Input
+          <DateInput
+            key={individual.id}
+            partial
             value={individual.dod ?? ""}
-            aria-label="Date of death"
-            title="Date of death: a year alone (YYYY) or a full date (YYYY-MM-DD). Entering one ticks Deceased."
-            onChange={e => setDateOfDeath(individual.id, e.target.value.trim() ? e.target.value : undefined)}
-            className="h-7 text-xs"
-            placeholder="YYYY(-MM-DD)"
+            label="Date of death"
+            about="Date of death. Entering one ticks Deceased."
+            onChange={dod => setDateOfDeath(individual.id, dod || undefined)}
           />
         </Field>
 
@@ -312,13 +313,12 @@ function PregnancyFields({ individual, problemsOn }: { individual: Individual; p
       </Field>
       {individual.lifeStatus === "pregnancy" && (
         <Field inline label="LMP" action="person.lmp" {...problemsOn("lmp")}>
-          <Input
+          <DateInput
+            key={individual.id}
             value={individual.lmp ?? ""}
-            aria-label="Last menstrual period"
-            title="Date of the mother's last menstrual period (the surrogate's, if one carries the pregnancy). Kept on the pregnancy and written under its symbol as LMP: date (NSGC)"
-            onChange={e => setLmp(individual.id, e.target.value)}
-            className="h-7 text-xs"
-            placeholder="YYYY-MM-DD"
+            label="Last menstrual period"
+            about="Date of the mother's last menstrual period (the surrogate's, if one carries the pregnancy). Kept on the pregnancy and written under its symbol as LMP: date (NSGC)."
+            onChange={lmp => setLmp(individual.id, lmp)}
           />
         </Field>
       )}

@@ -24,7 +24,7 @@ import type {
   Evaluation, Individual, Partnership, Pedigree, ReproductiveRole, SiblingOrderSettings, Tag,
 } from "@pedigree-editor/layout-engine";
 import { affectedConditions, affectedControlOn, carrierLabel, conditionMode, conditionTags, isAffected, plainAffected, plainCarrier, resolvePlainAffected, type ConditionState } from "./conditions";
-import { addYears, ageRange, certainlyBefore, minDaysApart, parsePartialDate, partialDateOf, type PartialDate } from "./dateRanges";
+import { addYears, ageRange, certainlyBefore, minDaysApart, parsePartialDate, partialDateOf, spelledDate, type PartialDate } from "./dateRanges";
 import { PERSON_DATE_FIELDS, unreadDateMessage } from "./dateFields";
 import { childrenOf, couplesOf, parentCoupleOf } from "./graph";
 import { capitalised } from "../utils/text";
@@ -270,7 +270,7 @@ function missingReferences(ind: Individual, pedigree: Pedigree, byId: Map<string
 }
 
 /** Text for a date in a message: as typed. */
-const shown = (text: string | undefined) => text?.trim() ?? "";
+const shown = (text: string | undefined) => spelledDate(text ?? "") ?? text?.trim() ?? "";
 
 /** The starter rules. Keep each small and uncontroversial: a warning nobody can clear trains people to ignore them. */
 /** A genetic parent younger than this (years) at the birth is flagged. */

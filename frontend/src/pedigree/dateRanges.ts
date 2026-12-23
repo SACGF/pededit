@@ -86,3 +86,12 @@ export function addYears(d: PartialDate, years: number): PartialDate {
   if (d.m === 2 && d.d === 29) return { y: d.y + years, m: 2, d: 28 };
   return { ...d, y: d.y + years };
 }
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** A stored date with its month as a word, "3 April 1980", or undefined when it has no month or is not a date. */
+export function spelledDate(stored: string): string | undefined {
+  const date = parsePartialDate(stored.trim());
+  if (!date?.m) return undefined;
+  return `${date.d ? `${date.d} ` : ""}${MONTHS[date.m - 1]} ${date.y}`;
+}
