@@ -398,6 +398,13 @@ export interface CanvasSettings {
    */
   showNotes?: boolean;
   /**
+   * Draw a living person's age, from a full date of birth, in place of the
+   * year of birth. Counted to `clinicalDetails.recordedOn` when that is a
+   * full date, otherwise to today. Absent means false: an age goes out of
+   * date on a saved or printed chart, and a year of birth does not.
+   */
+  showLivingAges?: boolean;
+  /**
    * How much of each person's notes `showNotes` draws: "twoLines" cuts them
    * at two lines with an ellipsis, "full" draws every line and moves the
    * rows below down where the text would reach them. Absent means

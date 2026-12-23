@@ -1078,7 +1078,11 @@ renderer:
    that is known too. Those two lines count as past the age line for
    `detailsBacked`. A `dod` shows only while `deceased` is set (the store
    sets one with the other, and unticking deceased deletes `dod`). The
-   free-text age still wins over all of it;
+   free-text age still wins over all of it. With
+   `canvasSettings.showLivingAges` (#301, off by default) a living person
+   with a full date of birth gets their age, "48y", in place of the year,
+   counted to `clinicalDetails.recordedOn` or else today (`livingAgeDay`),
+   and the legend and export key say which day ("Ages as of", `agesAsOf`);
 2. one line per age of onset (#93, `onsetLines`);
 3. the sex assigned at birth (#26), the karyotype (#112, `karyotypeLines`:
    up to three lines, broken after a comma, then after a ";" or ")", as

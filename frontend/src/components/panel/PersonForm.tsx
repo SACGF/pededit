@@ -182,8 +182,8 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           />
           {individual.age?.trim() && (individual.dob || (individual.deceased && individual.dod)) ? (
             <Hint>Shown under the symbol in place of the years of birth and death.</Hint>
-          ) : !individual.age?.trim() && ageText(individual) ? (
-            <Hint>Shown under the symbol as "{ageText(individual)}" (NSGC prefers the year to the full date).</Hint>
+          ) : !individual.age?.trim() && ageText(individual, pedigree) ? (
+            <Hint>Shown under the symbol as "{ageText(individual, pedigree)}" (NSGC prefers a year or an age to the full date).</Hint>
           ) : null}
         </Field>
       </div>

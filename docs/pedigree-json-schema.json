@@ -239,6 +239,10 @@
           "type": "boolean",
           "description": "Draw each person's pedigree number (generation in Roman numerals, then place in the row, e.g. \"II-3\") before their name, on the canvas and in figure exports. The numbers are computed from the layout, not stored. Absent means false."
         },
+        "showLivingAges": {
+          "type": "boolean",
+          "description": "Draw the age of a living person with a full date of birth, e.g. \"48y\", in place of the year of birth. Counted to clinicalDetails.recordedOn when that is a full date, otherwise to the day it is drawn. A free-text age still comes first. Absent means false."
+        },
         "relationshipLabels": {
           "type": "boolean",
           "description": "Write the relationship (e.g. \"first cousins\") above every consanguineous couple's double line that can be named and has no consanguinityLabel of its own. Absent means false."

@@ -20,6 +20,8 @@ const schema = JSON.parse(readFileSync(resolve(__dirname, "../../../../docs/pedi
 function schemaDates(): string[] {
   return Object.entries(schema.$defs).flatMap(([def, d]) =>
     Object.entries(d.properties ?? {})
+      // A date is text; a setting that mentions one is not.
+      .filter(([, v]) => (v as { type?: unknown }).type !== "boolean")
       .filter(([, v]) => /\bdates?\b|YYYY/i.test(JSON.stringify(v)))
       .map(([field]) => `${def}.${field}`));
 }

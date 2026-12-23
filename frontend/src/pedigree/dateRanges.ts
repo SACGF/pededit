@@ -22,18 +22,18 @@ export function parsePartialDate(text: string): PartialDate | undefined {
 }
 
 /**
- * Age at death from two full dates: "72y", or "4 mo" under a year, "5 d"
- * under a month. Undefined when either date lacks a month or day (a year
- * alone leaves the age a year out) or death comes before birth.
+ * Age on a day (of death, or today) from two full dates: "72y", or "4 mo"
+ * under a year, "5 d" under a month. Undefined when either date lacks a month
+ * or day (a year alone leaves the age a year out) or the day is before birth.
  */
-export function ageAtDeath(birth: PartialDate, death: PartialDate): string | undefined {
-  if (birth.m === undefined || birth.d === undefined || death.m === undefined || death.d === undefined) return undefined;
-  const before = death.m < birth.m || (death.m === birth.m && death.d < birth.d);
-  const years = death.y - birth.y - (before ? 1 : 0);
+export function ageOn(birth: PartialDate, day: PartialDate): string | undefined {
+  if (birth.m === undefined || birth.d === undefined || day.m === undefined || day.d === undefined) return undefined;
+  const before = day.m < birth.m || (day.m === birth.m && day.d < birth.d);
+  const years = day.y - birth.y - (before ? 1 : 0);
   if (years >= 1) return `${years}y`;
-  const months = (death.y - birth.y) * 12 + death.m - birth.m - (death.d < birth.d ? 1 : 0);
+  const months = (day.y - birth.y) * 12 + day.m - birth.m - (day.d < birth.d ? 1 : 0);
   if (months >= 1) return `${months} mo`;
-  const days = Math.round((Date.UTC(death.y, death.m - 1, death.d) - Date.UTC(birth.y, birth.m - 1, birth.d)) / DAY);
+  const days = Math.round((Date.UTC(day.y, day.m - 1, day.d) - Date.UTC(birth.y, birth.m - 1, birth.d)) / DAY);
   return days >= 0 ? `${days} d` : undefined;
 }
 
@@ -92,6 +92,11 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 /** A stored date with its month as a word, "3 April 1980", or undefined when it has no month or is not a date. */
 export function spelledDate(stored: string): string | undefined {
   const date = parsePartialDate(stored.trim());
-  if (!date?.m) return undefined;
+  return date && spelled(date);
+}
+
+/** "3 April 1980" or "April 1980"; undefined for a year alone. */
+export function spelled(date: PartialDate): string | undefined {
+  if (!date.m) return undefined;
   return `${date.d ? `${date.d} ` : ""}${MONTHS[date.m - 1]} ${date.y}`;
 }

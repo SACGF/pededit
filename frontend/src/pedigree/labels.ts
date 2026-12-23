@@ -21,7 +21,7 @@ import type { NotationEdition } from "@pedigree-editor/layout-engine";
 import { assignedAtBirthText } from "./gender";
 import { inbreedingLabel } from "./relatedness";
 import { DECEASED_OVERHANG } from "./constants";
-import { ageAtDeath, parsePartialDate } from "./dateRanges";
+import { ageOn, parsePartialDate, partialDateOf, type PartialDate } from "./dateRanges";
 import { pregnancyTexts } from "./lifeStatus";
 
 export const LABEL_FONT_SIZE = 10;
@@ -207,7 +207,7 @@ export function detailSections(ind: Individual, maxWidth: number, pedigree: Pedi
   if (branch) return [{ key: "gender", lines: wrapLabel(branch.assignedAtBirth, maxWidth, 1) }, number];
   return [
     { key: "pregnancy", lines: pregnancyTexts(ind).flatMap(l => wrapLabel(l, maxWidth)) },
-    { key: "age", lines: ageLines(ind).flatMap(l => wrapLabel(l, maxWidth, 1)) },
+    { key: "age", lines: ageLines(ind, livingAgeDay(pedigree)).flatMap(l => wrapLabel(l, maxWidth, 1)) },
     { key: "onset", lines: onsetLines(ind, pedigree, maxWidth) },
     { key: "gender", lines: [...wrapLabel(assignedAtBirthText(ind, pedigree), maxWidth, 1), ...(ind.vsc ? [VSC_TEXT] : [])] },
     { key: "karyotype", lines: karyotypeLines(ind.karyotype, maxWidth) },
@@ -284,6 +284,8 @@ export function detailsBacked(sections: DetailSection[]): boolean {
  *   - the free-text age when set ("d. 60s"), alone;
  *   - deceased with full dates of birth and death: the age at death alone,
  *     "d. 72y" ("d. 4 mo", "d. 5 d" under a year or a month);
+ *   - living, with a full date of birth and `livingOn` (the day to count
+ *     to, `livingAgeDay`): the age alone, "48y";
  *   - otherwise "b. 1935" and "d. 2007", each when known, on two lines when
  *     both are (one line, "b. 1935, d. 2007", is wider than a slot).
  *
@@ -292,23 +294,42 @@ export function detailsBacked(sections: DetailSection[]): boolean {
  * counts only while the person is marked deceased, and only when it reads
  * as a year, year-month or full date.
  */
-export function ageLines(ind: Pick<Individual, "age" | "dob" | "dod" | "deceased">): string[] {
+export function ageLines(ind: Pick<Individual, "age" | "dob" | "dod" | "deceased" | "lifeStatus">, livingOn?: PartialDate): string[] {
   const age = ind.age?.trim();
   if (age) return [age];
   const dobText = ind.dob?.trim();
   const birth = dobText ? parsePartialDate(dobText) : undefined;
   const death = ind.deceased && ind.dod ? parsePartialDate(ind.dod.trim()) : undefined;
-  const atDeath = birth && death ? ageAtDeath(birth, death) : undefined;
+  const atDeath = birth && death ? ageOn(birth, death) : undefined;
   if (atDeath) return [`d. ${atDeath}`];
+  const living = birth && livingOn && !ind.deceased && !ind.lifeStatus ? ageOn(birth, livingOn) : undefined;
+  if (living) return [living];
   const lines: string[] = [];
   if (dobText) lines.push(birth ? `b. ${birth.y}` : dobText);
   if (death) lines.push(`d. ${death.y}`);
   return lines;
 }
 
+/**
+ * The day living people's ages are counted to, when the pedigree draws them
+ * (`canvasSettings.showLivingAges`, #301): the date it was recorded, so that a
+ * saved chart's ages stay true to it, else today.
+ */
+export function livingAgeDay(pedigree: Pedigree, today = new Date()): PartialDate | undefined {
+  if (!pedigree.canvasSettings?.showLivingAges) return undefined;
+  const recorded = parsePartialDate(pedigree.clinicalDetails?.recordedOn?.trim() ?? "");
+  return recorded?.d !== undefined ? recorded : partialDateOf(today);
+}
+
+/** The day the ages drawn were counted to, for the key; undefined when no one drawn has a worked-out living age. */
+export function agesAsOf(drawn: Pedigree): PartialDate | undefined {
+  const day = livingAgeDay(drawn);
+  return day && drawn.individuals.some(i => !branchOf(drawn, i.id) && ageLines(i, day).join() !== ageLines(i).join()) ? day : undefined;
+}
+
 /** The age lines as one string ("b. 1935, d. 2007"), for the edit panel's hint. */
-export function ageText(ind: Pick<Individual, "age" | "dob" | "dod" | "deceased">): string | undefined {
-  const lines = ageLines(ind);
+export function ageText(ind: Individual, pedigree: Pedigree): string | undefined {
+  const lines = ageLines(ind, livingAgeDay(pedigree));
   return lines.length ? lines.join(", ") : undefined;
 }
 

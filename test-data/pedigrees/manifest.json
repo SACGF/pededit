@@ -503,6 +503,18 @@
       "exportLint": []
     },
     {
+      "file": "drawn/text-ages.json",
+      "group": "drawn",
+      "purpose": "Text under the symbol, ages of living people: Show ages of living people, counted to the date in clinical details, with that date in the key",
+      "import": [],
+      "valid": true,
+      "server": "accepted",
+      "people": 13,
+      "problems": [],
+      "lint": [],
+      "exportLint": []
+    },
+    {
       "file": "drawn/couples-named.json",
       "group": "drawn",
       "purpose": "Couples and lines, relationships named: Name consanguineous relationships, kinship and inbreeding coefficients, relaxed width",

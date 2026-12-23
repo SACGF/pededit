@@ -62,5 +62,23 @@ export default {
     await t.reload();
     await t.click('[data-individual-id="k1"]');
     t.equal(await shown(), "14/03/1982", "the date and the order are kept after a reload");
+
+    // Ages of living people (#301), counted to the date in clinical details.
+    t.equal((await t.individual("k1")).deceased, true, "k1 is deceased");
+    await t.click('[data-testid="panel-person"] label:has-text("Deceased") input');
+    await t.click('button[title="Pedigree settings"]');
+    await t.click('input[name="showLivingAges"]');
+    await t.press("Escape");
+    const today = new Date();
+    const age = today.getFullYear() - 1982 - (today.getMonth() < 2 || (today.getMonth() === 2 && today.getDate() < 14) ? 1 : 0);
+    t.match(await t.text('[data-individual-id="k1"]'), new RegExp(`${age}y`), "a living person's age is drawn, counted to today");
+    await t.click('[data-testid="panel-tab-pedigree"]');
+    await t.click('[data-testid="clinical-details"] button');
+    await t.fill('[data-testid="clinical-details"] input[type="date"]', "2020-03-13");
+    await t.press("Tab");
+    t.match(await t.text('[data-individual-id="k1"]'), /37y/, "and to the date recorded once there is one");
+    t.match(await t.text('[data-testid="legend-ages-as-of"]'), /Ages as of: 13 March 2020/, "the legend says which day");
+    await t.reload();
+    t.match(await t.text('[data-individual-id="k1"]'), /37y/, "the setting is saved with the pedigree");
   },
 };

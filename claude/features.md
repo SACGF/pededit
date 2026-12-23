@@ -35,6 +35,7 @@ checked by `npm run check` (`scripts/check-doc-paths.mjs`).
 | Relatedness: kinship, inbreeding, named relationships, coefficients on the chart | #32, #85, #86, #87, #90, #134 | `layout-engine/src/kinship.ts`, `frontend/src/pedigree/relationship.ts` | `layout-engine/AGENTS.md`, `frontend/src/pedigree/AGENTS.md` |
 | Consanguinity text above the double line, ended relationships | #97, #98, #109 | `frontend/src/pedigree/consanguinityLabel.ts` | `frontend/src/pedigree/AGENTS.md` |
 | Chart title, approximate age, long names | #20, #68 | `frontend/src/pedigree/labels.ts` | `frontend/src/pedigree/AGENTS.md` |
+| Ages of living people in place of the year of birth | #301 | `frontend/src/pedigree/labels.ts` (`livingAgeDay`) | `frontend/src/pedigree/AGENTS.md` |
 | Gestational age and LMP under a pregnancy or loss | #112 | `frontend/src/pedigree/lifeStatus.ts` (`pregnancyTexts`) | `frontend/src/pedigree/AGENTS.md` |
 | How a fetal sex was found ("female by US") | #112 | `frontend/src/pedigree/lifeStatus.ts` (`pregnancyTexts`, `FETAL_SEX_METHOD_OPTIONS`) | `frontend/src/pedigree/AGENTS.md` |
 | Adoption by a relative: adopted out, with the relatives as social parents | #112 | `frontend/src/pedigree/assisted.ts` (`assistedLinks`) | `claude/nsgc_nomenclature.md` |

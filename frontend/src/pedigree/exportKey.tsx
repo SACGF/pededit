@@ -12,12 +12,12 @@
 import type { ReactNode } from "react";
 import { svgMarkup } from "./svgMarkup";
 import type { Pedigree } from "@pedigree-editor/layout-engine";
-import { clinicalDetailLines, wrapText } from "./clinicalDetails";
+import { wrapText } from "./clinicalDetails";
 import {
   fmt, swatchColumnWidth, LEGEND_SWATCH, LEGEND_FONT_SIZE, LEGEND_LABEL_GAP, LEGEND_CHAR_WIDTH,
   type TagLegendBlock,
 } from "./tags";
-import { keyRows } from "./keyRows";
+import { keyRows, type KeyRow } from "./keyRows";
 import { KeySwatch, TagSwatchSvg, LEGEND_SYMBOL_SIZE, LEGEND_ICON_WIDTH, type SwatchRow } from "./chart/keySwatches";
 
 /** Height (px) of a row of the key: the swatches, scaled, fit in it. */
@@ -55,7 +55,7 @@ export function exportKeyMarkup(
   const rows = [...key.symbols, ...key.relationships] as SwatchRow[];
   const tagRows = key.tags.flatMap(r => (r.kind === "tag" ? [r] : []));
   const tags = tagRows.map(r => r.tag);
-  const details = clinicalDetailsMarkup(pedigree, x, 0);
+  const details = clinicalDetailsMarkup(key.details, x, 0);
   if (rows.length === 0 && tagRows.length === 0 && details.height === 0) return { markup: [], width: 0, height: 0 };
 
   // The swatch column is as wide as the legend's, scaled, or a wide text tag.
@@ -88,11 +88,12 @@ const DETAIL_LINE_HEIGHT = 14;
 const DETAIL_INDENT = 12;
 
 /**
- * The filled clinical key fields as "Label: value" text lines, top-left
- * at (x, y), long values wrapped. Empty when none is filled.
+ * The key's `details` (the date ages were counted to, the filled clinical
+ * fields) as "Label: value" text lines, top-left at (x, y), long values
+ * wrapped. Empty when there are none.
  */
-export function clinicalDetailsMarkup(pedigree: Pedigree, x: number, y: number): TagLegendBlock {
-  const lines = clinicalDetailLines(pedigree);
+export function clinicalDetailsMarkup(details: KeyRow[], x: number, y: number): TagLegendBlock {
+  const lines = details.flatMap(r => ("value" in r ? [r] : []));
   if (lines.length === 0) return { markup: [], width: 0, height: 0 };
   const out: string[] = [];
   let widest = 0;

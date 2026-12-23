@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import type { Pedigree } from "@pedigree-editor/layout-engine";
 import { clinicalDetailLines, wrapText } from "../clinicalDetails";
 import { exportKeyMarkup, clinicalDetailsMarkup } from "../exportKey";
+import { keyRows } from "../keyRows";
 import { simpleFamily } from "../../fixtures/simpleFamily";
 import { exportSvg } from "../../io/svg/svgExporter";
 import { exportUShapeSvg } from "../../io/svg/uShapeExporter";
@@ -38,9 +39,9 @@ describe("clinical key fields (#102)", () => {
   });
 
   it("adds escaped text rows to the export key only when filled", () => {
-    const empty = clinicalDetailsMarkup(simpleFamily, 0, 0);
+    const empty = clinicalDetailsMarkup(keyRows(simpleFamily, "export").details, 0, 0);
     expect(empty.height).toBe(0);
-    const block = clinicalDetailsMarkup(withDetails(simpleFamily), 0, 0);
+    const block = clinicalDetailsMarkup(keyRows(withDetails(simpleFamily), "export").details, 0, 0);
     expect(block.markup.join("")).toContain("breast &amp; ovarian");
     expect(block.markup.join("")).not.toContain("Paternal ancestry");
     const without = exportKeyMarkup(simpleFamily, 0, 0);

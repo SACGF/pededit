@@ -157,6 +157,14 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
             />
             <SettingToggle
               className="mt-2"
+              name="showLivingAges"
+              label="Show ages of living people"
+              description="In place of the year of birth, from a full date of birth. Counted to the date in clinical details, or to today"
+              checked={pedigree.canvasSettings?.showLivingAges === true}
+              onChange={on => updateCanvasSettings({ showLivingAges: on })}
+            />
+            <SettingToggle
+              className="mt-2"
               name="relationshipLabels"
               label="Name consanguineous relationships"
               description={<>Such as "first cousins", above the double line</>}

@@ -52,6 +52,7 @@ export function Legend({ pedigree: full, onManageTags }: LegendProps) {
   // Every defined tag is listed, an unused one in grey; the exported key
   // lists only tags someone carries.
   const tagRows = key.tags.flatMap(r => (r.kind === "tag" ? [r] : []));
+  const ages = key.details.find(r => r.kind === "agesAsOf");
   const details = key.details.flatMap(r => (r.kind === "clinicalDetail" ? [r] : []));
 
   const manage = onManageTags && (
@@ -111,6 +112,12 @@ export function Legend({ pedigree: full, onManageTags }: LegendProps) {
             {relRows.map(r => <LegendRow key={r.label} icon={<KeySwatch row={r} />} label={r.label} />)}
           </div>
         </div>
+      )}
+
+      {ages?.kind === "agesAsOf" && (
+        <p className="text-xs text-gray-800" data-testid="legend-ages-as-of">
+          <span className="font-medium">{ages.label}:</span> {ages.value}
+        </p>
       )}
 
       {details.length > 0 && (

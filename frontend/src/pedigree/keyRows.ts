@@ -16,7 +16,8 @@ import type {
 } from "@pedigree-editor/layout-engine";
 import { collapseInfo, isBranchPlaceholderId, COLLAPSED_BRANCH_LABEL } from "./collapse";
 import { symbolSex, anyDrawnByGender, assignedAtBirthInUse } from "./gender";
-import { VSC_TEXT } from "./labels";
+import { agesAsOf, VSC_TEXT } from "./labels";
+import { spelled } from "./dateRanges";
 import { pedigreeTags, symbolPaint, tagsInUse, PLAIN_CARRIER_TAG } from "./tags";
 import { AFFECTED_UNKNOWN_LEGEND_LABEL, carrierConditions, carrierLabel, drawsAffectedUnknown, plainAffected, plainStatusLabel } from "./conditions";
 import { inbreedingLabel, kinshipLabel } from "./relatedness";
@@ -71,7 +72,9 @@ export type KeyRow =
   | { kind: "assistedLine"; line: "carrier" | "social"; label: string }
   | { kind: "duplicate"; label: string }
   | { kind: "tag"; tag: Tag; /** The "<condition> carrier" row. */ carrier: boolean; /** Someone drawn has it. */ inUse: boolean; label: string }
-  | { kind: "clinicalDetail"; field: string; label: string; value: string };
+  | { kind: "clinicalDetail"; field: string; label: string; value: string }
+  /** The day worked-out ages of living people were counted to (#301): an age means little without it. */
+  | { kind: "agesAsOf"; label: string; value: string };
 
 export type KeyRowKind = KeyRow["kind"];
 
@@ -263,13 +266,17 @@ export function keyRows(pedigree: Pedigree, target: KeyTarget, options: KeyRowsO
     for (const r of inKey) tags.push({ kind: "tag", tag: r.tag, carrier: r.carrier, inUse: true, label: r.label });
   }
 
+  const agesDay = agesAsOf(drawn);
   const ordered = (order: KeyRowKind[]) => order.flatMap(kind => found[kind] ?? []);
   return {
     pedigree: drawn,
     tags,
     symbols: ordered(SYMBOL_ORDER[target]),
     relationships: ordered(RELATIONSHIP_ORDER[target]),
-    details: clinicalDetailLines(pedigree).map(d => ({ kind: "clinicalDetail" as const, field: d.field, label: d.label, value: d.value })),
+    details: [
+      ...(agesDay ? [{ kind: "agesAsOf" as const, label: "Ages as of", value: spelled(agesDay)! }] : []),
+      ...clinicalDetailLines(pedigree).map(d => ({ kind: "clinicalDetail" as const, field: d.field, label: d.label, value: d.value })),
+    ],
   };
 }
 

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { ageLines, detailLines, detailsBacked, labelMaxWidth, detailSections } from "../labels";
-import { ageAtDeath, parsePartialDate } from "../dateRanges";
+import { ageOn, parsePartialDate } from "../dateRanges";
 import { buildScene } from "../scene";
 import { lintScene } from "../renderLint";
 import { SLOT_WIDTH } from "../constants";
@@ -41,13 +41,13 @@ describe("date of death under the symbol (#103)", () => {
 
   it("age at death from full dates, in years, months or days", () => {
     const p = (s: string) => parsePartialDate(s)!;
-    expect(ageAtDeath(p("1935-06-10"), p("2007-03-14"))).toBe("71y");
-    expect(ageAtDeath(p("1935-06-10"), p("2007-06-10"))).toBe("72y");
-    expect(ageAtDeath(p("2007-01-20"), p("2007-05-19"))).toBe("3 mo");
-    expect(ageAtDeath(p("2007-01-20"), p("2007-01-25"))).toBe("5 d");
-    expect(ageAtDeath(p("2006-12-20"), p("2007-01-02"))).toBe("13 d");
-    expect(ageAtDeath(p("1935"), p("2007-03-14"))).toBeUndefined();
-    expect(ageAtDeath(p("2007-03-14"), p("2001-01-01"))).toBeUndefined();
+    expect(ageOn(p("1935-06-10"), p("2007-03-14"))).toBe("71y");
+    expect(ageOn(p("1935-06-10"), p("2007-06-10"))).toBe("72y");
+    expect(ageOn(p("2007-01-20"), p("2007-05-19"))).toBe("3 mo");
+    expect(ageOn(p("2007-01-20"), p("2007-01-25"))).toBe("5 d");
+    expect(ageOn(p("2006-12-20"), p("2007-01-02"))).toBe("13 d");
+    expect(ageOn(p("1935"), p("2007-03-14"))).toBeUndefined();
+    expect(ageOn(p("2007-03-14"), p("2001-01-01"))).toBeUndefined();
   });
 
   it("chooses age at death, the year of death, or both years", () => {
