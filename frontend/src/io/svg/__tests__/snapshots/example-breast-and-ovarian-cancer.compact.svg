@@ -1,10 +1,10 @@
-<svg height="543" viewBox="0 0 356 543" width="356" xmlns="http://www.w3.org/2000/svg">
+<svg height="552" viewBox="0 0 356 552" width="356" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="proband-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
       <path d="M 0 0 L 6 3 L 0 6 Z" fill="black"/>
     </marker>
   </defs>
-  <rect fill="white" height="543" width="356"/>
+  <rect fill="white" height="552" width="356"/>
   <g class="chart-title">
     <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="178" y="56">Breast and ovarian cancer</text>
   </g>
@@ -12,12 +12,12 @@
     <g class="couple-lines">
       <path d="M 99.33 0 L 127.33 0" fill="none" stroke="black" stroke-width="2"/>
       <path d="M 88 84 L 116 84" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 20 168 L 48 168" fill="none" stroke="black" stroke-width="2"/>
+      <path d="M 20 177 L 48 177" fill="none" stroke="black" stroke-width="2"/>
     </g>
     <g class="sibship-lines">
       <path d="M 113.33 0 L 113.33 50 M 0 50 L 204 50 M 0 50 L 0 64 M 136 50 L 136 64 M 204 50 L 204 64" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 102 84 L 102 126 M 68 126 L 136 126 M 68 126 L 68 148 M 136 126 L 136 148" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M 34 168 L 34 218 M 0 218 L 68 218 M 0 218 L 0 232 M 68 218 L 68 232" fill="none" stroke="black" stroke-width="2"/>
+      <path d="M 102 84 L 102 147 M 68 147 L 136 147 M 68 147 L 68 157 M 136 147 L 136 157" fill="none" stroke="black" stroke-width="2"/>
+      <path d="M 34 177 L 34 227 M 0 227 L 68 227 M 0 227 L 0 241 M 68 227 L 68 241" fill="none" stroke="black" stroke-width="2"/>
     </g>
     <g class="symbols">
       <g transform="translate(79.33 0)">
@@ -115,7 +115,7 @@
           </g>
         </g>
       </g>
-      <g transform="translate(0 168)">
+      <g transform="translate(0 177)">
         <g transform="translate(-20 -20)">
           <g>
             <g>
@@ -124,7 +124,7 @@
           </g>
         </g>
       </g>
-      <g transform="translate(68 168)">
+      <g transform="translate(68 177)">
         <g transform="translate(-20 -20)">
           <g>
             <g>
@@ -136,7 +136,7 @@
           </g>
         </g>
       </g>
-      <g transform="translate(136 168)">
+      <g transform="translate(136 177)">
         <g transform="translate(-20 -20)">
           <g>
             <g>
@@ -145,7 +145,7 @@
           </g>
         </g>
       </g>
-      <g transform="translate(0 252)">
+      <g transform="translate(0 261)">
         <g transform="translate(-20 -20)">
           <g>
             <g>
@@ -154,7 +154,7 @@
           </g>
         </g>
       </g>
-      <g transform="translate(68 252)">
+      <g transform="translate(68 261)">
         <g transform="translate(-20 -20)">
           <g>
             <g>
@@ -214,14 +214,14 @@
           </g>
         </g>
       </g>
-      <g transform="translate(-20 148)">
+      <g transform="translate(-20 157)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-detail-label="true" pointer-events="none">
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">40y</text>
           </g>
         </g>
       </g>
-      <g transform="translate(48 148)">
+      <g transform="translate(48 157)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-name-label="true" pointer-events="none">
             <text fill="black" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle" x="0" y="32">Sarah</text>
@@ -231,21 +231,21 @@
           </g>
         </g>
       </g>
-      <g transform="translate(116 148)">
+      <g transform="translate(116 157)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-detail-label="true" pointer-events="none">
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">35y</text>
           </g>
         </g>
       </g>
-      <g transform="translate(-20 232)">
+      <g transform="translate(-20 241)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-detail-label="true" pointer-events="none">
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">10y</text>
           </g>
         </g>
       </g>
-      <g transform="translate(48 232)">
+      <g transform="translate(48 241)">
         <g style="user-select:none" transform="translate(20 20)">
           <g data-detail-label="true" pointer-events="none">
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="32">8y</text>
@@ -254,7 +254,7 @@
       </g>
     </g>
   </g>
-  <g class="pedigree-key" data-box="40 407 232 96" data-key-position="bottom-left" transform="translate(0 407)">
+  <g class="pedigree-key" data-box="40 416 232 96" data-key-position="bottom-left" transform="translate(0 416)">
     <g transform="translate(56 12) scale(0.667) translate(-18 -18)">
       <svg height="36" viewBox="-6 -6 36 36" width="36">
         <rect fill="white" height="22" stroke="black" stroke-width="2" width="22" x="1" y="1"/>

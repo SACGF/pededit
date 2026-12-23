@@ -11,7 +11,7 @@ import { GENDER_IDENTITY_OPTIONS, assignedAtBirthText, drawsGender } from "@/ped
 import { twinSetOf } from "@/pedigree/twins";
 import { actionAttrs } from "@/pedigree/actionInventory";
 import { DateInput } from "./DateInput";
-import { ageText } from "@/pedigree/labels";
+import { ageText, showsNotes } from "@/pedigree/labels";
 import type { ProblemField } from "@/pedigree/validation";
 import {
   CONDITION_NOT_RECORDED, affectedControlOn, affectedStatusOf, conditionMode, plainAffected, plainCarrier, resolvePlainAffected, soleCondition,
@@ -29,7 +29,7 @@ import { PartnersForm, RelatednessSection } from "./CoupleSections";
 
 /** The Person tab for one selected person. */
 export function PersonForm({ individual, onManageTags }: { individual: Individual; onManageTags?: () => void }) {
-  const { pedigree, updateIndividual, setSex, setDeceased, setDateOfDeath, setCarrier, setPresymptomatic, setFamilyHistoryUnknown, setLifeStatus, setKaryotype, setVsc, setAdopted, setOnset, setAffected, setAffectedUnknown, setProband, setConsultand, setConditionStatus, setIndividualTag } = usePedigreeFields("pedigree", "updateIndividual", "setSex", "setDeceased", "setDateOfDeath", "setCarrier", "setPresymptomatic", "setFamilyHistoryUnknown", "setLifeStatus", "setKaryotype", "setVsc", "setAdopted", "setOnset", "setAffected", "setAffectedUnknown", "setProband", "setConsultand", "setConditionStatus", "setIndividualTag");
+  const { pedigree, updateIndividual, setSex, setDeceased, setDateOfDeath, setCarrier, setPresymptomatic, setFamilyHistoryUnknown, setLifeStatus, setKaryotype, setVsc, setAdopted, setOnset, setAffected, setAffectedUnknown, setProband, setConsultand, setConditionStatus, setIndividualTag, updateCanvasSettings } = usePedigreeFields("pedigree", "updateCanvasSettings", "updateIndividual", "setSex", "setDeceased", "setDateOfDeath", "setCarrier", "setPresymptomatic", "setFamilyHistoryUnknown", "setLifeStatus", "setKaryotype", "setVsc", "setAdopted", "setOnset", "setAffected", "setAffectedUnknown", "setProband", "setConsultand", "setConditionStatus", "setIndividualTag");
   // A pregnancy or pregnancy loss cannot have a partner or children, and vice versa.
   const isLifeStatusLocked = lifeStatusLocked(pedigree, individual);
   // With any condition defined, conditions are recorded only in "Conditions and tags" and
@@ -209,6 +209,14 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           className="w-full border rounded px-2 py-1 text-sm resize-y h-14 focus:outline-hidden focus:ring-1 focus:ring-black"
           placeholder="Notes"
         />
+        {individual.notes?.trim() && !showsNotes(pedigree) && (
+          <Hint data-testid="notes-not-drawn">
+            Not drawn on the chart: notes are turned off for this pedigree.{" "}
+            <button type="button" {...actionAttrs("chrome")} className="underline hover:text-black" onClick={() => updateCanvasSettings({ showNotes: true })}>
+              Show everyone&apos;s notes
+            </button>
+          </Hint>
+        )}
 
         <FoldedDetails testId="more-details-body" open={showBody} onOpen={() => setBodyOpen(true)} label="Pregnancy, twin, karyotype, VSC, group">
           <Field inline label="Pregnancy / loss" {...problemsOn("lifeStatus")}>

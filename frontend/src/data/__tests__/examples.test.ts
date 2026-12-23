@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXAMPLES, exampleBySlug } from "../examples";
+import { showsNotes } from "../../pedigree/labels";
 
 describe("example slugs (#150)", () => {
   it("are unique", () => {
@@ -55,5 +56,10 @@ describe("example slugs (#150)", () => {
     expect(exampleBySlug("no-such-example")).toBeUndefined();
     expect(exampleBySlug(undefined)).toBeUndefined();
     expect(exampleBySlug("")).toBeUndefined();
+  });
+
+  it("draw a note someone adds, unless the example came with notes of its own (#219)", () => {
+    for (const e of EXAMPLES) expect(showsNotes(e.data), e.slug).toBe(!e.data.individuals.some(i => i.notes?.trim()));
+    expect(new Set(EXAMPLES.map(e => showsNotes(e.data))).size).toBe(2);
   });
 });

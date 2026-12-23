@@ -520,12 +520,14 @@ const EXAMPLE_LIST: ExamplePedigree[] = [
 /**
  * The examples, each written with `canvasSettings.notation` "nsgc2022": a
  * pedigree without the setting is drawn in NSGC 2008 (pedigrees saved before
- * it existed), and an example opened now is new. They are also written with
- * `showNotes` false: their notes are sources and commentary for the side
- * panel, and drawn under the symbols they would crowd the figures.
+ * it existed), and an example opened now is new. Those that have notes are
+ * also written with `showNotes` false: their notes are sources and commentary
+ * for the side panel, and drawn under the symbols they would crowd the
+ * figures. In the others a note someone adds is drawn, as in a new pedigree.
  */
 export const EXAMPLES: ExamplePedigree[] = EXAMPLE_LIST.map(e => {
   const data = withCurrentNotation(e.data);
+  if (!data.individuals.some(i => i.notes?.trim())) return { ...e, data };
   return { ...e, data: { ...data, canvasSettings: { ...data.canvasSettings!, showNotes: false } } };
 });
 

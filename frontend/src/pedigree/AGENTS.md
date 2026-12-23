@@ -913,6 +913,10 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   sex counts follow. Problems `group-affected` and `group-with-family`
   flag a group that is affected or has a partner, which NSGC does not
   group.
+- Examples that come with notes of their own are written with `showNotes`
+  false (`data/examples.ts`); the others draw a note someone adds. While
+  notes are off, the Person tab says so under a person's note, with a button
+  that turns them on.
 - Hidden people (#302, `Individual.hidden`, "Hide person"), for
   confidentiality: `collapseInfo` works on `withoutHiddenPeople`, so no group
   symbol or count stands for them, and the copy's `relativesLeftOut` puts

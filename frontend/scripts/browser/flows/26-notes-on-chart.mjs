@@ -32,7 +32,16 @@ export default {
     await t.click('[role="dialog"] button:has-text("Cancel")');
     t.notMatch(await exportSvg(), /Notes are/, "nor in the SVG");
 
+    // The Person tab says so under the note, and turns them on.
+    await t.click('[data-individual-id="gf"]');
+    t.match(await t.text('[data-testid="notes-not-drawn"]'), /Not drawn on the chart/, "the Person tab says the note is not drawn");
+    await t.click('[data-testid="notes-not-drawn"] button');
+    t.match(await detail(), /Notes are hidden/, "its button draws the notes");
+    t.equal(await t.count('[data-testid="notes-not-drawn"]'), 0, "and the hint goes");
+    await t.press("Escape");
     await t.click('button[title="Pedigree settings"]');
+    await t.click('label:has(input[name="showNotes"])');
+    t.notMatch(await detail(), /Notes are hidden/, "Settings turns them off again");
     await t.click('label:has(input[name="showNotes"])');
     await t.press("Escape");
     t.equal((await t.pedigree()).canvasSettings.showNotes, true, "the setting turns on");
