@@ -42,7 +42,7 @@ export function DateInput({ value, onChange, label, about, partial = false }: {
         }}
         onBlur={() => setDraft(null)}
         className="h-7 text-xs"
-        placeholder={partial ? `YYYY or ${form}` : form}
+        placeholder={form}
       />
       {spelled && <Hint>{spelled}</Hint>}
     </>
