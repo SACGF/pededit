@@ -10,6 +10,7 @@ import { aboutPedigree, findProblems, type Problem, type ProblemField } from "..
 import { pedigreeNumbers } from "../pedigree/scene";
 import { currentDateOrder, type DateOrder } from "../utils/dateOrder";
 import { personSubject } from "../pedigree/personLabel";
+import type { PedigreeState } from "../store/pedigree/state";
 
 export interface ProblemIndex {
   all: Problem[];
@@ -31,7 +32,12 @@ export function problemsOf(pedigree: Pedigree): ProblemIndex {
   // The messages write dates in the browser's order, so a change of it words them again.
   const dates = currentDateOrder();
   if (hit?.dates === dates) return hit.index;
-  const all = findProblems(pedigree);
+  const index = indexed(pedigree, findProblems(pedigree));
+  cache.set(pedigree, { dates, index });
+  return index;
+}
+
+function indexed(pedigree: Pedigree, all: Problem[]): ProblemIndex {
   const byIndividual = new Map<string, Problem[]>();
   const add = (id: string, p: Problem) => {
     const list = byIndividual.get(id);
@@ -45,19 +51,50 @@ export function problemsOf(pedigree: Pedigree): ProblemIndex {
     }
   }
   const errors = all.filter(p => p.severity === "error").length;
-  const index: ProblemIndex = { all, byIndividual, errors, warnings: all.length - errors };
-  cache.set(pedigree, { dates, index });
-  return index;
+  return { all, byIndividual, errors, warnings: all.length - errors };
+}
+
+type HoldState = Pick<PedigreeState, "pedigree" | "selectedIds" | "heldProblems">;
+
+/** The last answer of `visibleProblems` while typing, for the canvas nodes that all ask. */
+let lastVisible: { index: ProblemIndex; held: PedigreeState["heldProblems"]; visible: ProblemIndex } | null = null;
+
+/**
+ * The problems to show now, in the panel, the toolbar and on the chart.
+ * Every keystroke is saved and checked, and "19" on the way to "1960" is not
+ * a date, so while someone types a new problem waits until they leave the
+ * field or press Enter. One already shown stays until it is fixed.
+ */
+export function visibleProblems({ pedigree, selectedIds, heldProblems: held }: HoldState): ProblemIndex {
+  const index = problemsOf(pedigree);
+  if (held?.selection !== selectedIds) return index;
+  if (lastVisible?.index === index && lastVisible.held === held) return lastVisible.visible;
+  const shown = index.all.filter(p => held.shown.includes(p.id));
+  const visible = shown.length === index.all.length ? index : indexed(pedigree, shown);
+  lastVisible = { index, held, visible };
+  return visible;
+}
+
+/**
+ * What to hold at a keystroke, asked before it changes the pedigree: the
+ * problems shown now. So one that the last key fixed waits again if this
+ * one brings it back. The same object when nothing changed.
+ */
+export function heldAtKeystroke(s: HoldState): NonNullable<PedigreeState["heldProblems"]> {
+  const shown = visibleProblems(s).all.map(p => p.id);
+  const held = s.heldProblems;
+  if (held?.selection === s.selectedIds && held.shown.length === shown.length) return held;
+  return { shown, selection: s.selectedIds };
 }
 
 /** One person's problems on one field, for the edit panel. */
-export function fieldProblems(pedigree: Pedigree, individualId: string, field: ProblemField): Problem[] {
-  return (problemsOf(pedigree).byIndividual.get(individualId) ?? []).filter(p => p.field === field);
+export function fieldProblems(problems: ProblemIndex, individualId: string, field: ProblemField): Problem[] {
+  return (problems.byIndividual.get(individualId) ?? []).filter(p => p.field === field);
 }
 
 /** The problems about the whole pedigree on one field, for the Pedigree tab. */
-export function pedigreeProblems(pedigree: Pedigree, field: ProblemField): Problem[] {
-  return problemsOf(pedigree).all.filter(p => aboutPedigree(p) && p.field === field);
+export function pedigreeProblems(problems: ProblemIndex, field: ProblemField): Problem[] {
+  return problems.all.filter(p => aboutPedigree(p) && p.field === field);
 }
 
 /** `data-problem-for` of a field about the whole pedigree. */

@@ -115,7 +115,8 @@ export default {
     await t.fill(size, "n");
     t.equal((await t.individual("k1")).groupSize, "n", "n: a group whose number is not known");
     t.equal(await t.count(`${t.person("k1")} [data-branch-count="n"]`), 1, "n is drawn inside the symbol");
-    // k1 has a partner and a child, which a group cannot have.
+    // k1 has a partner and a child, which a group cannot have. Said once the field is left.
+    await t.press("Tab");
     t.equal(await t.count('[data-problem-message^="group-with-family"]'), 1, "a group with a partner is flagged on the Person tab");
     await t.fill(size, "4");
     await t.press("Tab");

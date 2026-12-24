@@ -54,9 +54,25 @@ export default {
       t.equal(await shown(), back, `and shown as ${back}`);
     }
     t.match(await t.text('[data-testid="panel-person"]'), /14 March 1982/, "the date read is spelled out");
-    await t.fill(dob, "03/14/1980");
+    // Not a date: an error, said once they leave the field, not on every key.
+    const unread = '[data-problem-message="dob-unparseable:k1"]';
+    await t.fill(dob, "19");
+    t.equal(await t.count(unread), 0, "half a year typed says nothing yet");
+    const marked = '[data-individual-id="k1"] [data-problem-marker="error"]';
+    t.equal([await t.count('[data-testid="problems-menu"]'), await t.count(marked)], [0, 0], "nor does the toolbar or the chart");
     await t.press("Tab");
-    t.match(await t.text('[data-testid="panel-person"]'), /Not read as a date/, "a month of 14 is a warning, never swapped");
+    t.equal(await t.count(`[data-problem-severity="error"] ${unread}`), 1, "leaving the field says it is not a date, as an error");
+    t.equal([await t.count('[data-testid="problems-menu"]'), await t.count(marked)], [1, 1], "with the toolbar and the chart");
+    await t.fill(dob, "fdafdasfd");
+    t.equal(await t.count(unread), 1, "a message already there stays while it is still wrong");
+    await t.fill(dob, "1980");
+    t.equal(await t.count(unread), 0, "and goes as soon as it is right");
+    await t.fill(dob, "03/14/1980");
+    t.equal(await t.count(unread), 0, "waiting again after that");
+    await t.press("Enter");
+    t.equal(await t.count(unread), 1, "until Enter or leaving the field");
+    await t.press("Tab");
+    t.match(await t.text('[data-testid="panel-person"]'), /Not read as a date/, "a month of 14 is an error, never swapped");
     await t.fill(dob, "14/03/1982");
     await t.press("Tab");
     await t.reload();

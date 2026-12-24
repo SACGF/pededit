@@ -104,7 +104,7 @@ describe("follow-up checks (#116)", () => {
   });
 
   it("3. born after the mother died, or more than a year after the father died", () => {
-    expect(only(family([ind("c", { dob: "2001" })], { mother: { dod: "2000", deceased: true } }), "born-after-mother-died")).toHaveLength(1);
+    expect(only(family([ind("c", { dob: "2001" })], { mother: { dod: "2000", deceased: true } }), "born-after-mother-died").map(x => x.severity)).toEqual(["warning"]);
     expect(only(family([ind("c", { dob: "2000-05" })], { mother: { dod: "2000", deceased: true } }), "born-after-mother-died")).toEqual([]);
     expect(only(family([ind("c", { dob: "2002" })], { father: { dod: "2000", deceased: true } }), "born-long-after-father-died")).toHaveLength(1);
     expect(only(family([ind("c", { dob: "2001-05" })], { father: { dod: "2000-08", deceased: true } }), "born-long-after-father-died")).toEqual([]);
@@ -115,7 +115,7 @@ describe("follow-up checks (#116)", () => {
 
   it("4. a date in the future, not for a pregnancy", () => {
     const p = family([ind("c", { dob: "2027" }), ind("d", { dob: "2026-12", lifeStatus: "pregnancy" })], { father: { dod: "2030", deceased: true } });
-    expect(only(p, "date-in-future").map(x => [x.individualId, x.field])).toEqual([["f", "dod"], ["c", "dob"]]);
+    expect(only(p, "date-in-future").map(x => [x.individualId, x.field, x.severity])).toEqual([["f", "dod", "error"], ["c", "dob", "error"]]);
     expect(only(family([ind("c", { dob: "2026-11" })]), "date-in-future")).toEqual([]);
   });
 

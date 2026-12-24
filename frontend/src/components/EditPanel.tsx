@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type FormEvent, type ReactNode } from "react";
 import { ChevronDown, Network, User, Users } from "lucide-react";
 import { PedTextTab } from "./panel/PedTextTab";
-import { usePedigreeFields } from "../store/usePedigreeStore";
+import { usePedigreeFields, usePedigreeStore } from "../store/usePedigreeStore";
+import { heldAtKeystroke } from "./problemList";
 import { useSidePanel, useSmallScreen } from "../hooks/useSmallScreen";
 import { SelectionPanel } from "./SelectionPanel";
 import { PersonActions } from "./PersonActions";
@@ -23,6 +24,21 @@ interface EditPanelProps {
 }
 
 type PanelTab = "person" | "pedigree" | "text";
+
+const TEXT_FIELD = "textarea, input:not([type=checkbox]):not([type=radio])";
+
+/** Typing in a field: a new problem waits until it is left (`visibleProblems`). */
+function holdProblems(e: FormEvent) {
+  if (!(e.target as Element).matches(TEXT_FIELD)) return;
+  const s = usePedigreeStore.getState();
+  const held = heldAtKeystroke(s);
+  if (held !== s.heldProblems) s.setHeldProblems(held);
+}
+
+function showProblems() {
+  const s = usePedigreeStore.getState();
+  if (s.heldProblems) s.setHeldProblems(null);
+}
 
 /**
  * The right-hand panel: a Person tab (the selected individual's
@@ -97,7 +113,7 @@ export function EditPanel({ onManageTags, size = "half", onSizeChange }: EditPan
   // Typing brings up the keyboard over the lower half of a phone's screen,
   // so a text field gets the tall sheet.
   const growForTyping = (e: FocusEvent<HTMLDivElement>) => {
-    if (small && !side && size === "half" && e.target.matches("textarea, input:not([type=checkbox]):not([type=radio])")) onSizeChange?.("full");
+    if (small && !side && size === "half" && e.target.matches(TEXT_FIELD)) onSizeChange?.("full");
   };
 
   return (
@@ -112,7 +128,8 @@ export function EditPanel({ onManageTags, size = "half", onSizeChange }: EditPan
       </div>
       {small && !side && onSizeChange && size !== "closed" && <SheetHandle size={size} onSizeChange={onSizeChange} />}
       {shown === "text" ? <div className="min-h-0 flex-1"><PedTextTab /></div> :
-      <div className={`flex-1 overflow-y-auto [scrollbar-gutter:stable] ${open ? "" : "max-lg:hidden"}`} data-testid="panel-scroll" onFocus={growForTyping}>
+      <div className={`flex-1 overflow-y-auto [scrollbar-gutter:stable] ${open ? "" : "max-lg:hidden"}`} data-testid="panel-scroll" onFocus={growForTyping}
+        onInputCapture={holdProblems} onBlur={showProblems} onKeyDown={e => { if (e.key === "Enter") showProblems(); }}>
         <div className="p-4 space-y-4" role="tabpanel" data-testid={onPerson ? "panel-person" : "panel-pedigree"}>
           {!onPerson ? (
             <PedigreeTab pedigree={pedigree} onManageTags={onManageTags} />

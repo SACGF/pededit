@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { findProblems, worstSeverity, RULES, type Rule } from "../validation";
 import { certainlyBefore } from "../dateRanges";
-import { problemsOf, fieldProblems, problemSubject, problemTarget } from "../../components/problemList";
+import { problemsOf, fieldProblems, heldAtKeystroke, problemSubject, problemTarget, visibleProblems } from "../../components/problemList";
 import { usePedigreeStore } from "../../store/usePedigreeStore";
 import { exportSvg } from "../../io/svg/svgExporter";
 import { EXAMPLES } from "../../data/examples";
@@ -35,14 +35,14 @@ describe("editor warnings (#116): starter rules", () => {
 
   it("dob-unparseable: a date of birth that does not read as a date", () => {
     const [prob] = found(ped([ind({ id: "a", dob: "June 1935" })]));
-    expect(prob).toMatchObject({ rule: "dob-unparseable", id: "dob-unparseable:a", severity: "warning", individualId: "a", field: "dob" });
+    expect(prob).toMatchObject({ rule: "dob-unparseable", id: "dob-unparseable:a", severity: "error", individualId: "a", field: "dob" });
     expect(rulesOf(ped([ind({ id: "a", dob: "  " })]))).toEqual([]);
     expect(rulesOf(ped([ind({ id: "a", dob: "1935-03" })]))).toEqual([]);
   });
 
   it("dod-unparseable: a date of death that does not read as a date", () => {
     expect(found(ped([ind({ id: "a", dod: "2007-13", deceased: true })]))).toMatchObject([
-      { rule: "dod-unparseable", field: "dod", severity: "warning" },
+      { rule: "dod-unparseable", field: "dod", severity: "error" },
     ]);
   });
 
@@ -128,7 +128,7 @@ describe("editor warnings (#116): the module", () => {
   it("indexes by person and counts by severity", () => {
     const p = ped([
       ind({ id: "a", dob: "1960", dod: "1950", deceased: true }),
-      ind({ id: "b", dob: "soon", sex: "female" }),
+      ind({ id: "b", dob: "1900", sex: "female" }),
       ind({ id: "c" }),
     ], { partnerships: [{ id: "p", individual1: "a", individual2: "b" }], parentOf: { p: ["c"] } });
     const idx = problemsOf(p);
@@ -136,10 +136,36 @@ describe("editor warnings (#116): the module", () => {
     expect(idx.warnings).toBe(1);
     expect(idx.byIndividual.get("a")!.map(x => x.rule)).toEqual(["death-before-birth"]);
     expect(idx.byIndividual.has("c")).toBe(false);
-    expect(fieldProblems(p, "a", "dod")).toHaveLength(1);
-    expect(fieldProblems(p, "a", "dob")).toHaveLength(0);
+    expect(fieldProblems(idx, "a", "dod")).toHaveLength(1);
+    expect(fieldProblems(idx, "a", "dob")).toHaveLength(0);
     expect(worstSeverity(idx.all)).toBe("error");
     expect(worstSeverity([])).toBeUndefined();
+  });
+
+  it("holds a new problem while someone types, and shows it once they leave the field", () => {
+    const s = usePedigreeStore.getState;
+    s().initialize(ped([ind({ id: "a", dod: "later", deceased: true })]));
+    const rules = () => visibleProblems(s()).all.map(x => x.rule);
+    // A keystroke, as the side panel does it: hold, then the edit.
+    const type = (dob: string) => { s().setHeldProblems(heldAtKeystroke(s())); s().updateIndividual("a", { dob }); };
+    type("1");
+    type("19");
+    expect(rules()).toEqual(["dod-unparseable"]);
+    expect(problemsOf(s().pedigree).errors).toBe(2);
+    expect(visibleProblems(s()).byIndividual.get("a")).toHaveLength(1);
+    expect(visibleProblems(s())).toBe(visibleProblems(s()));
+    s().setHeldProblems(null);
+    expect(rules()).toEqual(["dob-unparseable", "dod-unparseable"]);
+    // Shown already: it stays while wrong, goes when right, and then waits again.
+    type("196");
+    expect(rules()).toContain("dob-unparseable");
+    type("1960");
+    expect(rules()).not.toContain("dob-unparseable");
+    type("1960x");
+    expect(rules()).not.toContain("dob-unparseable");
+    // Someone else selected: the hold is over though the field was never left.
+    s().setSelectedId("a");
+    expect(rules()).toContain("dob-unparseable");
   });
 
   it("runs partnership rules, listing a couple's problem under both partners", () => {

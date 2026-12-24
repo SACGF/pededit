@@ -58,13 +58,13 @@ export default {
     await t.click(fold);
     await t.fill(date, "99/99/1980");
     await t.press("Tab");
-    t.match(await t.text(`[data-problem-message="${bad}"]`), /Not read as a date/, "a date that is not one is a warning under the field");
+    t.match(await t.text(`[data-problem-message="${bad}"]`), /Not read as a date/, "a date that is not one is an error under the field");
     t.match(await t.text('[data-testid="problems-menu"]'), new RegExp(`${before + 1} problems`), "counted in the toolbar");
     t.equal(await t.count("[data-problem-marker]"), markers, "with no marker on anyone");
     await t.reload();
-    t.equal(await t.count(`[data-problem-message="${bad}"]`), 1, "after a reload the section is open with the warning in sight");
+    t.equal(await t.count(`[data-problem-message="${bad}"]`), 1, "after a reload the section is open with the error in sight");
     await t.click(fold);
-    t.equal(await t.count('[data-testid="clinical-details-warning"]'), 1, "folded by hand, its header keeps the warning sign");
+    t.equal(await t.count('[data-testid="clinical-details-problem"]'), 1, "folded by hand, its header keeps the error sign");
     await t.click('[data-individual-id="p"]');
     await t.click('[data-testid="problems-menu"]');
     t.match(await t.text(`[data-problem-item="${bad}"] [data-problem-subject]`), /^Clinical details$/, "the list names the section");

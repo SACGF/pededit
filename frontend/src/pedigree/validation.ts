@@ -30,6 +30,11 @@ import { PERSON_DATE_FIELDS, unreadDateMessage, unreadRecordedOnMessage } from "
 import { childrenOf, couplesOf, parentCoupleOf } from "./graph";
 import { capitalised } from "../utils/text";
 
+/**
+ * "error" when it cannot be right, whatever else is true (died before born,
+ * text that is not a date); "warning" when it is probably a mistake or
+ * incomplete but could be true. Neither stops a save.
+ */
 export type Severity = "warning" | "error";
 
 /**
@@ -292,14 +297,14 @@ export const RULES: Rule[] = [
     id: `${f.field}-unparseable`,
     individual: ind => {
       const message = unreadDateMessage(ind, f);
-      return message !== null && { severity: "warning", field: f.field, message };
+      return message !== null && { severity: "error", field: f.field, message };
     },
   })),
   {
     id: "recordedOn-unparseable",
     pedigree: ({ pedigree }) => {
       const message = unreadRecordedOnMessage(pedigree);
-      return message !== null && { severity: "warning", field: "recordedOn", message };
+      return message !== null && { severity: "error", field: "recordedOn", message };
     },
   },
   {
@@ -432,6 +437,7 @@ export const RULES: Rule[] = [
   },
   {
     // 3. The woman who gave birth: the one who carried the pregnancy, else the genetic mother.
+    // Not an error: a baby can be delivered after brain death, or a surrogate be missing.
     id: "born-after-mother-died",
     individual: (ind, ctx) => {
       const birth = parsed(ind.dob);
@@ -468,7 +474,7 @@ export const RULES: Rule[] = [
       return (["dob", "dod"] as const).flatMap(field => {
         const d = parsed(ind[field]);
         return d && certainlyBefore(ctx.today, d)
-          ? [{ severity: "warning" as const, field, message: `Date of ${field === "dob" ? "birth" : "death"} is in the future.` }]
+          ? [{ severity: "error" as const, field, message: `Date of ${field === "dob" ? "birth" : "death"} is in the future.` }]
           : [];
       });
     },

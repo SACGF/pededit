@@ -85,6 +85,8 @@ export interface Notice {
   undoable?: boolean;
 }
 
+export interface HeldProblems { shown: string[]; selection: string[] }
+
 /** Implemented in `view.ts`. */
 export interface ViewSlice {
   /**
@@ -98,6 +100,13 @@ export interface ViewSlice {
   selectedIds: string[];
   /** The person outlined on the canvas while a problem is hovered in the problems list. Not undoable. */
   problemHighlightId: string | null;
+  /**
+   * While someone types in the side panel, the ids of the problems already
+   * shown; a new one waits until they leave the field (`visibleProblems` in
+   * `components/problemList.ts`). Holds only for the `selectedIds` it was
+   * made with, as selecting someone else need not blur the field.
+   */
+  heldProblems: HeldProblems | null;
   /**
    * A person the canvas should bring into view, panning but not zooming,
    * if their node is off-screen: set by a toolbar add and by going to
@@ -165,6 +174,7 @@ export interface ViewSlice {
   /** Select the person and everyone "Remove with ancestors" would take (`removeWithAncestorsSet`). Returns how many. */
   selectAncestors: (id: string) => number;
   setProblemHighlightId: (id: string | null) => void;
+  setHeldProblems: (held: HeldProblems | null) => void;
 }
 
 /** Implemented in `structure.ts`. */

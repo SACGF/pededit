@@ -5,11 +5,11 @@ import { currentDateOrder, shownDate } from "../utils/dateOrder";
 /**
  * Every date recorded about a person, and what counts as one in it. A field
  * that holds a date is listed here: `validation.ts` makes a
- * "<field>-unparseable" warning for each, which the Person tab shows on the
+ * "<field>-unparseable" error for each, which the Person tab shows on the
  * field, and `__tests__/dateFields.test.tsx` fails when the JSON schema
  * describes a date that is not listed (or listed as a clinical detail with
- * `date: true`, whose warning is `unreadRecordedOnMessage`), or a listed
- * field whose warning does not reach its tab.
+ * `date: true`, whose message is `unreadRecordedOnMessage`), or a listed
+ * field whose message does not reach its tab.
  */
 export interface PersonDateField {
   field: "dob" | "dod" | "lmp";
@@ -46,13 +46,13 @@ export function dateAdvice({ partial, example }: Pick<PersonDateField, "partial"
   return partial ? `Use a year (${example}) or a date (${date}).` : `Use a date (${date}).`;
 }
 
-/** The warning on a person's date field that is not read as a date, or null. */
+/** The error on a person's date field that is not read as a date, or null. */
 export function unreadDateMessage(ind: Individual, f: PersonDateField): string | null {
   return unreadDate(ind[f.field], f.partial) ? `Not read as a date, so ${f.ifUnread}. ${dateAdvice(f)}` : null;
 }
 
 /**
- * The warning on the clinical details' date, or null. Living people's ages
+ * The error on the clinical details' date, or null. Living people's ages
  * are counted to it (`livingAgeDay`), so one that is not read changes them.
  */
 export function unreadRecordedOnMessage(pedigree: Pedigree): string | null {

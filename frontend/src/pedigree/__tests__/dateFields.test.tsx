@@ -82,12 +82,12 @@ describe("date fields", () => {
     });
     const messages = (p: ReturnType<typeof ped>) => findProblems(p).map(x => `${x.id} ${x.message}`);
 
-    it("has a warning about the whole pedigree, on nobody", () => {
+    it("has an error about the whole pedigree, on nobody", () => {
       for (const o of CLINICAL_DETAIL_OPTIONS.filter(x => x.date)) expect(RULES.map(r => r.id)).toContain(`${o.field}-unparseable`);
       const p = ped("99/99/1980");
       expect(messages(p)).toEqual([expect.stringMatching(/^recordedOn-unparseable:pedigree Not read as a date, so written in the key as typed\. Use a date/)]);
-      const { all, byIndividual, warnings } = problemsOf(p);
-      expect([warnings, byIndividual.size]).toEqual([1, 0]);
+      const { all, byIndividual, errors } = problemsOf(p);
+      expect([errors, byIndividual.size]).toEqual([1, 0]);
       expect(problemTarget(p, all[0]!)).toBeUndefined();
       expect(problemSubject(p, all[0]!)).toBe("Clinical details");
       for (const fine of ["2026-11-16", "", " "]) expect(messages(ped(fine)), fine).toEqual([]);

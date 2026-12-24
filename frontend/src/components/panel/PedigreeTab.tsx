@@ -9,8 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Legend } from "@/components/Legend";
 import { chartTitle } from "@/pedigree/labels";
 import { CLINICAL_DETAIL_OPTIONS, clinicalDetailLines } from "@/pedigree/clinicalDetails";
-import { PEDIGREE_SUBJECT, pedigreeProblems } from "../problemList";
+import { PEDIGREE_SUBJECT, pedigreeProblems, visibleProblems } from "../problemList";
 import { PROBLEM_COLOR, ProblemIcon } from "../ProblemsMenu";
+import { worstSeverity } from "@/pedigree/validation";
 import { Field, Hint } from "./fields";
 import { WhereKeptSection } from "./WhereKeptSection";
 
@@ -98,13 +99,14 @@ function ChartTitleField() {
  * Folded while none is filled, so a new pedigree's panel stays short, and
  * opened when one is, as the Person tab's folded fields are. It can be
  * folded by hand: the header then says how many are filled and shows a
- * warning's icon, and going to the warning opens it.
+ * problem's icon, and going to the problem opens it.
  */
 function ClinicalDetailsSection() {
   const { pedigree, setClinicalDetail } = usePedigreeFields("pedigree", "setClinicalDetail");
   const wanted = usePedigreeStore(s => s.wantedTab === "pedigree");
   const filled = clinicalDetailLines(pedigree).length;
-  const problems = pedigreeProblems(pedigree, "recordedOn");
+  const problems = pedigreeProblems(usePedigreeStore(visibleProblems), "recordedOn");
+  const severity = worstSeverity(problems);
   const [open, setOpen] = useState(filled > 0);
   // Opens when the first is filled (another pedigree loaded, an undo), and
   // never shuts by itself: clearing the last one is still typing in it.
@@ -124,7 +126,7 @@ function ClinicalDetailsSection() {
         {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
         Clinical details
         {filled > 0 && <span className="text-gray-400">({filled} filled)</span>}
-        {!open && problems.length > 0 && <span className={PROBLEM_COLOR.warning} title={problems[0]!.message} data-testid="clinical-details-warning"><ProblemIcon severity="warning" /></span>}
+        {!open && severity && <span className={PROBLEM_COLOR[severity]} title={problems[0]!.message} data-testid="clinical-details-problem"><ProblemIcon severity={severity} /></span>}
       </button>
       {open && (
         <div className="space-y-2 pl-4">

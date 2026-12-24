@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from "react";
 import type { Individual, Pedigree, LifeStatus, Adoption, FetalSexMethod, GenderIdentity, GroupSize } from "@pedigree-editor/layout-engine";
-import { usePedigreeFields } from "@/store/usePedigreeStore";
+import { usePedigreeFields, usePedigreeStore } from "@/store/usePedigreeStore";
 import { Input } from "@/components/ui/input";
 import { ConditionsAndTags } from "@/components/ConditionsAndTags";
-import { fieldProblems } from "@/components/problemList";
+import { fieldProblems, visibleProblems } from "@/components/problemList";
 import { FETAL_SEX_METHOD_OPTIONS, LIFE_STATUS_LOCKED_TITLE, LIFE_STATUS_OPTIONS, lifeStatusLocked } from "@/pedigree/lifeStatus";
 import { probandTitle } from "@/pedigree/proband";
 import { ADOPTION_OPTIONS } from "@/pedigree/adoption";
@@ -36,7 +36,8 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
   // Status keeps the plain flags, affected or carrier with no condition recorded.
   const withConditions = conditionMode(pedigree) !== "plain";
   // Editor warnings on a field: highlighted, with the message under it.
-  const problemsOn = (field: ProblemField) => ({ problemFor: individual.id, problemField: field, problems: fieldProblems(pedigree, individual.id, field) });
+  const visible = usePedigreeStore(visibleProblems);
+  const problemsOn = (field: ProblemField) => ({ problemFor: individual.id, problemField: field, problems: fieldProblems(visible, individual.id, field) });
   // The rarely set fields fold into two lines, one for the body (pregnancy,
   // twins, karyotype, VSC, group) and one for how the family is made up
   // (adoption, gender identity, donors and surrogates). Each stays folded
@@ -45,7 +46,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
   // warning on one of its fields opens it too.
   const [bodyOpen, setBodyOpen] = useState(false);
   const [familyOpen, setFamilyOpen] = useState(false);
-  const warned = (fields: ProblemField[]) => fields.some(f => fieldProblems(pedigree, individual.id, f).length > 0);
+  const warned = (fields: ProblemField[]) => fields.some(f => fieldProblems(visible, individual.id, f).length > 0);
   const showBody = bodyOpen || hasBodyDetails(pedigree, individual) || warned(["lifeStatus"]);
   const showFamily = familyOpen || hasFamilyDetails(pedigree, individual) || warned(["reproductiveRole", "carriedBy"]);
 

@@ -12,7 +12,7 @@ import { textUnder } from "../labelBlock";
 import { usePedigreeStore } from "../../store/usePedigreeStore";
 import { isPhantomId } from "../../io/ped/converter";
 import { worstSeverity } from "../validation";
-import { problemsOf } from "../../components/problemList";
+import { visibleProblems } from "../../components/problemList";
 import { ProblemIcon } from "../../components/ProblemsMenu";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -83,8 +83,8 @@ function PedigreeSymbol({ data, selected }: NodeProps<PedigreeSymbolNodeType>) {
   // pass. The only thing here that reads the pedigree: it is an editor mark.
   // Selected as strings, which compare equal when nothing changed for this
   // person even though every edit makes a new list.
-  const problemSeverity = usePedigreeStore(s => worstSeverity(problemsOf(s.pedigree).byIndividual.get(id) ?? []));
-  const problemTitle = usePedigreeStore(s => (problemsOf(s.pedigree).byIndividual.get(id) ?? []).map(p => p.message).join("\n"));
+  const problemSeverity = usePedigreeStore(s => worstSeverity(visibleProblems(s).byIndividual.get(id) ?? []));
+  const problemTitle = usePedigreeStore(s => (visibleProblems(s).byIndividual.get(id) ?? []).map(p => p.message).join("\n"));
   // React Flow's flag, which PedigreeCanvas mirrors from the store's
   // selection and which also shows a rubber band as it is drawn.
   const isSelected = !!selected;

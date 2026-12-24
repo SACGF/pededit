@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { usePedigreeStore } from "../store/usePedigreeStore";
 import { aboutPedigree, type Problem } from "../pedigree/validation";
-import { adjacentProblem, PEDIGREE_SUBJECT, problemsOf, problemSubject, problemTarget } from "./problemList";
+import { adjacentProblem, PEDIGREE_SUBJECT, problemsOf, problemSubject, problemTarget, visibleProblems } from "./problemList";
 import { pedigreeNumbers } from "../pedigree/scene";
 import { ProblemFixes } from "./ProblemFixes";
 
@@ -47,6 +47,8 @@ export function focusProblem(problem: Problem): void {
  * list can be worked through in the edit panel. False when there are none.
  */
 export function stepProblem(dir: 1 | -1): boolean {
+  // F8 is done typing: one that was waiting counts.
+  usePedigreeStore.getState().setHeldProblems(null);
   const { pedigree, selectedId } = usePedigreeStore.getState();
   const next = adjacentProblem(pedigree, problemsOf(pedigree).all, lastProblem, dir, selectedId);
   if (!next) return false;
@@ -89,7 +91,7 @@ export function ProblemsMenu() {
   const [open, setOpen] = useState(false);
   // After picking an item, focus goes to the field, not back to this button.
   const picked = useRef(false);
-  const { all, errors } = problemsOf(pedigree);
+  const { all, errors } = usePedigreeStore(visibleProblems);
   // Emptied while open: closed, so the next problem does not open it.
   if (open && all.length === 0) setOpen(false);
   if (all.length === 0) return null;

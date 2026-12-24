@@ -622,7 +622,12 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   facts worked out once per pass (e.g. the condition count #115 needs).
   `field` must be a `ProblemField` that its tab wraps in
   `data-problem-field` (via `Field`'s `problemField` or `ProblemHighlight`),
-  or the list cannot focus it. A fix is data (#126): `{ label, edit }`,
+  or the list cannot focus it. Severity: "error" when it cannot be right,
+  whatever else is true (died before born, text that is not a date, a birth
+  in the future); "warning" when it is probably a mistake or incomplete but
+  could be true. While someone types in the side panel a new problem
+  waits, everywhere it is shown, until they leave the field: show problems
+  from `visibleProblems`, not `problemsOf`. A fix is data (#126): `{ label, edit }`,
   where `edit` is a `FixEdit`, one named edit with its arguments
   (`{ op: "setDeceased", id, deceased: true }`, or `updateIndividual` with a
   patch). The store's `applyFix` / `applyFixes` make it through
@@ -642,7 +647,7 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   `affected-and-carrier` warning instead). Ages and dates are checked only
   where they parse. **A new date field goes in `dateFields.ts`**
   (`PERSON_DATE_FIELDS`, or a clinical detail with `date: true`), which
-  gives it the "<field>-unparseable" warning and the shared reading
+  gives it the "<field>-unparseable" error and the shared reading
   (`readDate`: a real calendar day, a year alone only where `partial`);
   `__tests__/dateFields.test.tsx` fails when the JSON schema describes a
   date that is not listed, or a listed one's warning is not on the Person tab.

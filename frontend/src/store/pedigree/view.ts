@@ -54,6 +54,7 @@ export function viewSlice(tools: EditTools): ViewSlice {
     selectedIds: [],
 
     problemHighlightId: null,
+    heldProblems: null,
 
     revealRequest: null,
 
@@ -199,5 +200,6 @@ export function viewSlice(tools: EditTools): ViewSlice {
     },
 
     setProblemHighlightId: (id) => set({ problemHighlightId: id }),
+    setHeldProblems: (held) => set({ heldProblems: held }),
   };
 }
