@@ -1095,9 +1095,11 @@ renderer:
    sets one with the other, and unticking deceased deletes `dod`). The
    free-text age still wins over all of it. With
    `canvasSettings.showLivingAges` (#301, off by default) a living person
-   with a full date of birth gets their age, "48y", in place of the year,
+   gets their age, "48y", in place of the year of birth ("~48y" from a year
+   or month of birth that leaves it a year out, and still the year for
+   someone who could be under a year old: `livingAge`),
    counted to `clinicalDetails.recordedOn` or else today (`livingAgeDay`),
-   and the legend and export key say which day ("Ages as of", `agesAsOf`).
+   and the legend and export key say which day ("Ages as of", `agesAsOf`) and what "~" means.
    A typed age keeps the day it was typed (`setAge`, `Individual.ageEnteredOn`),
    which the key gives as "Ages entered on" (`agesEntered`);
 2. one line per age of onset (#93, `onsetLines`);

@@ -159,7 +159,7 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
               className="mt-2"
               name="showLivingAges"
               label="Show ages of living people"
-              description="In place of the year of birth, from a full date of birth. Counted to the date in clinical details, or to today"
+              description={<>In place of the year of birth. "~66y" when only a year or month of birth is known. Counted to the date in clinical details, or to today</>}
               checked={pedigree.canvasSettings?.showLivingAges === true}
               onChange={on => updateCanvasSettings({ showLivingAges: on })}
             />

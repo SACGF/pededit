@@ -36,13 +36,33 @@ describe("ages of living people (#301)", () => {
     expect(key(who({ dob: "1978-12-25" }, recorded))).toMatch(/Ages as of:<\/tspan> 2020-01-01/);
     expect(key(who({ dob: "1978-12-25" }, ped(true)))).toContain(`${new Date().getFullYear()}`);
     expect(key(who({ dob: "1978-12-25" }, ped(false, "2020-01-01")))).not.toContain("Ages as of");
-    expect(key(who({ dob: "1978" }, recorded))).not.toContain("Ages as of");
+    expect(key(who({ dob: "1978-12-25" }, recorded))).not.toContain("approximate");
+    expect(key(who({ dob: "1978" }, recorded))).toMatch(/Ages as of:<\/tspan> 2020-01-01/);
+    expect(key(who({ dob: "1978" }, recorded))).toContain("approximate age, from a year or month of birth");
+    expect(key(who({ dob: "2019" }, recorded))).not.toContain("Ages as of");
+    expect(key(who({ dob: "1978", age: "~40" }, recorded))).not.toContain("approximate");
     expect(key(who({ dob: "1978-12-25", age: "50s" }, recorded))).not.toContain("Ages as of");
     expect(key(deidentify(who({ dob: "1978-12-25" }, recorded), { deidentify: true, ageBuckets: true }))).not.toContain("Ages as of");
   });
 
+  it("are marked ~ when a year or month of birth leaves them a year out", () => {
+    expect(lines({ dob: "1960" })).toEqual(["~66y"]);
+    expect(lines({ dob: "1960-03" })).toEqual(["66y"]);
+    expect(lines({ dob: "1960-12" })).toEqual(["~66y"]);
+    expect(lines({ dob: "1960" }, ped(true, "2020-12-31"))).toEqual(["60y"]);
+    expect(lines({ dob: "1960" }, ped(false))).toEqual(["b. 1960"]);
+  });
+
+  it("are not guessed for someone who could be under a year old", () => {
+    expect(lines({ dob: "2024" })).toEqual(["~2y"]);
+    expect(lines({ dob: "2025-03" })).toEqual(["1y"]);
+    for (const dob of ["2025", "2025-12", "2026", "2026-03"]) expect(lines({ dob }), dob).toEqual([`b. ${dob.slice(0, 4)}`]);
+  });
+
   it("leave everyone else as they were", () => {
-    expect(lines({ dob: "1978" })).toEqual(["b. 1978"]);
+    expect(lines({ dob: "1978", deceased: true })).toEqual(["b. 1978"]);
+    expect(lines({ dob: "1978", age: "50s" })).toEqual(["50s"]);
+    expect(lines({ dob: "2030" })).toEqual(["b. 2030"]);
     expect(lines({ dob: "1978-12-25", age: "50s" })).toEqual(["50s"]);
     expect(lines({ dob: "1978-12-25", deceased: true })).toEqual(["b. 1978"]);
     expect(lines({ dob: "1978-12-25", deceased: true, dod: "2000-12-25" })).toEqual(["d. 22y"]);

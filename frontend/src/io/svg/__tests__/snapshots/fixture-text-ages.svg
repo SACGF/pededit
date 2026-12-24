@@ -1,10 +1,10 @@
-<svg height="897" viewBox="0 0 712 897" width="712" xmlns="http://www.w3.org/2000/svg">
+<svg height="911" viewBox="0 0 712 911" width="712" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="proband-arrowhead" markerHeight="6" markerWidth="6" orient="auto" refX="6" refY="3">
       <path d="M 0 0 L 6 3 L 0 6 Z" fill="black"/>
     </marker>
   </defs>
-  <rect fill="white" height="897" width="712"/>
+  <rect fill="white" height="911" width="712"/>
   <g class="chart-title">
     <text fill="black" font-family="sans-serif" font-size="14" font-weight="bold" style="user-select:none" text-anchor="middle" x="356" y="56">Text under the symbol, ages of living people</text>
   </g>
@@ -226,7 +226,7 @@
           </g>
           <g data-detail-label="true" pointer-events="none">
             <rect fill="white" height="39" width="73.6" x="-36.8" y="48"/>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">b. 1958</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">68y</text>
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="71">MS childhood</text>
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="84">II-2</text>
           </g>
@@ -337,7 +337,7 @@
           </g>
           <g data-detail-label="true" pointer-events="none">
             <rect fill="white" height="52" width="67.8" x="-33.9" y="35"/>
-            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">b. 1988</text>
+            <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="45">~38y</text>
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="58">onset birth</text>
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="71">MRI pending</text>
             <text fill="black" font-family="sans-serif" font-size="10" text-anchor="middle" x="0" y="84">III-3</text>
@@ -358,7 +358,7 @@
       </g>
     </g>
   </g>
-  <g class="pedigree-key" data-box="324 421 348 436" data-key-position="bottom-right" transform="translate(284 421)">
+  <g class="pedigree-key" data-box="324 421 348 450" data-key-position="bottom-right" transform="translate(284 421)">
     <g transform="translate(56 12) scale(0.667) translate(-14 -14)">
       <svg height="28" viewBox="-2 -2 28 28" width="28">
         <rect fill="black" height="22" stroke="black" stroke-width="2" width="22" x="1" y="1"/>
@@ -484,13 +484,14 @@
     <text fill="black" font-family="sans-serif" font-size="10" x="80" y="304">Genotype</text>
     <g class="clinical-details" transform="translate(0 324)">
       <text fill="black" font-family="sans-serif" font-size="10" x="40" y="10"><tspan font-weight="bold">Ages as of:</tspan> 2026-11-16</text>
-      <text fill="black" font-family="sans-serif" font-size="10" x="40" y="24"><tspan font-weight="bold">Ages entered on:</tspan> 2026-10-01 to 2026-11-16 (some not dated)</text>
-      <text fill="black" font-family="sans-serif" font-size="10" x="40" y="38"><tspan font-weight="bold">Reason for referral:</tspan> Family history of multiple sclerosis</text>
-      <text fill="black" font-family="sans-serif" font-size="10" x="40" y="52"><tspan font-weight="bold">Maternal ancestry:</tspan> Cornish</text>
-      <text fill="black" font-family="sans-serif" font-size="10" x="40" y="66"><tspan font-weight="bold">Paternal ancestry:</tspan> Not known</text>
-      <text fill="black" font-family="sans-serif" font-size="10" x="40" y="80"><tspan font-weight="bold">Historian:</tspan> Proband</text>
-      <text fill="black" font-family="sans-serif" font-size="10" x="40" y="94"><tspan font-weight="bold">Recorded by:</tspan> A. Counsellor</text>
-      <text fill="black" font-family="sans-serif" font-size="10" x="40" y="108"><tspan font-weight="bold">Date:</tspan> 2026-11-16</text>
+      <text fill="black" font-family="sans-serif" font-size="10" x="40" y="24"><tspan font-weight="bold">~:</tspan> approximate age, from a year or month of birth</text>
+      <text fill="black" font-family="sans-serif" font-size="10" x="40" y="38"><tspan font-weight="bold">Ages entered on:</tspan> 2026-10-01 to 2026-11-16 (some not dated)</text>
+      <text fill="black" font-family="sans-serif" font-size="10" x="40" y="52"><tspan font-weight="bold">Reason for referral:</tspan> Family history of multiple sclerosis</text>
+      <text fill="black" font-family="sans-serif" font-size="10" x="40" y="66"><tspan font-weight="bold">Maternal ancestry:</tspan> Cornish</text>
+      <text fill="black" font-family="sans-serif" font-size="10" x="40" y="80"><tspan font-weight="bold">Paternal ancestry:</tspan> Not known</text>
+      <text fill="black" font-family="sans-serif" font-size="10" x="40" y="94"><tspan font-weight="bold">Historian:</tspan> Proband</text>
+      <text fill="black" font-family="sans-serif" font-size="10" x="40" y="108"><tspan font-weight="bold">Recorded by:</tspan> A. Counsellor</text>
+      <text fill="black" font-family="sans-serif" font-size="10" x="40" y="122"><tspan font-weight="bold">Date:</tspan> 2026-11-16</text>
     </g>
   </g>
 </svg>

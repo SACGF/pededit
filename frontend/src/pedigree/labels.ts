@@ -21,7 +21,7 @@ import type { NotationEdition } from "@pedigree-editor/layout-engine";
 import { assignedAtBirthText } from "./gender";
 import { inbreedingLabel } from "./relatedness";
 import { DECEASED_OVERHANG } from "./constants";
-import { ageOn, parsePartialDate, partialDateOf, type PartialDate } from "./dateRanges";
+import { ageOn, ageRange, parsePartialDate, partialDateOf, type PartialDate } from "./dateRanges";
 import { pregnancyTexts } from "./lifeStatus";
 
 export const LABEL_FONT_SIZE = 10;
@@ -284,8 +284,9 @@ export function detailsBacked(sections: DetailSection[]): boolean {
  *   - the free-text age when set ("d. 60s"), alone;
  *   - deceased with full dates of birth and death: the age at death alone,
  *     "d. 72y" ("d. 4 mo", "d. 5 d" under a year or a month);
- *   - living, with a full date of birth and `livingOn` (the day to count
- *     to, `livingAgeDay`): the age alone, "48y";
+ *   - living, with a date of birth and `livingOn` (the day to count to,
+ *     `livingAgeDay`): the age alone, "48y", or "~48y" when a year or month
+ *     of birth leaves it a year out (`livingAge`);
  *   - otherwise "b. 1935" and "d. 2007", each when known, on two lines when
  *     both are (one line, "b. 1935, d. 2007", is wider than a slot).
  *
@@ -302,12 +303,28 @@ export function ageLines(ind: Pick<Individual, "age" | "dob" | "dod" | "deceased
   const death = ind.deceased && ind.dod ? parsePartialDate(ind.dod.trim()) : undefined;
   const atDeath = birth && death ? ageOn(birth, death) : undefined;
   if (atDeath) return [`d. ${atDeath}`];
-  const living = birth && livingOn && !ind.deceased && !ind.lifeStatus ? ageOn(birth, livingOn) : undefined;
+  const living = birth && livingOn && !ind.deceased && !ind.lifeStatus ? livingAge(birth, livingOn) : undefined;
   if (living) return [living];
   const lines: string[] = [];
   if (dobText) lines.push(birth ? `b. ${birth.y}` : dobText);
   if (death) lines.push(`d. ${death.y}`);
   return lines;
+}
+
+/** Before an age that may be a year too high, as only the year or month of birth is known. */
+const APPROXIMATE = "~";
+
+/**
+ * A living person's age on a day. A year or month of birth gives the age
+ * they reach by the end of it, marked "~" unless the birthday has certainly
+ * passed. Undefined, so the year of birth is drawn, when they could be under
+ * a year old: "~1y" might be a newborn.
+ */
+function livingAge(birth: PartialDate, on: PartialDate): string | undefined {
+  if (birth.d !== undefined) return ageOn(birth, on);
+  const { min, max } = ageRange(birth, on);
+  if (min < 1) return undefined;
+  return `${min === max ? "" : APPROXIMATE}${max}y`;
 }
 
 /**
@@ -321,10 +338,17 @@ export function livingAgeDay(pedigree: Pedigree, today = new Date()): PartialDat
   return recorded?.d !== undefined ? recorded : partialDateOf(today);
 }
 
-/** The day the ages drawn were counted to, for the key; undefined when no one drawn has a worked-out living age. */
-export function agesAsOf(drawn: Pedigree): PartialDate | undefined {
+/**
+ * For the key: the day the ages drawn were counted to, and whether any is
+ * approximate. Undefined when no one drawn has a worked-out living age.
+ */
+export function agesAsOf(drawn: Pedigree): { day: PartialDate; approximate: boolean } | undefined {
   const day = livingAgeDay(drawn);
-  return day && drawn.individuals.some(i => !branchOf(drawn, i.id) && ageLines(i, day).join() !== ageLines(i).join()) ? day : undefined;
+  if (!day) return undefined;
+  const workedOut = drawn.individuals.filter(i => !branchOf(drawn, i.id))
+    .map(i => ({ age: ageLines(i, day).join(), without: ageLines(i).join() }))
+    .filter(({ age, without }) => age !== without);
+  return workedOut.length > 0 ? { day, approximate: workedOut.some(({ age }) => age.startsWith(APPROXIMATE)) } : undefined;
 }
 
 /** True for a typed age that is an age at death ("d. 72", "died 72"), which never goes out of date. */

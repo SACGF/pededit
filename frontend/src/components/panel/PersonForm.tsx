@@ -185,8 +185,8 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           ) : !individual.age?.trim() && ageText(individual, pedigree) ? (
             <Hint>Shown under the symbol as "{ageText(individual, pedigree)}" (NSGC prefers a year or an age to the full date).</Hint>
           ) : null}
-          {!individual.dob?.trim() && !individual.deceased && !individual.lifeStatus && (
-            <Hint data-testid="prefer-born">A year under Born is better: an age goes out of date.</Hint>
+          {individual.age?.trim() && individual.ageEnteredOn && !individual.dob?.trim() && !individual.deceased && !individual.lifeStatus && (
+            <Hint data-testid="age-entered-hint">The key says when this age was entered. To have it worked out instead, enter a year or date of birth and turn on "Show ages of living people" in Settings.</Hint>
           )}
         </Field>
       </div>

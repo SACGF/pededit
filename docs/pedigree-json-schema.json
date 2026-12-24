@@ -244,7 +244,7 @@
         },
         "showLivingAges": {
           "type": "boolean",
-          "description": "Draw the age of a living person with a full date of birth, e.g. \"48y\", in place of the year of birth. Counted to clinicalDetails.recordedOn when that is a full date, otherwise to the day it is drawn. A free-text age still comes first. Absent means false."
+          "description": "Draw the age of a living person in place of the year of birth, e.g. \"48y\", or \"~48y\" when a year or month of birth leaves it a year out. Someone who could be under a year old keeps the year. Counted to clinicalDetails.recordedOn when that is a full date, otherwise to the day it is drawn. A free-text age still comes first. Absent means false."
         },
         "relationshipLabels": {
           "type": "boolean",

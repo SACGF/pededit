@@ -411,8 +411,8 @@ export interface CanvasSettings {
    */
   showNotes?: boolean;
   /**
-   * Draw a living person's age, from a full date of birth, in place of the
-   * year of birth. Counted to `clinicalDetails.recordedOn` when that is a
+   * Draw a living person's age in place of the year of birth, "~66y" when
+   * only a year or month of birth is known. Counted to `clinicalDetails.recordedOn` when that is a
    * full date, otherwise to today. Absent means false: an age goes out of
    * date on a saved or printed chart, and a year of birth does not.
    */

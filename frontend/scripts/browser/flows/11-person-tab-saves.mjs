@@ -66,11 +66,12 @@ export default {
     // A typed age keeps the day it was typed, and the legend says it.
     const typedAge = async () => ({ age: (await t.individual("k2")).age, on: (await t.individual("k2")).ageEnteredOn });
     await t.click('[data-individual-id="k2"]');
-    t.match(await t.text('[data-testid="prefer-born"]'), /A year under Born is better/, "with nothing under Born, the Person tab asks for a year of birth");
+    t.equal(await t.count('[data-testid="age-entered-hint"]'), 0, "with no age typed there is no hint about it");
     await t.fill('input[aria-label="Age"]', "50s");
     await t.press("Tab");
     const day = await t.eval(() => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-"); });
     t.equal(await typedAge(), { age: "50s", on: day }, "a typed age is stored with the day");
+    t.match(await t.text('[data-testid="age-entered-hint"]'), /year or date of birth/, "and the Person tab says what a worked-out age needs");
     await t.click('[data-testid="panel-tab-pedigree"]');
     t.match(await t.text('[data-testid="legend-ages-as-of"]'), new RegExp(`Ages entered on: ${day.split("-").reverse().join("/")}`), "which the legend gives");
     await t.click('[data-individual-id="k2"]');
@@ -88,6 +89,16 @@ export default {
     const today = new Date();
     const age = today.getFullYear() - 1982 - (today.getMonth() < 2 || (today.getMonth() === 2 && today.getDate() < 14) ? 1 : 0);
     t.match(await t.text('[data-individual-id="k1"]'), new RegExp(`${age}y`), "a living person's age is drawn, counted to today");
+    await t.click('[data-individual-id="k1"]');
+    await t.fill(dob, "1960");
+    await t.press("Tab");
+    const lastDay = today.getMonth() === 11 && today.getDate() === 31;
+    t.match(await t.text('[data-individual-id="k1"]'), new RegExp(`${lastDay ? "" : "~"}${today.getFullYear() - 1960}y`), "from a year alone it is approximate");
+    await t.click('[data-testid="panel-tab-pedigree"]');
+    if (!lastDay) t.match(await t.text('[data-testid="legend-ages-as-of"]'), /~: approximate age/, "and the legend explains the ~");
+    await t.click('[data-individual-id="k1"]');
+    await t.fill(dob, "14/03/1982");
+    await t.press("Tab");
     await t.click('[data-testid="panel-tab-pedigree"]');
     await t.click('[data-testid="clinical-details"] button');
     await t.fill('[data-testid="clinical-details"] input[aria-label="Date"]', "13/3/2020");

@@ -74,7 +74,7 @@ export type KeyRow =
   | { kind: "duplicate"; label: string }
   | { kind: "tag"; tag: Tag; /** The "<condition> carrier" row. */ carrier: boolean; /** Someone drawn has it. */ inUse: boolean; label: string }
   | { kind: "clinicalDetail"; field: string; label: string; value: string }
-  /** The day living people's ages were counted to, or typed on (#301): an age means little without it. */
+  /** The day living people's ages were counted to, or typed on (#301): an age means little without it. Also what "~" before one means. */
   | { kind: "agesAsOf"; label: string; value: string }
   /** Someone is left out for confidentiality (#302). Never who or how many. */
   | { kind: "relativesLeftOut"; label: string };
@@ -269,7 +269,7 @@ export function keyRows(pedigree: Pedigree, target: KeyTarget, options: KeyRowsO
     for (const r of inKey) tags.push({ kind: "tag", tag: r.tag, carrier: r.carrier, inUse: true, label: r.label });
   }
 
-  const agesDay = agesAsOf(drawn);
+  const ages = agesAsOf(drawn);
   const entered = agesEntered(drawn);
   const ordered = (order: KeyRowKind[]) => order.flatMap(kind => found[kind] ?? []);
   return {
@@ -279,7 +279,8 @@ export function keyRows(pedigree: Pedigree, target: KeyTarget, options: KeyRowsO
     relationships: ordered(RELATIONSHIP_ORDER[target]),
     details: [
       ...(drawn.relativesLeftOut ? [{ kind: "relativesLeftOut" as const, label: "Not all relatives are shown" }] : []),
-      ...(agesDay ? [{ kind: "agesAsOf" as const, label: "Ages as of", value: shownDate(storedDate(agesDay), currentDateOrder()) }] : []),
+      ...(ages ? [{ kind: "agesAsOf" as const, label: "Ages as of", value: shownDate(storedDate(ages.day), currentDateOrder()) }] : []),
+      ...(ages?.approximate ? [{ kind: "agesAsOf" as const, label: "~", value: "approximate age, from a year or month of birth" }] : []),
       ...(entered ? [{ kind: "agesAsOf" as const, label: "Ages entered on", value: enteredText(entered) }] : []),
       ...clinicalDetailLines(pedigree).map(d => ({ kind: "clinicalDetail" as const, field: d.field, label: d.label, value: d.value })),
     ],
