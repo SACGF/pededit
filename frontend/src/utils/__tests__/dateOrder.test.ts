@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { exportSvg } from "../../io/svg/svgExporter";
 import { F, M, build, couple } from "../../fixtures/features";
-import { currentDateOrder, withDateOrder, localeDateOrder, shownDate, typedDate } from "../dateOrder";
+import { currentDateOrder, dateLocale, withDateOrder, localeDateOrder, shownDate, typedDate } from "../dateOrder";
 import { spelledDate } from "../../pedigree/dateRanges";
 
 describe("date order", () => {
@@ -9,6 +9,21 @@ describe("date order", () => {
     expect(["en-AU", "en-GB", "de-DE"].map(localeDateOrder)).toEqual(["dmy", "dmy", "dmy"]);
     expect(localeDateOrder("en-US")).toBe("mdy");
     expect(["sv-SE", "ja-JP", undefined, "not a locale"].map(localeDateOrder)).toEqual(["ymd", "ymd", "ymd", "ymd"]);
+  });
+
+  it("finds the region when the first language names none", () => {
+    const order = (languages: string[], own?: string) => localeDateOrder(dateLocale(languages, own));
+    expect(order(["en"], "en-GB")).toBe("dmy");
+    expect(order(["en"], "en-US")).toBe("mdy");
+    expect(order(["en", "en-AU"], "en-US")).toBe("dmy");
+    // The first language's own region wins over the browser's.
+    expect(order(["en-AU", "en"], "en-US")).toBe("dmy");
+    expect(order(["en-US", "en"], "en-GB")).toBe("mdy");
+    // A region is never borrowed from another language.
+    expect(order(["de", "en-US", "en"], "en-US")).toBe("dmy");
+    expect(order([], "en-AU")).toBe("dmy");
+    expect(order(["not a locale"], "en-US")).toBe("ymd");
+    expect(order([])).toBe("ymd");
   });
 
   it("reads -, / and . the same, year first whatever the order", () => {

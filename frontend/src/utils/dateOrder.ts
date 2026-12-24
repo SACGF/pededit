@@ -38,9 +38,35 @@ export function localeDateOrder(locale: string | undefined): DateOrder {
   }
 }
 
+function parsedLocale(tag: string): Intl.Locale | undefined {
+  try { return new Intl.Locale(tag); } catch { return undefined; }
+}
+
+/**
+ * The locale to take the date order from. `languages` is the person's list,
+ * most preferred first, and `own` the locale the browser formats dates in.
+ * The first language wins, but it may name no region, and a bare "en" is read
+ * as US English: the region then comes from the next entry in the same
+ * language that has one, else from `own`. Another language's region is never
+ * used: "de, en-US, en" is a common German list.
+ */
+export function dateLocale(languages: readonly string[], own: string | undefined): string | undefined {
+  const first = languages[0];
+  if (!first) return own;
+  const language = parsedLocale(first)?.language;
+  const sameWithRegion = (tag: string) => {
+    const l = parsedLocale(tag);
+    return l?.region !== undefined && l.language === language;
+  };
+  return [...languages, ...(own ? [own] : [])].find(sameWithRegion) ?? first;
+}
+
 /** The browser's own order. Outside a browser (the server, the page build, tests) it is "ymd": Node has a `navigator`, but its language is nobody's. */
 export function browserDateOrder(): DateOrder {
-  return localeDateOrder(typeof window === "undefined" ? undefined : window.navigator?.language);
+  if (typeof window === "undefined" || !window.navigator) return "ymd";
+  const { languages, language } = window.navigator;
+  const list = languages?.length ? languages : language ? [language] : [];
+  return localeDateOrder(dateLocale(list, new Intl.DateTimeFormat().resolvedOptions().locale));
 }
 
 const listeners = new Set<() => void>();
