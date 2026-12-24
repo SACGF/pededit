@@ -628,7 +628,7 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   needs a new setter: add it to `FixActions`, a member to `FixEdit` and a
   case to `applyFixEdit`. Never put a function on a fix. Problems only advise:
   nothing may refuse a save or an edit because of one. Shown three ways:
-  the field outline and message in `EditPanel`, the toolbar's
+  the field outline and message in `EditPanel` (amber, or red for an error), the toolbar's
   `ProblemsMenu` (hidden at zero; a click selects the person, or a couple's
   first partner, and focuses the field), and a small "!" circle at the
   top left of the canvas node (`data-problem-marker`, filled for an

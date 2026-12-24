@@ -239,7 +239,7 @@ function PedigreeSymbol({ data, selected }: NodeProps<PedigreeSymbolNodeType>) {
         <div
           data-problem-marker={problemSeverity}
           title={problemTitle}
-          style={{ position: "absolute", top: -PROBLEM_MARKER_OVERHANG, left: -PROBLEM_MARKER_OVERHANG, width: PROBLEM_MARKER_SIZE, height: PROBLEM_MARKER_SIZE, lineHeight: 0 }}
+          style={{ position: "absolute", top: -PROBLEM_MARKER_OVERHANG, left: -PROBLEM_MARKER_OVERHANG, width: PROBLEM_MARKER_SIZE, height: PROBLEM_MARKER_SIZE, lineHeight: 0, color: "black" }}
         >
           <ProblemIcon severity={problemSeverity} size={PROBLEM_MARKER_SIZE} />
         </div>

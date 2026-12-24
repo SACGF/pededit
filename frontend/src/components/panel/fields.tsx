@@ -1,7 +1,7 @@
 import type { HTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import { worstSeverity, type Problem, type ProblemField } from "@/pedigree/validation";
-import { ProblemIcon } from "@/components/ProblemsMenu";
+import { PROBLEM_COLOR, ProblemIcon } from "@/components/ProblemsMenu";
 import { ProblemFixes } from "@/components/ProblemFixes";
 import { actionAttrs, type ControlAction } from "@/pedigree/actionInventory";
 
@@ -45,9 +45,9 @@ export function Field({ label, inline, children, action, ...problem }: { label: 
 }
 
 /**
- * Editor warnings: a thin outline round the field (black for a
- * warning, red for an error, as notices are) and each message under it,
- * with its one-click fix when the rule has one. Nothing when there are none.
+ * Editor warnings: a thin outline round the field and each message under
+ * it, amber for a warning and red for an error, so they stand out from the
+ * grey help text, with a one-click fix when the rule has one. Nothing when there are none.
  */
 export function ProblemHighlight({ children, problemFor, problemField, problems = [] }: { children: ReactNode } & ProblemProps) {
   const severity = worstSeverity(problems);
@@ -56,11 +56,11 @@ export function ProblemHighlight({ children, problemFor, problemField, problems 
       data-problem-for={problemField ? problemFor : undefined}
       data-problem-field={problemField}
       data-problem-severity={severity}
-      className={`space-y-1${severity ? ` rounded-sm outline outline-1 outline-offset-2 ${severity === "error" ? "outline-red-600" : "outline-gray-500"}` : ""}`}
+      className={`space-y-1${severity ? ` rounded-sm outline outline-1 outline-offset-2 ${severity === "error" ? "outline-red-600" : "outline-amber-400"}` : ""}`}
     >
       {children}
       {problems.map(p => (
-        <p key={p.id} data-problem-message={p.id} className={`flex items-start gap-1 text-[10px] ${p.severity === "error" ? "text-red-700" : "text-gray-700"}`}>
+        <p key={p.id} data-problem-message={p.id} className={`flex items-start gap-1 rounded-sm px-0.5 py-0.5 text-[11px] leading-snug ${PROBLEM_COLOR[p.severity]} ${p.severity === "error" ? "bg-red-50" : "bg-amber-50"}`}>
           <span className="mt-px"><ProblemIcon severity={p.severity} size={10} /></span>
           <span>
             {p.message}

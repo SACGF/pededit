@@ -58,14 +58,22 @@ export function resetProblemStep(): void {
   lastProblem = null;
 }
 
-/** A warning sign: a hollow circle with "!" for a warning, filled for an error. Black and white, like the canvas marker. */
+/** The colour of a warning and an error in the panels and menus, for the icon and any text with it. */
+export const PROBLEM_COLOR: Record<Problem["severity"], string> = { warning: "text-amber-800", error: "text-red-700" };
+
+/**
+ * A warning sign: a hollow circle with "!" for a warning, filled for an
+ * error, so the two differ without colour. Drawn in the text colour round it:
+ * `PROBLEM_COLOR` in the panels and menus, black on the chart, where colour
+ * is for conditions.
+ */
 export function ProblemIcon({ severity, size = 12 }: { severity: Problem["severity"]; size?: number }) {
   const error = severity === "error";
   return (
     <svg width={size} height={size} viewBox="0 0 12 12" aria-hidden className="shrink-0">
-      <circle cx="6" cy="6" r="5.25" fill={error ? "black" : "white"} stroke="black" strokeWidth="1.2" />
-      <rect x="5.35" y="2.6" width="1.3" height="4.4" fill={error ? "white" : "black"} />
-      <rect x="5.35" y="8.1" width="1.3" height="1.3" fill={error ? "white" : "black"} />
+      <circle cx="6" cy="6" r="5.25" fill={error ? "currentColor" : "white"} stroke="currentColor" strokeWidth="1.2" />
+      <rect x="5.35" y="2.6" width="1.3" height="4.4" fill={error ? "white" : "currentColor"} />
+      <rect x="5.35" y="8.1" width="1.3" height="1.3" fill={error ? "white" : "currentColor"} />
     </svg>
   );
 }
@@ -95,7 +103,7 @@ export function ProblemsMenu() {
           title="Things in this pedigree that look wrong or incomplete. They never stop you saving. F8 goes to the next, Shift+F8 the previous."
           data-testid="problems-menu"
         >
-          <ProblemIcon severity={errors > 0 ? "error" : "warning"} />
+          <span className={PROBLEM_COLOR[errors > 0 ? "error" : "warning"]}><ProblemIcon severity={errors > 0 ? "error" : "warning"} /></span>
           {label}
         </Button>
       </PopoverTrigger>
@@ -131,7 +139,7 @@ function ProblemList({ pedigree, all, onPick }: { pedigree: Pedigree; all: Probl
             onMouseEnter={() => setHighlight(target)}
             onFocus={() => setHighlight(target)}
           >
-            <span className="mt-0.5"><ProblemIcon severity={p.severity} /></span>
+            <span className={`mt-0.5 ${PROBLEM_COLOR[p.severity]}`}><ProblemIcon severity={p.severity} /></span>
             <span className="text-xs min-w-0">
               <button type="button" data-problem-id={p.id} onClick={() => onPick(p)} className="text-left w-full">
                 <span className="font-medium" data-problem-subject>{problemSubject(pedigree, p, numbers)}</span>
