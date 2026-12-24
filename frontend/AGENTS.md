@@ -258,7 +258,8 @@ lazy chunk loaded.
   set.
 - Visual style is black and white, minimal chrome. No colour except tags,
   and amber for warnings and red for errors in the panels, menus and notices
-  (`PROBLEM_COLOR`). Help text is grey, and the chart's "!" marker black.
+  (`PROBLEM_COLOR`). A message that something entered is not drawn or not
+  read is a warning (`ProblemMessage`); help text is grey (`Hint`), and the chart's "!" marker black.
   No gradients, drop shadows, rounded-corner cards or decorative colour on
   pedigree elements; type is a small, plain sans-serif.
 - Small screens (#169): viewing is the bar on a phone (display, pan, zoom,

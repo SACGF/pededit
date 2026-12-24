@@ -35,6 +35,7 @@ export default {
     // The Person tab says so under the note, and turns them on.
     await t.click('[data-individual-id="gf"]');
     t.match(await t.text('[data-testid="notes-not-drawn"]'), /Not drawn on the chart/, "the Person tab says the note is not drawn");
+    t.equal(await t.count('[data-testid="notes-not-drawn"][class*="amber"] svg'), 1, "as a warning, not grey help text");
     await t.click('[data-testid="notes-not-drawn"] button');
     t.match(await detail(), /Notes are hidden/, "its button draws the notes");
     t.equal(await t.count('[data-testid="notes-not-drawn"]'), 0, "and the hint goes");

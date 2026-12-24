@@ -60,15 +60,27 @@ export function ProblemHighlight({ children, problemFor, problemField, problems 
     >
       {children}
       {problems.map(p => (
-        <p key={p.id} data-problem-message={p.id} className={`flex items-start gap-1 rounded-sm px-0.5 py-0.5 text-[11px] leading-snug ${PROBLEM_COLOR[p.severity]} ${p.severity === "error" ? "bg-red-50" : "bg-amber-50"}`}>
-          <span className="mt-px"><ProblemIcon severity={p.severity} size={10} /></span>
-          <span>
-            {p.message}
-            <ProblemFixes problem={p} />
-          </span>
-        </p>
+        <ProblemMessage key={p.id} severity={p.severity} data-problem-message={p.id}>
+          {p.message}
+          <ProblemFixes problem={p} />
+        </ProblemMessage>
       ))}
     </div>
+  );
+}
+
+/**
+ * A warning or error under a control. Also used without a `Problem` when
+ * what was entered is not drawn or not read ("Not drawn on the chart"): that
+ * is not a mistake in the data, so it is not in the problems list, but the
+ * grey of a `Hint` is easy to miss.
+ */
+export function ProblemMessage({ severity = "warning", className = "", children, ...rest }: { severity?: Problem["severity"] } & HTMLAttributes<HTMLParagraphElement>) {
+  return (
+    <p className={`flex items-start gap-1 rounded-sm px-0.5 py-0.5 text-[11px] leading-snug ${PROBLEM_COLOR[severity]} ${severity === "error" ? "bg-red-50" : "bg-amber-50"} ${className}`} {...rest}>
+      <span className="mt-px"><ProblemIcon severity={severity} size={10} /></span>
+      <span>{children}</span>
+    </p>
   );
 }
 
@@ -165,7 +177,7 @@ export function OptionSelect<T extends string>({ value, onChange, label, options
   );
 }
 
-/** The small grey note under a control. */
+/** The small grey note under a control: help, not a warning (`ProblemMessage`). */
 export function Hint({ className, ...rest }: HTMLAttributes<HTMLParagraphElement>) {
   return <p className={`text-[10px] text-gray-500${className ? ` ${className}` : ""}`} {...rest} />;
 }

@@ -20,7 +20,7 @@ import { PRESYMPTOMATIC_TITLE, carrierStatusOf, personTagRows } from "@/pedigree
 import { symbolPaint, PLAIN_CARRIER_TAG } from "@/pedigree/tags";
 import { childrenOf } from "@/pedigree/graph";
 import { ChevronRight } from "lucide-react";
-import { CheckboxRow, Field, Hint, OptionSelect, ProblemHighlight, SELECT, type ProblemsOn } from "./fields";
+import { CheckboxRow, Field, Hint, OptionSelect, ProblemHighlight, ProblemMessage, SELECT, type ProblemsOn } from "./fields";
 import { EvaluationsForm } from "./EvaluationsForm";
 import { TwinsForm } from "./TwinsForm";
 import { CarrierSelect, SexControl } from "./StatusControls";
@@ -116,9 +116,9 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           {/* Affected and a plain carrier is a warning, which says the mark is hidden. */}
           {plainCarrier(individual, pedigree) && !problemsOn("carrier").problems.concat(problemsOn("conditions").problems).some(p => p.rule === "affected-and-carrier") && !symbolPaint(individual, pedigree).dot
             && !symbolPaint(individual, pedigree).sectors.some(x => x.tag === PLAIN_CARRIER_TAG) && (
-            <Hint className="pl-5">
+            <ProblemMessage className="ml-5">
               Not drawn: the affected fill replaces the carrier mark. Use a gene result tag to show it.
-            </Hint>
+            </ProblemMessage>
           )}
           {/* Deceased alone means date unknown; a date of death ticks it, unticking clears the date. */}
           <CheckboxRow action="person.deceased" name="deceased" label="Deceased" checked={!!individual.deceased} onChange={on => setDeceased(individual.id, on)} />
@@ -213,12 +213,12 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           placeholder="Notes"
         />
         {individual.notes?.trim() && !showsNotes(pedigree) && (
-          <Hint data-testid="notes-not-drawn">
+          <ProblemMessage data-testid="notes-not-drawn">
             Not drawn on the chart: notes are turned off for this pedigree.{" "}
             <button type="button" {...actionAttrs("chrome")} className="underline hover:text-black" onClick={() => updateCanvasSettings({ showNotes: true })}>
               Show everyone&apos;s notes
             </button>
-          </Hint>
+          </ProblemMessage>
         )}
 
         <FoldedDetails testId="more-details-body" open={showBody} onOpen={() => setBodyOpen(true)} label="Pregnancy, twin, karyotype, VSC, group">
@@ -386,7 +386,7 @@ function GroupSizeInput({ individual }: { individual: Individual }) {
         className="h-7 text-xs"
         placeholder="Siblings: 3, or n"
       />
-      {invalid && <Hint>A number of 2 or more, or n when not known.</Hint>}
+      {invalid && <ProblemMessage>A number of 2 or more, or n when not known.</ProblemMessage>}
     </>
   );
 }
