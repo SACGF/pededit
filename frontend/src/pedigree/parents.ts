@@ -36,7 +36,7 @@ export function setParentsProblem(pedigree: Pedigree, childId: string, parentIds
       const couple = pedigree.partnerships.some(p => !p.donorConception
         && ((p.individual1 === a.id && p.individual2 === b.id) || (p.individual1 === b.id && p.individual2 === a.id)));
       return couple
-        ? `Two genetic parents cannot both be ${a.sex}. For a child of this couple, right-click the couple line and use Add child, which asks for the genetic parent and adds a donor.`
+        ? `Two genetic parents cannot both be ${a.sex}. For a child of this couple, select one of them and use Add child under More beside their partner on the Person tab (or right-click the couple line). It asks for the genetic parent and adds a donor.`
         : `Two parents cannot both be ${a.sex}.`;
     }
   }

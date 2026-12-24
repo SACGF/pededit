@@ -22,7 +22,17 @@ JSON field and the frontend store mirror it.
 - **Default to the latest edition, keep the older style as an option.** Where the 2022 revision changed the drawing, 2022 is the default for new pedigrees and the 2008 form stays available through Settings > Notation (`frontend/src/pedigree/notation.ts`). A pedigree saved with no notation setting is drawn as 2008, so existing work keeps its look.
 - **No account is required.** A pedigree made while signed out is stored with no owner, and the UUID in its URL (`/p/<uuid>`) is the only key. Google or GitHub sign-in only adds the "Your pedigrees" list, "My library" and publishing a pedigree's figure at a short link (#280, signed in so use can be limited per account and watched). Never describe PedEdit as requiring login.
 - **`sex` is biological sex** and drives all genetics (layout, kinship, X-linkage, PED). Gender identity is optional and only changes the drawing (`frontend/src/pedigree/gender.ts`). Never make a calculation read gender identity.
+- **Nothing needs a right-click.** Some computers have no second mouse button, so the right-click menu is only ever a shortcut: whatever it offers is also reached with a plain click, from the hover pill's "···", the Person tab or the toolbar. Text that tells people how to do something never gives right-click as the only way.
 - **The look is black and white and minimal**, like a clinical or published pedigree: a white canvas, black symbols and lines, colour only where it means something (conditions), and chrome that gets out of the way.
+
+## When the maintainer names a part of the screen
+
+Feedback uses everyday words, and two parts are easily confused:
+
+- the **Person tab**: the form in the side panel on the right, shown by clicking a person. "Person menu", "person bar", "right panel", "the menu on the right" mean this.
+- the **right-click menu**: the pop-up list at the cursor ("More options", also opened by "···").
+
+"I can't see X in the person menu" is about the Person tab. Check the part they named before saying X is there, and say which part you looked at, by its glossary name. If the words fit two parts, check both. All the parts and what they get called: `claude/glossary.md`, "Parts of the screen".
 
 ## Every task
 
@@ -55,7 +65,7 @@ JSON field and the frontend store mirror it.
 | Before | Read |
 |---|---|
 | building or changing a feature | `claude/features.md`, then the guide its row names |
-| writing UI text, docs, an issue or a comment | `claude/glossary.md` |
+| writing UI text, docs, an issue or a comment, or acting on feedback that names a part of the screen | `claude/glossary.md` |
 | any GitHub write: an issue, label, milestone or release | `claude/issue_workflow.md` |
 | adding or changing a symbol, line or text on the chart | `claude/nsgc_nomenclature.md` |
 | the renderer or the layout algorithm | `claude/layout_engine_guide.md` |

@@ -120,7 +120,7 @@ export function CanvasSidebar({ open }: { open: boolean }) {
           <li><b className="font-medium text-gray-700">Shift+click</b> to add or remove from the selection</li>
           <li><b className="font-medium text-gray-700">Shift+drag</b> to select an area</li>
           <li>Drag the background to pan, scroll to zoom</li>
-          <li>Right-click a person or couple line for more</li>
+          <li>Click ··· by a person for more, or right-click a person or couple line</li>
         </ul>
         )}
       </div>

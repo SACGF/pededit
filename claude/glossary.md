@@ -26,3 +26,22 @@ keeps its own names. Old issues and commit messages stay as written.
 | The menu on a person or couple line (the ⋯ button or right-click) | "More options" | `MoreMenu.tsx`; "the more menu" in docs | |
 | Who the family was ascertained through; who seeks counselling | "proband" (arrow with P), "consultand" (arrow without P) | `Individual.proband`, `Individual.consultand`, `pedigree/proband.ts` | "patient" ("index case" only as the legend's gloss) |
 | A check the editor flags (#116) | "problem", "N problems" | `Problem`, `RULES` in `pedigree/validation.ts`, severity `"warning"` or `"error"` | "error" for all of them |
+
+## Parts of the screen
+
+What each part of the editor is called, and what the maintainer or a tester
+may call it. Use the first column when replying, so it is clear which part
+is meant. Add a row or a phrase when feedback uses a new one.
+
+| Part | Where it is and how it appears | May be called | Code |
+|---|---|---|---|
+| Side panel | The column down the right with the Person, Pedigree and Text tabs; a sheet at the bottom on a phone | "right bar", "right panel", "right sidebar" | `components/EditPanel.tsx` |
+| Person tab | In the side panel, after clicking a person: their name, sex, status, dates and so on. "People (3)" with several selected | "person menu", "person bar", "right person bar", "the menu on the right" | `components/panel/PersonForm.tsx`; several: `components/SelectionPanel.tsx` |
+| Pedigree tab | In the side panel: name, chart title, clinical details, legend | "pedigree menu", "legend panel" | `components/panel/PedigreeTab.tsx` |
+| Right-click menu | The pop-up list at the cursor after right-clicking a person or couple line. Never "person menu" in a reply | "context menu", "popup menu" | `pedigree/CanvasContextMenu.tsx` |
+| More options (the more menu) | The same list for a person, opened by "···" on the hover pill or "More" on the Person tab (phone, U-shape view, several selected); a couple's by "More" beside the partner on the Person tab | "dots menu", "three dots" | `pedigree/nodes/MoreMenu.tsx`, `CoupleMenuItems.tsx` |
+| Hover pill | The small rounded row of buttons under a person when the mouse is over them | "hover menu", "hover toolbar", "the little buttons" | `pedigree/nodes/HoverPill.tsx` |
+| Toolbar | The row along the top: add a person, undo, Filter, U-shape, Export, Settings | "top bar", "top menu" | `components/Toolbar.tsx` |
+| Left sidebar | The column down the left: sign in, read-only link, "Using the canvas" | "left bar", "left menu" | `components/CanvasSidebar.tsx` |
+| Canvas | The middle, where the pedigree is drawn | "chart", "drawing area" | `pedigree/PedigreeCanvas.tsx` |
+| Chip over the canvas | The small notice at the top of the canvas for a filter or hidden people, which clears it when clicked | "banner", "notice" | `pedigree/FilterBanner.tsx` |
