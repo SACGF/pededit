@@ -9,6 +9,7 @@ import { escapeXml } from "../svg/ushape/constants";
 import type { KeyPosition } from "../svg/types";
 import { chartTitle } from "../../pedigree/labels";
 import { restoreSavedLayout } from "../../pedigree/savedLayout";
+import { withDateOrder, type DateOrder } from "../../utils/dateOrder";
 import { svgToPng } from "./png";
 import { DEFAULT_PNG_DPI } from "../svg/pngDpi";
 
@@ -43,6 +44,8 @@ export interface RenderOptions {
   deidentified?: boolean;
   compact?: boolean;
   keyPosition?: KeyPosition;
+  /** How dates are written: the editor's setting, which the server cannot know. Default: "ymd". */
+  dateOrder?: DateOrder;
   /** Drawn in the U shape (`exportUShapeSvg`), as the export dialog's "Render in U shape". */
   uShape?: boolean;
   /** U shape only: false draws the founders' descendants by blood only. Default: true. */
@@ -103,14 +106,14 @@ export function withCredit(svg: string, credit: string): string {
 /** The figure, drawn as the export dialog draws it. A de-identified figure has no title. */
 function figure(pedigree: Pedigree, name: string | null | undefined, options: RenderOptions): RenderOutcome {
   const draw = options.uShape ? exportUShapeSvg : exportSvg;
-  const drawn = draw(pedigree, {
+  const drawn = withDateOrder(options.dateOrder ?? "ymd", () => draw(pedigree, {
     deidentify: options.deidentify,
     deidentified: options.deidentified,
     compact: options.compact,
     title: options.deidentify || options.deidentified ? undefined : chartTitle(pedigree, name) || undefined,
     ...(options.keyPosition ? { keyPosition: options.keyPosition } : {}),
     ...(options.uShape ? { uShapePartners: options.uShapePartners ?? true } : {}),
-  });
+  }));
   const svg = options.credit ? withCredit(drawn, options.credit) : drawn;
   return { ok: true, contentType: "image/svg+xml", body: svg };
 }

@@ -1,3 +1,4 @@
+import { currentDateOrder, shownDate } from "../utils/dateOrder";
 import type { FetalSexMethod, Individual, LifeStatus, Pedigree } from "@pedigree-editor/layout-engine";
 import { couplesOf } from "./graph";
 
@@ -61,7 +62,7 @@ export function pregnancyTexts(ind: Pick<Individual, "lifeStatus" | "gestational
   const by = FETAL_SEX_METHOD_OPTIONS.find(o => o.value === ind.fetalSexBy)?.short;
   if (by && (ind.sex === "male" || ind.sex === "female")) out.push(`${ind.sex} by ${by}`);
   const lmp = ind.lifeStatus === "pregnancy" ? ind.lmp?.trim() : undefined;
-  if (lmp) out.push(`LMP: ${lmp}`);
+  if (lmp) out.push(`LMP: ${shownDate(lmp, currentDateOrder())}`);
   return out;
 }
 

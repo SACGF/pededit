@@ -13,6 +13,7 @@ import { keyPositionOf } from "../io/svg/keyPlacement";
 import { ExportThumbnail } from "./ExportThumbnail";
 import { useSmallScreen } from "../hooks/useSmallScreen";
 import type { KeyPosition } from "../io/svg/types";
+import { useDateOrder } from "../utils/useDateOrder";
 import type { KeyPositionSetting } from "../utils/keyPositionSetting";
 import { withoutHiddenPeople } from "../pedigree/collapse";
 import { clinicalDetailLines, type ClinicalDetailField } from "../pedigree/clinicalDetails";
@@ -78,6 +79,9 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
     }
   }
 
+  // The server draws the image link's figure, so it is told how dates are written here.
+  const dateOrder = useDateOrder();
+
   // The people selected on the canvas: with two or more, the figure can be of them alone.
   const selectedIds = usePedigreeStore(s => s.selectedIds);
   // A figure of the selected people alone, with whoever joins them into one chart.
@@ -133,12 +137,13 @@ export function ExportDialog({ open, onOpenChange, pedigree: whole, title, defau
       title: deident ? "" : title,
       options: {
         deidentified: deident,
+        dateOrder,
         ...(keyPick ? { keyPosition: keyPick } : {}),
         // The U shape has no compact layout, so its checkbox is hidden then.
         ...(useU ? { uShape: true, uShapePartners: uPartners } : { compact }),
       },
     };
-  }, [open, useU, uPartners, useSubset, pedigree, deident, ageBuckets, keep, keepClinical, title, compact, keyPick]);
+  }, [open, useU, uPartners, useSubset, pedigree, deident, ageBuckets, keep, keepClinical, title, compact, keyPick, dateOrder]);
 
   // Where the key is: the position picked, or the best one, read from the figure.
   const shownPosition = svgString ? keyPositionOf(svgString) : undefined;

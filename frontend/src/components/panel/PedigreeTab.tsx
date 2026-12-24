@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DateInput } from "./DateInput";
 import type { Pedigree } from "@pedigree-editor/layout-engine";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { usePedigreeFields, usePedigreeStore } from "@/store/usePedigreeStore";
@@ -118,8 +119,6 @@ function ClinicalDetailsSection() {
         <div className="space-y-2 pl-4">
           {CLINICAL_DETAIL_OPTIONS.map(o => {
             const value = details[o.field] ?? "";
-            // A date typed elsewhere (an imported file) that is not one is kept as text, with a warning, rather than hidden by the picker.
-            const asDate = !!o.date && (value === "" || !unreadDate(value, false));
             return (
               <Field key={o.field} label={o.label}>
                 {o.long ? (
@@ -130,15 +129,16 @@ function ClinicalDetailsSection() {
                     placeholder={o.placeholder}
                     aria-label={o.label}
                   />
+                ) : o.date ? (
+                  <DateInput picker value={value} label={o.label} about={`${o.placeholder}.`} onChange={v => setClinicalDetail(o.field, v)} />
                 ) : <Input
-                  type={asDate ? "date" : "text"}
                   value={value}
                   onChange={e => setClinicalDetail(o.field, e.target.value)}
                   className="h-7 text-sm"
                   placeholder={o.placeholder}
                   aria-label={o.label}
                 />}
-                {o.date && !asDate && <Hint>Not read as a date, so written in the key as typed. {dateAdvice({ partial: false, example: "2026-11-12" })}</Hint>}
+                {o.date && unreadDate(value, false) && <Hint>Not read as a date, so written in the key as typed. {dateAdvice({ partial: false, example: "2026-11-12" })}</Hint>}
               </Field>
             );
           })}

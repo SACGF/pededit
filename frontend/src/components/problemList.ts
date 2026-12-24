@@ -8,6 +8,7 @@
 import type { Pedigree } from "@pedigree-editor/layout-engine";
 import { findProblems, type Problem, type ProblemField } from "../pedigree/validation";
 import { pedigreeNumbers } from "../pedigree/scene";
+import { currentDateOrder, type DateOrder } from "../utils/dateOrder";
 import { personSubject } from "../pedigree/personLabel";
 
 export interface ProblemIndex {
@@ -18,7 +19,7 @@ export interface ProblemIndex {
   warnings: number;
 }
 
-const cache = new WeakMap<Pedigree, ProblemIndex>();
+const cache = new WeakMap<Pedigree, { dates: DateOrder; index: ProblemIndex }>();
 
 /**
  * The problems in a pedigree, memoised per pedigree object. Every edit makes
@@ -27,7 +28,9 @@ const cache = new WeakMap<Pedigree, ProblemIndex>();
  */
 export function problemsOf(pedigree: Pedigree): ProblemIndex {
   const hit = cache.get(pedigree);
-  if (hit) return hit;
+  // The messages write dates in the browser's order, so a change of it words them again.
+  const dates = currentDateOrder();
+  if (hit?.dates === dates) return hit.index;
   const all = findProblems(pedigree);
   const byIndividual = new Map<string, Problem[]>();
   const add = (id: string, p: Problem) => {
@@ -43,7 +46,7 @@ export function problemsOf(pedigree: Pedigree): ProblemIndex {
   }
   const errors = all.filter(p => p.severity === "error").length;
   const index: ProblemIndex = { all, byIndividual, errors, warnings: all.length - errors };
-  cache.set(pedigree, index);
+  cache.set(pedigree, { dates, index });
   return index;
 }
 

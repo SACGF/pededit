@@ -644,9 +644,12 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   (`readDate`: a real calendar day, a year alone only where `partial`);
   `__tests__/dateFields.test.tsx` fails when the JSON schema describes a
   date that is not listed, or a listed one's warning is not on the Person tab.
-  Stored dates are always year first. The Person tab's fields (`DateInput`)
-  read and show them in the browser's date order (`utils/dateOrder.ts`, #300;
-  Settings, "Dates typed as"), and nothing drawn on the chart follows it.
+  Stored dates are always year first. Every date typed (`DateInput`) or shown
+  (panel, chart, key, figure exports) follows one setting, the browser's date
+  order (`utils/dateOrder.ts`, #300; Settings, "Dates"): write one with
+  `shownDate(stored, currentDateOrder())`, and give a component or cache that
+  draws dates `useDateOrder` or `currentDateOrder` as a dependency. The
+  server is told the order (`dateOrder` in `RenderOptions`).
   Dates are partial ("1950", "1950-03"), so date checks ask what is
   certain over every day a date could be (`dateRanges.ts`: `certainlyBefore`,
   `ageRange`, `minDaysApart`); a year of birth leaves an age a year either

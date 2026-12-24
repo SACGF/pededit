@@ -31,7 +31,7 @@ describe("ages of living people (#301)", () => {
     const key = (p: Pedigree) => exportKeyMarkup(p, 0, 0).markup.join("");
     const who = (ind: Partial<Individual>, p: Pedigree) => ({ ...p, individuals: [{ ...F("a"), ...ind }] });
     const recorded = ped(true, "2020-01-01");
-    expect(key(who({ dob: "1978-12-25" }, recorded))).toMatch(/Ages as of:<\/tspan> 1 January 2020/);
+    expect(key(who({ dob: "1978-12-25" }, recorded))).toMatch(/Ages as of:<\/tspan> 2020-01-01/);
     expect(key(who({ dob: "1978-12-25" }, ped(true)))).toContain(`${new Date().getFullYear()}`);
     expect(key(who({ dob: "1978-12-25" }, ped(false, "2020-01-01")))).not.toContain("Ages as of");
     expect(key(who({ dob: "1978" }, recorded))).not.toContain("Ages as of");

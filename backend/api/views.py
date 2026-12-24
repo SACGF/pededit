@@ -87,6 +87,7 @@ class _IgnoreAccept(BaseContentNegotiation):
 _RENDER_ACTION = {"content_negotiation_class": _IgnoreAccept, "renderer_classes": [JSONRenderer]}
 
 KEY_POSITIONS = ("top-left", "top", "top-right", "left", "right", "bottom-left", "bottom", "bottom-right")
+DATE_ORDERS = ("dmy", "mdy", "ymd")
 DEFAULT_IMPORT_TITLE = "Imported pedigree"
 TITLE_MAX = Pedigree._meta.get_field("title").max_length
 
@@ -96,7 +97,7 @@ FIGURE_FLAG_DEFAULTS = {"deidentify": False, "deidentified": False, "compact": F
 
 
 def _figure_options(request):
-    """The figure's options from the query: the flags above and keyPosition."""
+    """The figure's options from the query: the flags above, keyPosition and dateOrder."""
     options = {}
     for flag, default in FIGURE_FLAG_DEFAULTS.items():
         value = request.query_params.get(flag)
@@ -115,7 +116,17 @@ def _figure_options(request):
         if position not in KEY_POSITIONS:
             raise ValidationError({"keyPosition": [f"Must be one of {', '.join(KEY_POSITIONS)}."]})
         options["keyPosition"] = position
+    _add_date_order(options, request.query_params.get("dateOrder"))
     return options
+
+
+def _add_date_order(options, order):
+    """How the figure writes dates: the editor's setting, which only the browser knows."""
+    if order is None:
+        return
+    if order not in DATE_ORDERS:
+        raise ValidationError({"dateOrder": [f"Must be one of {', '.join(DATE_ORDERS)}."]})
+    options["dateOrder"] = order
 
 
 def _credit(request):
@@ -228,6 +239,7 @@ def _publish_request(data):
         if position not in KEY_POSITIONS:
             raise ValidationError({"keyPosition": [f"Must be one of {', '.join(KEY_POSITIONS)}."]})
         options["keyPosition"] = position
+    _add_date_order(options, data.get("dateOrder"))
     dpi = None
     if fmt == "png":
         dpi = data.get("dpi", 300)

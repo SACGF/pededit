@@ -74,10 +74,23 @@ export default {
     t.match(await t.text('[data-individual-id="k1"]'), new RegExp(`${age}y`), "a living person's age is drawn, counted to today");
     await t.click('[data-testid="panel-tab-pedigree"]');
     await t.click('[data-testid="clinical-details"] button');
-    await t.fill('[data-testid="clinical-details"] input[type="date"]', "2020-03-13");
+    await t.fill('[data-testid="clinical-details"] input[aria-label="Date"]', "13/3/2020");
     await t.press("Tab");
     t.match(await t.text('[data-individual-id="k1"]'), /37y/, "and to the date recorded once there is one");
-    t.match(await t.text('[data-testid="legend-ages-as-of"]'), /Ages as of: 13 March 2020/, "the legend says which day");
+    t.match(await t.text('[data-testid="legend-ages-as-of"]'), /Ages as of: 13\/03\/2020/, "the legend says which day");
+    t.match(await t.text('[data-testid="legend-clinical-details"]'), /Date: 13\/03\/2020/, "in the same order as the date recorded");
+    // One setting for every date, at once.
+    await t.click('button[title="Pedigree settings"]');
+    await t.select('select[name="dateOrder"]', "mdy");
+    await t.press("Escape");
+    t.match(await t.text('[data-testid="legend-ages-as-of"]'), /03\/13\/2020/, "month first in Settings: the legend changes");
+    t.match(await t.text('[data-testid="legend-clinical-details"]'), /03\/13\/2020/, "with the date recorded");
+    t.equal(await t.eval(() => document.querySelector('[data-testid="clinical-details"] input[aria-label="Date"]').value), "03/13/2020", "and its field");
+    await t.click('button[title="Export as SVG, PNG or PDF"]');
+    await t.waitFor('[data-testid="image-link-href"][href*="dateOrder=mdy"]');
+    const link = await t.eval(() => document.querySelector('[data-testid="image-link-href"]').href);
+    t.match(await (await t.page.request.get(link)).text(), /03\/13\/2020/, "and the figure the server draws for the image link");
+    await t.click('[role="dialog"] button:has-text("Cancel")');
     await t.reload();
     t.match(await t.text('[data-individual-id="k1"]'), /37y/, "the setting is saved with the pedigree");
   },

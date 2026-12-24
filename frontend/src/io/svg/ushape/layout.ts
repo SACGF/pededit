@@ -4,6 +4,7 @@
  * the public `UShapeLayout` of positions and rotations. No SVG in here, so it
  * could move beside the layout engine.
  */
+import { currentDateOrder, type DateOrder } from "../../../utils/dateOrder";
 import { segmentInBox } from "../../../pedigree/segmentBox";
 import { type Pedigree, type Individual } from "@pedigree-editor/layout-engine";
 import { personGlyph, type PersonGlyph } from "../../../pedigree/personGlyph";
@@ -689,11 +690,13 @@ export function layoutUShape(pedigree: Pedigree, opts: UShapeOptions = {}): USha
  * standard figure wraps at its slot: the line of descent leaves the couple
  * line halfway between them, and wider text would reach it.
  */
-export const glyphCache = new WeakMap<Pedigree, { numbers: Map<string, string> | undefined; glyphs: Map<string, PersonGlyph> }>();
+export const glyphCache = new WeakMap<Pedigree, { dates: DateOrder; numbers: Map<string, string> | undefined; glyphs: Map<string, PersonGlyph> }>();
 export function glyphOf(ind: Individual, pedigree: Pedigree, nameWeight: NameWeight = "bold", inCouple = false): PersonGlyph {
   let cache = glyphCache.get(pedigree);
-  if (!cache) {
-    cache = { numbers: labelNumbers(pedigree), glyphs: new Map() };
+  const dates = currentDateOrder();
+  // Dates are part of the text, so a change of their order draws it again.
+  if (!cache || cache.dates !== dates) {
+    cache = { dates, numbers: labelNumbers(pedigree), glyphs: new Map() };
     glyphCache.set(pedigree, cache);
   }
   const key = `${nameWeight} ${inCouple} ${ind.id}`;

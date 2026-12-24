@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { localeDateOrder, shownDate, typedDate } from "../dateOrder";
+import { exportSvg } from "../../io/svg/svgExporter";
+import { F, M, build, couple } from "../../fixtures/features";
+import { currentDateOrder, withDateOrder, localeDateOrder, shownDate, typedDate } from "../dateOrder";
 import { spelledDate } from "../../pedigree/dateRanges";
 
 describe("date order", () => {
@@ -45,5 +47,15 @@ describe("date order", () => {
     expect(spelledDate("1980-04-03")).toBe("3 April 1980");
     expect(spelledDate("1980-04")).toBe("April 1980");
     expect(spelledDate("1980")).toBeUndefined();
+  });
+
+  it("is one order for every date in a figure: LMP, the date recorded and the date of the ages", () => {
+    const p = { ...build([M("a", { dob: "1980-01-01" }), F("b"), F("c", { lifeStatus: "pregnancy", lmp: "2026-07-14" })], [couple("ab", "a", "b")], { ab: ["c"] }),
+      canvasSettings: { nodesMoveable: false, snapToGrid: false, snapGridSize: 20, showLivingAges: true }, clinicalDetails: { recordedOn: "2026-11-16" } };
+    const dates = (svg: string) => svg.match(/\b\d+[-/]\d+[-/]\d+\b/g)?.sort();
+    expect(dates(exportSvg(p))).toEqual(["2026-07-14", "2026-11-16", "2026-11-16"]);
+    expect(withDateOrder("dmy", () => dates(exportSvg(p)))).toEqual(["14/07/2026", "16/11/2026", "16/11/2026"]);
+    expect(withDateOrder("mdy", () => dates(exportSvg(p)))).toEqual(["07/14/2026", "11/16/2026", "11/16/2026"]);
+    expect(currentDateOrder()).toBe("ymd");
   });
 });

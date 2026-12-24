@@ -1,4 +1,5 @@
 import type { ClinicalDetails, Pedigree } from "@pedigree-editor/layout-engine";
+import { currentDateOrder, shownDate } from "../utils/dateOrder";
 
 /**
  * Clinical key fields: what the NSGC nomenclature (2008, Fig. 1
@@ -14,7 +15,7 @@ export interface ClinicalDetailOption {
   /** Label in the edit panel and in the key. */
   label: string;
   placeholder: string;
-  /** Edited with a date picker; any other text already stored is shown as is. */
+  /** Edited and shown as a date; any other text already stored is shown as is. */
   date?: boolean;
   /** Edited in a two-line text area. */
   long?: boolean;
@@ -35,7 +36,7 @@ export interface ClinicalDetailLine {
   value: string;
 }
 
-/** The filled fields, trimmed, in display order. Empty when none is filled. */
+/** The filled fields, trimmed, in display order, a date in the browser's date order. Empty when none is filled. */
 export function clinicalDetailLines(pedigree: Pick<Pedigree, "clinicalDetails">): ClinicalDetailLine[] {
   const details = pedigree.clinicalDetails;
   if (!details) return [];
@@ -43,7 +44,7 @@ export function clinicalDetailLines(pedigree: Pick<Pedigree, "clinicalDetails">)
   for (const o of CLINICAL_DETAIL_OPTIONS) {
     const raw = details[o.field];
     const value = typeof raw === "string" ? raw.trim() : "";
-    if (value) lines.push({ field: o.field, label: o.label, value });
+    if (value) lines.push({ field: o.field, label: o.label, value: o.date ? shownDate(value, currentDateOrder()) : value });
   }
   return lines;
 }

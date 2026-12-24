@@ -171,7 +171,7 @@ export interface PublishedImageInfo {
   format: "svg" | "png";
   /** A PNG's resolution as drawn, lowered from the one asked for when the figure is very large. */
   dpi: number | null;
-  options: { deidentified?: boolean; compact?: boolean; keyPosition?: string };
+  options: { deidentified?: boolean; compact?: boolean; keyPosition?: string; dateOrder?: string };
   bytes: number;
   updated: string;
 }
@@ -186,6 +186,7 @@ export interface PublishImageRequest {
   identifiedConsent?: boolean;
   compact?: boolean;
   keyPosition?: string;
+  dateOrder?: string;
 }
 
 /** A pedigree's published image: signed in, on a pedigree the user owns. */

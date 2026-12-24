@@ -37,6 +37,11 @@ export function ageOn(birth: PartialDate, day: PartialDate): string | undefined 
   return days >= 0 ? `${days} d` : undefined;
 }
 
+/** A partial date as it is stored: "1980-04-03", "1980-04" or "1980". */
+export function storedDate({ y, m, d }: PartialDate): string {
+  return [String(y).padStart(4, "0"), ...[m, d].flatMap(n => (n === undefined ? [] : [String(n).padStart(2, "0")]))].join("-");
+}
+
 /** The first and last day a partial date could be, as days since 1970-01-01 (UTC). */
 export function dayRange(d: PartialDate): [number, number] {
   const day = (y: number, m: number, dd: number) => Math.round(Date.UTC(y, m, dd) / DAY);
@@ -92,11 +97,6 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 /** A stored date with its month as a word, "3 April 1980", or undefined when it has no month or is not a date. */
 export function spelledDate(stored: string): string | undefined {
   const date = parsePartialDate(stored.trim());
-  return date && spelled(date);
-}
-
-/** "3 April 1980" or "April 1980"; undefined for a year alone. */
-export function spelled(date: PartialDate): string | undefined {
-  if (!date.m) return undefined;
+  if (!date?.m) return undefined;
   return `${date.d ? `${date.d} ` : ""}${MONTHS[date.m - 1]} ${date.y}`;
 }

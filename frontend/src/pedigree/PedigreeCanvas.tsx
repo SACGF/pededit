@@ -46,6 +46,7 @@ import { activeSnapGrid, backgroundDotGap } from "./snap";
 import { endMouseGesturesOverDisabled } from "../utils/mouseupOverDisabled";
 import { PickingBanner } from "./PickingBanner";
 import { FilterBanner } from "./FilterBanner";
+import { useDateOrder } from "../utils/useDateOrder";
 import { isAffected } from "./conditions";
 import { ChartTitleNode, chartTitleNode } from "./nodes/ChartTitleNode";
 import { chartTitle } from "./labels";
@@ -426,7 +427,10 @@ export function PedigreeCanvas({ showMinimap = false, compact = false, onPersonT
   // A drag let go over a disabled hover pill button must still end (#185).
   useEffect(() => endMouseGesturesOverDisabled(), []);
 
-  const scene = useMemo(() => buildScene(pedigree, { compact }), [pedigree, compact]);
+  // Not passed on: the scene's text reads the order itself, so a change of it draws again.
+  const dateOrder = useDateOrder();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const scene = useMemo(() => buildScene(pedigree, { compact }), [pedigree, compact, dateOrder]);
   // An edit makes a new scene, but nodes and edges equal to the last ones
   // keep their objects, so only what changed is drawn again.
   const lastFlow = useRef<FlowData | undefined>(undefined);

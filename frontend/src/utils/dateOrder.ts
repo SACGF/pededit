@@ -1,15 +1,16 @@
 import { parsePartialDate } from "../pedigree/dateRanges";
 
 /**
- * The order dates are typed and shown in on the Person tab (#300). Dates are
- * always stored as "YYYY", "YYYY-MM" or "YYYY-MM-DD"; this only decides how a
- * field reads "03/04/1980" and writes it back. A preference of the person
+ * The order every date is typed and shown in: in the side panel, on the
+ * chart, in the key and in figure exports (#300). Dates are
+ * always stored as "YYYY", "YYYY-MM" or "YYYY-MM-DD", and data files keep
+ * that; this only decides how "03/04/1980" is read and written back. A preference of the person
  * typing, so it is kept per browser (localStorage `dateOrder`), like the key
  * position, and never saved with a pedigree. "auto" is the order the
  * browser's region uses.
  *
- * Text drawn on the chart does not follow it: a figure is read by people
- * elsewhere, and "2026-07-01" means one day to all of them.
+ * The server has no browser, so a figure it draws is told the order
+ * (`withDateOrder`), else it is "ymd".
  */
 export type DateOrder = "dmy" | "mdy" | "ymd";
 export type DateOrderSetting = "auto" | DateOrder;
@@ -37,8 +38,9 @@ export function localeDateOrder(locale: string | undefined): DateOrder {
   }
 }
 
+/** The browser's own order. Outside a browser (the server, the page build, tests) it is "ymd": Node has a `navigator`, but its language is nobody's. */
 export function browserDateOrder(): DateOrder {
-  return localeDateOrder(typeof navigator === "undefined" ? undefined : navigator.language);
+  return localeDateOrder(typeof window === "undefined" ? undefined : window.navigator?.language);
 }
 
 const listeners = new Set<() => void>();
@@ -69,9 +71,18 @@ export function subscribeDateOrder(listener: () => void): () => void {
 
 export const orderOf = (setting: DateOrderSetting): DateOrder => (setting === "auto" ? browserDateOrder() : setting);
 
-/** The order now, for text made outside a component (the editor warnings). */
+let told: DateOrder | undefined;
+
+/** Run `draw` with dates in `order`, whatever the setting: for the server, which has none. */
+export function withDateOrder<T>(order: DateOrder, draw: () => T): T {
+  const before = told;
+  told = order;
+  try { return draw(); } finally { told = before; }
+}
+
+/** The order now, for text made outside a component: the chart, its key and the editor warnings. */
 export function currentDateOrder(): DateOrder {
-  return orderOf(readDateOrderSetting());
+  return told ?? orderOf(readDateOrderSetting());
 }
 
 const two = (n: string) => n.padStart(2, "0");

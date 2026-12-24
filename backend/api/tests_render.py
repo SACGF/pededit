@@ -335,7 +335,7 @@ class PublishedImageTests(FakeRendererCase):
     def test_bad_requests(self):
         pid = self.stored(self.owner)
         self.client.force_authenticate(self.owner)
-        for fields in ({"format": "pdf"}, {"format": "png", "dpi": 72}, {"compact": "yes"}, {"uShape": "yes"}, {"uShapePartners": 0}, {"keyPosition": "middle"}, {"pedigree": "x"}, {"identifiedConsent": "yes"}):
+        for fields in ({"format": "pdf"}, {"format": "png", "dpi": 72}, {"compact": "yes"}, {"uShape": "yes"}, {"uShapePartners": 0}, {"keyPosition": "middle"}, {"dateOrder": "dym"}, {"dateOrder": ["dmy"]}, {"pedigree": "x"}, {"identifiedConsent": "yes"}):
             self.assertEqual(self.publish(pid, **fields).status_code, 400, fields)
         self.behave("refuse")
         self.assertEqual(self.publish(pid).status_code, 400)
@@ -539,6 +539,13 @@ class RealRendererTests(APITestCase):
         self.assertEqual(resp.status_code, 200, resp.content)
         self.assertIn("Stored family", resp.content.decode())
         self.assertIn('data-key-position="top-right"', resp.content.decode())
+
+    def test_dates_are_written_in_the_order_asked_for(self):
+        data = {**DATA, "clinicalDetails": {"recordedOn": "2026-11-16"}}
+        pid = self.client.post("/api/pedigrees/", {"title": "Dated", "data": data}, format="json").json()["id"]
+        for query, shown in (("", "2026-11-16"), ("?dateOrder=dmy", "16/11/2026"), ("?dateOrder=mdy", "11/16/2026")):
+            self.assertIn(shown, self.client.get(f"/api/pedigrees/{pid}/svg/{query}").content.decode(), query)
+        self.assertEqual(self.client.get(f"/api/pedigrees/{pid}/svg/?dateOrder=x").status_code, 400)
 
     def test_a_published_png_is_drawn_at_its_resolution(self):
         owner = User.objects.create_user("png@example.com", email="png@example.com")

@@ -257,6 +257,7 @@ The SVG calls take these query parameters, as the editor's export dialog offers 
 - `deidentified=true`: the pedigree sent is de-identified already, as in the editor's image link: drawn as a de-identified figure (no title, names in regular weight) with nothing more left out.
 - `compact=true`: rows and people closer together.
 - `keyPosition=top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom` or `bottom-right`: where the key goes, a corner or the middle of an edge. Left out, the position that makes the figure grow least.
+- `dateOrder=dmy`, `mdy` or `ymd`: how dates are written, "16/11/2026", "11/16/2026" or "2026-11-16". Default `ymd`. The editor's image link carries its own setting.
 - `uShape=true`: the U shape, for a very wide family: one founding couple and their descendants, bent around a U. A pedigree with no couple with descendants is drawn as an empty figure. `compact` has no effect on it.
 - `uShapePartners=false`: with `uShape`, the descendants by blood only, without the partners who married in.
 
@@ -341,7 +342,7 @@ A signed-in user can publish the figure of a pedigree saved to their account, or
 | Call | What it does |
 | --- | --- |
 | `GET /api/pedigrees/<id>/image/` | Your published image of it: `{"url", "format", "dpi", "options", "bytes", "updated"}`, or `404` when there is none. |
-| `PUT /api/pedigrees/<id>/image/` | Draw and publish. The JSON body has `pedigree` (PedEdit JSON, the envelope or a bare `Pedigree`), `format` (`svg` or `png`), and may have `dpi` for PNG (96, 150, 300 or 600; default 300, lowered for a figure over 25 megapixels), `title`, `deidentified`, `compact`, `keyPosition`, `uShape` and `uShapePartners` (as the query parameters above, as JSON booleans). Without `deidentified` it needs `"identifiedConsent": true`, saying the family agreed to a public image with their names, or it answers `400`. The server draws the pedigree sent, never an image sent, and keeps nothing of the pedigree but the figure. Answers `201` the first time, `200` after, with the same body as `GET`. |
+| `PUT /api/pedigrees/<id>/image/` | Draw and publish. The JSON body has `pedigree` (PedEdit JSON, the envelope or a bare `Pedigree`), `format` (`svg` or `png`), and may have `dpi` for PNG (96, 150, 300 or 600; default 300, lowered for a figure over 25 megapixels), `title`, `deidentified`, `compact`, `keyPosition`, `dateOrder`, `uShape` and `uShapePartners` (as the query parameters above, as JSON booleans). Without `deidentified` it needs `"identifiedConsent": true`, saying the family agreed to a public image with their names, or it answers `400`. The server draws the pedigree sent, never an image sent, and keeps nothing of the pedigree but the figure. Answers `201` the first time, `200` after, with the same body as `GET`. |
 | `DELETE /api/pedigrees/<id>/image/` | Unpublish: the link stops working. Deleting the pedigree or the account does the same. |
 | `GET /api/images/<token>.<svg\|png>` | The image, for anyone with the link. Answered with `Cache-Control: public, max-age=300`, so an update shows within five minutes, and `X-Robots-Tag: noindex`, so search engines do not list it. |
 

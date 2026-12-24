@@ -67,7 +67,7 @@ export default {
     const drawn = await t.text(t.person("z"));
     t.match(drawn, /20 wk/, "the gestational age is drawn under the symbol");
     t.match(drawn, /female by US/, "and how its sex was found");
-    t.match(drawn, /LMP:\s*2026-07-01/, "and the LMP");
+    t.match(drawn, /LMP:\s*(2026-07-01|01\/07\/2026|07\/01\/2026)/, "and the LMP");
     t.match(drawn, /47,XY,\+21/, "and the karyotype");
     t.match(await t.text(t.person("k2")), /VSC[^]*45,X/, "VSC and a karyotype are drawn under someone born");
 

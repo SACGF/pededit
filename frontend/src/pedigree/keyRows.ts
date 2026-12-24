@@ -17,7 +17,8 @@ import type {
 import { collapseInfo, isBranchPlaceholderId, COLLAPSED_BRANCH_LABEL } from "./collapse";
 import { symbolSex, anyDrawnByGender, assignedAtBirthInUse } from "./gender";
 import { agesAsOf, VSC_TEXT } from "./labels";
-import { spelled } from "./dateRanges";
+import { storedDate } from "./dateRanges";
+import { currentDateOrder, shownDate } from "../utils/dateOrder";
 import { pedigreeTags, symbolPaint, tagsInUse, PLAIN_CARRIER_TAG } from "./tags";
 import { AFFECTED_UNKNOWN_LEGEND_LABEL, carrierConditions, carrierLabel, drawsAffectedUnknown, plainAffected, plainStatusLabel } from "./conditions";
 import { inbreedingLabel, kinshipLabel } from "./relatedness";
@@ -277,7 +278,7 @@ export function keyRows(pedigree: Pedigree, target: KeyTarget, options: KeyRowsO
     relationships: ordered(RELATIONSHIP_ORDER[target]),
     details: [
       ...(drawn.relativesLeftOut ? [{ kind: "relativesLeftOut" as const, label: "Not all relatives are shown" }] : []),
-      ...(agesDay ? [{ kind: "agesAsOf" as const, label: "Ages as of", value: spelled(agesDay)! }] : []),
+      ...(agesDay ? [{ kind: "agesAsOf" as const, label: "Ages as of", value: shownDate(storedDate(agesDay), currentDateOrder()) }] : []),
       ...clinicalDetailLines(pedigree).map(d => ({ kind: "clinicalDetail" as const, field: d.field, label: d.label, value: d.value })),
     ],
   };

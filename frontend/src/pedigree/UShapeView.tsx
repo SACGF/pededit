@@ -1,4 +1,5 @@
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useDateOrder } from "../utils/useDateOrder";
 import { usePedigreeFields, usePedigreeStore } from "../store/usePedigreeStore";
 import { useAppStore } from "../store/useAppStore";
 import { chartTitle } from "./labels";
@@ -77,7 +78,9 @@ export function UShapeView({ onPersonTap, onPaneTap }: { onPersonTap?: () => voi
   // Typing a name redraws the whole figure; let the field keep up first.
   const shown = useDeferredValue(pedigree);
   const title = chartTitle(shown, name);
-  const drawing = useMemo(() => uShapeViewDrawing(shown, title), [shown, title]);
+  const dateOrder = useDateOrder(); // the figure's text reads it, so a change draws again
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const drawing = useMemo(() => uShapeViewDrawing(shown, title), [shown, title, dateOrder]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);

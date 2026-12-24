@@ -130,14 +130,14 @@ export function SettingsPanel({ open, onClose, showMinimap, onToggleMinimap, com
             />
             <SettingSelect<DateOrderSetting>
               name="dateOrder"
-              label="Dates typed as"
+              label="Dates"
               value={dateOrder}
               options={[
                 { value: "auto", label: `Browser's region (${DATE_ORDER_LABELS[browserDateOrder()]})` },
                 ...DATE_ORDERS.map(o => ({ value: o, label: DATE_ORDER_LABELS[o] })),
               ]}
               onChange={writeDateOrderSetting}
-              description="Dates on the Person tab. Kept in this browser"
+              description="Wherever dates are typed or shown, exports too. Data files keep YYYY-MM-DD. Kept in this browser"
             />
             <SettingToggle
               className="mt-2"

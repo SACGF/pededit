@@ -1,3 +1,4 @@
+import type { DateOrder } from "../../utils/dateOrder";
 import type { Pedigree } from "@pedigree-editor/layout-engine";
 import { importJson } from "../json/importer";
 import { JSON_FORMAT, JSON_VERSION } from "../json/types";
@@ -53,6 +54,8 @@ export interface ImageLinkOptions {
   deidentified?: boolean;
   compact?: boolean;
   keyPosition?: string;
+  /** How dates are written, as `RenderOptions.dateOrder`. */
+  dateOrder?: DateOrder;
   /** The U shape, as `RenderOptions.uShape` (`io/render/render.ts`). */
   uShape?: boolean;
   /** U shape only: false leaves out the married-in partners. Default: true. */
@@ -73,6 +76,7 @@ export async function imageLink(origin: string, pedigree: Pedigree, title: strin
   if (options.deidentified) query.push("deidentified=true");
   if (options.compact) query.push("compact=true");
   if (options.keyPosition) query.push(`keyPosition=${options.keyPosition}`);
+  if (options.dateOrder && options.dateOrder !== "ymd") query.push(`dateOrder=${options.dateOrder}`);
   if (options.uShape) query.push("uShape=true");
   if (options.uShape && options.uShapePartners === false) query.push("uShapePartners=false");
   return `${origin}${IMAGE_PATH}?${query.join("&")}`;

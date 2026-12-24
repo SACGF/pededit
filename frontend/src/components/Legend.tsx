@@ -2,6 +2,7 @@ import type { Pedigree } from "@pedigree-editor/layout-engine";
 import { CONDITIONS_AND_TAGS } from "../pedigree/conditions";
 import { Button } from "@/components/ui/button";
 import { Tags } from "lucide-react";
+import { useDateOrder } from "@/utils/useDateOrder";
 import { keyRows } from "@/pedigree/keyRows";
 import { KeySwatch, TagSwatchSvg, type SwatchRow } from "@/pedigree/chart/keySwatches";
 
@@ -45,6 +46,7 @@ export function Legend({ pedigree: full, onManageTags }: LegendProps) {
   // Which rows, in what order and with what label: `keyRows`, the
   // list the export key draws from too. Only what is drawn is listed: hidden
   // descendants add no entries.
+  useDateOrder(); // the rows with dates follow it
   const key = keyRows(full, "legend");
   const pedigree = key.pedigree;
   const indRows = key.symbols as SwatchRow[];
