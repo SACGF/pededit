@@ -3,8 +3,8 @@ import type { Pedigree } from "@pedigree-editor/layout-engine";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { usePedigreeStore } from "../store/usePedigreeStore";
-import type { Problem } from "../pedigree/validation";
-import { adjacentProblem, problemsOf, problemSubject, problemTarget } from "./problemList";
+import { aboutPedigree, type Problem } from "../pedigree/validation";
+import { adjacentProblem, PEDIGREE_SUBJECT, problemsOf, problemSubject, problemTarget } from "./problemList";
 import { pedigreeNumbers } from "../pedigree/scene";
 import { ProblemFixes } from "./ProblemFixes";
 
@@ -16,16 +16,17 @@ const FOCUS_FRAMES = 30;
 
 /**
  * Select the person a problem is about, pan the canvas to them if they
- * are off-screen, and focus their field in the edit panel. The
+ * are off-screen, and focus their field in the edit panel. One about the
+ * whole pedigree opens the Pedigree tab at its field instead. The
  * panel renders after the selection changes, so this waits a few frames
  * for the field to appear.
  */
 export function focusProblem(problem: Problem): void {
   const store = usePedigreeStore.getState();
-  const target = problemTarget(store.pedigree, problem);
+  const target = aboutPedigree(problem) ? PEDIGREE_SUBJECT : problemTarget(store.pedigree, problem);
   if (!target) return;
   lastProblem = { id: problem.id, index: Math.max(0, problemsOf(store.pedigree).all.findIndex(p => p.id === problem.id)) };
-  store.selectAndReveal(target);
+  if (aboutPedigree(problem)) store.wantTab("pedigree"); else store.selectAndReveal(target);
   if (typeof document === "undefined") return;
   // No field to focus: leave the last one, which now belongs to someone else.
   if (!problem.field) { (document.activeElement as HTMLElement | null)?.blur?.(); return; }

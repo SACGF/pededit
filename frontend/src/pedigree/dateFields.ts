@@ -1,4 +1,4 @@
-import type { Individual } from "@pedigree-editor/layout-engine";
+import type { Individual, Pedigree } from "@pedigree-editor/layout-engine";
 import { parsePartialDate, type PartialDate } from "./dateRanges";
 import { currentDateOrder, shownDate } from "../utils/dateOrder";
 
@@ -8,7 +8,8 @@ import { currentDateOrder, shownDate } from "../utils/dateOrder";
  * "<field>-unparseable" warning for each, which the Person tab shows on the
  * field, and `__tests__/dateFields.test.tsx` fails when the JSON schema
  * describes a date that is not listed (or listed as a clinical detail with
- * `date: true`), or a listed field whose warning does not reach the Person tab.
+ * `date: true`, whose warning is `unreadRecordedOnMessage`), or a listed
+ * field whose warning does not reach its tab.
  */
 export interface PersonDateField {
   field: "dob" | "dod" | "lmp";
@@ -48,4 +49,14 @@ export function dateAdvice({ partial, example }: Pick<PersonDateField, "partial"
 /** The warning on a person's date field that is not read as a date, or null. */
 export function unreadDateMessage(ind: Individual, f: PersonDateField): string | null {
   return unreadDate(ind[f.field], f.partial) ? `Not read as a date, so ${f.ifUnread}. ${dateAdvice(f)}` : null;
+}
+
+/**
+ * The warning on the clinical details' date, or null. Living people's ages
+ * are counted to it (`livingAgeDay`), so one that is not read changes them.
+ */
+export function unreadRecordedOnMessage(pedigree: Pedigree): string | null {
+  if (!unreadDate(pedigree.clinicalDetails?.recordedOn, false)) return null;
+  const ages = pedigree.canvasSettings?.showLivingAges ? " and ages are counted to today" : "";
+  return `Not read as a date, so written in the key as typed${ages}. ${dateAdvice({ partial: false, example: "2026-11-12" })}`;
 }

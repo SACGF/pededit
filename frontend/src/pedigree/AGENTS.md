@@ -615,10 +615,12 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   fix? }`. What the editor adds is in `components/problemList.ts`:
   `problemsOf(pedigree)` (once per pedigree object, WeakMap, so every canvas
   node can ask), `fieldProblems`, `problemSubject`, `problemTarget`,
-  `adjacentProblem`. A new check is one `Rule` with an `individual` or
-  `partnership` function returning a draft; `RuleContext` is the place for
+  `adjacentProblem`. A new check is one `Rule` with an `individual`,
+  `partnership` or `pedigree` function returning a draft (`pedigree` is for
+  what is recorded about the whole pedigree, such as the clinical details'
+  date: no marker on the chart, and going to it opens the Pedigree tab); `RuleContext` is the place for
   facts worked out once per pass (e.g. the condition count #115 needs).
-  `field` must be a `ProblemField` that the Person tab wraps in
+  `field` must be a `ProblemField` that its tab wraps in
   `data-problem-field` (via `Field`'s `problemField` or `ProblemHighlight`),
   or the list cannot focus it. A fix is data (#126): `{ label, edit }`,
   where `edit` is a `FixEdit`, one named edit with its arguments

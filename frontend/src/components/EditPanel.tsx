@@ -43,7 +43,7 @@ type PanelTab = "person" | "pedigree" | "text";
  * it by the tab shown). It stays through a change of selection unless
  * someone new is selected, so clearing the selection, or the text removing a
  * selected person, does not take the box away while it is typed in.
- * `textTabWanted` in the store opens it from elsewhere.
+ * `wantedTab` in the store opens it, or the Pedigree tab, from elsewhere.
  *
  * Only the content under the tabs scrolls, with a stable scrollbar gutter, so
  * switching between a short and a long tab never moves the tabs or the text.
@@ -60,8 +60,8 @@ type PanelTab = "person" | "pedigree" | "text";
  * turning the phone keeps the panel, its tab and the selection.
  */
 export function EditPanel({ onManageTags, size = "half", onSizeChange }: EditPanelProps) {
-  const { pedigree, selectedId, selectedIds, uShapeView, textTabWanted, wantTextTab } =
-    usePedigreeFields("pedigree", "selectedId", "selectedIds", "uShapeView", "textTabWanted", "wantTextTab");
+  const { pedigree, selectedId, selectedIds, uShapeView, wantedTab, wantTab } =
+    usePedigreeFields("pedigree", "selectedId", "selectedIds", "uShapeView", "wantedTab", "wantTab");
   const small = useSmallScreen();
   const side = useSidePanel();
   const open = !small || size !== "closed";
@@ -77,9 +77,13 @@ export function EditPanel({ onManageTags, size = "half", onSizeChange }: EditPan
     setTabSelection(selectedIds);
     if (tab !== "text" || selectedIds.some(id => !tabSelection.includes(id))) setTab(anyone ? "person" : "pedigree");
   }
-  // A request for the Text tab: shown at once, the request cleared after.
-  if (textTabWanted && tab !== "text") setTab("text");
-  useEffect(() => { if (textTabWanted) wantTextTab(false); }, [textTabWanted, wantTextTab]);
+  // A request for a tab: shown at once (a shut sheet opens for it), the request cleared after.
+  if (wantedTab && tab !== wantedTab) setTab(wantedTab);
+  useEffect(() => {
+    if (!wantedTab) return;
+    if (wantedTab === "pedigree" && !open) onSizeChange?.("half");
+    wantTab(null);
+  }, [wantedTab, wantTab, open, onSizeChange]);
   // Several selected: the batch panel.
   const multiple = selectedIds.length > 1;
   const onPerson = tab === "person" && (anyone || small);

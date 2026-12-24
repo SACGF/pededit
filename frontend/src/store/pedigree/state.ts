@@ -117,13 +117,14 @@ export interface ViewSlice {
   uShapeView: boolean;
   setUShapeView: (on: boolean) => void;
   /**
-   * Someone asked for the side panel's Text tab (the Export menu, "type or
-   * paste PED text" in the import dialog). The panel shows the tab and
+   * Someone asked for a tab of the side panel: Text (the Export menu, "type
+   * or paste PED text" in the import dialog), or Pedigree (going to a
+   * problem about the whole pedigree). The panel shows the tab and
    * clears this. It outlives opening a pedigree, so the request can be made
    * before the new pedigree's page loads.
    */
-  textTabWanted: boolean;
-  wantTextTab: (on: boolean) => void;
+  wantedTab: "text" | "pedigree" | null;
+  wantTab: (tab: "text" | "pedigree" | null) => void;
   /** Active on-canvas picking, or null. Not undoable. */
   picking: Picking | null;
   startPickingParents: (childId: string) => void;

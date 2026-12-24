@@ -6,8 +6,9 @@
  *
  * A new check is one entry in `RULES`. Most look at one person
  * (`individual`) or one couple (`partnership`) and return a draft, which
- * `problemsOf` turns into a problem with a stable id and the person or
- * couple attached. `context` is computed once per pedigree for checks that
+ * `findProblems` turns into a problem with a stable id and the person or
+ * couple attached; a check on what is recorded about the whole pedigree is
+ * `pedigree`, and its problem has neither. `context` is computed once per pedigree for checks that
  * need the whole pedigree (for example "two or more conditions").
  *
  * `field` names the edit panel field to highlight and focus; the panel
@@ -25,7 +26,7 @@ import type {
 } from "@pedigree-editor/layout-engine";
 import { affectedConditions, affectedControlOn, carrierLabel, conditionMode, conditionTags, isAffected, plainAffected, plainCarrier, resolvePlainAffected, type ConditionState } from "./conditions";
 import { addYears, ageRange, certainlyBefore, minDaysApart, parsePartialDate, partialDateOf, spelledDate, type PartialDate } from "./dateRanges";
-import { PERSON_DATE_FIELDS, unreadDateMessage } from "./dateFields";
+import { PERSON_DATE_FIELDS, unreadDateMessage, unreadRecordedOnMessage } from "./dateFields";
 import { childrenOf, couplesOf, parentCoupleOf } from "./graph";
 import { capitalised } from "../utils/text";
 
@@ -38,7 +39,9 @@ export type Severity = "warning" | "error";
  */
 export type ProblemField =
   | "dob" | "dod" | "lmp" | "age" | "lifeStatus" | "affected" | "conditions" | "carrier" | "presymptomatic"
-  | "evaluations" | "reproductiveRole" | "carriedBy" | "consultand" | "groupSize";
+  | "evaluations" | "reproductiveRole" | "carriedBy" | "consultand" | "groupSize"
+  // On the Pedigree tab, of a problem about the whole pedigree.
+  | "recordedOn";
 
 /** The pedigree store setters a fix edit is made with. `usePedigreeStore.getState()` satisfies it. */
 export interface FixActions {
@@ -106,6 +109,7 @@ export interface Problem {
   id: string;
   rule: string;
   severity: Severity;
+  /** The person or couple it is about; neither when it is about the whole pedigree. */
   individualId?: string;
   partnershipId?: string;
   field?: ProblemField;
@@ -144,6 +148,8 @@ export interface Rule {
   id: string;
   individual?: (ind: Individual, ctx: RuleContext) => Drafts;
   partnership?: (p: Partnership, ctx: RuleContext) => Drafts;
+  /** Run once, for what is recorded about the pedigree and not a person. */
+  pedigree?: (ctx: RuleContext) => Drafts;
 }
 
 function parsed(text: string | undefined): PartialDate | undefined {
@@ -289,6 +295,13 @@ export const RULES: Rule[] = [
       return message !== null && { severity: "warning", field: f.field, message };
     },
   })),
+  {
+    id: "recordedOn-unparseable",
+    pedigree: ({ pedigree }) => {
+      const message = unreadRecordedOnMessage(pedigree);
+      return message !== null && { severity: "warning", field: "recordedOn", message };
+    },
+  },
   {
     id: "death-before-birth",
     individual: ind => {
@@ -725,7 +738,7 @@ function asList(d: Drafts): ProblemDraft[] {
   return Array.isArray(d) ? d : [d];
 }
 
-/** Every problem the rules find, people in pedigree order then couples. Not memoised: see `problemsOf`. */
+/** Every problem the rules find, people in pedigree order, then couples, then the pedigree itself. Not memoised: see `problemsOf`. */
 export function findProblems(pedigree: Pedigree, rules: Rule[] = RULES, today: Date = new Date()): Problem[] {
   const byId = new Map(pedigree.individuals.map(i => [i.id, i]));
   const ctx: RuleContext = {
@@ -751,7 +764,16 @@ export function findProblems(pedigree: Pedigree, rules: Rule[] = RULES, today: D
         out.push({ ...d, id: `${rule.id}:${p.id}${k ? `:${k}` : ""}`, rule: rule.id, partnershipId: p.id }));
     }
   }
+  for (const rule of rules) {
+    if (!rule.pedigree) continue;
+    asList(rule.pedigree(ctx)).forEach((d, k) => out.push({ ...d, id: `${rule.id}:pedigree${k ? `:${k}` : ""}`, rule: rule.id }));
+  }
   return out;
+}
+
+/** True for a problem about the whole pedigree, not a person or couple. */
+export function aboutPedigree(problem: Problem): boolean {
+  return problem.individualId === undefined && problem.partnershipId === undefined;
 }
 
 /** The worst severity in a list, or undefined when it is empty. */

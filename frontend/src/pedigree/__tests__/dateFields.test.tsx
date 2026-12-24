@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router-dom";
 import type { Individual } from "@pedigree-editor/layout-engine";
 import { F, build, couple } from "../../fixtures/features";
 import { usePedigreeStore } from "../../store/usePedigreeStore";
@@ -9,6 +10,7 @@ import { PersonForm } from "../../components/panel/PersonForm";
 import { CLINICAL_DETAIL_OPTIONS } from "../clinicalDetails";
 import { PERSON_DATE_FIELDS, readDate } from "../dateFields";
 import { RULES, findProblems } from "../validation";
+import { problemSubject, problemTarget, problemsOf } from "../../components/problemList";
 
 // Every date field is listed once in dateFields.ts and checked wherever it is edited.
 
@@ -71,6 +73,52 @@ describe("date fields", () => {
     } finally {
       Object.assign(initial, saved);
     }
+  });
+
+  describe("the clinical details' date", () => {
+    const ped = (recordedOn: string, ages = false) => ({
+      ...build([F("a")], [], {}), clinicalDetails: { recordedOn },
+      canvasSettings: { nodesMoveable: false, snapToGrid: false, snapGridSize: 20, showLivingAges: ages },
+    });
+    const messages = (p: ReturnType<typeof ped>) => findProblems(p).map(x => `${x.id} ${x.message}`);
+
+    it("has a warning about the whole pedigree, on nobody", () => {
+      for (const o of CLINICAL_DETAIL_OPTIONS.filter(x => x.date)) expect(RULES.map(r => r.id)).toContain(`${o.field}-unparseable`);
+      const p = ped("99/99/1980");
+      expect(messages(p)).toEqual([expect.stringMatching(/^recordedOn-unparseable:pedigree Not read as a date, so written in the key as typed\. Use a date/)]);
+      const { all, byIndividual, warnings } = problemsOf(p);
+      expect([warnings, byIndividual.size]).toEqual([1, 0]);
+      expect(problemTarget(p, all[0]!)).toBeUndefined();
+      expect(problemSubject(p, all[0]!)).toBe("Clinical details");
+      for (const fine of ["2026-11-16", "", " "]) expect(messages(ped(fine)), fine).toEqual([]);
+      expect(messages(ped("2026-11"))).toHaveLength(1);
+    });
+
+    it("says when living people's ages are counted to today because of it", () => {
+      expect(messages(ped("99/99/1980", true))[0]).toContain("and ages are counted to today");
+    });
+
+    afterEach(() => { vi.unstubAllGlobals(); });
+
+    it("is seen without unfolding anything, and a pedigree with no details stays folded", async () => {
+      // The tab's app store reads the sign-in tokens from here when it loads.
+      vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {}, removeItem: () => {} });
+      const { PedigreeTab } = await import("../../components/panel/PedigreeTab");
+      const initial = usePedigreeStore.getInitialState();
+      const saved = { ...initial };
+      const html = (p: ReturnType<typeof ped>) => {
+        usePedigreeStore.getState().initialize(p);
+        Object.assign(initial, usePedigreeStore.getState());
+        return renderToStaticMarkup(<MemoryRouter><PedigreeTab pedigree={p} /></MemoryRouter>);
+      };
+      try {
+        expect(html(ped("99/99/1980"))).toContain('data-problem-message="recordedOn-unparseable:pedigree"');
+        expect(html(ped("2026-11-16"))).toContain('aria-expanded="true"');
+        expect(html(ped(""))).toContain('aria-expanded="false"');
+      } finally {
+        Object.assign(initial, saved);
+      }
+    });
   });
 
   it("reads a date against the calendar, and a partial one only where allowed", () => {

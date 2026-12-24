@@ -46,5 +46,33 @@ export default {
     await t.press("Shift+F8");
     t.equal(await selected(), first, "Shift+F8 goes back");
     t.ok(await t.eval(() => !!document.activeElement?.closest("[data-problem-field]")), "and the field with the problem has the focus");
+
+    // One about the whole pedigree: the clinical details' date.
+    const fold = '[data-testid="clinical-details"] > button';
+    const date = '[data-testid="clinical-details"] input[aria-label="Date"]';
+    const bad = "recordedOn-unparseable:pedigree";
+    const before = (await problems()).length;
+    const markers = await t.count("[data-problem-marker]");
+    await t.click('[data-testid="panel-tab-pedigree"]');
+    t.equal(await t.count(date), 0, "clinical details are folded while none is filled");
+    await t.click(fold);
+    await t.fill(date, "99/99/1980");
+    await t.press("Tab");
+    t.match(await t.text(`[data-problem-message="${bad}"]`), /Not read as a date/, "a date that is not one is a warning under the field");
+    t.match(await t.text('[data-testid="problems-menu"]'), new RegExp(`${before + 1} problems`), "counted in the toolbar");
+    t.equal(await t.count("[data-problem-marker]"), markers, "with no marker on anyone");
+    await t.reload();
+    t.equal(await t.count(`[data-problem-message="${bad}"]`), 1, "after a reload the section is open with the warning in sight");
+    await t.click(fold);
+    t.equal(await t.count('[data-testid="clinical-details-warning"]'), 1, "folded by hand, its header keeps the warning sign");
+    await t.click('[data-individual-id="p"]');
+    await t.click('[data-testid="problems-menu"]');
+    t.match(await t.text(`[data-problem-item="${bad}"] [data-problem-subject]`), /^Clinical details$/, "the list names the section");
+    await t.click(`[data-problem-id="${bad}"]`);
+    await t.waitFor(`${date}:focus`);
+    t.ok(true, "choosing it opens the Pedigree tab and the section, with the date focused");
+    await t.fill(date, "2026-11-16");
+    await t.press("Tab");
+    t.ok(!(await problems()).includes(bad), "a real date clears it");
   },
 };

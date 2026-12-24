@@ -647,6 +647,7 @@
         "mother-too-old:k3",
         "parent-born-after-child:k1",
         "parent-too-young:k2",
+        "recordedOn-unparseable:pedigree",
         "siblings-out-of-order:h",
         "siblings-out-of-order:s2",
         "twins-born-apart:t2"

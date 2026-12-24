@@ -6,7 +6,7 @@
  * toolbar's problems list, the canvas marker and the dev hooks.
  */
 import type { Pedigree } from "@pedigree-editor/layout-engine";
-import { findProblems, type Problem, type ProblemField } from "../pedigree/validation";
+import { aboutPedigree, findProblems, type Problem, type ProblemField } from "../pedigree/validation";
 import { pedigreeNumbers } from "../pedigree/scene";
 import { currentDateOrder, type DateOrder } from "../utils/dateOrder";
 import { personSubject } from "../pedigree/personLabel";
@@ -55,20 +55,30 @@ export function fieldProblems(pedigree: Pedigree, individualId: string, field: P
   return (problemsOf(pedigree).byIndividual.get(individualId) ?? []).filter(p => p.field === field);
 }
 
+/** The problems about the whole pedigree on one field, for the Pedigree tab. */
+export function pedigreeProblems(pedigree: Pedigree, field: ProblemField): Problem[] {
+  return problemsOf(pedigree).all.filter(p => aboutPedigree(p) && p.field === field);
+}
+
+/** `data-problem-for` of a field about the whole pedigree. */
+export const PEDIGREE_SUBJECT = "pedigree";
+
 /**
  * Who a problem is about, for the problems list: the pedigree number
  * then the name, "II-2, Mary", or "II-2, unnamed female" with no name. The
- * number is left out for someone not drawn (a hidden branch). The
+ * number is left out for someone not drawn (a hidden branch). One about the
+ * whole pedigree names the section it is in. The
  * numbers come from the layout, so they are only worked out when asked.
  */
 export function problemSubject(pedigree: Pedigree, problem: Problem, numbers: Map<string, string> = pedigreeNumbers(pedigree)): string {
+  if (aboutPedigree(problem)) return "Clinical details";
   const label = (id: string) => personSubject(pedigree, id, numbers);
   if (problem.individualId) return label(problem.individualId);
   const couple = pedigree.partnerships.find(p => p.id === problem.partnershipId);
   return couple ? `${label(couple.individual1)} and ${label(couple.individual2)}` : "Couple";
 }
 
-/** The person to select for a problem: the person, or a couple's first partner (the panel shows their couples). */
+/** The person to select for a problem: the person, or a couple's first partner (the panel shows their couples). Undefined for one about the whole pedigree. */
 export function problemTarget(pedigree: Pedigree, problem: Problem): string | undefined {
   if (problem.individualId) return problem.individualId;
   return pedigree.partnerships.find(p => p.id === problem.partnershipId)?.individual1;

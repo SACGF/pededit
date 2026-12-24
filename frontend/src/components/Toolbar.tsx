@@ -57,7 +57,7 @@ interface ToolbarProps {
 }
 
 export function Toolbar({ onSettingsClick, onExportSvgClick, onMenuClick }: ToolbarProps) {
-  const { addIndividual, undo, redo, past, future, pedigree, resetLayout, uShapeView, setNotice, wantTextTab } = usePedigreeFields("addIndividual", "undo", "redo", "past", "future", "pedigree", "resetLayout", "uShapeView", "setNotice", "wantTextTab");
+  const { addIndividual, undo, redo, past, future, pedigree, resetLayout, uShapeView, setNotice, wantTab } = usePedigreeFields("addIndividual", "undo", "redo", "past", "future", "pedigree", "resetLayout", "uShapeView", "setNotice", "wantTab");
   // An example drawn before its first edit (#151) is in the editor too.
   const hasPedigree = useAppStore(s => s.activePedigreeId !== null || s.example !== null || s.device !== null);
   const hasPins = Object.keys(pedigree.pinnedPositions ?? {}).length > 0;
@@ -251,7 +251,7 @@ export function Toolbar({ onSettingsClick, onExportSvgClick, onMenuClick }: Tool
           <ExportItem label="CSV" detail="one row per person" title="Export as CSV file" onClick={() => { setExportMenuOpen(false); handleExportCsv(); }} />
           {!small && <>
             <div className="my-1 border-t" />
-            <ExportItem label="PED as text" detail="read, edit or copy it in the Text tab" title="Show the pedigree as PED text in the side panel" onClick={() => { setExportMenuOpen(false); wantTextTab(true); }} />
+            <ExportItem label="PED as text" detail="read, edit or copy it in the Text tab" title="Show the pedigree as PED text in the side panel" onClick={() => { setExportMenuOpen(false); wantTab("text"); }} />
           </>}
         </PopoverContent>
       </Popover>

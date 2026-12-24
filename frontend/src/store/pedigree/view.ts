@@ -59,9 +59,9 @@ export function viewSlice(tools: EditTools): ViewSlice {
 
     notice: null,
 
-    textTabWanted: false,
+    wantedTab: null,
 
-    wantTextTab: (on) => set({ textTabWanted: on }),
+    wantTab: (tab) => set({ wantedTab: tab }),
 
     setNotice: (notice) => set(s => ({ notice: notice ? nextNotice(s, notice) : null })),
 

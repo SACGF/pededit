@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Legend } from "@/components/Legend";
 import { chartTitle } from "@/pedigree/labels";
 import { CLINICAL_DETAIL_OPTIONS, clinicalDetailLines } from "@/pedigree/clinicalDetails";
-import { dateAdvice, unreadDate } from "@/pedigree/dateFields";
+import { PEDIGREE_SUBJECT, pedigreeProblems } from "../problemList";
+import { PROBLEM_COLOR, ProblemIcon } from "../ProblemsMenu";
 import { Field, Hint } from "./fields";
 import { WhereKeptSection } from "./WhereKeptSection";
 
@@ -94,13 +95,22 @@ function ChartTitleField() {
 
 /**
  * Clinical key fields, under the chart title on the Pedigree tab.
- * Folded by default so a new pedigree's panel stays short; the header says
- * how many are filled, and the legend below lists them.
+ * Folded while none is filled, so a new pedigree's panel stays short, and
+ * opened when one is, as the Person tab's folded fields are. It can be
+ * folded by hand: the header then says how many are filled and shows a
+ * warning's icon, and going to the warning opens it.
  */
 function ClinicalDetailsSection() {
   const { pedigree, setClinicalDetail } = usePedigreeFields("pedigree", "setClinicalDetail");
-  const [open, setOpen] = useState(false);
+  const wanted = usePedigreeStore(s => s.wantedTab === "pedigree");
   const filled = clinicalDetailLines(pedigree).length;
+  const problems = pedigreeProblems(pedigree, "recordedOn");
+  const [open, setOpen] = useState(filled > 0);
+  // Opens when the first is filled (another pedigree loaded, an undo), and
+  // never shuts by itself: clearing the last one is still typing in it.
+  const [hadFilled, setHadFilled] = useState(filled > 0);
+  if (hadFilled !== filled > 0) { setHadFilled(filled > 0); if (filled > 0) setOpen(true); }
+  if (wanted && problems.length > 0 && !open) setOpen(true);
   const details = pedigree.clinicalDetails ?? {};
   return (
     <div className="space-y-2" data-testid="clinical-details">
@@ -114,13 +124,14 @@ function ClinicalDetailsSection() {
         {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
         Clinical details
         {filled > 0 && <span className="text-gray-400">({filled} filled)</span>}
+        {!open && problems.length > 0 && <span className={PROBLEM_COLOR.warning} title={problems[0]!.message} data-testid="clinical-details-warning"><ProblemIcon severity="warning" /></span>}
       </button>
       {open && (
         <div className="space-y-2 pl-4">
           {CLINICAL_DETAIL_OPTIONS.map(o => {
             const value = details[o.field] ?? "";
             return (
-              <Field key={o.field} label={o.label}>
+              <Field key={o.field} label={o.label} {...(o.date ? { problemFor: PEDIGREE_SUBJECT, problemField: "recordedOn" as const, problems } : {})}>
                 {o.long ? (
                   <textarea
                     value={value}
@@ -138,7 +149,6 @@ function ClinicalDetailsSection() {
                   placeholder={o.placeholder}
                   aria-label={o.label}
                 />}
-                {o.date && unreadDate(value, false) && <Hint>Not read as a date, so written in the key as typed. {dateAdvice({ partial: false, example: "2026-11-12" })}</Hint>}
               </Field>
             );
           })}

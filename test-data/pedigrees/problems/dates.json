@@ -355,6 +355,9 @@
       "snapToGrid": false,
       "snapGridSize": 5,
       "notation": "nsgc2022"
+    },
+    "clinicalDetails": {
+      "recordedOn": "early 2020"
     }
   }
 }

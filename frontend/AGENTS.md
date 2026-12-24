@@ -484,8 +484,10 @@ lazy chunk loaded.
   selection. Pedigree holds the name, #247 (`renameActivePedigree`: anyone who can
   edit the pedigree renames it, signed in or not; on an open example it
   saves the copy under that name), the chart title field, #20, and under it the
-  folded "Clinical details" section, #102, whose fields, order and labels
-  come from `pedigree/clinicalDetails.ts`. Whole-pedigree fields go on the
+  "Clinical details" section, #102, whose fields, order and labels
+  come from `pedigree/clinicalDetails.ts`, folded until one is filled. A
+  folded section must open when something in it is filled or has a warning,
+  on either tab, or nobody sees it. Whole-pedigree fields go on the
   Pedigree tab, not in Settings, which is only how the chart is drawn, and
   the figure `Legend` (#75) is shown there only. Person is one
   list, most used first (#138): name, sex and the status checkboxes, dates
@@ -607,7 +609,7 @@ The side panel's third tab, from 1024px up: the pedigree as PED text that can
 be typed into, with the chart as the drawing. Ways in: the tab itself, "PED as
 text" in the Export menu, and "or type or paste PED text" in the import
 dialog, which makes a blank pedigree and opens it on the tab (both set
-`textTabWanted` in the store; `EditPanel` shows the tab and clears it).
+`wantedTab` in the store; `EditPanel` shows the tab and clears it).
 
 - **The text is merged, never swapped in.** `applyPedText` changes only what
   a row says differently from the pedigree, matched by the row's ID

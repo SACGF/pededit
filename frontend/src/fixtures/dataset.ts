@@ -256,8 +256,8 @@ const problemReproduction = build(
 );
 
 const PROBLEMS: DatasetCase[] = [
-  valid("problems", "dates", "Dates that cannot be right, one person or family per rule", problemDates, {
-    rules: ["dob-unparseable", "dod-unparseable", "death-before-birth", "dod-not-deceased", "parent-born-after-child", "parent-too-young",
+  valid("problems", "dates", "Dates that cannot be right, one person or family per rule", { ...problemDates, clinicalDetails: { recordedOn: "early 2020" } }, {
+    rules: ["recordedOn-unparseable", "dob-unparseable", "dod-unparseable", "death-before-birth", "dod-not-deceased", "parent-born-after-child", "parent-too-young",
       "mother-too-old", "born-after-mother-died", "born-long-after-father-died", "date-in-future", "living-over-110", "age-disagrees",
       "twins-born-apart", "siblings-out-of-order"],
   }),

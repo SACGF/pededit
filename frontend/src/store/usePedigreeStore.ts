@@ -138,7 +138,7 @@ export const usePedigreeStore = create<PedigreeState>()((set, get) => {
       isDirty: false,
       picking: null,
       uShapeView: false,
-      textTabWanted: false,
+      wantedTab: null,
     }),
 
     getPedigree: () => get().pedigree,

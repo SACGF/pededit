@@ -100,7 +100,7 @@ export default function LandingPage() {
       const path = onDevice
         ? `/local/${await createDevicePedigree(DEFAULT_PEDIGREE_NAME, undefined, deviceOptions)}`
         : `/p/${await createPedigree(DEFAULT_PEDIGREE_NAME)}`;
-      usePedigreeStore.getState().wantTextTab(true);
+      usePedigreeStore.getState().wantTab("text");
       navigate(path);
     } catch (err) {
       setCreateError(onDevice ? deviceFailed : requestErrorMessage(err, "Could not create the pedigree. Check your connection and try again."));
