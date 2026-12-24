@@ -294,7 +294,7 @@ export default function LandingPage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t px-8 py-4 text-center text-sm text-gray-400">
+      <footer className="border-t px-8 py-4 flex flex-wrap justify-center text-sm text-gray-400">
         <a
           href="https://github.com/SACGF/pededit"
           target="_blank"
@@ -302,6 +302,16 @@ export default function LandingPage() {
           className="hover:text-gray-600 transition-colors"
         >
           GitHub
+        </a>
+        <span className="mx-2 text-gray-300">·</span>
+        <a
+          href="https://github.com/SACGF/pededit/blob/main/LICENSE"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:text-gray-600 transition-colors"
+          title="GNU Affero General Public License, version 3 or later"
+        >
+          AGPL-3.0 licence
         </a>
         <span className="mx-2 text-gray-300">·</span>
         <Link to="/guides" className="hover:text-gray-600 transition-colors">Guides</Link>

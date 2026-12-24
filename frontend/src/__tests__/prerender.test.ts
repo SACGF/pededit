@@ -30,6 +30,11 @@ describe("prerendered landing page", () => {
     expect(html).toContain('href="/your-data"');
   });
 
+  it("names the licence, which the NAR Web Server issue asks of a home page", () => {
+    expect(html).toContain("AGPL-3.0 licence");
+    expect(html).toContain("/blob/main/LICENSE");
+  });
+
   it("links every example and guide and names no host", () => {
     expect(html).toContain('href="/example/targaryen"');
     expect(html).toContain('href="/guides/pedigree-symbols"');
