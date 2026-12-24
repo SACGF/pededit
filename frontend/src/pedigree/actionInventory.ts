@@ -158,7 +158,7 @@ export const ACTIONS = {
   "person.selectDescendants": { target: "person", label: "Select with descendants", surfaces: ["menu", "batchMenu"] },
   "person.selectAncestors": { target: "person", label: "Select with ancestors", surfaces: ["menu", "batchMenu"] },
   "person.relatedness": { target: "person", label: "Relatedness to...", surfaces: ["menu", "batchMenu"], view: true },
-  "person.hide": { target: "person", label: "Hide person", surfaces: ["menu"] },
+  "person.hide": { target: "person", label: "Hide person", surfaces: ["menu", "personTab"] },
   "person.hideDescendants": { target: "person", label: "Hide descendants", surfaces: ["menu"] },
   "person.delete": { target: "person", label: "Delete", surfaces: ["menu", "shortcut"] },
   "person.removeWithDescendants": { target: "person", label: "Remove with descendants", surfaces: ["menu", "shortcut"] },

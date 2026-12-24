@@ -9,6 +9,7 @@ import { probandTitle } from "@/pedigree/proband";
 import { ADOPTION_OPTIONS } from "@/pedigree/adoption";
 import { GENDER_IDENTITY_OPTIONS, assignedAtBirthText, drawsGender } from "@/pedigree/gender";
 import { twinSetOf } from "@/pedigree/twins";
+import { HIDE_PERSON_TITLE, hidingProblem } from "@/pedigree/collapse";
 import { actionAttrs } from "@/pedigree/actionInventory";
 import { DateInput } from "./DateInput";
 import { ageText, showsNotes } from "@/pedigree/labels";
@@ -300,6 +301,28 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
 
       <RelatednessSection individual={individual} />
       <PartnersForm individual={individual} />
+      <HidePerson individual={individual} />
+    </div>
+  );
+}
+
+/** "Hide person" (#302) at the foot of the tab. Showing them again is the chip over the canvas, since a hidden person cannot be selected. */
+function HidePerson({ individual }: { individual: Individual }) {
+  const { pedigree, hidePeople } = usePedigreeFields("pedigree", "hidePeople");
+  const problem = hidingProblem(pedigree, [individual.id]);
+  return (
+    <div className="border-t pt-3">
+      <button
+        type="button"
+        {...actionAttrs("person.hide")}
+        data-testid="hide-person"
+        onClick={() => hidePeople([individual.id])}
+        disabled={problem !== null}
+        title={problem ?? HIDE_PERSON_TITLE}
+        className="px-2 py-1 text-xs border border-gray-300 rounded hover:bg-gray-50 disabled:text-gray-300 disabled:hover:bg-transparent"
+      >
+        Hide person
+      </button>
     </div>
   );
 }

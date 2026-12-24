@@ -45,6 +45,13 @@ export default {
     await t.click('[data-testid="hidden-people-banner"]');
     t.equal(await drawn(), total, "Show draws everyone again");
 
+    // The same from the Person tab.
+    await t.click('[data-individual-id="pa1"]');
+    await t.click('[data-testid="hide-person"]');
+    t.ok(!(await t.drawn()).includes("pa1"), "Hide person on the Person tab hides her too");
+    await t.click('[data-testid="hidden-people-banner"]');
+    t.equal(await drawn(), total, "and Show brings everyone back");
+
     const turnOn = async label => {
       await t.click('[data-testid="filter-menu"]');
       await t.click(`[data-radix-popper-content-wrapper] label:has-text("${label}")`);

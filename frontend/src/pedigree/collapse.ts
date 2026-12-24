@@ -178,6 +178,9 @@ export function withoutHiddenPeople(pedigree: Pedigree): Pedigree {
   return out;
 }
 
+/** Hover text of "Hide person", in the more menu and on the Person tab. */
+export const HIDE_PERSON_TITLE = "Leave this person and everyone below them out of the chart, figures and read-only link, for confidentiality. The key says that not all relatives are shown.";
+
 /** Why `ids` cannot be hidden, or null when they can: the chart is about the proband and the consultand, and must have someone on it. */
 export function hidingProblem(pedigree: Pedigree, ids: string[]): string | null {
   const gone = removeWithDescendantsSet(pedigree, [...ids, ...hiddenPeople(pedigree)]);

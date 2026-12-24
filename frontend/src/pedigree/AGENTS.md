@@ -927,8 +927,8 @@ The drawing of a pedigree: the scene, the canvas and the NSGC symbols.
   false (`data/examples.ts`); the others draw a note someone adds. While
   notes are off, the Person tab says so under a person's note, with a button
   that turns them on.
-- Hidden people (#302, `Individual.hidden`, "Hide person"), for
-  confidentiality: `collapseInfo` works on `withoutHiddenPeople`, so no group
+- Hidden people (#302, `Individual.hidden`, "Hide person" in the more menu
+  and at the foot of the Person tab), for confidentiality: `collapseInfo` works on `withoutHiddenPeople`, so no group
   symbol or count stands for them, and the copy's `relativesLeftOut` puts
   "Not all relatives are shown" in the key. Anything that sends or links a
   whole pedigree for someone else to see (`shareLink`, `imageLink`, a

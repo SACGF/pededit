@@ -11,7 +11,7 @@ import { addDonorProblem, addSurrogateProblem, donorOf, removeSurrogateProblem }
 import { moveSiblingProblem } from "../actionInventory";
 import { ADD_PARENTS_HAS_PARENTS, ADD_SIBLING_NEEDS_PARENTS } from "../personActions";
 import { PROVEN_TITLE, ZYGOSITY_OPTIONS, adjacentSibling, twinSetOf, twinSetProblem } from "../twins";
-import { hasDescendants, hidingProblem } from "../collapse";
+import { HIDE_PERSON_TITLE, hasDescendants, hidingProblem } from "../collapse";
 import { PRESYMPTOMATIC_TITLE, batchSexProblem, carrierStatusOf } from "../batch";
 import { CONDITION_NOT_RECORDED, affectedControlOn, affectedStatusOf, conditionMode, conditionStateOf, conditionTags, soleCondition } from "../conditions";
 import { coupleOfPair, personCouples } from "../partners";
@@ -546,7 +546,7 @@ export function MoreMenuItems({ individualId, onDone }: { individualId: string; 
           <MenuItem action="person.hide"
             onClick={() => action(() => hidePeople([individualId]))}
             disabled={hideProblem !== null}
-            title={hideProblem ?? "Leave this person and everyone below them out of the chart, figures and read-only link, for confidentiality. The key says that not all relatives are shown."}
+            title={hideProblem ?? HIDE_PERSON_TITLE}
           >
             Hide person
           </MenuItem>
