@@ -1097,7 +1097,9 @@ renderer:
    `canvasSettings.showLivingAges` (#301, off by default) a living person
    with a full date of birth gets their age, "48y", in place of the year,
    counted to `clinicalDetails.recordedOn` or else today (`livingAgeDay`),
-   and the legend and export key say which day ("Ages as of", `agesAsOf`);
+   and the legend and export key say which day ("Ages as of", `agesAsOf`).
+   A typed age keeps the day it was typed (`setAge`, `Individual.ageEnteredOn`),
+   which the key gives as "Ages entered on" (`agesEntered`);
 2. one line per age of onset (#93, `onsetLines`);
 3. the sex assigned at birth (#26), the karyotype (#112, `karyotypeLines`:
    up to three lines, broken after a comma, then after a ";" or ")", as

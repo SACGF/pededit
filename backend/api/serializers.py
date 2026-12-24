@@ -92,6 +92,7 @@ class IndividualSerializer(serializers.Serializer):
     dob = _opt_text()
     dod = _opt_text()
     age = _opt_text()
+    ageEnteredOn = _opt_text()
     notes = _opt_text()
     hpoTerms = _opt_texts()
     lifeStatus = _opt(serializers.ChoiceField, choices=LIFE_STATUS_CHOICES)

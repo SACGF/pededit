@@ -29,7 +29,7 @@ import { PartnersForm, RelatednessSection } from "./CoupleSections";
 
 /** The Person tab for one selected person. */
 export function PersonForm({ individual, onManageTags }: { individual: Individual; onManageTags?: () => void }) {
-  const { pedigree, updateIndividual, setSex, setDeceased, setDateOfDeath, setCarrier, setPresymptomatic, setFamilyHistoryUnknown, setLifeStatus, setKaryotype, setVsc, setAdopted, setOnset, setAffected, setAffectedUnknown, setProband, setConsultand, setConditionStatus, setIndividualTag, updateCanvasSettings } = usePedigreeFields("pedigree", "updateCanvasSettings", "updateIndividual", "setSex", "setDeceased", "setDateOfDeath", "setCarrier", "setPresymptomatic", "setFamilyHistoryUnknown", "setLifeStatus", "setKaryotype", "setVsc", "setAdopted", "setOnset", "setAffected", "setAffectedUnknown", "setProband", "setConsultand", "setConditionStatus", "setIndividualTag");
+  const { pedigree, updateIndividual, setAge, setSex, setDeceased, setDateOfDeath, setCarrier, setPresymptomatic, setFamilyHistoryUnknown, setLifeStatus, setKaryotype, setVsc, setAdopted, setOnset, setAffected, setAffectedUnknown, setProband, setConsultand, setConditionStatus, setIndividualTag, updateCanvasSettings } = usePedigreeFields("pedigree", "updateCanvasSettings", "updateIndividual", "setAge", "setSex", "setDeceased", "setDateOfDeath", "setCarrier", "setPresymptomatic", "setFamilyHistoryUnknown", "setLifeStatus", "setKaryotype", "setVsc", "setAdopted", "setOnset", "setAffected", "setAffectedUnknown", "setProband", "setConsultand", "setConditionStatus", "setIndividualTag");
   // A pregnancy or pregnancy loss cannot have a partner or children, and vice versa.
   const isLifeStatusLocked = lifeStatusLocked(pedigree, individual);
   // With any condition defined, conditions are recorded only in "Conditions and tags" and
@@ -175,7 +175,7 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
         <Field inline label="Age" action="person.age" {...problemsOn("age")}>
           <Input
             value={individual.age ?? ""}
-            onChange={e => updateIndividual(individual.id, { age: e.target.value || undefined })}
+            onChange={e => setAge(individual.id, e.target.value)}
             className="h-7 text-xs"
             placeholder="e.g. 50s, d. 72"
             aria-label="Age"
@@ -185,6 +185,9 @@ export function PersonForm({ individual, onManageTags }: { individual: Individua
           ) : !individual.age?.trim() && ageText(individual, pedigree) ? (
             <Hint>Shown under the symbol as "{ageText(individual, pedigree)}" (NSGC prefers a year or an age to the full date).</Hint>
           ) : null}
+          {!individual.dob?.trim() && !individual.deceased && !individual.lifeStatus && (
+            <Hint data-testid="prefer-born">A year under Born is better: an age goes out of date.</Hint>
+          )}
         </Field>
       </div>
 

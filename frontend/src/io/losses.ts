@@ -157,6 +157,7 @@ const INDIVIDUAL_RULES: Record<keyof Individual, FieldRule<Individual>> = {
     phenopackets: lost(ind => ind.dod && !deathElement(ind.dod) && `date of death "${ind.dod}"`),
     ga4gh: lost(ind => ind.dod && (!fhirDate(ind.dod) || ind.lifeStatus) && `date of death "${ind.dod}"`),
   },
+  ageEnteredOn: lost(ind => ind.ageEnteredOn && "the day the age was entered"),
   age: {
     ped: lost(ind => ind.age && "age"),
     phenopackets: lost(ind => {

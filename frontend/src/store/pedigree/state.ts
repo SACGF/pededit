@@ -275,6 +275,8 @@ export interface PersonSlice {
   setPresymptomatic: (id: string, presymptomatic: boolean) => void;
   /** Unticking deceased also clears the date of death. */
   setDeceased: (id: string, deceased: boolean) => void;
+  /** The free-text age, with the day it was typed (`ageEnteredOn`) unless it is an age at death; blank removes both. */
+  setAge: (id: string, age: string) => void;
   /** Date of death, "YYYY", "YYYY-MM" or "YYYY-MM-DD"; a non-empty one also ticks deceased, empty removes it. */
   setDateOfDeath: (id: string, dod: string | undefined) => void;
   /**

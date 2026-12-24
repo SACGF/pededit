@@ -1,3 +1,5 @@
+import { partialDateOf, storedDate } from "../../pedigree/dateRanges";
+import { isAgeAtDeath } from "../../pedigree/labels";
 import { twinSetOf } from "../../pedigree/twins";
 import { reproductiveRoleProblem } from "../../pedigree/assistedEdits";
 import { batchSexProblem, batchSexTargets, carrierStatusOf } from "../../pedigree/batch";
@@ -66,6 +68,11 @@ export function personSlice(tools: EditTools): PersonSlice {
     setDeceased: (id, deceased) => editIndividual(id, ind => {
       ind.deceased = deceased;
       if (!deceased) delete ind.dod;
+    }),
+
+    setAge: (id, age) => editIndividual(id, ind => {
+      setOptional(ind, "age", age.trim() !== "" && age);
+      setOptional(ind, "ageEnteredOn", age.trim() !== "" && !isAgeAtDeath(age) && storedDate(partialDateOf(new Date())));
     }),
 
     setDateOfDeath: (id, dod) => editIndividual(id, ind => {

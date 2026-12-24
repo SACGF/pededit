@@ -60,6 +60,7 @@ const INDIVIDUAL_FIELDS: Record<keyof Individual, FieldRule> = {
   dod: "drop",
   // Free text, so it can name or date someone; age ranges come from the DOB.
   age: "drop",
+  ageEnteredOn: "drop",
   notes: "notes",
   // HPO codes, not free text.
   hpoTerms: "keep",

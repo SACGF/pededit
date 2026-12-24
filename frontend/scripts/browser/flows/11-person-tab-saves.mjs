@@ -63,6 +63,22 @@ export default {
     await t.click('[data-individual-id="k1"]');
     t.equal(await shown(), "14/03/1982", "the date and the order are kept after a reload");
 
+    // A typed age keeps the day it was typed, and the legend says it.
+    const typedAge = async () => ({ age: (await t.individual("k2")).age, on: (await t.individual("k2")).ageEnteredOn });
+    await t.click('[data-individual-id="k2"]');
+    t.match(await t.text('[data-testid="prefer-born"]'), /A year under Born is better/, "with nothing under Born, the Person tab asks for a year of birth");
+    await t.fill('input[aria-label="Age"]', "50s");
+    await t.press("Tab");
+    const day = await t.eval(() => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-"); });
+    t.equal(await typedAge(), { age: "50s", on: day }, "a typed age is stored with the day");
+    await t.click('[data-testid="panel-tab-pedigree"]');
+    t.match(await t.text('[data-testid="legend-ages-as-of"]'), new RegExp(`Ages entered on: ${day.split("-").reverse().join("/")}`), "which the legend gives");
+    await t.click('[data-individual-id="k2"]');
+    await t.fill('input[aria-label="Age"]', "");
+    await t.press("Tab");
+    t.equal(await typedAge(), {}, "clearing the age clears the day");
+    await t.click('[data-individual-id="k1"]');
+
     // Ages of living people (#301), counted to the date in clinical details.
     t.equal((await t.individual("k1")).deceased, true, "k1 is deceased");
     await t.click('[data-testid="panel-person"] label:has-text("Deceased") input');

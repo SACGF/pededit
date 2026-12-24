@@ -327,6 +327,24 @@ export function agesAsOf(drawn: Pedigree): PartialDate | undefined {
   return day && drawn.individuals.some(i => !branchOf(drawn, i.id) && ageLines(i, day).join() !== ageLines(i).join()) ? day : undefined;
 }
 
+/** True for a typed age that is an age at death ("d. 72", "died 72"), which never goes out of date. */
+export function isAgeAtDeath(age: string): boolean {
+  return /^\s*(d\b|died\b|dec)/i.test(age);
+}
+
+/**
+ * When the typed ages of the living people drawn were entered (#301): the
+ * first and last day, and whether some have no day recorded. Undefined when
+ * none has one.
+ */
+export function agesEntered(drawn: Pedigree): { first: string; last: string; someUnknown: boolean } | undefined {
+  const typed = drawn.individuals.filter(i => i.age?.trim() && !i.deceased && !i.lifeStatus && !isAgeAtDeath(i.age));
+  // Stored dates sort as text.
+  const days = typed.flatMap(i => (i.ageEnteredOn && parsePartialDate(i.ageEnteredOn) ? [i.ageEnteredOn] : [])).sort();
+  if (days.length === 0) return undefined;
+  return { first: days[0]!, last: days[days.length - 1]!, someUnknown: days.length < typed.length };
+}
+
 /** The age lines as one string ("b. 1935, d. 2007"), for the edit panel's hint. */
 export function ageText(ind: Individual, pedigree: Pedigree): string | undefined {
   const lines = ageLines(ind, livingAgeDay(pedigree));

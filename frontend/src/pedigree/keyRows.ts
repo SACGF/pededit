@@ -16,7 +16,7 @@ import type {
 } from "@pedigree-editor/layout-engine";
 import { collapseInfo, isBranchPlaceholderId, COLLAPSED_BRANCH_LABEL } from "./collapse";
 import { symbolSex, anyDrawnByGender, assignedAtBirthInUse } from "./gender";
-import { agesAsOf, VSC_TEXT } from "./labels";
+import { agesAsOf, agesEntered, VSC_TEXT } from "./labels";
 import { storedDate } from "./dateRanges";
 import { currentDateOrder, shownDate } from "../utils/dateOrder";
 import { pedigreeTags, symbolPaint, tagsInUse, PLAIN_CARRIER_TAG } from "./tags";
@@ -74,7 +74,7 @@ export type KeyRow =
   | { kind: "duplicate"; label: string }
   | { kind: "tag"; tag: Tag; /** The "<condition> carrier" row. */ carrier: boolean; /** Someone drawn has it. */ inUse: boolean; label: string }
   | { kind: "clinicalDetail"; field: string; label: string; value: string }
-  /** The day worked-out ages of living people were counted to (#301): an age means little without it. */
+  /** The day living people's ages were counted to, or typed on (#301): an age means little without it. */
   | { kind: "agesAsOf"; label: string; value: string }
   /** Someone is left out for confidentiality (#302). Never who or how many. */
   | { kind: "relativesLeftOut"; label: string };
@@ -270,6 +270,7 @@ export function keyRows(pedigree: Pedigree, target: KeyTarget, options: KeyRowsO
   }
 
   const agesDay = agesAsOf(drawn);
+  const entered = agesEntered(drawn);
   const ordered = (order: KeyRowKind[]) => order.flatMap(kind => found[kind] ?? []);
   return {
     pedigree: drawn,
@@ -279,9 +280,16 @@ export function keyRows(pedigree: Pedigree, target: KeyTarget, options: KeyRowsO
     details: [
       ...(drawn.relativesLeftOut ? [{ kind: "relativesLeftOut" as const, label: "Not all relatives are shown" }] : []),
       ...(agesDay ? [{ kind: "agesAsOf" as const, label: "Ages as of", value: shownDate(storedDate(agesDay), currentDateOrder()) }] : []),
+      ...(entered ? [{ kind: "agesAsOf" as const, label: "Ages entered on", value: enteredText(entered) }] : []),
       ...clinicalDetailLines(pedigree).map(d => ({ kind: "clinicalDetail" as const, field: d.field, label: d.label, value: d.value })),
     ],
   };
+}
+
+/** "24/12/2026", "01/02/2026 to 24/12/2026", with "(some not dated)" when that is so. */
+function enteredText({ first, last, someUnknown }: NonNullable<ReturnType<typeof agesEntered>>): string {
+  const day = (stored: string) => shownDate(stored, currentDateOrder());
+  return `${day(first)}${last === first ? "" : ` to ${day(last)}`}${someUnknown ? " (some not dated)" : ""}`;
 }
 
 // ── Tag rows ──────────────────────────────────────────────────────────────────

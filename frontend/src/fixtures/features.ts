@@ -442,7 +442,7 @@ const VARIANTS: FeatureFixture[] = [
     m: "Diagnosed with relapsing remitting MS at 31\nOn natalizumab since 2015\nSees the neurologist yearly",
     k2: "Deaf\nsince age 5",
   }), { showNotes: true, notesLength: "full" }) },
-  { slug: "text-ages", label: "Text under the symbol, ages of living people", covers: "Show ages of living people, counted to the date in clinical details, with that date in the key", data: withSettings(text, { showLivingAges: true }) },
+  { slug: "text-ages", label: "Text under the symbol, ages of living people", covers: "Show ages of living people, counted to the date in clinical details, with that date and the days ages were typed in the key", data: withSettings({ ...text, individuals: text.individuals.map(i => (i.id === "u3" ? { ...i, ageEnteredOn: "2026-10-01" } : i.id === "u5" ? { ...i, ageEnteredOn: "2026-11-16" } : i)) }, { showLivingAges: true }) },
   { slug: "couples-named", label: "Couples and lines, relationships named", covers: "Name consanguineous relationships, kinship and inbreeding coefficients, relaxed width", data: withSettings(couples, { relationshipLabels: true, showCoefficients: true, layoutWidth: "relaxed" }) },
   {
     slug: "couples-pinned", label: "Couples and lines, pinned and snapped",

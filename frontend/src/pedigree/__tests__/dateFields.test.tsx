@@ -22,6 +22,8 @@ function schemaDates(): string[] {
     Object.entries(d.properties ?? {})
       // A date is text; a setting that mentions one is not.
       .filter(([, v]) => (v as { type?: unknown }).type !== "boolean")
+      // The editor writes this one; nobody types it.
+      .filter(([field]) => field !== "ageEnteredOn")
       .filter(([, v]) => /\bdates?\b|YYYY/i.test(JSON.stringify(v)))
       .map(([field]) => `${def}.${field}`));
 }

@@ -133,6 +133,7 @@ With several filters on, only the people every one of them keeps are drawn.
 | `dob` | string | no | Date of birth as an ISO date, `YYYY-MM-DD`. A bare year (`"1935"`) is drawn as the year too. |
 | `dod` | string | no | Date of death: `YYYY-MM-DD`, or `YYYY-MM` or `YYYY` when only part is known. Only drawn when `deceased` is `true` (the editor sets both together). Under the symbol it is the age at death, `"d. 72y"`, when both dates are full, otherwise the year, `"d. 2007"` (under `"b. 1935"` when the year of birth is known). The free-text `age` wins over both. De-identified exports leave it out. |
 | `age` | string | no | The individual's age as free text, such as `"50s"`, `"d. 72"` or `"34 y"`, for an approximate age or one known without a date. Shown under the symbol in place of the date of birth, cut to one line. Not an age of onset. De-identified exports leave it out. |
+| `ageEnteredOn` | string | no | The date `age` was typed or last changed, `YYYY-MM-DD`, set by the editor. The key says when the ages of living people were entered. Absent when not known. De-identified exports leave it out. |
 | `notes` | string | no | Free-text clinical notes. Drawn under the symbol unless `canvasSettings.showNotes` is `false`. |
 | `hpoTerms` | string[] | no | HPO term codes, e.g. `["HP:0001250"]`. |
 | `tags` | string[] | no | Ids of tags from `Pedigree.tags` applied to this individual. A `quadrant` (condition) tag here means affected with that condition. |

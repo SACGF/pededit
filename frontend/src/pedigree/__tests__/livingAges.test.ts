@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Individual, Pedigree } from "@pedigree-editor/layout-engine";
 import { F, build } from "../../fixtures/features";
 import { exportKeyMarkup } from "../exportKey";
 import { deidentify } from "../../io/svg/deidentify";
+import { usePedigreeStore } from "../../store/usePedigreeStore";
+import { keyRows } from "../keyRows";
 import { ageLines, ageText, livingAgeDay } from "../labels";
 
 const today = new Date(2026, 11, 24);
@@ -46,5 +48,38 @@ describe("ages of living people (#301)", () => {
     expect(lines({ dob: "1978-12-25", deceased: true, dod: "2000-12-25" })).toEqual(["d. 22y"]);
     expect(lines({ dob: "2030-01-01" })).toEqual(["b. 2030"]);
     expect(lines({ dob: "40s" })).toEqual(["40s"]);
+  });
+});
+
+describe("the day a typed age was entered (#301)", () => {
+  afterEach(() => { vi.useRealTimers(); });
+  const row = (...people: Partial<Individual>[]) =>
+    keyRows({ ...ped(false), individuals: people.map((x, n) => ({ ...F(`p${n}`), ...x })) }, "export").details.map(r => ("value" in r ? `${r.label}: ${r.value}` : ""));
+
+  it("is kept when the age is typed, and goes with it", () => {
+    vi.useFakeTimers({ now: today, toFake: ["Date"] });
+    const store = () => usePedigreeStore.getState();
+    store().initialize(ped(false));
+    const a = () => store().pedigree.individuals[0]!;
+    store().setAge("a", "50s");
+    expect(a()).toMatchObject({ age: "50s", ageEnteredOn: "2026-12-24" });
+    store().updateIndividual("a", { name: "Ann" });
+    expect(a().ageEnteredOn).toBe("2026-12-24");
+    store().setAge("a", "d. 72");
+    expect(a().age).toBe("d. 72");
+    expect("ageEnteredOn" in a()).toBe(false);
+    store().setAge("a", " ");
+    expect("age" in a()).toBe(false);
+  });
+
+  it("is in the key, as a range over several days", () => {
+    expect(row({ age: "50s", ageEnteredOn: "2026-12-24" })).toEqual(["Ages entered on: 2026-12-24"]);
+    expect(row({ age: "50s", ageEnteredOn: "2026-12-24" }, { age: "9", ageEnteredOn: "2026-02-01" })).toEqual(["Ages entered on: 2026-02-01 to 2026-12-24"]);
+    expect(row({ age: "50s", ageEnteredOn: "2026-12-24" }, { age: "30" })).toEqual(["Ages entered on: 2026-12-24 (some not dated)"]);
+  });
+
+  it("is not claimed for ages at death or ages with no day", () => {
+    expect(row({ age: "50s" })).toEqual([]);
+    expect(row({ age: "d. 72", ageEnteredOn: "2026-12-24" }, { age: "72", deceased: true, ageEnteredOn: "2026-12-24" })).toEqual([]);
   });
 });

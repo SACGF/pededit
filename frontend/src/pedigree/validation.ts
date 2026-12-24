@@ -475,7 +475,7 @@ export const RULES: Rule[] = [
   },
   {
     // 6. Only an age that clearly reads as years, against the date of birth: at death
-    // for someone deceased with a date, else at the date recorded or today.
+    // for someone deceased with a date, else on the day it was typed, the date recorded or today.
     id: "age-disagrees",
     individual: (ind, ctx) => {
       const age = ageInYears(ind.age), birth = parsed(ind.dob);
@@ -483,11 +483,12 @@ export const RULES: Rule[] = [
       const death = ind.deceased ? parsed(ind.dod) : undefined;
       if ((age.atDeath || ind.deceased) && !death) return null;
       const recorded = parsed(ctx.pedigree.clinicalDetails?.recordedOn);
-      const at = death ?? recorded ?? ctx.today;
+      const entered = parsed(ind.ageEnteredOn);
+      const at = death ?? entered ?? recorded ?? ctx.today;
       const { min, max } = ageRange(birth, at);
       if (age.years >= min - 1 && age.years <= max + 1) return null;
       const expected = min === max ? `${min}` : `${min} or ${max}`;
-      const when = death ? "at death" : recorded ? `on ${shown(ctx.pedigree.clinicalDetails?.recordedOn)}, the date recorded` : "today";
+      const when = death ? "at death" : entered ? `on ${shown(ind.ageEnteredOn)}, when it was entered` : recorded ? `on ${shown(ctx.pedigree.clinicalDetails?.recordedOn)}, the date recorded` : "today";
       return {
         severity: "warning",
         field: "age",

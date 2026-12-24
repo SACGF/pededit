@@ -104,6 +104,7 @@
         "name": { "type": "string" },
         "dob": { "type": "string", "description": "Date of birth: YYYY-MM-DD, YYYY-MM or YYYY. A de-identified export may put an age range here instead." },
         "dod": { "type": "string", "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$", "description": "Date of death: YYYY-MM-DD, YYYY-MM or YYYY. Drawn only when deceased is true." },
+        "ageEnteredOn": { "type": "string", "description": "The date the free-text age was typed or last changed, YYYY-MM-DD, set by the editor. The key says when ages were entered. Absent when not known." },
         "age": { "type": "string", "description": "The individual's age as free text, e.g. \"50s\" or \"d. 72\", shown under the symbol in place of the DOB. Not an age of onset." },
         "notes": { "type": "string" },
         "hpoTerms": { "type": "array", "items": { "type": "string", "pattern": "^HP:[0-9]{7}$" } },

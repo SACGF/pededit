@@ -98,6 +98,12 @@ export interface Individual {
    * known without a date. Not an age of onset.
    */
   age?: string;
+  /**
+   * The day `age` was typed or last changed, "YYYY-MM-DD", for the key: an
+   * age goes out of date. Set by the editor. Absent when not known (an
+   * import, or typed before this was kept) and for an age at death.
+   */
+  ageEnteredOn?: string;
   notes?: string;        // free text clinical notes
   hpoTerms?: string[];   // HPO term codes, e.g. ["HP:0001250"] — UI in Phase 7
   lifeStatus?: LifeStatus; // pregnancy / miscarriage / termination / stillbirth / ectopic; absent = born

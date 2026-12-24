@@ -55,7 +55,7 @@ export function Legend({ pedigree: full, onManageTags }: LegendProps) {
   // lists only tags someone carries.
   const tagRows = key.tags.flatMap(r => (r.kind === "tag" ? [r] : []));
   const leftOut = key.details.find(r => r.kind === "relativesLeftOut");
-  const ages = key.details.find(r => r.kind === "agesAsOf");
+  const ages = key.details.flatMap(r => (r.kind === "agesAsOf" ? [r] : []));
   const details = key.details.flatMap(r => (r.kind === "clinicalDetail" ? [r] : []));
 
   const manage = onManageTags && (
@@ -119,10 +119,10 @@ export function Legend({ pedigree: full, onManageTags }: LegendProps) {
 
       {leftOut && <p className="text-xs text-gray-800" data-testid="legend-relatives-left-out">{leftOut.label}</p>}
 
-      {ages?.kind === "agesAsOf" && (
-        <p className="text-xs text-gray-800" data-testid="legend-ages-as-of">
-          <span className="font-medium">{ages.label}:</span> {ages.value}
-        </p>
+      {ages.length > 0 && (
+        <div className="text-xs text-gray-800" data-testid="legend-ages-as-of">
+          {ages.map(r => <p key={r.label}><span className="font-medium">{r.label}:</span> {r.value}</p>)}
+        </div>
       )}
 
       {details.length > 0 && (

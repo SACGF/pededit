@@ -81,7 +81,8 @@
         "sibOrder": 3,
         "name": "Umber",
         "genderIdentity": "nonbinary",
-        "age": "50s"
+        "age": "50s",
+        "ageEnteredOn": "2026-10-01"
       },
       {
         "id": "u4",
@@ -99,7 +100,8 @@
         "sibOrder": 5,
         "genderIdentity": "nonbinary",
         "age": "44y",
-        "vsc": true
+        "vsc": true,
+        "ageEnteredOn": "2026-11-16"
       },
       {
         "id": "k1",

@@ -505,7 +505,7 @@
     {
       "file": "drawn/text-ages.json",
       "group": "drawn",
-      "purpose": "Text under the symbol, ages of living people: Show ages of living people, counted to the date in clinical details, with that date in the key",
+      "purpose": "Text under the symbol, ages of living people: Show ages of living people, counted to the date in clinical details, with that date and the days ages were typed in the key",
       "import": [],
       "valid": true,
       "server": "accepted",
